@@ -622,32 +622,32 @@ export function Admin() {
           </div>
 
           {/* Handover & Data Status Summary Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3">
+          <div className="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-5 gap-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 sm:col-span-2 lg:col-span-1">
               <p className="text-xs text-slate-400">Aspirants</p>
               <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
                 {db.aspirants.length}
               </p>
             </div>
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 sm:col-span-2 lg:col-span-1">
               <p className="text-xs text-slate-400">Events &amp; Barazas</p>
               <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
                 {db.events.length}
               </p>
             </div>
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 sm:col-span-2 lg:col-span-1">
               <p className="text-xs text-slate-400">Committee Leads</p>
               <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
                 {db.committee.length}
               </p>
             </div>
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 sm:col-span-3 lg:col-span-1">
               <p className="text-xs text-slate-400">Members</p>
               <p className="font-mono tabular-nums text-xl font-bold text-[#C69722] mt-0.5">
                 {db.members.length}
               </p>
             </div>
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 col-span-2 sm:col-span-2 lg:col-span-1">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 col-span-2 sm:col-span-3 lg:col-span-1">
               <p className="text-xs text-slate-400">Voter Inquiries</p>
               <p className="font-mono tabular-nums text-xl font-bold text-[#C69722] mt-0.5">
                 {db.inquiries.length}
@@ -1286,7 +1286,7 @@ export function Admin() {
                                 {v.duration ? ` · ${v.duration}` : ''} · {v.url}
                               </span>
                             </div>
-                            <div className="flex items-center gap-3 shrink-0">
+                            <div className="flex items-center gap-2 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1297,7 +1297,7 @@ export function Admin() {
                                   setVideoDuration(v.duration ?? '');
                                   setVideoDesc(v.description ?? '');
                                 }}
-                                className="inline-flex items-center min-h-[44px] sm:min-h-0 px-2 sm:px-0 text-xs font-semibold text-slate-700 hover:underline"
+                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2.5 lg:px-0 text-xs font-semibold text-slate-700 hover:underline"
                               >
                                 Edit
                               </button>
@@ -1309,7 +1309,7 @@ export function Admin() {
                                   if (editingVideoId === v.id) resetVideoForm();
                                   notify('Removed campaign video');
                                 }}
-                                className="inline-flex items-center min-h-[44px] sm:min-h-0 px-2 sm:px-0 text-xs font-semibold text-red-600 hover:underline"
+                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2.5 lg:px-0 text-xs font-semibold text-red-600 hover:underline"
                               >
                                 Remove
                               </button>

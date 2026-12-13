@@ -331,7 +331,7 @@ export function AspirantDetail() {
 
             <Link
               to={backToDirectoryHref}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E3B84F] hover:underline min-h-[44px] sm:min-h-[34px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E3B84F] hover:underline min-h-[44px] lg:min-h-[34px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to {aspirant.seat} List</span>
@@ -462,7 +462,7 @@ export function AspirantDetail() {
                 <button
                   type="button"
                   onClick={() => chapterScroll.scrollToStep(2)}
-                  className="inline-flex items-center min-h-[36px] sm:min-h-0 font-mono tabular-nums text-lg sm:text-xl font-semibold text-[#E3B84F] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#C69722] rounded"
+                  className="inline-flex items-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2 -ml-2 lg:px-0 lg:ml-0 font-mono tabular-nums text-lg sm:text-xl font-semibold text-[#E3B84F] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#C69722] rounded"
                 >
                   5 →
                 </button>
@@ -474,7 +474,7 @@ export function AspirantDetail() {
                 <button
                   type="button"
                   onClick={() => chapterScroll.scrollToStep(3)}
-                  className="inline-flex items-center min-h-[36px] sm:min-h-0 font-mono tabular-nums text-lg sm:text-xl font-semibold text-[#E3B84F] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#C69722] rounded"
+                  className="inline-flex items-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2 -ml-2 lg:px-0 lg:ml-0 font-mono tabular-nums text-lg sm:text-xl font-semibold text-[#E3B84F] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#C69722] rounded"
                 >
                   {endorsementCount} →
                 </button>
@@ -545,7 +545,7 @@ export function AspirantDetail() {
                 <button
                   type="button"
                   onClick={() => scrollToDeskAndFocus('name')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold"
                 >
                   <span>Write to Desk ↓</span>
                 </button>
@@ -556,7 +556,7 @@ export function AspirantDetail() {
                     key={chapter.id}
                     type="button"
                     onClick={() => chapterScroll.scrollToStep(idx)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] rounded-md border border-[#E2DDD2] bg-[#F8F6F1] text-xs font-medium text-[#0B1220] hover:border-[#C69722]"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-md border border-[#E2DDD2] bg-[#F8F6F1] text-xs font-medium text-[#0B1220] hover:border-[#C69722]"
                   >
                     <span className="font-mono text-[11px] text-[#8C660D]">
                       {String(idx + 1).padStart(2, '0')}
@@ -691,7 +691,7 @@ export function AspirantDetail() {
                                 type="button"
                                 onClick={() => handleAskAboutTopic(pillar.title)}
                                 title={`Ask ${aspirant.fullName} about ${pillar.title}`}
-                                className="shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-2.5 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[36px] rounded-md border border-[#E2DDD2] bg-[#F8F6F1] text-xs sm:text-[11px] font-semibold text-[#1E3A5F] hover:border-[#C69722] hover:bg-white hover:text-[#0B1220] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
+                                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 lg:px-2.5 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#E2DDD2] bg-[#F8F6F1] text-xs lg:text-[11px] font-semibold text-[#1E3A5F] hover:border-[#C69722] hover:bg-white hover:text-[#0B1220] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
                               >
                                 <MessageSquarePlus className="w-3.5 h-3.5 shrink-0" />
                                 <span>Ask</span>

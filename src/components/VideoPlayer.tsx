@@ -133,7 +133,7 @@ export function VideoPlayer({
               href={video.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 min-h-[40px] lg:min-h-0 font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0"
             >
               <span>Open Source</span>
               <ExternalLink className="w-3 h-3" />
@@ -164,7 +164,7 @@ export function VideoPlayer({
             href={video.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[40px]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0 min-h-[44px] lg:min-h-[40px]"
           >
             <span>Open Source</span>
             <ExternalLink className="w-3.5 h-3.5" />

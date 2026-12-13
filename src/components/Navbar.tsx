@@ -65,7 +65,7 @@ export function Navbar() {
             {announcement.linkLabel && announcement.linkTo && (
               <Link
                 to={announcement.linkTo}
-                className="inline-flex items-center gap-1 py-1.5 px-1.5 -my-1 text-[#E3B84F] font-semibold hover:underline whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-0"
+                className="inline-flex items-center gap-1 py-2 px-2 -my-1.5 text-[#E3B84F] font-semibold hover:underline whitespace-nowrap shrink-0 min-h-[40px] lg:min-h-0"
               >
                 <span>{announcement.linkLabel}</span>
                 <ArrowRight className="w-3 h-3" />
@@ -116,7 +116,7 @@ export function Navbar() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69722] ${
+                  `inline-flex items-center whitespace-nowrap shrink-0 py-2 min-h-[42px] lg:min-h-0 border-b-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69722] ${
                     isActive
                       ? 'text-[#E3B84F] border-[#C69722]'
                       : 'text-slate-300 border-transparent hover:text-white hover:border-white/30'
@@ -132,7 +132,7 @@ export function Navbar() {
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               to="/join"
-              className="hidden sm:inline-flex items-center justify-center md:px-3.5 lg:px-4 px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69722]"
+              className="hidden sm:inline-flex items-center justify-center md:px-3.5 lg:px-4 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69722]"
             >
               Join Ngwatano
             </Link>

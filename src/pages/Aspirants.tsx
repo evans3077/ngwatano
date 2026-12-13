@@ -636,7 +636,7 @@ export function Aspirants() {
                       <Link
                         to={`/aspirants/${leadAspirant.slug}`}
                         viewTransition
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
                       >
                         <span>Read Profile &amp; Matrix</span>
                         <ArrowRight className="w-4 h-4 text-[#E3B84F]" />
@@ -645,7 +645,7 @@ export function Aspirants() {
                         href={buildWhatsAppShareUrl(leadAspirant)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] lg:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                       >
                         <MessageCircle className="w-4 h-4 text-emerald-800" />
                         <span>Share on WhatsApp</span>
@@ -821,7 +821,7 @@ export function Aspirants() {
                 <div
                   role="tablist"
                   aria-label="Select Kilifi policy priority to compare"
-                  className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-[#E2DDD2]"
+                  className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1 border-b border-[#E2DDD2]"
                 >
                   {POLICY_DOMAINS.map((domain) => {
                     const active = matrixDomain === domain.id;
@@ -832,7 +832,7 @@ export function Aspirants() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setMatrixDomain(domain.id)}
-                        className={`pb-2.5 pt-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap ${
+                        className={`px-2.5 pb-2.5 pt-2 min-h-[44px] min-w-[44px] lg:min-h-[38px] text-xs font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap ${
                           active
                             ? 'border-[#0B1220] text-[#0B1220]'
                             : 'border-transparent text-slate-500 hover:text-[#0B1220]'
@@ -910,7 +910,7 @@ export function Aspirants() {
                       <div className="lg:col-span-2 flex lg:justify-end items-center">
                         <Link
                           to={`/aspirants/${aspirant.slug}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[44px] sm:min-h-[36px]"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[44px] lg:min-h-[36px]"
                         >
                           <span>Full Profile</span>
                           <ArrowRight className="w-3.5 h-3.5" />

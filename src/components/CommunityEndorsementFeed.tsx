@@ -106,7 +106,7 @@ export function CommunityEndorsementFeed({
         <button
           type="button"
           onClick={onStartEndorsement}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-[38px] rounded-lg bg-[#0B1220] text-[#E3B84F] text-xs font-bold hover:bg-[#10192D] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[38px] rounded-lg bg-[#0B1220] text-[#E3B84F] text-xs font-bold hover:bg-[#10192D] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
         >
           <MessageSquarePlus className="w-4 h-4 shrink-0" />
           <span>Add Your Endorsement</span>
@@ -150,7 +150,7 @@ export function CommunityEndorsementFeed({
               id="endorsement-ward-filter"
               value={wardFilter}
               onChange={(e) => setWardFilter(e.target.value)}
-              className="w-full sm:w-auto px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-xs font-medium text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+              className="w-full sm:w-auto px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-lg border border-[#D5CFC2] bg-white text-base md:text-xs font-medium text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
             >
               <option value="All">All Wards ({endorsements.length})</option>
               {wardsRepresented.map((ward) => (
@@ -169,7 +169,7 @@ export function CommunityEndorsementFeed({
             <button
               type="button"
               onClick={() => setSortMode('cosigned')}
-              className={`px-3 py-1.5 min-h-[40px] sm:min-h-[32px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 min-h-[42px] lg:min-h-[32px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                 sortMode === 'cosigned'
                   ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                   : 'text-slate-600 hover:text-[#0B1220]'
@@ -180,7 +180,7 @@ export function CommunityEndorsementFeed({
             <button
               type="button"
               onClick={() => setSortMode('newest')}
-              className={`px-3 py-1.5 min-h-[40px] sm:min-h-[32px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 min-h-[42px] lg:min-h-[32px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                 sortMode === 'newest'
                   ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                   : 'text-slate-600 hover:text-[#0B1220]'
@@ -270,7 +270,7 @@ export function CommunityEndorsementFeed({
                     type="button"
                     onClick={() => onToggleCoSign(item.id)}
                     aria-pressed={isCoSigned}
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[36px] rounded-md border text-xs font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-95 whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border text-xs font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-95 whitespace-nowrap ${
                       isCoSigned
                         ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
                         : 'bg-[#F8F6F1] text-[#0B1220] border-[#D5CFC2] hover:border-[#C69722]'

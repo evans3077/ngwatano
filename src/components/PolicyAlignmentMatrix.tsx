@@ -133,7 +133,7 @@ export function PolicyAlignmentMatrix({
                   prev === firstSameSeat.id ? '' : firstSameSeat.id
                 )
               }
-              className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md text-xs font-semibold border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-md text-xs font-semibold border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap ${
                 compareId === firstSameSeat.id
                   ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
                   : 'bg-[#F8F6F1] text-[#0B1220] border-[#D5CFC2] hover:border-[#C69722]'
@@ -155,7 +155,7 @@ export function PolicyAlignmentMatrix({
                 id="policy-matrix-compare"
                 value={compareId}
                 onChange={(e) => setCompareId(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-[#F8F6F1] text-base sm:text-xs font-semibold text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+                className="w-full px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D5CFC2] bg-[#F8F6F1] text-base md:text-xs font-semibold text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               >
                 <option value="">Single Candidate View</option>
                 {sameSeatFirst.sameSeat.length > 0 && (
@@ -186,14 +186,14 @@ export function PolicyAlignmentMatrix({
       <div
         role="tablist"
         aria-label="Filter policy alignment matrix by Kilifi priority"
-        className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 border-b border-[#E2DDD2]"
+        className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1 border-b border-[#E2DDD2]"
       >
         <button
           type="button"
           role="tab"
           aria-selected={selectedDomain === 'all'}
           onClick={() => setSelectedDomain('all')}
-          className={`py-2.5 sm:pb-2.5 sm:pt-1 min-h-[44px] sm:min-h-[36px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
+          className={`px-2.5 py-2.5 lg:pb-2.5 lg:pt-1 min-h-[44px] min-w-[44px] lg:min-h-[36px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
             selectedDomain === 'all'
               ? 'border-[#C69722] text-[#0B1220]'
               : 'border-transparent text-slate-500 hover:text-[#0B1220]'
@@ -210,7 +210,7 @@ export function PolicyAlignmentMatrix({
               role="tab"
               aria-selected={active}
               onClick={() => setSelectedDomain(domain.id)}
-              className={`py-2.5 sm:pb-2.5 sm:pt-1 min-h-[44px] sm:min-h-[36px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
+              className={`px-2.5 py-2.5 lg:pb-2.5 lg:pt-1 min-h-[44px] min-w-[44px] lg:min-h-[36px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
                 active
                   ? 'border-[#C69722] text-[#0B1220]'
                   : 'border-transparent text-slate-500 hover:text-[#0B1220]'
@@ -425,7 +425,7 @@ export function PolicyAlignmentMatrix({
                           <button
                             type="button"
                             onClick={() => onAskAboutDomain(domain.title)}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-xs font-semibold text-[#1E3A5F] hover:border-[#C69722] hover:text-[#0B1220] transition-[color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-xs font-semibold text-[#1E3A5F] hover:border-[#C69722] hover:text-[#0B1220] transition-[color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                           >
                             <MessageSquarePlus className="w-3.5 h-3.5" />
                             <span>Ask on {domain.shortLabel}</span>

@@ -318,7 +318,7 @@ export function Events() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleHorizonChange(tab.id)}
-                  className={`px-1.5 sm:px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded text-[11px] sm:text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
+                  className={`px-1.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded text-[11px] sm:text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
                     active
                       ? 'bg-[#0B1220] text-[#E3B84F]'
                       : 'text-slate-700 hover:text-[#0B1220]'
@@ -331,7 +331,7 @@ export function Events() {
           </div>
 
           {/* Month, Constituency, Search */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 flex-1 lg:justify-end">
+          <div className="grid grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] sm:flex sm:flex-wrap items-center gap-2.5 flex-1 lg:justify-end">
             <div>
               <label htmlFor="road-month-filter" className="sr-only">
                 Filter by month
@@ -340,7 +340,7 @@ export function Events() {
                 id="road-month-filter"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               >
                 <option value="All">All Months</option>
                 {availableMonths.map((m) => (
@@ -359,7 +359,7 @@ export function Events() {
                 id="road-constituency-filter"
                 value={selectedConstituency}
                 onChange={(e) => setSelectedConstituency(e.target.value)}
-                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               >
                 <option value="All">All Constituencies</option>
                 <option value="Countywide">Countywide</option>
@@ -375,14 +375,14 @@ export function Events() {
               <label htmlFor="road-search" className="sr-only">
                 Search events
               </label>
-              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="road-search"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search venue, ward..."
-                className="w-full pl-9 sm:pl-8 pr-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+                className="w-full pl-9 lg:pl-8 pr-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               />
             </div>
 
@@ -390,7 +390,7 @@ export function Events() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D5CFC2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -1031,7 +1031,7 @@ function RoadStopItem({
                   type="button"
                   tabIndex={isExpanded ? 0 : -1}
                   onClick={() => downloadEventIcs(evt)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold hover:bg-[#10192D] ngwatano-gpu-glide whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold hover:bg-[#10192D] ngwatano-gpu-glide whitespace-nowrap"
                 >
                   <CalendarPlus className="w-3.5 h-3.5" />
                   <span>Add to Calendar (.ics)</span>
@@ -1042,7 +1042,7 @@ function RoadStopItem({
                   target="_blank"
                   rel="noopener noreferrer"
                   tabIndex={isExpanded ? 0 : -1}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-[#1E3A5F]" />
                   <span>Share on WhatsApp</span>
@@ -1055,7 +1055,7 @@ function RoadStopItem({
                       : '/join'
                   }
                   tabIndex={isExpanded ? 0 : -1}
-                  className="inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] ngwatano-gpu-glide whitespace-nowrap"
+                  className="inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] ngwatano-gpu-glide whitespace-nowrap"
                 >
                   <span>Join Chapter</span>
                   <ArrowRight className="w-3.5 h-3.5" />
