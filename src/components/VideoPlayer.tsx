@@ -60,10 +60,16 @@ export function VideoPlayer({ video, compact = false }: VideoPlayerProps) {
               <button
                 type="button"
                 onClick={() => setLoaded(true)}
-                className="group flex flex-col items-center gap-3 focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg p-4"
+                className={`group flex flex-col items-center focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg ${
+                  compact ? 'gap-2 p-3' : 'gap-3 p-4'
+                }`}
               >
-                <span className="w-16 h-16 rounded-full bg-[#C69722] text-[#0B1220] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
-                  <Play className="w-7 h-7 fill-current ml-0.5" />
+                <span
+                  className={`rounded-full bg-[#C69722] text-[#0B1220] flex items-center justify-center transition-transform duration-150 group-hover:scale-105 ${
+                    compact ? 'w-12 h-12' : 'w-16 h-16'
+                  }`}
+                >
+                  <Play className={`${compact ? 'w-5 h-5' : 'w-7 h-7'} fill-current ml-0.5`} />
                 </span>
                 <span className="text-sm font-semibold text-white">
                   Tap to Load Video
@@ -92,49 +98,68 @@ export function VideoPlayer({ video, compact = false }: VideoPlayerProps) {
         )}
       </div>
 
-      <div
-        className={`${
-          compact ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'
-        } flex flex-col sm:flex-row sm:items-center justify-between gap-2.5`}
-      >
-        <div className="space-y-1 min-w-0">
-          <h4
-            className={`font-display font-semibold text-[#0B1220] leading-snug ${
-              compact ? 'text-sm sm:text-base' : 'text-base'
-            }`}
-          >
+      {compact ? (
+        <div className="p-3 space-y-1">
+          <h4 className="font-display text-sm font-semibold text-[#0B1220] leading-snug">
             {video.title}
           </h4>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span className="font-mono tabular-nums">{video.publishedAt}</span>
-            {video.duration && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">{video.duration}</span>
-              </>
-            )}
-          </div>
           {video.description && (
-            <p
-              className={`text-slate-600 pt-0.5 leading-relaxed ${
-                compact ? 'text-xs line-clamp-2' : 'text-sm'
-              }`}
-            >
+            <p className="text-xs text-slate-600 leading-snug">
               {video.description}
             </p>
           )}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-slate-500">
+            <div className="flex items-center gap-1.5">
+              <span className="font-mono tabular-nums">{video.publishedAt}</span>
+              {video.duration && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">{video.duration}</span>
+                </>
+              )}
+            </div>
+            <a
+              href={video.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0"
+            >
+              <span>Open Source</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
         </div>
+      ) : (
+        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <h4 className="font-display text-base font-semibold text-[#0B1220]">
+              {video.title}
+            </h4>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span className="font-mono tabular-nums">{video.publishedAt}</span>
+              {video.duration && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">{video.duration}</span>
+                </>
+              )}
+            </div>
+            {video.description && (
+              <p className="text-sm text-slate-600 pt-1">{video.description}</p>
+            )}
+          </div>
 
-        <a
-          href={video.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[40px]"
-        >
-          <span>Open Source</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
-      </div>
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[40px]"
+          >
+            <span>Open Source</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      )}
     </div>
   );
 }

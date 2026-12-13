@@ -58,7 +58,7 @@ export function useRootReadingProgress(
  * Sticky engages only on desktop (>= 1024px) AND when the element + header clearance
  * comfortably fit inside the current viewport height.
  */
-export function useStickySafe(ref: RefObject<HTMLElement | null>, topClearancePx = 104): boolean {
+export function useStickySafe(ref: RefObject<HTMLElement | null>, topClearancePx = 84): boolean {
   const [canStick, setCanStick] = useState(true);
 
   useEffect(() => {
@@ -81,6 +81,10 @@ export function useStickySafe(ref: RefObject<HTMLElement | null>, topClearancePx
         : null;
     if (ro && ref.current) {
       ro.observe(ref.current);
+    }
+
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(checkFit).catch(() => {});
     }
 
     window.addEventListener('resize', checkFit, { passive: true });

@@ -125,11 +125,11 @@ export function Home() {
   const barazaVisible = useRevealOnce(barazaSectionRef, 0.12);
 
   const seatStickyRef = useRef<HTMLDivElement | null>(null);
-  const canSeatStick = useStickySafe(seatStickyRef, 108);
+  const canSeatStick = useStickySafe(seatStickyRef, 92);
   const seatScroll = useSplitScrollProgress(SEAT_SHOWCASE.length);
 
   const videoStickyRef = useRef<HTMLDivElement | null>(null);
-  const canVideoStick = useStickySafe(videoStickyRef, 96);
+  const canVideoStick = useStickySafe(videoStickyRef, 74);
   const pillarScroll = useSplitScrollProgress(CORE_PILLARS.length);
 
   useEffect(() => {
@@ -502,7 +502,7 @@ export function Home() {
           <div
             ref={seatStickyRef}
             className={`lg:col-span-4 space-y-5 ${
-              canSeatStick ? 'lg:sticky lg:top-24' : ''
+              canSeatStick ? 'lg:sticky lg:top-20' : ''
             }`}
           >
             <div className="space-y-3">
@@ -646,26 +646,25 @@ export function Home() {
       {/* 5. Community Remarks (Sticky Static Left) & Chapter Focus (Scrolling Right) */}
       <section className="bg-[#F2EFE9] border-b border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
             {/* Static Left Column: Compact & Sticky-Safe so zero text is ever clipped */}
             <div
               ref={videoStickyRef}
-              className={`lg:col-span-5 space-y-3.5 ${
-                canVideoStick ? 'lg:sticky lg:top-20' : ''
+              className={`space-y-2.5 ${
+                canVideoStick ? 'lg:sticky lg:top-[70px]' : ''
               }`}
             >
-              <div className="space-y-1.5">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
+              <div className="space-y-1">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220] leading-tight [text-wrap:balance]">
                   Hear directly from Kilifi leaders
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  Watch town-hall remarks only when you choose to load them, keeping
-                  mobile data costs low.
+                <p className="text-xs text-slate-700 leading-snug">
+                  Watch town-hall remarks on demand to keep mobile data costs low.
                 </p>
               </div>
 
               {featuredVideo && featuredVideoAspirant ? (
-                <div className="space-y-2.5">
+                <div className="space-y-1.5">
                   <VideoPlayer video={featuredVideo} compact />
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
                     <span>
@@ -690,7 +689,7 @@ export function Home() {
               )}
 
               {/* Live Chapter Reading Progress synced with scrolling right column */}
-              <div className="pt-3 border-t border-[#D8D2C5] space-y-2.5">
+              <div className="pt-2 border-t border-[#D8D2C5] space-y-1.5">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="font-medium text-[#0B1220] truncate">
                     {CORE_PILLARS[pillarScroll.activeIndex]?.title}
@@ -725,7 +724,7 @@ export function Home() {
                         onClick={() => pillarScroll.scrollToStep(idx)}
                         aria-label={`Jump to ${pillar.title}`}
                         aria-current={isCurrent ? 'step' : undefined}
-                        className={`text-left py-1.5 px-2 rounded text-[11px] font-mono tabular-nums transition-colors duration-200 ${
+                        className={`text-left py-1 px-2 rounded text-[11px] font-mono tabular-nums transition-colors duration-200 ${
                           isCurrent
                             ? 'bg-[#0B1220] text-[#E3B84F] font-semibold'
                             : isVisited
@@ -742,7 +741,7 @@ export function Home() {
             </div>
 
             {/* Scrolling Right Column: Full open sequence of all 4 priorities (never hidden or cut) */}
-            <div ref={pillarScroll.containerRef} className="lg:col-span-7 space-y-6">
+            <div ref={pillarScroll.containerRef} className="space-y-6 min-w-0">
               <div className="space-y-1.5 pb-2">
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
                   What Kilifi chapters focus on
