@@ -212,13 +212,8 @@ export function About() {
             sticky
             surface="cream"
             ariaLabel="Select welfare foundation"
-            stickyHeaderRight={`${String(rootsMobileSpy.activeIndex + 1).padStart(
-              2,
-              '0'
-            )}/${String(WELFARE_FOUNDATIONS.length).padStart(2, '0')}`}
             items={WELFARE_FOUNDATIONS.map((item) => ({
               id: item.index,
-              indexLabel: item.index,
               label:
                 item.index === '01'
                   ? 'Solidarity'

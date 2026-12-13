@@ -545,12 +545,8 @@ export function Home() {
               sticky
               surface="white"
               ariaLabel="Select electoral seat"
-              stickyHeaderRight={`${String(seatMobileSpy.activeIndex + 1).padStart(2, '0')}/${String(
-                SEAT_SHOWCASE.length
-              ).padStart(2, '0')}`}
-              items={SEAT_SHOWCASE.map((item, idx) => ({
+              items={SEAT_SHOWCASE.map((item) => ({
                 id: item.seat,
-                indexLabel: String(idx + 1).padStart(2, '0'),
                 label:
                   item.seat === 'Women Representative'
                     ? 'Women Rep'
@@ -883,20 +879,16 @@ export function Home() {
                   sticky
                   surface="stone"
                   ariaLabel="Select chapter focus area"
-                  stickyHeaderRight={`${String(pillarMobileSpy.activeIndex + 1).padStart(2, '0')}/${String(
-                    CORE_PILLARS.length
-                  ).padStart(2, '0')}`}
-                  items={CORE_PILLARS.map((p, idx) => ({
+                  items={CORE_PILLARS.map((p) => ({
                     id: p.id,
-                    indexLabel: String(idx + 1).padStart(2, '0'),
                     label:
                       p.id === 'welfare'
                         ? 'Welfare'
                         : p.id === 'water'
-                        ? 'Water & Trade'
+                        ? 'Water & Jobs'
                         : p.id === 'enterprise'
-                        ? 'Chamas & Youth'
-                        : 'Accountability',
+                        ? 'Chamas'
+                        : 'Charter',
                   }))}
                   activeIndex={pillarMobileSpy.activeIndex}
                   onSelect={pillarMobileSpy.jumpToSection}

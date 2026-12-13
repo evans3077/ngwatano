@@ -314,9 +314,9 @@ export function Events() {
           >
             {(
               [
-                { id: 'upcoming', label: `Upcoming (${upcomingCount})` },
-                { id: 'archive', label: `Archive (${archiveCount})` },
-                { id: 'all', label: 'All' },
+                { id: 'upcoming', mobileLabel: 'Upcoming', desktopLabel: `Upcoming (${upcomingCount})` },
+                { id: 'archive', mobileLabel: 'Archive', desktopLabel: `Archive (${archiveCount})` },
+                { id: 'all', mobileLabel: 'All', desktopLabel: 'All' },
               ] as const
             ).map((tab) => {
               const active = horizon === tab.id;
@@ -333,7 +333,8 @@ export function Events() {
                       : 'text-slate-700 hover:text-[#0B1220]'
                   }`}
                 >
-                  {tab.label}
+                  <span className="sm:hidden">{tab.mobileLabel}</span>
+                  <span className="hidden sm:inline">{tab.desktopLabel}</span>
                 </button>
               );
             })}
@@ -449,14 +450,17 @@ export function Events() {
                   sticky
                   surface="cream"
                   ariaLabel="Jump to event month"
-                  stickyHeaderRight={`${String(mobileMonthSpy.activeIndex + 1).padStart(
-                    2,
-                    '0'
-                  )}/${String(monthGroups.length).padStart(2, '0')}`}
-                  items={monthGroups.map((group) => ({
-                    id: group.monthKey,
-                    label: `${group.heading} (${group.items.length})`,
-                  }))}
+                  items={monthGroups.map((group) => {
+                    const [monthName, year] = group.heading.split(' ');
+                    const shortLabel =
+                      monthName && year
+                        ? `${monthName.slice(0, 3)} ${year}`
+                        : group.heading;
+                    return {
+                      id: group.monthKey,
+                      label: shortLabel,
+                    };
+                  })}
                   activeIndex={mobileMonthSpy.activeIndex}
                   onSelect={mobileMonthSpy.jumpToSection}
                 />

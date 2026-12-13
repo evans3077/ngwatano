@@ -198,7 +198,8 @@ export function PolicyAlignmentMatrix({
               : 'border-transparent text-slate-500 hover:text-[#0B1220]'
           }`}
         >
-          All (5)
+          <span>All</span>
+          <span className="hidden sm:inline"> (5)</span>
         </button>
         {POLICY_DOMAINS.map((domain) => {
           const active = selectedDomain === domain.id;

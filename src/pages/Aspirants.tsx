@@ -397,7 +397,7 @@ export function Aspirants() {
                   >
                     <span>{label}</span>
                     <span
-                      className={`font-mono tabular-nums text-[11px] ${
+                      className={`hidden sm:inline font-mono tabular-nums text-[11px] ${
                         active ? 'text-[#E3B84F]/80' : 'text-slate-500'
                       }`}
                     >
@@ -758,18 +758,12 @@ export function Aspirants() {
                     sticky
                     surface="cream"
                     ariaLabel="Select ballot seat chapter"
-                    stickyHeaderRight={`${String(mobileSeatSpy.activeIndex + 1).padStart(
-                      2,
-                      '0'
-                    )}/${String(groupedBySeat.length).padStart(2, '0')}`}
-                    items={groupedBySeat.map((group, idx) => ({
+                    items={groupedBySeat.map((group) => ({
                       id: group.seat,
-                      indexLabel: String(idx + 1).padStart(2, '0'),
-                      label: `${
+                      label:
                         group.seat === 'Women Representative'
                           ? 'Women Rep'
-                          : group.seat
-                      } (${group.items.length})`,
+                          : group.seat,
                     }))}
                     activeIndex={mobileSeatSpy.activeIndex}
                     onSelect={mobileSeatSpy.jumpToSection}

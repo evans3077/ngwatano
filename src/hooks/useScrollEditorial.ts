@@ -237,6 +237,7 @@ export function useStickySectionSpy(
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollLockUntilRef = useRef(0);
+  const scrollTargetYRef = useRef<number | null>(null);
   const hoveredIndexRef = useRef<number | null>(null);
   const lastHoverScrollYRef = useRef(0);
   const lastScrollAtRef = useRef(0);
@@ -254,6 +255,8 @@ export function useStickySectionSpy(
 
   useEffect(() => {
     hoveredIndexRef.current = null;
+    scrollTargetYRef.current = null;
+    scrollLockUntilRef.current = 0;
     clearPendingHover();
     setActiveIndex((prev) =>
       itemCount <= 0 ? 0 : Math.min(prev, itemCount - 1)
@@ -287,9 +290,25 @@ export function useStickySectionSpy(
     const getEffectiveOffset = () =>
       window.innerWidth >= 768 ? Math.max(stickyOffsetPx, 124) : stickyOffsetPx;
 
+    const isScrollLocked = () => {
+      if (Date.now() >= scrollLockUntilRef.current) {
+        scrollTargetYRef.current = null;
+        return false;
+      }
+      if (
+        scrollTargetYRef.current !== null &&
+        Math.abs(window.scrollY - scrollTargetYRef.current) <= 4
+      ) {
+        scrollTargetYRef.current = null;
+        scrollLockUntilRef.current = 0;
+        return false;
+      }
+      return true;
+    };
+
     const update = () => {
       rafId = 0;
-      if (Date.now() < scrollLockUntilRef.current) return;
+      if (isScrollLocked()) return;
 
       if (hoveredIndexRef.current !== null) {
         if (Math.abs(window.scrollY - lastHoverScrollYRef.current) <= 28) {
@@ -319,25 +338,32 @@ export function useStickySectionSpy(
       }
 
       let bestIdx = -1;
-      let bestDist = Infinity;
+      let lastPassedIdx = -1;
+      let firstVisibleIdx = -1;
 
       for (let i = 0; i < itemCount; i++) {
         const node = itemRefs.current[i];
         if (!node || node.offsetParent === null) continue;
+        if (firstVisibleIdx === -1) firstVisibleIdx = i;
         const r = node.getBoundingClientRect();
-        if (r.top <= focalY && r.bottom >= focalY - 12) {
-          bestIdx = i;
-          break;
-        }
-        const dist = Math.abs(r.top - focalY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = i;
+        if (r.top <= focalY) {
+          lastPassedIdx = i;
+          if (r.bottom >= focalY - 6) {
+            bestIdx = i;
+            break;
+          }
         }
       }
 
-      if (bestIdx >= 0) {
-        setActiveIndex((prev) => (prev === bestIdx ? prev : bestIdx));
+      const resolvedIdx =
+        bestIdx >= 0
+          ? bestIdx
+          : lastPassedIdx >= 0
+          ? lastPassedIdx
+          : firstVisibleIdx;
+
+      if (resolvedIdx >= 0) {
+        setActiveIndex((prev) => (prev === resolvedIdx ? prev : resolvedIdx));
       }
     };
 
@@ -347,6 +373,13 @@ export function useStickySectionSpy(
       rafId = window.requestAnimationFrame(update);
     };
 
+    const onUserInterrupt = () => {
+      if (scrollLockUntilRef.current > Date.now()) {
+        scrollLockUntilRef.current = 0;
+        scrollTargetYRef.current = null;
+      }
+    };
+
     const onResize = () => {
       if (rafId) return;
       rafId = window.requestAnimationFrame(update);
@@ -354,11 +387,15 @@ export function useStickySectionSpy(
 
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onUserInterrupt, { passive: true });
+    window.addEventListener('touchmove', onUserInterrupt, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onUserInterrupt);
+      window.removeEventListener('touchmove', onUserInterrupt);
       window.removeEventListener('resize', onResize);
     };
   }, [itemCount, stickyOffsetPx, recheckKey]);
@@ -412,16 +449,21 @@ export function useStickySectionSpy(
     if (index < 0 || index >= itemCount) return;
     clearPendingHover();
     hoveredIndexRef.current = null;
-    scrollLockUntilRef.current = Date.now() + 700;
     setActiveIndex(index);
 
     const target = itemRefs.current[index];
     if (!target) return;
     const offset =
       window.innerWidth >= 768 ? Math.max(stickyOffsetPx, 124) : stickyOffsetPx;
-    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+    const doc = document.documentElement;
+    const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+    const rawTop = target.getBoundingClientRect().top + window.scrollY - offset;
+    const clampedTop = Math.min(maxScroll, Math.max(0, rawTop));
+
+    scrollTargetYRef.current = clampedTop;
+    scrollLockUntilRef.current = Date.now() + 1000;
     window.scrollTo({
-      top: Math.max(0, top),
+      top: clampedTop,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   };

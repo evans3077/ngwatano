@@ -41,12 +41,12 @@ const PROFILE_CHAPTERS = [
 ] as const;
 
 const MOBILE_DETAIL_TABS = [
-  { id: 'biography', indexLabel: '01', label: 'Bio' },
-  { id: 'priorities', indexLabel: '02', label: 'Priorities' },
-  { id: 'matrix', indexLabel: '03', label: 'Matrix' },
-  { id: 'endorsements', indexLabel: '04', label: 'Voices' },
-  { id: 'videos', indexLabel: '05', label: 'Videos' },
-  { id: 'desk', indexLabel: '06', label: 'Write Desk' },
+  { id: 'biography', label: 'Bio' },
+  { id: 'priorities', label: 'Priorities' },
+  { id: 'matrix', label: 'Matrix' },
+  { id: 'endorsements', label: 'Voices' },
+  { id: 'videos', label: 'Videos' },
+  { id: 'desk', label: 'Desk' },
 ] as const;
 
 function ChapterReveal({
@@ -635,16 +635,9 @@ export function AspirantDetail() {
           sticky
           surface="cream"
           ariaLabel="Profile sections"
-          stickyHeaderRight={`${String(mobileSpy.activeIndex + 1).padStart(2, '0')}/${String(
-            MOBILE_DETAIL_TABS.length
-          ).padStart(2, '0')}`}
           items={MOBILE_DETAIL_TABS.map((t) => ({
             id: t.id,
-            indexLabel: t.indexLabel,
-            label:
-              t.id === 'endorsements' && endorsementCount > 0
-                ? `${t.label} (${endorsementCount})`
-                : t.label,
+            label: t.label,
           }))}
           activeIndex={mobileSpy.activeIndex}
           onSelect={mobileSpy.jumpToSection}

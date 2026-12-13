@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 export interface MobileSubmenuItem {
   id: string;
-  indexLabel?: string;
   label: string;
 }
 
@@ -13,7 +12,14 @@ interface MobileSectionSubmenuProps {
   ariaLabel: string;
   surface?: 'cream' | 'white' | 'stone';
   sticky?: boolean;
-  stickyHeaderRight?: string;
+}
+
+const GLIDE_DURATION_MS = 200;
+const GLIDE_TRANSITION =
+  'transform 200ms cubic-bezier(0.2, 0.85, 0.3, 1)';
+
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 export function MobileSectionSubmenu({
@@ -23,73 +29,206 @@ export function MobileSectionSubmenu({
   ariaLabel,
   surface = 'stone',
   sticky = false,
-  stickyHeaderRight,
 }: MobileSectionSubmenuProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const scrollWrapRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const prevIndexRef = useRef<number>(activeIndex);
-  const [indicator, setIndicator] = useState<{ x: number; w: number }>({
-    x: 0,
-    w: 0,
-  });
+  const leftCapRef = useRef<HTMLSpanElement | null>(null);
+  const centerBarRef = useRef<HTMLSpanElement | null>(null);
+  const rightCapRef = useRef<HTMLSpanElement | null>(null);
 
-  const measureIndicator = useCallback(() => {
-    const activeBtn = itemRefs.current[activeIndex];
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+
+  const hasPositionedRef = useRef(false);
+  const prevIndexRef = useRef<number>(activeIndex);
+  const lastTrackSizeRef = useRef<{ cw: number; sw: number } | null>(null);
+  const scrollAnimRafRef = useRef<number>(0);
+
+  const applyCapsuleTransforms = useCallback((animate: boolean) => {
+    const activeBtn = itemRefs.current[activeIndexRef.current];
+    const track = trackRef.current;
+    const leftCap = leftCapRef.current;
+    const centerBar = centerBarRef.current;
+    const rightCap = rightCapRef.current;
+    if (!leftCap || !centerBar || !rightCap || !track) return;
+
     if (!activeBtn) {
-      setIndicator({ x: 0, w: 0 });
+      leftCap.style.opacity = '0';
+      centerBar.style.opacity = '0';
+      rightCap.style.opacity = '0';
       return;
     }
-    const nextX = activeBtn.offsetLeft;
-    const nextW = activeBtn.offsetWidth;
-    setIndicator((prev) =>
-      prev.x === nextX && prev.w === nextW ? prev : { x: nextX, w: nextW }
-    );
-  }, [activeIndex]);
 
+    const trackRect = track.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const x = btnRect.left - trackRect.left;
+    const w = btnRect.width;
+    if (w <= 0) return;
+
+    const capW = 6;
+    const centerWidth = Math.max(0, w - 10);
+    const transitionValue = animate ? GLIDE_TRANSITION : 'none';
+
+    leftCap.style.transition = transitionValue;
+    centerBar.style.transition = transitionValue;
+    rightCap.style.transition = transitionValue;
+
+    leftCap.style.transform = `translate3d(${x}px, 0, 0)`;
+    centerBar.style.transform = `translate3d(${x + 5}px, 0, 0) scaleX(${centerWidth})`;
+    rightCap.style.transform = `translate3d(${x + w - capW}px, 0, 0)`;
+
+    leftCap.style.opacity = '1';
+    centerBar.style.opacity = '1';
+    rightCap.style.opacity = '1';
+  }, []);
+
+  // Measure and glide smoothly whenever activeIndex or items change
   useLayoutEffect(() => {
-    measureIndicator();
-  }, [measureIndicator, items]);
+    const animate = hasPositionedRef.current;
+    applyCapsuleTransforms(animate);
 
+    if (!animate) {
+      // Commit initial placement cleanly before enabling subsequent transitions
+      void trackRef.current?.offsetWidth;
+      hasPositionedRef.current = true;
+      const t = trackRef.current;
+      if (t) {
+        lastTrackSizeRef.current = { cw: t.clientWidth, sw: t.scrollWidth };
+      }
+      window.requestAnimationFrame(() => {
+        if (!leftCapRef.current || !centerBarRef.current || !rightCapRef.current) {
+          return;
+        }
+        leftCapRef.current.style.transition = GLIDE_TRANSITION;
+        centerBarRef.current.style.transition = GLIDE_TRANSITION;
+        rightCapRef.current.style.transition = GLIDE_TRANSITION;
+      });
+    }
+  }, [activeIndex, items, applyCapsuleTransforms]);
+
+  // Attach ResizeObserver & font listener ONCE so activeIndex updates never reset transitions
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    const handleGeometryChange = () => {
+      const prev = lastTrackSizeRef.current;
+      const cw = track.clientWidth;
+      const sw = track.scrollWidth;
+      if (prev && prev.cw === cw && prev.sw === sw) return;
+
+      lastTrackSizeRef.current = { cw, sw };
+      applyCapsuleTransforms(false);
+      void track.offsetWidth;
+      window.requestAnimationFrame(() => {
+        if (!leftCapRef.current || !centerBarRef.current || !rightCapRef.current) {
+          return;
+        }
+        leftCapRef.current.style.transition = GLIDE_TRANSITION;
+        centerBarRef.current.style.transition = GLIDE_TRANSITION;
+        rightCapRef.current.style.transition = GLIDE_TRANSITION;
+      });
+    };
 
     const ro =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(measureIndicator)
+        ? new ResizeObserver(handleGeometryChange)
         : null;
-    if (ro) {
-      ro.observe(container);
-      const activeBtn = itemRefs.current[activeIndex];
-      if (activeBtn) ro.observe(activeBtn);
-    }
+    ro?.observe(track);
 
+    let cancelled = false;
     if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(measureIndicator).catch(() => {});
+      document.fonts.ready
+        .then(() => {
+          if (!cancelled) {
+            applyCapsuleTransforms(false);
+            window.requestAnimationFrame(() => {
+              if (!leftCapRef.current || !centerBarRef.current || !rightCapRef.current) {
+                return;
+              }
+              leftCapRef.current.style.transition = GLIDE_TRANSITION;
+              centerBarRef.current.style.transition = GLIDE_TRANSITION;
+              rightCapRef.current.style.transition = GLIDE_TRANSITION;
+            });
+          }
+        })
+        .catch(() => {});
     }
 
-    window.addEventListener('resize', measureIndicator, { passive: true });
+    window.addEventListener('resize', handleGeometryChange, { passive: true });
     return () => {
+      cancelled = true;
       ro?.disconnect();
-      window.removeEventListener('resize', measureIndicator);
+      window.removeEventListener('resize', handleGeometryChange);
     };
-  }, [activeIndex, measureIndicator]);
+  }, [applyCapsuleTransforms]);
 
+  // Edge-aware, interruptible horizontal centering (only scrolls when tabs actually overflow)
   useEffect(() => {
     if (prevIndexRef.current === activeIndex) return;
     prevIndexRef.current = activeIndex;
 
-    const container = containerRef.current;
+    const wrap = scrollWrapRef.current;
     const activeBtn = itemRefs.current[activeIndex];
-    if (!container || !activeBtn) return;
+    if (!wrap || !activeBtn) return;
 
-    const targetLeft =
-      activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.offsetWidth / 2;
-    container.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior: 'smooth',
-    });
+    if (wrap.scrollWidth <= wrap.clientWidth + 2) return;
+
+    const viewLeft = wrap.scrollLeft;
+    const viewRight = viewLeft + wrap.clientWidth;
+    const btnLeft = activeBtn.offsetLeft;
+    const btnRight = btnLeft + activeBtn.offsetWidth;
+
+    if (btnLeft >= viewLeft + 10 && btnRight <= viewRight - 10) return;
+
+    const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+    const targetLeft = Math.max(
+      0,
+      Math.min(
+        maxScroll,
+        btnLeft - wrap.clientWidth / 2 + activeBtn.offsetWidth / 2
+      )
+    );
+
+    if (Math.abs(targetLeft - viewLeft) < 2) return;
+
+    if (scrollAnimRafRef.current) {
+      window.cancelAnimationFrame(scrollAnimRafRef.current);
+      scrollAnimRafRef.current = 0;
+    }
+
+    const startLeft = viewLeft;
+    const delta = targetLeft - startLeft;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / GLIDE_DURATION_MS);
+      wrap.scrollLeft = startLeft + delta * easeOutCubic(progress);
+      if (progress < 1) {
+        scrollAnimRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        scrollAnimRafRef.current = 0;
+      }
+    };
+
+    scrollAnimRafRef.current = window.requestAnimationFrame(step);
   }, [activeIndex]);
+
+  useEffect(() => {
+    const wrap = scrollWrapRef.current;
+    const cancelScrollAnim = () => {
+      if (scrollAnimRafRef.current) {
+        window.cancelAnimationFrame(scrollAnimRafRef.current);
+        scrollAnimRafRef.current = 0;
+      }
+    };
+    wrap?.addEventListener('touchstart', cancelScrollAnim, { passive: true });
+    return () => {
+      cancelScrollAnim();
+      wrap?.removeEventListener('touchstart', cancelScrollAnim);
+    };
+  }, []);
 
   const trackBg =
     surface === 'white'
@@ -107,52 +246,55 @@ export function MobileSectionSubmenu({
 
   const tabStrip = (
     <div
-      ref={containerRef}
+      ref={scrollWrapRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`relative flex items-center gap-0.5 p-1 rounded-lg overflow-x-auto no-scrollbar ${trackBg}`}
+      className={`relative overflow-x-auto no-scrollbar rounded-lg ${trackBg}`}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-md bg-[#0B1220] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
-        style={{
-          transform: `translate3d(${indicator.x}px, 0, 0)`,
-          width: `${indicator.w}px`,
-          opacity: indicator.w > 0 ? 1 : 0,
-        }}
-      />
+      <div
+        ref={trackRef}
+        className="relative flex w-max min-w-full items-center justify-between gap-0.5 p-1"
+      >
+        {/* 100% GPU-composited 3-part capsule (pure transform, zero layout/width reflow) */}
+        <span
+          ref={leftCapRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1 bottom-1 left-0 w-[6px] rounded-l-md bg-[#0B1220] will-change-transform opacity-0"
+        />
+        <span
+          ref={centerBarRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1 bottom-1 left-0 w-[1px] bg-[#0B1220] origin-left will-change-transform opacity-0"
+        />
+        <span
+          ref={rightCapRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1 bottom-1 left-0 w-[6px] rounded-r-md bg-[#0B1220] will-change-transform opacity-0"
+        />
 
-      {items.map((item, idx) => {
-        const isActive = idx === activeIndex;
-        return (
-          <button
-            key={item.id}
-            ref={(el) => {
-              itemRefs.current[idx] = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onSelect(idx)}
-            className={`relative z-10 inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 ease-out active:scale-[0.97] ${
-              isActive
-                ? 'text-[#E3B84F]'
-                : 'text-slate-700 hover:text-[#0B1220]'
-            }`}
-          >
-            {item.indexLabel && (
-              <span
-                className={`font-mono tabular-nums text-[11px] transition-colors duration-200 ${
-                  isActive ? 'text-[#E3B84F]/85' : 'text-slate-500'
-                }`}
-              >
-                {item.indexLabel}
-              </span>
-            )}
-            <span>{item.label}</span>
-          </button>
-        );
-      })}
+        {items.map((item, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            <button
+              key={item.id}
+              ref={(el) => {
+                itemRefs.current[idx] = el;
+              }}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onSelect(idx)}
+              className={`relative z-10 inline-flex items-center justify-center px-2 sm:px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 ease-out ${
+                isActive
+                  ? 'text-[#E3B84F]'
+                  : 'text-slate-700 hover:text-[#0B1220]'
+              }`}
+            >
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 
@@ -164,14 +306,7 @@ export function MobileSectionSubmenu({
     <div
       className={`lg:hidden sticky top-12 md:top-16 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-1.5 backdrop-blur-md border-b border-[#E2DDD2]/90 shadow-[0_6px_14px_-10px_rgba(11,18,32,0.18)] ${stickyBg}`}
     >
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">{tabStrip}</div>
-        {stickyHeaderRight && (
-          <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D] shrink-0">
-            {stickyHeaderRight}
-          </span>
-        )}
-      </div>
+      {tabStrip}
     </div>
   );
 }
