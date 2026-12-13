@@ -390,7 +390,7 @@ export function Aspirants() {
           className="ngwatano-panel-enter"
         >
           {filteredAspirants.length === 0 ? (
-            <div className="bg-white border border-[#E2DDD2] rounded-xl p-10 text-center space-y-4 max-w-lg mx-auto">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-10 text-center space-y-4 max-w-lg mx-auto">
               <h2 className="font-display text-xl font-bold text-[#0B1220]">
                 No Matching Aspirants Found
               </h2>

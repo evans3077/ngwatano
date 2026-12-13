@@ -69,7 +69,7 @@ const CORE_PILLARS: MandatePillar[] = [
     id: 'water',
     title: 'Water & Local Livelihoods',
     summary:
-      'Elevating reliable water kiosks, borehole maintenance, fair market stall levies, and feeder road repairs so small traders and rural households thrive.',
+      'Backing reliable water kiosks, borehole maintenance, fair market stall levies, and feeder road repairs so small traders and rural households thrive.',
     residentFocus: [
       'Ward-by-ward tracking of water supply, market shade, and bodaboda stage priorities',
       'Direct questions from residents routed to MCA, MP, and Governor desks',
@@ -162,8 +162,7 @@ export function Home() {
                 </p>
 
                 <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.06] [text-wrap:balance]">
-                  One Community. One Voice. Accountable Leadership in{' '}
-                  <em className="italic font-semibold text-[#E3B84F]">Kilifi.</em>
+                  One Community. One Voice. Accountable Leadership in Kilifi.
                 </h1>
 
                 <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
@@ -191,24 +190,21 @@ export function Home() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 flex flex-col">
-              <div className="relative rounded-lg overflow-hidden border border-white/15 bg-[#10192D] flex-1 min-h-[260px] lg:min-h-[380px]">
+            <div className="lg:col-span-6 flex flex-col gap-3">
+              <div className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] flex-1 min-h-[260px] lg:min-h-[360px]">
                 <img
                   src={HERO_COMMUNITY_IMAGE}
                   alt="Kilifi County community baraza gathering"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/90 via-[#0B1220]/25 to-transparent" />
-                <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6">
-                  <p className="text-xs font-semibold text-[#E3B84F]">
-                    Unity · Leadership · Community Welfare
-                  </p>
-                  <p className="font-display text-base font-semibold text-white mt-1">
-                    Kilifi County Delegates &amp; Ward Chapters
-                  </p>
-                </div>
               </div>
+              <p className="text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+                <span>Kilifi County Delegates &amp; Ward Chapters</span>
+                <span className="text-[#E3B84F] font-medium">
+                  Unity · Leadership · Community Welfare
+                </span>
+              </p>
             </div>
           </div>
 
@@ -324,17 +320,17 @@ export function Home() {
 
             <Link
               to="/aspirants?constituency=Countywide"
-              className="group bg-[#0B1220] border border-[#0B1220] hover:bg-[#10192D] rounded-md px-4 py-3.5 min-h-[56px] flex items-center justify-between gap-3 text-white transition-colors duration-200 ease-out sm:col-span-2 lg:col-span-2"
+              className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-md px-4 py-3.5 min-h-[56px] flex items-center justify-between gap-3 transition-colors duration-200 ease-out sm:col-span-2 lg:col-span-2"
             >
               <div className="min-w-0">
-                <span className="font-display text-base font-bold text-white block truncate">
+                <span className="font-display text-base font-bold text-[#0B1220] group-hover:text-[#1E3A5F] block truncate">
                   Countywide Slate
                 </span>
-                <span className="text-xs text-slate-300">
+                <span className="text-xs text-slate-600">
                   Governor, Senator &amp; Women Representative
                 </span>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#E3B84F] group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#8C660D] group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
             </Link>
           </nav>
         </div>

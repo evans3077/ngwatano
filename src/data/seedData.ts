@@ -272,7 +272,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       endorsedStatus: 'Endorsed',
       featured: true,
       tagline: 'Clean Markets, Street Lighting & Ward Youth Representation',
-      bio: 'A vibrant community organizer and trader representative in Malindi Town Ward, Daniel Kioko Muli works closely with bodaboda stages, market committees, and neighborhood security groups to solve everyday ward challenges.',
+      bio: 'A dedicated community organizer and trader representative in Malindi Town Ward, Daniel Kioko Muli works closely with bodaboda stages, market committees, and neighborhood security groups to solve everyday ward challenges.',
       messageToKilifi:
         'Ward leadership is about showing up early at the market, fixing broken street lights, and standing with every resident at the County Assembly.',
       portraitUrl: mcaPortrait,
@@ -632,7 +632,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       ward: 'Malindi Town',
       chairpersonOrHost: 'Hon. Meshack Mulwa Nzomo & Executive',
       summary:
-        'Flagship countywide assembly presenting the endorsed Ngwatano leadership charter, ward priorities dossier, and cultural performances.',
+        'Countywide assembly presenting the endorsed Ngwatano leadership charter, ward priorities, and cultural performances.',
       featured: true,
       isMajorAnnouncement: true,
       status: 'Upcoming',
@@ -658,7 +658,6 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       id: 'mem-1',
       fullName: 'Patrick Mutinda Ndeti',
       phone: '+254 712 408 219',
-      email: 'pmutinda@example.ke',
       constituency: 'Malindi',
       ward: 'Malindi Town',
       interest: 'Volunteer Mobilizer',
@@ -669,7 +668,6 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       id: 'mem-2',
       fullName: 'Esther Mwikali Musembi',
       phone: '+254 721 904 112',
-      email: 'esther.musembi@example.ke',
       constituency: 'Kilifi North',
       ward: 'Sokoni',
       interest: 'Women League',

@@ -79,12 +79,10 @@ export function Navbar() {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69722] rounded"
           >
-            <div className="h-9 px-2 py-1 rounded bg-white text-[#0B1220] flex items-center justify-center shrink-0">
-              <NgwatanoLogo
-                variant="mark"
-                className="h-6 w-auto text-[#0B1220]"
-              />
-            </div>
+            <NgwatanoLogo
+              variant="mark"
+              className="h-7 w-auto text-[#E3B84F] shrink-0"
+            />
             <span className="font-display text-lg font-bold tracking-tight text-white">
               NGWATANO
             </span>

@@ -43,7 +43,7 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
   const embedUrl = extractEmbedUrl(video.url);
 
   return (
-    <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+    <div className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
       <div className="relative aspect-video bg-[#0B1220] text-white">
         {loaded && embedUrl ? (
           <iframe
@@ -59,7 +59,7 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
               <button
                 type="button"
                 onClick={() => setLoaded(true)}
-                className="group flex flex-col items-center gap-3 focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-xl p-4"
+                className="group flex flex-col items-center gap-3 focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg p-4"
               >
                 <span className="w-16 h-16 rounded-full bg-[#C69722] text-[#0B1220] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
                   <Play className="w-7 h-7 fill-current ml-0.5" />

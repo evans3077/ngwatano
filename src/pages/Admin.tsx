@@ -26,7 +26,6 @@ import {
 } from '../data/kilifiGeography';
 import {
   addVideoToAspirant,
-  DEFAULT_ADMIN_PASSCODE,
   deleteAspirant,
   deleteCommitteeMember,
   deleteEvent,
@@ -260,7 +259,7 @@ export function Admin() {
   if (!unlocked) {
     return (
       <div className="bg-[#F8F6F1] py-16 px-4 sm:px-6">
-        <div className="max-w-md mx-auto bg-white border border-[#E2DDD2] rounded-2xl overflow-hidden">
+        <div className="max-w-md mx-auto bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
           <div className="bg-[#0B1220] text-white p-6 sm:p-8 space-y-3">
             <div className="w-11 h-11 rounded-lg bg-[#C69722] text-[#0B1220] flex items-center justify-center">
               <Lock className="w-5 h-5" />
@@ -304,13 +303,6 @@ export function Admin() {
                 placeholder="Enter passcode"
                 className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               />
-              <p className="text-xs text-slate-500 mt-2">
-                Default handover code:{' '}
-                <code className="font-mono font-semibold text-[#0B1220]">
-                  {DEFAULT_ADMIN_PASSCODE}
-                </code>{' '}
-                (configurable inside Backup &amp; Settings).
-              </p>
             </div>
 
             <button
@@ -744,7 +736,7 @@ export function Admin() {
             {showAspirantForm && (
               <form
                 onSubmit={handleSaveAspirant}
-                className="bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-5"
+                className="bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-5"
               >
                 <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-3">
                   <h3 className="font-display text-lg font-bold text-[#0B1220]">
@@ -972,7 +964,7 @@ export function Admin() {
             )}
 
             {/* Aspirants List: Mobile/Tablet Stacked Cards + Desktop Table */}
-            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
               <div className="md:hidden divide-y divide-slate-100">
                 {db.aspirants.map((a) => (
                   <div key={a.id} className="p-4 space-y-3">
@@ -1051,7 +1043,7 @@ export function Admin() {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
+                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs text-slate-600">
                       <th className="py-3 px-4 font-semibold">Candidate</th>
                       <th className="py-3 px-4 font-semibold">Seat &amp; Area</th>
                       <th className="py-3 px-4 font-semibold">Status</th>
@@ -1136,7 +1128,7 @@ export function Admin() {
             </div>
 
             {/* Media & Video Publisher (Add / Edit / Remove) */}
-            <div className="bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-5">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="font-display text-lg font-bold text-[#0B1220] flex items-center gap-2">
@@ -1348,7 +1340,7 @@ export function Admin() {
                 setDb(next);
                 notify('Updated top community announcement bar');
               }}
-              className="bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-4"
+              className="bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
@@ -1454,7 +1446,7 @@ export function Admin() {
             {showEventForm && (
               <form
                 onSubmit={handleSaveEvent}
-                className="ngwatano-panel-enter bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-5"
+                className="ngwatano-panel-enter bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-5"
               >
                 <h3 className="font-display text-lg font-bold text-[#0B1220]">
                   {editingEventId
@@ -1664,7 +1656,7 @@ export function Admin() {
                 </div>
 
                 {/* Live Calendar Card Preview */}
-                <div className="bg-[#F8F6F1] border border-[#E2DDD2] rounded-xl p-4 space-y-2">
+                <div className="bg-[#F8F6F1] border border-[#E2DDD2] rounded-lg p-4 space-y-2">
                   <p className="text-[11px] font-semibold text-[#1E3A5F]">
                     Live Calendar Preview
                   </p>
@@ -1724,7 +1716,7 @@ export function Admin() {
               </form>
             )}
 
-            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
               {/* Mobile/Tablet Card List */}
               <div className="md:hidden divide-y divide-slate-100">
                 {db.events.map((evt) => (
@@ -2023,7 +2015,7 @@ export function Admin() {
                       : `Added ${record.name} to Committee`
                   );
                 }}
-                className="bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-4"
+                className="bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-4"
               >
                 <h3 className="font-display text-lg font-bold text-[#0B1220]">
                   {editingComId ? 'Edit Committee Leader' : 'New Committee Leader'}
@@ -2133,7 +2125,7 @@ export function Admin() {
               </form>
             )}
 
-            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
               {/* Mobile/Tablet Card List */}
               <div className="md:hidden divide-y divide-slate-100">
                 {db.committee.map((c, idx) => (
@@ -2226,7 +2218,7 @@ export function Admin() {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
+                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs text-slate-600">
                       <th className="py-3 px-4 font-semibold">Order</th>
                       <th className="py-3 px-4 font-semibold">Leader</th>
                       <th className="py-3 px-4 font-semibold">Role &amp; Group</th>
@@ -2359,7 +2351,7 @@ export function Admin() {
             </div>
 
             {/* Member Search & Filters */}
-            <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="relative sm:col-span-2 lg:col-span-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -2401,7 +2393,7 @@ export function Admin() {
               </select>
             </div>
 
-            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
               {filteredMembers.length === 0 ? (
                 <p className="p-8 text-sm text-slate-600 text-center">
                   No matching member registrations found.
@@ -2436,7 +2428,7 @@ export function Admin() {
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
-                        <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
+                        <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs text-slate-600">
                           <th className="py-3 px-4 font-semibold">Member</th>
                           <th className="py-3 px-4 font-semibold">Phone</th>
                           <th className="py-3 px-4 font-semibold">Constituency &amp; Ward</th>
@@ -2502,7 +2494,7 @@ export function Admin() {
               </button>
             </div>
 
-            <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -2529,7 +2521,7 @@ export function Admin() {
               </select>
             </div>
 
-            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
               {filteredInquiries.length === 0 ? (
                 <p className="p-8 text-sm text-slate-600 text-center">
                   No matching voter inquiries found.
@@ -2595,7 +2587,7 @@ export function Admin() {
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
-                        <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
+                        <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs text-slate-600">
                           <th className="py-3 px-4 font-semibold">Voter</th>
                           <th className="py-3 px-4 font-semibold">Aspirant &amp; Type</th>
                           <th className="py-3 px-4 font-semibold">Message</th>
@@ -2661,7 +2653,7 @@ export function Admin() {
         {activeTab === 'backup' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-4">
+              <div className="bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-4">
                 <h2 className="font-display text-lg font-bold text-[#0B1220]">
                   Download Full JSON Backup
                 </h2>
@@ -2688,7 +2680,7 @@ export function Admin() {
                 </button>
               </div>
 
-              <div className="bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-4">
+              <div className="bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-4">
                 <h2 className="font-display text-lg font-bold text-[#0B1220]">
                   Restore from JSON File or Reset
                 </h2>
@@ -2763,7 +2755,7 @@ export function Admin() {
                 setAdminGateEnabled(gateEnabled);
                 notify('Updated Admin access & handover passcode settings');
               }}
-              className="bg-white border border-[#E2DDD2] rounded-xl p-5 sm:p-6 space-y-4"
+              className="bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-4"
             >
               <div className="flex items-center gap-2.5">
                 <KeyRound className="w-5 h-5 text-amber-700" />

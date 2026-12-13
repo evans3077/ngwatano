@@ -5,16 +5,10 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
-  Compass,
   Copy,
-  Droplets,
-  GraduationCap,
-  HeartPulse,
   MapPin,
   MessageCircle,
   Send,
-  ShieldCheck,
-  Store,
   User,
 } from 'lucide-react';
 import { buildWhatsAppShareUrl } from '../components/AspirantCard';
@@ -26,52 +20,6 @@ import {
   loadDatabase,
 } from '../services/storageService';
 import type { Aspirant } from '../types/ngwatano';
-
-function getPillarIcon(title: string, summary: string) {
-  const text = `${title} ${summary}`.toLowerCase();
-  if (text.includes('water') || text.includes('irrigation') || text.includes('borehole')) {
-    return Droplets;
-  }
-  if (
-    text.includes('bursary') ||
-    text.includes('bursaries') ||
-    text.includes('school') ||
-    text.includes('education') ||
-    text.includes('stem') ||
-    text.includes('ecd') ||
-    text.includes('vocational')
-  ) {
-    return GraduationCap;
-  }
-  if (
-    text.includes('health') ||
-    text.includes('clinic') ||
-    text.includes('maternal') ||
-    text.includes('sanitation')
-  ) {
-    return HeartPulse;
-  }
-  if (
-    text.includes('market') ||
-    text.includes('trader') ||
-    text.includes('boda') ||
-    text.includes('chama') ||
-    text.includes('enterprise') ||
-    text.includes('sacco')
-  ) {
-    return Store;
-  }
-  if (
-    text.includes('land') ||
-    text.includes('title') ||
-    text.includes('audit') ||
-    text.includes('oversight') ||
-    text.includes('light')
-  ) {
-    return ShieldCheck;
-  }
-  return Compass;
-}
 
 export function AspirantDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -265,7 +213,7 @@ export function AspirantDetail() {
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             <div className="md:col-span-5">
-              <div className="rounded-xl overflow-hidden border border-white/15 bg-[#10192D] aspect-[4/3] md:h-full">
+              <div className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] aspect-[4/3] md:h-full">
                 {!imageError && aspirant.portraitUrl ? (
                   <img
                     src={aspirant.portraitUrl}
@@ -419,35 +367,21 @@ export function AspirantDetail() {
                 Key Priorities
               </h2>
               {aspirant.manifestoPillars.length === 0 ? (
-                <p className="text-sm text-slate-600 bg-white border border-[#E2DDD2] rounded-xl p-6">
+                <p className="text-sm text-slate-600 bg-white border border-[#E2DDD2] rounded-lg p-6">
                   Priorities are being updated by the candidate&apos;s desk.
                 </p>
               ) : (
-                <div className="bg-white border border-[#E2DDD2] rounded-xl divide-y divide-[#F2EFE9]">
-                  {aspirant.manifestoPillars.map((pillar, index) => {
-                    const Icon = getPillarIcon(pillar.title, pillar.summary);
-                    return (
-                      <div
-                        key={pillar.id}
-                        className="p-5 sm:p-6 flex items-start gap-4"
-                      >
-                        <Icon className="w-5 h-5 text-[#1E3A5F] shrink-0 mt-1" />
-                        <div className="space-y-1">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-mono text-xs font-bold text-[#8C660D]">
-                              {String(index + 1).padStart(2, '0')}.
-                            </span>
-                            <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1220]">
-                              {pillar.title}
-                            </h3>
-                          </div>
-                          <p className="text-sm text-slate-600 leading-relaxed">
-                            {pillar.summary}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="bg-white border border-[#E2DDD2] rounded-lg divide-y divide-[#F2EFE9]">
+                  {aspirant.manifestoPillars.map((pillar) => (
+                    <div key={pillar.id} className="p-5 sm:p-6 space-y-1.5">
+                      <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1220]">
+                        {pillar.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {pillar.summary}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -465,7 +399,7 @@ export function AspirantDetail() {
               </div>
 
               {aspirant.videos.length === 0 ? (
-                <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 text-sm text-slate-600">
+                <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 text-sm text-slate-600">
                   No videos posted for this profile yet. Check back after upcoming
                   Kilifi town halls.
                 </div>
@@ -481,7 +415,7 @@ export function AspirantDetail() {
 
           {/* Right 5 Cols: Ask the Aspirant / Community Feedback Form */}
           <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
-            <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 sm:p-7 space-y-5">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-7 space-y-5">
               <div className="space-y-1.5">
                 <h2 className="font-display text-xl font-bold text-[#0B1220]">
                   Write to {aspirant.fullName}&apos;s Desk
@@ -588,7 +522,7 @@ export function AspirantDetail() {
                       type="email"
                       value={senderEmail}
                       onChange={(e) => setSenderEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder="Optional email address"
                       className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>

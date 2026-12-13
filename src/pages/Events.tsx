@@ -605,7 +605,7 @@ function RoadStopItem({
       <div
         className={`rounded-lg border ngwatano-gpu-glide ${
           isExpanded
-            ? 'bg-white border-[#C69722]/70 my-1.5 shadow-xs'
+            ? 'bg-white border-[#C69722]/70 my-1.5'
             : isInFocusBand
             ? 'bg-white/90 border-[#E2DDD2] group-hover:bg-white group-hover:border-[#C69722]/60'
             : 'bg-transparent border-transparent group-hover:bg-white group-hover:border-[#E2DDD2]'

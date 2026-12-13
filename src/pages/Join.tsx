@@ -141,11 +141,11 @@ export function Join() {
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6">
             {registeredMember && (
               <div
                 role="status"
-                className="ngwatano-panel-enter p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-3"
+                className="ngwatano-panel-enter p-5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-3"
               >
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
@@ -304,7 +304,7 @@ export function Join() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
+                    placeholder="Optional email address"
                     className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
@@ -335,7 +335,7 @@ export function Join() {
                         role="radio"
                         aria-checked={selected}
                         onClick={() => setInterest(option.role)}
-                        className={`text-left p-4 rounded-xl border transition-[background-color,border-color,color] duration-200 ease-out space-y-1 min-h-[76px] ${
+                        className={`text-left p-4 rounded-lg border transition-[background-color,border-color,color] duration-200 ease-out space-y-1 min-h-[76px] ${
                           selected
                             ? 'bg-[#0B1220] text-white border-[#0B1220]'
                             : 'bg-[#F8F6F1] text-[#0B1220] border-[#E2DDD2] hover:bg-[#F2EFE9] hover:border-[#C69722]/70'
@@ -405,7 +405,7 @@ export function Join() {
           </div>
 
           <aside className="lg:col-span-5">
-            <div className="bg-[#F2EFE9] text-[#0B1220] rounded-xl p-6 sm:p-7 border border-[#E2DDD2] space-y-4">
+            <div className="bg-[#F2EFE9] text-[#0B1220] rounded-lg p-6 sm:p-7 border border-[#E2DDD2] space-y-4">
               <h2 className="font-display text-xl font-bold text-[#0B1220]">
                 What Ward Registration Helps Us Do
               </h2>
@@ -426,7 +426,7 @@ export function Join() {
                 </li>
                 <li className="py-3 last:pb-0">
                   <span className="font-semibold text-[#0B1220] block mb-0.5">
-                    Elevate Ward Priorities
+                    Raise Ward Priorities
                   </span>
                   Help chapter coordinators bring real neighborhood concerns to
                   endorsed leaders and county forums.

@@ -3,13 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ChevronDown,
-  GraduationCap,
-  Handshake,
-  HeartHandshake,
   Phone,
   Search,
-  ShieldCheck,
-  Store,
 } from 'lucide-react';
 import { NgwatanoLogo } from '../components/NgwatanoLogo';
 import { loadDatabase } from '../services/storageService';
@@ -20,28 +15,24 @@ type CommitteeFilter = 'All' | CommitteeMember['category'];
 const WELFARE_FOUNDATIONS = [
   {
     index: '01',
-    icon: HeartHandshake,
     title: 'Standing Together in Hard Times',
     description:
       'Ward chapters organize quick benevolence collections and hospital or bereavement visits when a household in Kilifi faces an emergency.',
   },
   {
     index: '02',
-    icon: Store,
     title: 'Traders, Youth & Women Chamas',
     description:
       'Connecting market women groups, table-banking chamas, and bodaboda welfare SACCOs from Mariakani to Malindi and Magarini.',
   },
   {
     index: '03',
-    icon: GraduationCap,
     title: 'Bursaries & Student Support',
     description:
       'Sharing verified county and NG-CDF bursary deadlines early and mentoring secondary and college youth across the county.',
   },
   {
     index: '04',
-    icon: Handshake,
     title: 'Good Neighbors in Kilifi',
     description:
       'Working peacefully alongside all coastal communities while bringing practical ward issues—water, roads, and market spaces—to county leaders.',
@@ -155,33 +146,31 @@ export function About() {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-xl overflow-hidden border border-white/15 bg-[#10192D] p-5 space-y-4">
-              <div className="bg-white text-[#0B1220] rounded-lg p-6 flex items-center justify-center">
-                <NgwatanoLogo
-                  variant="full"
-                  className="w-full max-w-[260px] h-auto text-[#0B1220]"
-                />
+          <div className="lg:col-span-5 space-y-5">
+            <div className="bg-white text-[#0B1220] rounded-lg p-6 sm:p-7 flex items-center justify-center">
+              <NgwatanoLogo
+                variant="full"
+                className="w-full max-w-[260px] h-auto text-[#0B1220]"
+              />
+            </div>
+            <div className="pt-4 border-t border-white/15 grid grid-cols-3 gap-3 text-center">
+              <div>
+                <p className="font-mono tabular-nums text-lg font-bold text-[#E3B84F]">
+                  7
+                </p>
+                <p className="text-[11px] text-slate-300">Constituencies</p>
               </div>
-              <div className="pt-3 border-t border-white/10 grid grid-cols-3 gap-3 text-center">
-                <div>
-                  <p className="font-mono tabular-nums text-lg font-bold text-[#E3B84F]">
-                    7
-                  </p>
-                  <p className="text-[11px] text-slate-300">Constituencies</p>
-                </div>
-                <div>
-                  <p className="font-mono tabular-nums text-lg font-bold text-[#E3B84F]">
-                    35
-                  </p>
-                  <p className="text-[11px] text-slate-300">Kilifi Wards</p>
-                </div>
-                <div>
-                  <p className="font-mono tabular-nums text-lg font-bold text-[#E3B84F]">
-                    {committee.length}
-                  </p>
-                  <p className="text-[11px] text-slate-300">Committee Leads</p>
-                </div>
+              <div>
+                <p className="font-mono tabular-nums text-lg font-bold text-[#E3B84F]">
+                  35
+                </p>
+                <p className="text-[11px] text-slate-300">Kilifi Wards</p>
+              </div>
+              <div>
+                <p className="font-mono tabular-nums text-lg font-bold text-[#E3B84F]">
+                  {committee.length}
+                </p>
+                <p className="text-[11px] text-slate-300">Committee Leads</p>
               </div>
             </div>
           </div>
@@ -201,25 +190,19 @@ export function About() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
-          {WELFARE_FOUNDATIONS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.index}
-                className="border-t border-[#E2DDD2] pt-5 flex items-start gap-4"
-              >
-                <Icon className="w-5 h-5 text-[#1E3A5F] shrink-0 mt-1" />
-                <div className="space-y-1.5">
-                  <h3 className="font-display text-lg font-bold text-[#0B1220]">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+          {WELFARE_FOUNDATIONS.map((item) => (
+            <div
+              key={item.index}
+              className="border-t border-[#E2DDD2] pt-5 space-y-1.5"
+            >
+              <h3 className="font-display text-lg font-bold text-[#0B1220]">
+                {item.title}
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {item.description}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -275,7 +258,7 @@ export function About() {
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-3.5 sm:p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div
             role="tablist"
             aria-label="Filter committee by leadership category"
@@ -340,7 +323,7 @@ export function About() {
 
         <div key={categoryFilter} className="ngwatano-panel-enter">
           {filteredCommittee.length === 0 ? (
-            <div className="bg-white border border-[#E2DDD2] rounded-xl p-8 text-center text-sm text-slate-600">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-8 text-center text-sm text-slate-600">
               No committee members match your current filter.
             </div>
           ) : (
@@ -373,7 +356,7 @@ export function About() {
                     {groupItems.map((member) => (
                       <article
                         key={member.id}
-                        className="bg-white border border-[#E2DDD2] rounded-xl p-6 flex flex-col justify-between space-y-4"
+                        className="bg-white border border-[#E2DDD2] rounded-lg p-6 flex flex-col justify-between space-y-4"
                       >
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -431,9 +414,6 @@ export function About() {
       <section className="bg-white border-y border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-[#F2EFE9] border border-[#E2DDD2] text-[#1E3A5F] flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
               Charter &amp; Handover Notes
             </h2>
@@ -443,21 +423,18 @@ export function About() {
             </p>
           </div>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 border-y border-[#E2DDD2] divide-y divide-[#E2DDD2]">
             {CHARTER_GUIDELINES.map((item) => {
               const isOpen = openGuidelineId === item.id;
               return (
-                <div
-                  key={item.id}
-                  className="border border-[#E2DDD2] rounded-xl bg-[#F8F6F1] overflow-hidden"
-                >
+                <div key={item.id}>
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() =>
                       setOpenGuidelineId(isOpen ? '' : item.id)
                     }
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-white transition-colors min-h-[52px]"
+                    className="w-full py-4 px-1 text-left flex items-center justify-between gap-4 hover:text-[#1E3A5F] transition-colors min-h-[52px]"
                   >
                     <span className="font-display text-base font-bold text-[#0B1220]">
                       {item.title}
@@ -469,7 +446,7 @@ export function About() {
                     />
                   </button>
                   {isOpen && (
-                    <div className="ngwatano-panel-enter px-5 pb-5 pt-2 text-sm text-slate-700 leading-relaxed border-t border-[#E2DDD2] bg-white">
+                    <div className="ngwatano-panel-enter px-1 pb-5 pt-1 text-sm text-slate-700 leading-relaxed">
                       {item.content}
                     </div>
                   )}
@@ -493,7 +470,7 @@ export function About() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <figure className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+            <figure className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
               <img
                 src="/images/cap.jpeg"
                 alt="Official Ngwatano handshake emblem cap"
@@ -507,7 +484,7 @@ export function About() {
               </figcaption>
             </figure>
 
-            <figure className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+            <figure className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
               <img
                 src="/images/cap 2.jpeg"
                 alt="Close-up of Ngwatano embroidered cap"
@@ -521,7 +498,7 @@ export function About() {
               </figcaption>
             </figure>
 
-            <figure className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+            <figure className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
               <img
                 src="/images/installation.jpeg"
                 alt="Installation of the Kamba Spokesperson poster"
@@ -538,7 +515,7 @@ export function About() {
         </div>
 
         {/* Direct CTA Banner */}
-        <div className="bg-[#0B1220] text-white rounded-2xl p-6 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="bg-[#0B1220] text-white rounded-lg p-6 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
               Get Involved with Ngwatano
