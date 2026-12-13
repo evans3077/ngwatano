@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Store,
 } from 'lucide-react';
+import { NgwatanoLogo } from '../components/NgwatanoLogo';
 import { loadDatabase } from '../services/storageService';
 import type { CommitteeMember } from '../types/ngwatano';
 
@@ -159,13 +160,13 @@ export function About() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-xl overflow-hidden border border-[#FACC15]/30 bg-black p-5 space-y-4">
-              <img
-                src="/images/logo.jpeg"
-                alt="Official Ngwatano Emblem"
-                referrerPolicy="no-referrer"
-                className="w-full h-auto rounded-lg object-contain"
-              />
+            <div className="rounded-xl overflow-hidden border border-white/15 bg-[#0A0F1C] p-5 space-y-4">
+              <div className="bg-white text-[#070B14] rounded-lg p-6 flex items-center justify-center">
+                <NgwatanoLogo
+                  variant="full"
+                  className="w-full max-w-[260px] h-auto text-[#070B14]"
+                />
+              </div>
               <div className="pt-3 border-t border-white/10 grid grid-cols-3 gap-3 text-center">
                 <div>
                   <p className="font-mono tabular-nums text-lg font-bold text-[#FACC15]">

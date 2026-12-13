@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ArrowRight, Megaphone, Menu, X } from 'lucide-react';
+import { NgwatanoLogo } from './NgwatanoLogo';
 import { loadDatabase } from '../services/storageService';
 import type { CommunityAnnouncement } from '../types/ngwatano';
 
@@ -64,12 +65,10 @@ export function Navbar() {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FACC15] rounded"
           >
-            <div className="h-10 px-1.5 py-1 rounded-md bg-black border border-[#FACC15]/40 flex items-center justify-center shrink-0">
-              <img
-                src="/images/logo.jpeg"
-                alt="The Kilifi Kamba Community — Ngwatano"
-                referrerPolicy="no-referrer"
-                className="h-full w-auto object-contain"
+            <div className="h-10 px-2 py-1.5 rounded-md bg-white text-[#070B14] flex items-center justify-center shrink-0">
+              <NgwatanoLogo
+                variant="mark"
+                className="h-7 w-auto text-[#070B14]"
               />
             </div>
             <div className="flex flex-col leading-tight">

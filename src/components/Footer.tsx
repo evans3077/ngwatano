@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { NgwatanoLogo } from './NgwatanoLogo';
 
 export function Footer() {
   return (
@@ -7,12 +8,10 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3.5">
-              <div className="h-12 px-2 py-1.5 rounded-lg bg-black border border-[#FACC15]/35 flex items-center justify-center shrink-0">
-                <img
-                  src="/images/logo.jpeg"
-                  alt="The Kilifi Kamba Community — Ngwatano"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-auto object-contain"
+              <div className="h-12 px-2.5 py-2 rounded-lg bg-white text-[#070B14] flex items-center justify-center shrink-0">
+                <NgwatanoLogo
+                  variant="mark"
+                  className="h-8 w-auto text-[#070B14]"
                 />
               </div>
               <div className="leading-tight">

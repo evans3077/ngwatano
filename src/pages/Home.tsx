@@ -117,19 +117,9 @@ export function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
               <div className="space-y-5">
-                <div className="inline-flex items-center gap-3">
-                  <div className="h-11 px-2 py-1 rounded-lg bg-black border border-[#FACC15]/40 flex items-center">
-                    <img
-                      src="/images/logo.jpeg"
-                      alt="Ngwatano Official Emblem"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-auto object-contain"
-                    />
-                  </div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
-                    The Kilifi Kamba Community
-                  </span>
-                </div>
+                <p className="text-xs font-semibold tracking-wide text-[#FACC15]">
+                  The Kilifi Kamba Community · Kilifi County
+                </p>
 
                 <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.08] [text-wrap:balance]">
                   One Community. One Voice. Accountable Leadership in Kilifi.

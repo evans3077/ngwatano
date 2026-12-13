@@ -852,7 +852,7 @@ export function Admin() {
                       type="text"
                       value={aspPortrait}
                       onChange={(e) => setAspPortrait(e.target.value)}
-                      placeholder="/images/logo.jpeg or https://..."
+                      placeholder="/images/logo.svg or https://..."
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
                     />
                   </div>
