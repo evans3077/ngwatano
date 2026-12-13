@@ -107,6 +107,73 @@ export function formatMonthHeading(year: number, monthIndex: number): string {
   });
 }
 
+export function getMonthKey(isoDate: string): string {
+  return isoDate.slice(0, 7);
+}
+
+export function formatMonthKeyHeading(monthKey: string): string {
+  const [y, m] = monthKey.split('-').map((n) => Number.parseInt(n, 10));
+  if (Number.isNaN(y) || Number.isNaN(m)) return monthKey;
+  return formatMonthHeading(y, m - 1);
+}
+
+export function formatShortMonthChip(monthKey: string): string {
+  const [y, m] = monthKey.split('-').map((n) => Number.parseInt(n, 10));
+  if (Number.isNaN(y) || Number.isNaN(m)) return monthKey;
+  const d = new Date(y, m - 1, 1, 12, 0, 0);
+  return d.toLocaleDateString('en-KE', {
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function formatTimelineDayLabel(startIso: string, endIso?: string): string {
+  const startParts = parseIsoParts(startIso);
+  const startDate = new Date(
+    startParts.year,
+    startParts.monthIndex,
+    startParts.day,
+    12,
+    0,
+    0
+  );
+
+  if (!endIso || endIso <= startIso) {
+    return startDate.toLocaleDateString('en-KE', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+  }
+
+  const endParts = parseIsoParts(endIso);
+  const endDate = new Date(
+    endParts.year,
+    endParts.monthIndex,
+    endParts.day,
+    12,
+    0,
+    0
+  );
+  if (
+    startParts.year === endParts.year &&
+    startParts.monthIndex === endParts.monthIndex
+  ) {
+    const mon = endDate.toLocaleDateString('en-KE', { month: 'short' });
+    return `${startParts.day}–${endParts.day} ${mon}`;
+  }
+
+  const s = startDate.toLocaleDateString('en-KE', {
+    day: 'numeric',
+    month: 'short',
+  });
+  const e = endDate.toLocaleDateString('en-KE', {
+    day: 'numeric',
+    month: 'short',
+  });
+  return `${s} – ${e}`;
+}
+
 export function getMonthGridCells(year: number, monthIndex: number): CalendarCell[] {
   const firstDayOfMonth = new Date(year, monthIndex, 1, 12, 0, 0);
   const startWeekday = firstDayOfMonth.getDay(); // 0 = Sun
