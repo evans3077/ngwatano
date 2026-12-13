@@ -5,6 +5,7 @@ import type { Aspirant } from '../types/ngwatano';
 
 interface AspirantCardProps {
   aspirant: Aspirant;
+  endorsementCount?: number;
 }
 
 export function buildWhatsAppShareUrl(aspirant: Aspirant): string {
@@ -30,7 +31,7 @@ export function getEndorsementTextClass(status: Aspirant['endorsedStatus']): str
   }
 }
 
-export function AspirantCard({ aspirant }: AspirantCardProps) {
+export function AspirantCard({ aspirant, endorsementCount = 0 }: AspirantCardProps) {
   const [imageError, setImageError] = useState(false);
 
   const locationLabel = aspirant.ward
@@ -104,10 +105,10 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
             {aspirant.tagline}
           </p>
 
-          {(aspirant.videos.length > 0 || aspirant.partyOrCoalition) && (
+          {(aspirant.videos.length > 0 || aspirant.partyOrCoalition || endorsementCount > 0) && (
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-500">
               {aspirant.partyOrCoalition && (
-                <span className="truncate max-w-[200px]">
+                <span className="truncate max-w-[180px]">
                   {aspirant.partyOrCoalition}
                 </span>
               )}
@@ -124,6 +125,19 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
                       {aspirant.videos.length}{' '}
                       {aspirant.videos.length === 1 ? 'video' : 'videos'}
                     </span>
+                  </span>
+                </>
+              )}
+              {endorsementCount > 0 && (
+                <>
+                  {(aspirant.partyOrCoalition || aspirant.videos.length > 0) && (
+                    <span aria-hidden="true" className="text-slate-300">
+                      ·
+                    </span>
+                  )}
+                  <span className="font-mono tabular-nums text-[#8C660D]">
+                    {endorsementCount}{' '}
+                    {endorsementCount === 1 ? 'endorsement' : 'endorsements'}
                   </span>
                 </>
               )}

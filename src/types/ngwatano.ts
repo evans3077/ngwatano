@@ -28,6 +28,26 @@ export interface ManifestoPillar {
   summary: string;
 }
 
+export type PolicyDomainId =
+  | 'water'
+  | 'bursaries'
+  | 'enterprise'
+  | 'health_land'
+  | 'accountability';
+
+export type AlignmentLevel =
+  | 'Primary Mandate'
+  | 'Active Backing'
+  | 'Oversight & Advocacy';
+
+export interface PolicyCommitment {
+  domainId: PolicyDomainId;
+  level: AlignmentLevel;
+  pledge: string;
+  wardScope: string;
+  deliveryMechanism: string;
+}
+
 export interface Aspirant {
   id: string;
   slug: string;
@@ -49,6 +69,7 @@ export interface Aspirant {
   phone?: string;
   whatsappNumber?: string;
   manifestoPillars: ManifestoPillar[];
+  policyCommitments?: PolicyCommitment[];
   videos: CampaignVideo[];
   createdAt: string;
 }
@@ -122,10 +143,12 @@ export interface AspirantInquiry {
   aspirantName: string;
   inquiryType?: 'Question' | 'Endorsement Note';
   senderName: string;
+  senderRole?: string;
   senderPhone: string;
   senderEmail?: string;
   senderWard: string;
   question: string;
+  coSignCount?: number;
   status: 'New' | 'Reviewed' | 'Replied/Resolved';
   createdAt: string;
 }

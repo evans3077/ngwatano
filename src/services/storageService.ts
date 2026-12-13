@@ -15,6 +15,7 @@ import {
 } from '../types/ngwatano';
 
 const STORAGE_KEY = 'ngwatano_kilifi_db_v1';
+const COSIGNED_KEY = 'ngwatano_cosigned_inquiries_v1';
 const ADMIN_PASSCODE_KEY = 'ngwatano_admin_passcode_v1';
 const ADMIN_GATE_ENABLED_KEY = 'ngwatano_admin_gate_enabled_v1';
 const ADMIN_UNLOCKED_KEY = 'ngwatano_admin_unlocked_v1';
@@ -120,11 +121,30 @@ export function loadDatabase(): NgwatanoDatabase {
     const normalizedEvents = normalizeEvents(parsed.events);
     const parsedVersion = parsed.version ?? 1;
     let finalEvents = normalizedEvents;
+    let finalAspirants = parsed.aspirants;
+    let finalInquiries = Array.isArray(parsed.inquiries) ? parsed.inquiries : [];
 
     if (parsedVersion < SEED_DATABASE.version) {
-      const existingIds = new Set(normalizedEvents.map((e) => e.id));
-      const newSeedEvents = SEED_DATABASE.events.filter((e) => !existingIds.has(e.id));
+      const existingEventIds = new Set(normalizedEvents.map((e) => e.id));
+      const newSeedEvents = SEED_DATABASE.events.filter((e) => !existingEventIds.has(e.id));
       finalEvents = [...normalizedEvents, ...newSeedEvents];
+
+      const seedAspirantMap = new Map(
+        SEED_DATABASE.aspirants.map((a) => [a.id, a])
+      );
+      finalAspirants = parsed.aspirants.map((asp) => {
+        const seedMatch = seedAspirantMap.get(asp.id);
+        if (seedMatch && (!asp.policyCommitments || asp.policyCommitments.length === 0)) {
+          return { ...asp, policyCommitments: seedMatch.policyCommitments };
+        }
+        return asp;
+      });
+
+      const existingInquiryIds = new Set(finalInquiries.map((i) => i.id));
+      const newSeedInquiries = SEED_DATABASE.inquiries.filter(
+        (i) => !existingInquiryIds.has(i.id)
+      );
+      finalInquiries = [...finalInquiries, ...newSeedInquiries];
     }
 
     const migrated: NgwatanoDatabase = {
@@ -133,10 +153,10 @@ export function loadDatabase(): NgwatanoDatabase {
         parsed.announcement && typeof parsed.announcement.text === 'string'
           ? parsed.announcement
           : SEED_DATABASE.announcement,
-      aspirants: parsed.aspirants,
+      aspirants: finalAspirants,
       events: finalEvents,
       members: Array.isArray(parsed.members) ? parsed.members : [],
-      inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
+      inquiries: finalInquiries,
       committee: normalizedCommittee,
     };
 
@@ -310,12 +330,53 @@ export function addAspirantInquiry(
   const entry: AspirantInquiry = {
     ...inquiry,
     id: `inq-${Date.now()}`,
+    coSignCount: inquiry.inquiryType === 'Endorsement Note' ? 1 : undefined,
     status: 'New',
     createdAt: new Date().toISOString(),
   };
   db.inquiries.unshift(entry);
   saveDatabase(db);
   return entry;
+}
+
+export function getCoSignedInquiryIds(): string[] {
+  try {
+    const raw = localStorage.getItem(COSIGNED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleCoSignInquiry(inquiryId: string): {
+  coSigned: boolean;
+  coSignedIds: string[];
+} {
+  const currentIds = new Set(getCoSignedInquiryIds());
+  const willCoSign = !currentIds.has(inquiryId);
+  if (willCoSign) {
+    currentIds.add(inquiryId);
+  } else {
+    currentIds.delete(inquiryId);
+  }
+
+  const nextIds = Array.from(currentIds);
+  localStorage.setItem(COSIGNED_KEY, JSON.stringify(nextIds));
+
+  const db = loadDatabase();
+  db.inquiries = db.inquiries.map((inq) => {
+    if (inq.id !== inquiryId) return inq;
+    const base = inq.coSignCount ?? 0;
+    return {
+      ...inq,
+      coSignCount: Math.max(0, base + (willCoSign ? 1 : -1)),
+    };
+  });
+  saveDatabase(db);
+
+  return { coSigned: willCoSign, coSignedIds: nextIds };
 }
 
 export function toggleInquiryStatus(inquiryId: string): NgwatanoDatabase {

@@ -1,14 +1,38 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { LayoutGrid, ListTree, RotateCcw, Search } from 'lucide-react';
-import { AspirantCard } from '../components/AspirantCard';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  ArrowRight,
+  LayoutGrid,
+  ListTree,
+  MapPin,
+  MessageCircle,
+  RotateCcw,
+  Search,
+  Table2,
+  User,
+} from 'lucide-react';
+import { AspirantCard, buildWhatsAppShareUrl } from '../components/AspirantCard';
 import {
   ALL_CONSTITUENCY_NAMES,
   getAllWards,
   getWardsForConstituency,
 } from '../data/kilifiGeography';
+import {
+  getAspirantPolicyCommitments,
+  POLICY_DOMAINS,
+} from '../data/policyAlignment';
+import {
+  useSplitScrollProgress,
+  useStickySafe,
+} from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
-import { SEAT_TYPES, type Aspirant, type SeatType } from '../types/ngwatano';
+import {
+  SEAT_TYPES,
+  type Aspirant,
+  type AspirantInquiry,
+  type PolicyDomainId,
+  type SeatType,
+} from '../types/ngwatano';
 
 type SeatFilter = 'All' | SeatType;
 type EndorsementFilter =
@@ -16,7 +40,7 @@ type EndorsementFilter =
   | 'Official Flagbearer'
   | 'Endorsed'
   | 'Community Candidate';
-type ViewMode = 'grid' | 'grouped';
+type ViewMode = 'grid' | 'grouped' | 'matrix';
 
 const SEAT_LABELS: Record<SeatType, string> = {
   Governor: 'Governor (Kilifi County)',
@@ -32,6 +56,7 @@ export function Aspirants() {
   const initialConstituency = searchParams.get('constituency') || 'All';
 
   const [aspirants, setAspirants] = useState<Aspirant[]>([]);
+  const [inquiries, setInquiries] = useState<AspirantInquiry[]>([]);
   const [selectedSeat, setSelectedSeat] = useState<SeatFilter>(
     initialSeat === 'All' || SEAT_TYPES.includes(initialSeat as SeatType)
       ? initialSeat
@@ -49,11 +74,14 @@ export function Aspirants() {
     useState<EndorsementFilter>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [matrixDomain, setMatrixDomain] = useState<PolicyDomainId>('water');
+  const [leadImageError, setLeadImageError] = useState(false);
 
   useEffect(() => {
     const syncData = () => {
       const db = loadDatabase();
       setAspirants(db.aspirants.filter((a) => a.endorsedStatus !== 'Archived'));
+      setInquiries(db.inquiries);
     };
     syncData();
     window.addEventListener('ngwatano-db-updated', syncData);
@@ -80,6 +108,32 @@ export function Aspirants() {
       setSelectedConstituency('All');
     }
   }, [searchParams]);
+
+  const endorsementCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const inq of inquiries) {
+      if (inq.inquiryType === 'Endorsement Note') {
+        map.set(inq.aspirantId, (map.get(inq.aspirantId) ?? 0) + 1);
+      }
+    }
+    return map;
+  }, [inquiries]);
+
+  const totalEndorsements = useMemo(
+    () =>
+      inquiries.filter((i) => i.inquiryType === 'Endorsement Note').length,
+    [inquiries]
+  );
+
+  const officialBackedCount = useMemo(
+    () =>
+      aspirants.filter(
+        (a) =>
+          a.endorsedStatus === 'Official Flagbearer' ||
+          a.endorsedStatus === 'Endorsed'
+      ).length,
+    [aspirants]
+  );
 
   const availableWards = useMemo(() => {
     if (selectedConstituency === 'Countywide') {
@@ -185,6 +239,10 @@ export function Aspirants() {
     })).filter((group) => group.items.length > 0);
   }, [filteredAspirants]);
 
+  const seatStickyRef = useRef<HTMLDivElement | null>(null);
+  const canSeatStick = useStickySafe(seatStickyRef, 92, viewMode);
+  const seatScroll = useSplitScrollProgress(groupedBySeat.length, viewMode);
+
   const hasActiveFilter =
     selectedSeat !== 'All' ||
     selectedConstituency !== 'All' ||
@@ -192,24 +250,88 @@ export function Aspirants() {
     selectedEndorsement !== 'All' ||
     searchQuery.trim().length > 0;
 
+  // Editorial lead spotlight on unfiltered grid view
+  const showEditorialLead =
+    viewMode === 'grid' && !hasActiveFilter && filteredAspirants.length > 3;
+  const leadAspirant = showEditorialLead
+    ? filteredAspirants.find(
+        (a) => a.featured && a.endorsedStatus === 'Official Flagbearer'
+      ) ?? filteredAspirants[0]
+    : undefined;
+  const gridAspirants = leadAspirant
+    ? filteredAspirants.filter((a) => a.id !== leadAspirant.id)
+    : filteredAspirants;
+
+  const activeMatrixMeta =
+    POLICY_DOMAINS.find((d) => d.id === matrixDomain) ?? POLICY_DOMAINS[0];
+
+  const seatCountLookup = useMemo(() => {
+    const counts = new Map<SeatFilter, number>();
+    counts.set('All', aspirants.length);
+    for (const seat of SEAT_TYPES) {
+      counts.set(
+        seat,
+        aspirants.filter((a) => a.seat === seat).length
+      );
+    }
+    return counts;
+  }, [aspirants]);
+
   return (
     <div className="bg-[#F8F6F1]">
-      {/* Header */}
-      <section className="bg-[#0B1220] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-3">
+      {/* Coastal Navy Institutional Header + Broadsheet Slate Ledger */}
+      <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
+              <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
+                Kilifi County · Unity Slate &amp; Ward Contenders
+              </p>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-white [text-wrap:balance]">
                 Kilifi County Aspirants
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Explore candidate profiles, ward priorities, and video remarks across all
-                five electoral seats and seven constituencies in Kilifi.
+                Explore candidate track records, compare Kilifi charter policy
+                commitments side-by-side, and read community endorsements across all
+                five electoral seats.
               </p>
             </div>
             <div className="flex items-center gap-3">
               <p className="text-sm text-slate-300 font-mono tabular-nums whitespace-nowrap">
                 {filteredAspirants.length} of {aspirants.length} matching
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 pt-6 gap-y-4">
+            <div className="pr-4 lg:border-r lg:border-white/10">
+              <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
+                {aspirants.length}
+              </p>
+              <p className="text-xs text-slate-300 mt-0.5">Active profiles</p>
+            </div>
+            <div className="lg:px-6 lg:border-r lg:border-white/10">
+              <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
+                {officialBackedCount}
+              </p>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Flagbearers &amp; endorsed
+              </p>
+            </div>
+            <div className="pr-4 lg:px-6 lg:border-r lg:border-white/10">
+              <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
+                5
+              </p>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Kilifi charter policy areas
+              </p>
+            </div>
+            <div className="lg:pl-6">
+              <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
+                {totalEndorsements}
+              </p>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Recorded ward endorsements
               </p>
             </div>
           </div>
@@ -219,7 +341,7 @@ export function Aspirants() {
       {/* Filter Controls */}
       <section className="bg-white border-b border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
-          {/* Top Row: Seat Segmented Tabs + View Mode Toggle */}
+          {/* Top Row: Seat Segmented Tabs + 3-Way View Mode Toggle */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div
               role="tablist"
@@ -234,6 +356,7 @@ export function Aspirants() {
                     : seat === 'Women Representative'
                     ? 'Women Rep'
                     : seat;
+                const count = seatCountLookup.get(seat) ?? 0;
                 return (
                   <button
                     key={seat}
@@ -241,23 +364,30 @@ export function Aspirants() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleSeatChange(seat)}
-                    className={`px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
+                    className={`px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center gap-1.5 ${
                       active
                         ? 'bg-[#0B1220] text-[#E3B84F]'
                         : 'text-slate-700 hover:text-[#0B1220] hover:bg-white/70'
                     }`}
                   >
-                    {label}
+                    <span>{label}</span>
+                    <span
+                      className={`font-mono tabular-nums text-[11px] ${
+                        active ? 'text-[#E3B84F]/80' : 'text-slate-500'
+                      }`}
+                    >
+                      {count}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* View Toggle */}
+            {/* 3-Way View Toggle */}
             <div
               role="group"
               aria-label="Directory layout view"
-              className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-full sm:w-fit shrink-0"
+              className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-full sm:w-fit shrink-0"
             >
               <button
                 type="button"
@@ -269,7 +399,7 @@ export function Aspirants() {
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-                <span>All Profiles</span>
+                <span>Profiles</span>
               </button>
               <button
                 type="button"
@@ -282,6 +412,18 @@ export function Aspirants() {
               >
                 <ListTree className="w-3.5 h-3.5 shrink-0" />
                 <span>By Seat</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('matrix')}
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                  viewMode === 'matrix'
+                    ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
+                    : 'text-slate-600 hover:text-[#0B1220]'
+                }`}
+              >
+                <Table2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Policy Matrix</span>
               </button>
             </div>
           </div>
@@ -407,31 +549,348 @@ export function Aspirants() {
               </button>
             </div>
           ) : viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredAspirants.map((aspirant) => (
-                <AspirantCard key={aspirant.id} aspirant={aspirant} />
-              ))}
+            <div className="space-y-10">
+              {/* Broadsheet Lead Feature when browsing the full slate */}
+              {leadAspirant && (
+                <article className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                  <Link
+                    to={`/aspirants/${leadAspirant.slug}`}
+                    viewTransition
+                    style={{
+                      viewTransitionName: `aspirant-portrait-${leadAspirant.id}`,
+                    }}
+                    className="lg:col-span-5 relative aspect-[4/3] lg:aspect-auto bg-[#F2EFE9] overflow-hidden block"
+                  >
+                    {!leadImageError && leadAspirant.portraitUrl ? (
+                      <img
+                        src={leadAspirant.portraitUrl}
+                        alt={`${leadAspirant.fullName} — ${leadAspirant.seat}`}
+                        referrerPolicy="no-referrer"
+                        decoding="async"
+                        onError={() => setLeadImageError(true)}
+                        className="w-full h-full object-cover object-top transition-transform duration-300 ease-out hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <div className="w-full h-full min-h-[240px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
+                        <User className="w-10 h-10 text-[#C69722] mb-2" />
+                        <span className="text-sm font-medium text-white">
+                          {leadAspirant.fullName}
+                        </span>
+                      </div>
+                    )}
+                  </Link>
+
+                  <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                    <div className="space-y-3.5">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-semibold text-[#8C660D]">
+                          {leadAspirant.endorsedStatus}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                        <span className="font-semibold text-[#0B1220]">
+                          {leadAspirant.seat}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-slate-600">
+                          <MapPin className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                          <span>{leadAspirant.constituency}</span>
+                        </span>
+                        {(endorsementCounts.get(leadAspirant.id) ?? 0) > 0 && (
+                          <>
+                            <span aria-hidden="true" className="text-slate-300">
+                              ·
+                            </span>
+                            <span className="font-mono tabular-nums text-[#8C660D]">
+                              {endorsementCounts.get(leadAspirant.id)} ward endorsements
+                            </span>
+                          </>
+                        )}
+                      </div>
+
+                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] leading-tight">
+                        <Link
+                          to={`/aspirants/${leadAspirant.slug}`}
+                          viewTransition
+                          className="hover:text-[#1E3A5F] transition-colors"
+                        >
+                          {leadAspirant.fullName}
+                        </Link>
+                      </h2>
+
+                      <p className="text-base text-slate-700 leading-relaxed">
+                        {leadAspirant.tagline}
+                      </p>
+
+                      <blockquote className="pt-3 border-t border-[#E2DDD2] font-display italic text-base text-slate-800 leading-relaxed">
+                        &ldquo;{leadAspirant.messageToKilifi}&rdquo;
+                      </blockquote>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <Link
+                        to={`/aspirants/${leadAspirant.slug}`}
+                        viewTransition
+                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-md bg-[#0B1220] text-white text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
+                      >
+                        <span>Read Profile &amp; Policy Matrix</span>
+                        <ArrowRight className="w-4 h-4 text-[#E3B84F]" />
+                      </Link>
+                      <a
+                        href={buildWhatsAppShareUrl(leadAspirant)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#E2DDD2] text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-4 h-4 text-emerald-800" />
+                        <span>Share on WhatsApp</span>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {gridAspirants.map((aspirant) => (
+                  <AspirantCard
+                    key={aspirant.id}
+                    aspirant={aspirant}
+                    endorsementCount={endorsementCounts.get(aspirant.id) ?? 0}
+                  />
+                ))}
+              </div>
             </div>
-          ) : (
-            <div className="space-y-12">
-              {groupedBySeat.map((group) => (
-                <div key={group.seat} className="space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
-                      {group.label}
-                    </h2>
-                    <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
-                      {group.items.length}{' '}
-                      {group.items.length === 1 ? 'candidate' : 'candidates'}
+          ) : viewMode === 'grouped' ? (
+            /* Sticky Left Seat Index + Scrolling Right Seat Chapters */
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              <div
+                ref={seatStickyRef}
+                className={`lg:col-span-3 space-y-4 ${
+                  canSeatStick ? 'lg:sticky lg:top-20' : ''
+                }`}
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#8C660D]">
+                      Seat Chapters
+                    </span>
+                    <span className="font-mono tabular-nums text-slate-500">
+                      {String(seatScroll.activeIndex + 1).padStart(2, '0')} /{' '}
+                      {String(groupedBySeat.length).padStart(2, '0')}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {group.items.map((aspirant) => (
-                      <AspirantCard key={aspirant.id} aspirant={aspirant} />
-                    ))}
-                  </div>
+                  <h2 className="font-display text-xl font-bold text-[#0B1220]">
+                    Jump by Ballot Seat
+                  </h2>
                 </div>
-              ))}
+
+                <nav
+                  aria-label="Jump to seat chapter"
+                  className="hidden lg:block relative pl-5 py-1"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#E2DDD2]"
+                  />
+                  <div
+                    ref={seatScroll.filamentRef}
+                    data-axis="y"
+                    aria-hidden="true"
+                    className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#C69722] origin-top will-change-transform"
+                    style={{ transform: 'scaleY(0.2)' }}
+                  />
+                  <ol className="space-y-2.5">
+                    {groupedBySeat.map((group, idx) => {
+                      const isActive = seatScroll.activeIndex === idx;
+                      return (
+                        <li key={group.seat}>
+                          <button
+                            type="button"
+                            onClick={() => seatScroll.scrollToStep(idx)}
+                            className={`w-full text-left flex items-baseline justify-between gap-2 text-xs py-1 transition-colors ${
+                              isActive
+                                ? 'text-[#0B1220] font-semibold'
+                                : 'text-slate-500 hover:text-[#1E3A5F]'
+                            }`}
+                          >
+                            <span className="flex items-baseline gap-2 min-w-0">
+                              <span
+                                className={`font-mono tabular-nums text-[11px] ${
+                                  isActive ? 'text-[#8C660D]' : 'text-slate-400'
+                                }`}
+                              >
+                                {String(idx + 1).padStart(2, '0')}
+                              </span>
+                              <span className="truncate">{group.seat}</span>
+                            </span>
+                            <span className="font-mono tabular-nums text-[11px] text-slate-400 shrink-0">
+                              {group.items.length}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </nav>
+              </div>
+
+              <div
+                ref={seatScroll.containerRef}
+                className="lg:col-span-9 space-y-12"
+              >
+                {groupedBySeat.map((group, idx) => (
+                  <div
+                    key={group.seat}
+                    ref={(el) => {
+                      seatScroll.itemRefs.current[idx] = el;
+                    }}
+                    className="space-y-5"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
+                      <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
+                        {group.label}
+                      </h2>
+                      <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
+                        {group.items.length}{' '}
+                        {group.items.length === 1 ? 'candidate' : 'candidates'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {group.items.map((aspirant) => (
+                        <AspirantCard
+                          key={aspirant.id}
+                          aspirant={aspirant}
+                          endorsementCount={
+                            endorsementCounts.get(aspirant.id) ?? 0
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            /* Cross-Candidate Kilifi Policy Alignment Matrix View */
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold text-[#8C660D]">
+                    Cross-Candidate Policy Comparison
+                  </p>
+                  <h2 className="font-display text-2xl font-bold text-[#0B1220]">
+                    {activeMatrixMeta.title}
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
+                    {activeMatrixMeta.charterStandard}
+                  </p>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Select Kilifi policy priority to compare"
+                  className="flex flex-wrap items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-full md:w-fit shrink-0"
+                >
+                  {POLICY_DOMAINS.map((domain) => {
+                    const active = matrixDomain === domain.id;
+                    return (
+                      <button
+                        key={domain.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setMatrixDomain(domain.id)}
+                        className={`px-3 py-2 min-h-[38px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                          active
+                            ? 'bg-[#0B1220] text-[#E3B84F]'
+                            : 'text-slate-700 hover:text-[#0B1220]'
+                        }`}
+                      >
+                        {domain.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="divide-y divide-[#E2DDD2] border-y border-[#E2DDD2]">
+                {filteredAspirants.map((aspirant) => {
+                  const commitments = getAspirantPolicyCommitments(aspirant);
+                  const current = commitments.find(
+                    (c) => c.domainId === matrixDomain
+                  );
+                  if (!current) return null;
+                  const count = endorsementCounts.get(aspirant.id) ?? 0;
+
+                  return (
+                    <div
+                      key={aspirant.id}
+                      className="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
+                    >
+                      <div className="lg:col-span-4 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                          <span className="font-semibold text-[#0B1220]">
+                            {aspirant.seat}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {aspirant.ward
+                              ? `${aspirant.ward}, ${aspirant.constituency}`
+                              : aspirant.constituency}
+                          </span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold text-[#0B1220]">
+                          <Link
+                            to={`/aspirants/${aspirant.slug}`}
+                            className="hover:text-[#1E3A5F] transition-colors"
+                          >
+                            {aspirant.fullName}
+                          </Link>
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-semibold text-[#8C660D]">
+                            {current.level}
+                          </span>
+                          {count > 0 && (
+                            <>
+                              <span aria-hidden="true" className="text-slate-300">
+                                ·
+                              </span>
+                              <span className="font-mono tabular-nums text-slate-600">
+                                {count}{' '}
+                                {count === 1 ? 'endorsement' : 'endorsements'}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="lg:col-span-6 space-y-1">
+                        <p className="text-sm text-slate-700 leading-relaxed">
+                          {current.pledge}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Mechanism: {current.deliveryMechanism} · Scope:{' '}
+                          {current.wardScope}
+                        </p>
+                      </div>
+
+                      <div className="lg:col-span-2 flex lg:justify-end items-center">
+                        <Link
+                          to={`/aspirants/${aspirant.slug}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[40px]"
+                        >
+                          <span>Full Profile</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

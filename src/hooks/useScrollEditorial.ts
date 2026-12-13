@@ -58,7 +58,11 @@ export function useRootReadingProgress(
  * Sticky engages only on desktop (>= 1024px) AND when the element + header clearance
  * comfortably fit inside the current viewport height.
  */
-export function useStickySafe(ref: RefObject<HTMLElement | null>, topClearancePx = 84): boolean {
+export function useStickySafe(
+  ref: RefObject<HTMLElement | null>,
+  topClearancePx = 84,
+  recheckKey?: unknown
+): boolean {
   const [canStick, setCanStick] = useState(true);
 
   useEffect(() => {
@@ -74,6 +78,7 @@ export function useStickySafe(ref: RefObject<HTMLElement | null>, topClearancePx
     };
 
     checkFit();
+    const rafId = window.requestAnimationFrame(checkFit);
 
     const ro =
       typeof ResizeObserver !== 'undefined' && ref.current
@@ -89,10 +94,11 @@ export function useStickySafe(ref: RefObject<HTMLElement | null>, topClearancePx
 
     window.addEventListener('resize', checkFit, { passive: true });
     return () => {
+      window.cancelAnimationFrame(rafId);
       ro?.disconnect();
       window.removeEventListener('resize', checkFit);
     };
-  }, [ref, topClearancePx]);
+  }, [ref, topClearancePx, recheckKey]);
 
   return canStick;
 }
@@ -101,7 +107,7 @@ export function useStickySafe(ref: RefObject<HTMLElement | null>, topClearancePx
  * Tracks the active item inside a scrolling right-hand editorial column and drives
  * a GPU-composited progress filament (scaleY or scaleX) on the static left rail.
  */
-export function useSplitScrollProgress(itemCount: number) {
+export function useSplitScrollProgress(itemCount: number, recheckKey?: unknown) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const filamentRef = useRef<HTMLDivElement | null>(null);
@@ -158,7 +164,7 @@ export function useSplitScrollProgress(itemCount: number) {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [itemCount]);
+  }, [itemCount, recheckKey]);
 
   const scrollToStep = (index: number) => {
     const target = itemRefs.current[index];
