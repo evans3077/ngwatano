@@ -276,8 +276,8 @@ export function About() {
                   }}
                   className={`py-7 sm:py-8 px-3 sm:px-4 transition-[opacity,background-color] duration-300 ease-out ${
                     isFocal
-                      ? 'bg-white/85 opacity-100'
-                      : 'bg-transparent opacity-72 hover:opacity-100'
+                      ? 'bg-white/95 lg:bg-white/85 opacity-100'
+                      : 'bg-white/60 lg:bg-transparent opacity-100 lg:opacity-72 hover:opacity-100'
                   }`}
                 >
                   <div
@@ -323,7 +323,7 @@ export function About() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             {HOW_IT_WORKS.map((stage) => (
               <div
                 key={stage.step}
@@ -460,7 +460,7 @@ export function About() {
                     {groupItems.map((member) => (
                       <article
                         key={member.id}
-                        className="bg-white border border-[#E2DDD2] rounded-lg p-6 flex flex-col justify-between space-y-4"
+                        className="bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-6 flex flex-col justify-between space-y-4"
                       >
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center gap-2 text-xs">

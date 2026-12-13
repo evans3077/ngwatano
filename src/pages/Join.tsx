@@ -139,9 +139,9 @@ export function Join() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-7 space-y-6">
             {registeredMember && (
               <div
                 role="status"

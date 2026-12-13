@@ -318,7 +318,7 @@ export function Events() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleHorizonChange(tab.id)}
-                  className={`px-2.5 sm:px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
+                  className={`px-1.5 sm:px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded text-[11px] sm:text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
                     active
                       ? 'bg-[#0B1220] text-[#E3B84F]'
                       : 'text-slate-700 hover:text-[#0B1220]'
@@ -864,8 +864,8 @@ function RoadStopItem({
             : isHighlighted
             ? 'bg-white border-[#C69722]/65 shadow-[0_10px_28px_-14px_rgba(11,18,32,0.14)] sm:translate-x-1.5 opacity-100'
             : hasAnyFocus
-            ? 'bg-white/55 border-[#E2DDD2]/70 opacity-65 hover:opacity-100 hover:bg-white hover:border-[#C69722]/55 sm:hover:translate-x-1.5'
-            : 'bg-white/75 border-[#E2DDD2] hover:bg-white hover:border-[#C69722]/60 sm:hover:translate-x-1.5'
+            ? 'bg-white lg:bg-white/55 border-[#E2DDD2] lg:border-[#E2DDD2]/70 opacity-100 lg:opacity-65 hover:opacity-100 hover:bg-white hover:border-[#C69722]/55 sm:hover:translate-x-1.5'
+            : 'bg-white lg:bg-white/75 border-[#E2DDD2] hover:bg-white hover:border-[#C69722]/60 sm:hover:translate-x-1.5'
         }`}
       >
         <button

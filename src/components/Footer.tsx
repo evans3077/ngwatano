@@ -6,7 +6,7 @@ export function Footer() {
   return (
     <footer className="bg-[#0B1220] text-slate-300 border-t border-white/10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-6 lg:gap-10 pb-10 border-b border-white/10">
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3.5">
               <NgwatanoLogo
@@ -32,49 +32,49 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="md:col-span-3 space-y-3">
+          <div className="md:col-span-3 space-y-2.5">
             <h3 className="font-display text-sm font-semibold text-white">
               Civic Directory
             </h3>
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-0.5 text-sm">
               <li>
-                <Link to="/aspirants" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
+                <Link to="/aspirants" className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Aspirants Directory
                 </Link>
               </li>
               <li>
-                <Link to="/events" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
+                <Link to="/events" className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Kilifi Baraza Calendar
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
+                <Link to="/about" className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Charter &amp; Committee
                 </Link>
               </li>
               <li>
-                <Link to="/join" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
+                <Link to="/join" className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Ward Registration
                 </Link>
               </li>
               <li>
-                <Link to="/admin" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
+                <Link to="/admin" className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Community Admin
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="md:col-span-4 space-y-3">
+          <div className="md:col-span-4 space-y-2.5">
             <h3 className="font-display text-sm font-semibold text-white">
               Kilifi County Chapters
             </h3>
-            <div className="flex flex-wrap gap-x-3 gap-y-2 text-sm">
+            <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 sm:gap-y-1.5 text-sm">
               {KILIFI_CONSTITUENCIES.map((c, i) => (
-                <span key={c.name} className="inline-flex items-center gap-3">
+                <span key={c.name} className="inline-flex items-center gap-2.5">
                   <Link
                     to={`/aspirants?constituency=${encodeURIComponent(c.name)}`}
-                    className="py-1 text-slate-400 hover:text-[#E3B84F] transition-colors"
+                    className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-[#E3B84F] transition-colors"
                   >
                     {c.name}
                   </Link>

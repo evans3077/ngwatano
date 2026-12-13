@@ -65,7 +65,7 @@ export function Navbar() {
             {announcement.linkLabel && announcement.linkTo && (
               <Link
                 to={announcement.linkTo}
-                className="inline-flex items-center gap-1 py-1.5 -my-1 px-1 text-[#E3B84F] font-semibold hover:underline whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 py-1.5 px-1.5 -my-1 text-[#E3B84F] font-semibold hover:underline whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-0"
               >
                 <span>{announcement.linkLabel}</span>
                 <ArrowRight className="w-3 h-3" />
@@ -89,12 +89,12 @@ export function Navbar() {
             style={{ transform: 'scaleX(0)' }}
           />
         </div>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Monochrome Crest + Single-Line Wordmark */}
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69722] rounded"
+            className="flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69722] rounded"
           >
             <NgwatanoLogo
               variant="mark"
@@ -108,7 +108,7 @@ export function Navbar() {
           {/* Zone 2: Primary Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden md:flex items-center md:gap-4 lg:gap-7 text-sm font-medium"
           >
             {NAV_LINKS.map((item) => (
               <NavLink
@@ -129,10 +129,10 @@ export function Navbar() {
           </nav>
 
           {/* Zone 3: Single Primary CTA + Mobile Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               to="/join"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69722]"
+              className="hidden sm:inline-flex items-center justify-center md:px-3.5 lg:px-4 px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69722]"
             >
               Join Ngwatano
             </Link>

@@ -211,7 +211,7 @@ export function Home() {
             <div className="lg:col-span-6 flex flex-col gap-3">
               <div
                 ref={heroMediaRef}
-                className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] flex-1 min-h-[260px] lg:min-h-[360px]"
+                className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] flex-1 min-h-[220px] sm:min-h-[260px] lg:min-h-[340px]"
               >
                 <img
                   src={HERO_COMMUNITY_IMAGE}
@@ -231,8 +231,8 @@ export function Home() {
           </div>
 
           {/* Civic Reach Ledger */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 pt-6 gap-y-5">
-            <div className="pr-4 lg:border-r lg:border-white/10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 pt-6 gap-x-6 gap-y-5 lg:gap-x-0">
+            <div className="lg:pr-4 lg:border-r lg:border-white/10">
               <p className="font-mono tabular-nums text-2xl sm:text-3xl font-semibold text-[#E3B84F]">
                 7
               </p>
@@ -248,7 +248,7 @@ export function Home() {
                 County wards represented
               </p>
             </div>
-            <div className="pr-4 lg:px-6 lg:border-r lg:border-white/10">
+            <div className="lg:px-6 lg:border-r lg:border-white/10">
               <p className="font-mono tabular-nums text-2xl sm:text-3xl font-semibold text-[#E3B84F]">
                 {aspirants.length}
               </p>
@@ -383,7 +383,7 @@ export function Home() {
 
             <Link
               to="/aspirants"
-              className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors whitespace-nowrap shrink-0"
             >
               <span>See all {aspirants.length} profiles</span>
               <ArrowRight className="w-4 h-4" />
@@ -468,7 +468,7 @@ export function Home() {
                 <Link
                   to={`/aspirants/${leadAspirant.slug}`}
                   viewTransition
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] sm:min-h-[38px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <span>Read Profile</span>
                   <ArrowRight className="w-4 h-4 text-[#E3B84F]" />
@@ -478,7 +478,7 @@ export function Home() {
                   href={buildWhatsAppShareUrl(leadAspirant)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[42px] sm:min-h-[38px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                 >
                   <MessageCircle className="w-4 h-4 text-emerald-800" />
                   <span>Share on WhatsApp</span>
@@ -605,7 +605,7 @@ export function Home() {
                     className={`group py-6 px-3 sm:px-4 transition-[opacity,background-color] duration-200 ease-out flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                       isFocal
                         ? 'bg-[#F8F6F1] opacity-100'
-                        : 'bg-transparent opacity-75 hover:opacity-100 hover:bg-[#F8F6F1]/70'
+                        : 'bg-transparent opacity-100 lg:opacity-75 hover:opacity-100 hover:bg-[#F8F6F1]/70'
                     }`}
                   >
                     <div
@@ -670,7 +670,7 @@ export function Home() {
               </div>
 
               {featuredVideo && featuredVideoAspirant ? (
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 max-w-md lg:max-w-none">
                   <VideoPlayer video={featuredVideo} compact />
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
                     <span>
@@ -682,20 +682,20 @@ export function Home() {
                     </span>
                     <Link
                       to={`/aspirants/${featuredVideoAspirant.slug}`}
-                      className="inline-flex items-center min-h-[36px] sm:min-h-0 font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
+                      className="inline-flex items-center min-h-[44px] sm:min-h-0 font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
                     >
                       Read full profile &rarr;
                     </Link>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-lg border border-[#E2DDD2] bg-white p-5 text-sm text-slate-600">
+                <div className="rounded-lg border border-[#E2DDD2] bg-white p-5 text-sm text-slate-600 max-w-md lg:max-w-none">
                   Community address videos can be published from the Admin page.
                 </div>
               )}
 
               {/* Live Chapter Reading Progress synced with scrolling right column */}
-              <div className="pt-2 border-t border-[#D8D2C5] space-y-1.5">
+              <div className="pt-2 border-t border-[#D8D2C5] space-y-2 max-w-md lg:max-w-none">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="font-medium text-[#0B1220] truncate">
                     {CORE_PILLARS[pillarScroll.activeIndex]?.title}
@@ -730,7 +730,7 @@ export function Home() {
                         onClick={() => pillarScroll.scrollToStep(idx)}
                         aria-label={`Jump to ${pillar.title}`}
                         aria-current={isCurrent ? 'step' : undefined}
-                        className={`text-left py-1 px-2 rounded text-[11px] font-mono tabular-nums transition-colors duration-200 ${
+                        className={`text-center sm:text-left py-2 lg:py-1 px-2 min-h-[40px] lg:min-h-[30px] rounded text-xs lg:text-[11px] font-mono tabular-nums transition-colors duration-200 ${
                           isCurrent
                             ? 'bg-[#0B1220] text-[#E3B84F] font-semibold'
                             : isVisited
@@ -767,10 +767,10 @@ export function Home() {
                       ref={(el) => {
                         pillarScroll.itemRefs.current[idx] = el;
                       }}
-                      className={`rounded-lg border p-6 sm:p-7 space-y-4 transition-[background-color,border-color,opacity] duration-300 ease-out ${
+                      className={`rounded-lg border p-5 sm:p-7 space-y-4 transition-[background-color,border-color,opacity] duration-300 ease-out ${
                         isFocal
                           ? 'bg-white border-[#C69722]/65 opacity-100'
-                          : 'bg-white/60 border-[#E2DDD2] opacity-80 hover:opacity-100'
+                          : 'bg-white/90 lg:bg-white/60 border-[#E2DDD2] opacity-100 lg:opacity-80 hover:opacity-100'
                       }`}
                     >
                       <div
@@ -910,7 +910,7 @@ export function Home() {
                         </Link>
                       </h3>
 
-                      <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                      <p className="text-sm text-slate-600 leading-relaxed">
                         {evt.summary}
                       </p>
                     </div>

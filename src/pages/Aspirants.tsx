@@ -303,8 +303,8 @@ export function Aspirants() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 pt-6 gap-y-4">
-            <div className="pr-4 lg:border-r lg:border-white/10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 pt-6 gap-x-6 gap-y-4 lg:gap-x-0">
+            <div className="lg:pr-4 lg:border-r lg:border-white/10">
               <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
                 {aspirants.length}
               </p>
@@ -318,7 +318,7 @@ export function Aspirants() {
                 Flagbearers &amp; endorsed
               </p>
             </div>
-            <div className="pr-4 lg:px-6 lg:border-r lg:border-white/10">
+            <div className="lg:px-6 lg:border-r lg:border-white/10">
               <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
                 5
               </p>
@@ -392,7 +392,7 @@ export function Aspirants() {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                     : 'text-slate-600 hover:text-[#0B1220]'
@@ -404,26 +404,28 @@ export function Aspirants() {
               <button
                 type="button"
                 onClick={() => setViewMode('grouped')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grouped'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                     : 'text-slate-600 hover:text-[#0B1220]'
                 }`}
               >
                 <ListTree className="w-3.5 h-3.5 shrink-0" />
-                <span>By Seat</span>
+                <span className="sm:hidden">Seats</span>
+                <span className="hidden sm:inline">By Seat</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('matrix')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'matrix'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                     : 'text-slate-600 hover:text-[#0B1220]'
                 }`}
               >
                 <Table2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Policy Matrix</span>
+                <span className="sm:hidden">Matrix</span>
+                <span className="hidden sm:inline">Policy Matrix</span>
               </button>
             </div>
           </div>
@@ -559,7 +561,7 @@ export function Aspirants() {
                     style={{
                       viewTransitionName: `aspirant-portrait-${leadAspirant.id}`,
                     }}
-                    className="lg:col-span-5 relative aspect-[4/3] lg:aspect-auto bg-[#F2EFE9] overflow-hidden block"
+                    className="lg:col-span-4 relative h-52 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F2EFE9] overflow-hidden block"
                   >
                     {!leadImageError && leadAspirant.portraitUrl ? (
                       <img
@@ -571,7 +573,7 @@ export function Aspirants() {
                         className="w-full h-full object-cover object-top transition-transform duration-300 ease-out hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="w-full h-full min-h-[240px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
+                      <div className="w-full h-full min-h-[208px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
                         <User className="w-10 h-10 text-[#C69722] mb-2" />
                         <span className="text-sm font-medium text-white">
                           {leadAspirant.fullName}
@@ -580,8 +582,8 @@ export function Aspirants() {
                     )}
                   </Link>
 
-                  <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
-                    <div className="space-y-3.5">
+                  <div className="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                    <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="font-semibold text-[#8C660D]">
                           {leadAspirant.endorsedStatus}
@@ -611,7 +613,7 @@ export function Aspirants() {
                         )}
                       </div>
 
-                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] leading-tight">
+                      <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220] leading-tight">
                         <Link
                           to={`/aspirants/${leadAspirant.slug}`}
                           viewTransition
@@ -621,29 +623,29 @@ export function Aspirants() {
                         </Link>
                       </h2>
 
-                      <p className="text-base text-slate-700 leading-relaxed">
+                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
                         {leadAspirant.tagline}
                       </p>
 
-                      <blockquote className="pt-3 border-t border-[#E2DDD2] font-display italic text-base text-slate-800 leading-relaxed">
+                      <blockquote className="pt-2.5 border-t border-[#E2DDD2] font-display italic text-sm sm:text-base text-slate-800 leading-relaxed">
                         &ldquo;{leadAspirant.messageToKilifi}&rdquo;
                       </blockquote>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
                       <Link
                         to={`/aspirants/${leadAspirant.slug}`}
                         viewTransition
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-md bg-[#0B1220] text-white text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
                       >
-                        <span>Read Profile &amp; Policy Matrix</span>
+                        <span>Read Profile &amp; Matrix</span>
                         <ArrowRight className="w-4 h-4 text-[#E3B84F]" />
                       </Link>
                       <a
                         href={buildWhatsAppShareUrl(leadAspirant)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#E2DDD2] text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                       >
                         <MessageCircle className="w-4 h-4 text-emerald-800" />
                         <span>Share on WhatsApp</span>
@@ -686,6 +688,33 @@ export function Aspirants() {
                     Jump by Ballot Seat
                   </h2>
                 </div>
+
+                {/* Mobile & Tablet Seat Jump Strip */}
+                <nav
+                  aria-label="Mobile jump to seat chapter"
+                  className="lg:hidden flex flex-wrap gap-2"
+                >
+                  {groupedBySeat.map((group, idx) => (
+                    <button
+                      key={group.seat}
+                      type="button"
+                      onClick={() => seatScroll.scrollToStep(idx)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#E2DDD2] bg-white text-xs font-semibold text-[#0B1220] hover:border-[#C69722] transition-colors"
+                    >
+                      <span className="font-mono text-[#8C660D]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span>
+                        {group.seat === 'Women Representative'
+                          ? 'Women Rep'
+                          : group.seat}
+                      </span>
+                      <span className="font-mono text-slate-400">
+                        ({group.items.length})
+                      </span>
+                    </button>
+                  ))}
+                </nav>
 
                 <nav
                   aria-label="Jump to seat chapter"
@@ -775,13 +804,13 @@ export function Aspirants() {
             </div>
           ) : (
             /* Cross-Candidate Kilifi Policy Alignment Matrix View */
-            <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-7 space-y-6">
+              <div className="space-y-4">
                 <div className="space-y-1.5">
                   <p className="text-xs font-semibold text-[#8C660D]">
                     Cross-Candidate Policy Comparison
                   </p>
-                  <h2 className="font-display text-2xl font-bold text-[#0B1220]">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
                     {activeMatrixMeta.title}
                   </h2>
                   <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
@@ -792,7 +821,7 @@ export function Aspirants() {
                 <div
                   role="tablist"
                   aria-label="Select Kilifi policy priority to compare"
-                  className="flex flex-wrap items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-full md:w-fit shrink-0"
+                  className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-[#E2DDD2]"
                 >
                   {POLICY_DOMAINS.map((domain) => {
                     const active = matrixDomain === domain.id;
@@ -803,10 +832,10 @@ export function Aspirants() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setMatrixDomain(domain.id)}
-                        className={`px-3 py-2 min-h-[38px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                        className={`pb-2.5 pt-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap ${
                           active
-                            ? 'bg-[#0B1220] text-[#E3B84F]'
-                            : 'text-slate-700 hover:text-[#0B1220]'
+                            ? 'border-[#0B1220] text-[#0B1220]'
+                            : 'border-transparent text-slate-500 hover:text-[#0B1220]'
                         }`}
                       >
                         {domain.shortLabel}
@@ -881,7 +910,7 @@ export function Aspirants() {
                       <div className="lg:col-span-2 flex lg:justify-end items-center">
                         <Link
                           to={`/aspirants/${aspirant.slug}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[40px]"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[44px] sm:min-h-[36px]"
                         >
                           <span>Full Profile</span>
                           <ArrowRight className="w-3.5 h-3.5" />
