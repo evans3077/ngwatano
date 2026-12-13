@@ -117,18 +117,34 @@ export function loadDatabase(): NgwatanoDatabase {
           : 'Executive',
     }));
 
-    return {
-      version: parsed.version ?? 1,
+    const normalizedEvents = normalizeEvents(parsed.events);
+    const parsedVersion = parsed.version ?? 1;
+    let finalEvents = normalizedEvents;
+
+    if (parsedVersion < SEED_DATABASE.version) {
+      const existingIds = new Set(normalizedEvents.map((e) => e.id));
+      const newSeedEvents = SEED_DATABASE.events.filter((e) => !existingIds.has(e.id));
+      finalEvents = [...normalizedEvents, ...newSeedEvents];
+    }
+
+    const migrated: NgwatanoDatabase = {
+      version: SEED_DATABASE.version,
       announcement:
         parsed.announcement && typeof parsed.announcement.text === 'string'
           ? parsed.announcement
           : SEED_DATABASE.announcement,
       aspirants: parsed.aspirants,
-      events: normalizeEvents(parsed.events),
+      events: finalEvents,
       members: Array.isArray(parsed.members) ? parsed.members : [],
       inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
       committee: normalizedCommittee,
     };
+
+    if (parsedVersion < SEED_DATABASE.version) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+    }
+
+    return migrated;
   } catch {
     return cloneSeed();
   }
