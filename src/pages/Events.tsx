@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react';
 import { ALL_CONSTITUENCY_NAMES } from '../data/kilifiGeography';
-import { useStickySafe } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { CommunityEvent } from '../types/ngwatano';
 import {
@@ -52,7 +51,6 @@ export function Events() {
 
   const roadContainerRef = useRef<HTMLDivElement | null>(null);
   const stopRefs = useRef<Record<string, HTMLElement | null>>({});
-  const spotlightStickyRef = useRef<HTMLDivElement | null>(null);
 
   const todayIso = useMemo(() => getTodayIsoDate(), []);
   const todayMonthKey = useMemo(() => getMonthKey(todayIso), [todayIso]);
@@ -247,12 +245,6 @@ export function Events() {
     : expandedId
     ? 'Selected Stop'
     : 'In View';
-
-  const canSpotlightStick = useStickySafe(
-    spotlightStickyRef,
-    76,
-    spotlightEvent?.id
-  );
 
   const hasActiveFilter =
     selectedMonth !== 'All' ||
@@ -561,14 +553,10 @@ export function Events() {
 
             {/* Right Sticky Stage: Dominant Live Dispatch for Current On-Screen / Hovered Event */}
             {spotlightEvent && (
-              <aside className="hidden lg:block lg:col-span-5">
-                <div
-                  ref={spotlightStickyRef}
-                  className={canSpotlightStick ? 'sticky top-[74px]' : ''}
-                >
-                  <div className="bg-white border border-[#D5CFC2] rounded-lg overflow-hidden shadow-[0_14px_34px_-18px_rgba(11,18,32,0.18)]">
-                    {/* Top Index & Live Stage Header */}
-                    <div className="bg-[#0B1220] text-white px-5 py-3 flex items-center justify-between gap-3">
+              <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-[76px]">
+                <div className="bg-white border border-[#D5CFC2] rounded-lg overflow-hidden shadow-[0_14px_34px_-18px_rgba(11,18,32,0.18)] lg:max-h-[calc(100dvh-92px)] lg:overflow-y-auto">
+                  {/* Top Index & Live Stage Header */}
+                  <div className="bg-[#0B1220] text-white px-5 py-3 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2 text-xs">
                         <span className="font-semibold text-[#E3B84F]">
                           {spotlightStatusLabel}
@@ -733,7 +721,6 @@ export function Events() {
                           Focus in rail
                         </button>
                       </div>
-                    </div>
                   </div>
                 </div>
               </aside>
