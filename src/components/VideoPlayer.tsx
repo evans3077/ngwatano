@@ -92,7 +92,7 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
       </div>
 
       <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1">
+        <div className="space-y-1 min-w-0">
           <h4 className="font-display text-base font-semibold text-[#0B1220]">
             {video.title}
           </h4>
@@ -114,7 +114,7 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
           href={video.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0 min-h-[40px]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0 min-h-[44px] sm:min-h-[40px]"
         >
           <span>Open Source</span>
           <ExternalLink className="w-3.5 h-3.5" />

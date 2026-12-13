@@ -247,16 +247,16 @@ export function AspirantDetail() {
 
             <Link
               to={backToDirectoryHref}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E3B84F] hover:underline min-h-[36px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E3B84F] hover:underline min-h-[44px] sm:min-h-[36px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to {aspirant.seat} List</span>
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="lg:col-span-5">
-              <div className="rounded-xl overflow-hidden border border-white/15 bg-[#10192D] aspect-[4/3] lg:h-full">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            <div className="md:col-span-5">
+              <div className="rounded-xl overflow-hidden border border-white/15 bg-[#10192D] aspect-[4/3] md:h-full">
                 {!imageError && aspirant.portraitUrl ? (
                   <img
                     src={aspirant.portraitUrl}
@@ -276,7 +276,7 @@ export function AspirantDetail() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+            <div className="md:col-span-7 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                   <span className="font-semibold text-[#E3B84F]">
@@ -356,7 +356,7 @@ export function AspirantDetail() {
                 <Link
                   key={other.id}
                   to={`/aspirants/${other.slug}`}
-                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-lg border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] hover:bg-white text-xs font-semibold text-[#0B1220] transition-colors whitespace-nowrap"
+                  className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] hover:bg-white text-xs font-semibold text-[#0B1220] transition-colors"
                 >
                   <span>{other.fullName}</span>
                   <span className="text-slate-500 font-normal">
@@ -479,7 +479,7 @@ export function AspirantDetail() {
                     key={mode}
                     type="button"
                     onClick={() => setInquiryType(mode)}
-                    className={`px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                       inquiryType === mode
                         ? 'bg-[#0B1220] text-[#E3B84F]'
                         : 'text-slate-700 hover:text-[#0B1220]'
@@ -534,7 +534,7 @@ export function AspirantDetail() {
                     onChange={(e) => setSenderName(e.target.value)}
                     placeholder="e.g. Samuel Nzau"
                     required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
 
@@ -552,7 +552,7 @@ export function AspirantDetail() {
                       value={senderPhone}
                       onChange={(e) => setSenderPhone(e.target.value)}
                       placeholder="07XX XXX XXX"
-                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
 
@@ -569,7 +569,7 @@ export function AspirantDetail() {
                       value={senderEmail}
                       onChange={(e) => setSenderEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
                 </div>
@@ -586,7 +586,7 @@ export function AspirantDetail() {
                     value={senderWard}
                     onChange={(e) => setSenderWard(e.target.value)}
                     required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   >
                     <option value="">Select Kilifi Ward</option>
                     {allWards.map((w) => (
@@ -617,7 +617,7 @@ export function AspirantDetail() {
                         : 'Ask about bursaries, water projects, market licensing, or ward priorities...'
                     }
                     required
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
 

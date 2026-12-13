@@ -264,12 +264,12 @@ export function Events() {
 
       {/* 2. Single Compact Filter Strip */}
       <section className="bg-white border-b border-[#E2DDD2]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Upcoming vs Archive Toggle */}
           <div
             role="tablist"
             aria-label="Filter events by time"
-            className="inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-md shrink-0"
+            className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-md w-full sm:w-auto shrink-0"
           >
             {(
               [
@@ -286,7 +286,7 @@ export function Events() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleHorizonChange(tab.id)}
-                  className={`px-3 py-1.5 min-h-[36px] rounded text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
+                  className={`px-2.5 sm:px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
                     active
                       ? 'bg-[#0B1220] text-[#E3B84F]'
                       : 'text-slate-700 hover:text-[#0B1220]'
@@ -299,7 +299,7 @@ export function Events() {
           </div>
 
           {/* Month, Constituency, Search */}
-          <div className="flex flex-wrap items-center gap-2.5 flex-1 sm:justify-end">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 flex-1 lg:justify-end">
             <div>
               <label htmlFor="road-month-filter" className="sr-only">
                 Filter by month
@@ -308,7 +308,7 @@ export function Events() {
                 id="road-month-filter"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="px-3 py-1.5 min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-xs sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               >
                 <option value="All">All Months</option>
                 {availableMonths.map((m) => (
@@ -327,7 +327,7 @@ export function Events() {
                 id="road-constituency-filter"
                 value={selectedConstituency}
                 onChange={(e) => setSelectedConstituency(e.target.value)}
-                className="px-3 py-1.5 min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-xs sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+                className="w-full sm:w-auto px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               >
                 <option value="All">All Constituencies</option>
                 <option value="Countywide">Countywide</option>
@@ -339,18 +339,18 @@ export function Events() {
               </select>
             </div>
 
-            <div className="relative flex-1 sm:flex-initial sm:w-52 min-w-[160px]">
+            <div className="relative col-span-2 sm:col-span-1 sm:flex-1 lg:flex-initial lg:w-52 min-w-0">
               <label htmlFor="road-search" className="sr-only">
                 Search events
               </label>
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="road-search"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search venue, ward..."
-                className="w-full pl-8 pr-3 py-1.5 min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-xs sm:text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+                className="w-full pl-9 sm:pl-8 pr-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               />
             </div>
 
@@ -358,7 +358,7 @@ export function Events() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] rounded-md border border-[#D5CFC2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -369,9 +369,9 @@ export function Events() {
       </section>
 
       {/* 3. Vertical Road / Line with Scroll-Linked Brass Progress & Expandable Stops */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {monthGroups.length === 0 ? (
-          <div className="bg-white border border-[#E2DDD2] rounded-lg p-10 text-center space-y-3">
+          <div className="bg-white border border-[#E2DDD2] rounded-lg p-8 sm:p-10 text-center space-y-3">
             <p className="font-display text-lg font-bold text-[#0B1220]">
               No Events Found for This Filter
             </p>
@@ -383,7 +383,7 @@ export function Events() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-xs font-bold hover:bg-[#AD8218]"
+                  className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md bg-[#C69722] text-[#0B1220] text-xs font-bold hover:bg-[#AD8218]"
                 >
                   Reset Filters
                 </button>
@@ -392,7 +392,7 @@ export function Events() {
                 <button
                   type="button"
                   onClick={() => handleHorizonChange('all')}
-                  className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md border border-[#D5CFC2] text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9]"
+                  className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md border border-[#D5CFC2] text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9]"
                 >
                   View All Events
                 </button>
@@ -400,17 +400,17 @@ export function Events() {
             </div>
           </div>
         ) : (
-          <div ref={roadContainerRef} className="relative pl-7 sm:pl-9">
+          <div ref={roadContainerRef} className="relative pl-6 sm:pl-9">
             {/* Continuous Base Road Track */}
             <div
               aria-hidden="true"
-              className="absolute left-[9px] sm:left-[11px] top-3 bottom-3 w-[2px] bg-[#E2DDD2]"
+              className="absolute left-[7px] sm:left-[11px] top-3 bottom-3 w-[2px] bg-[#E2DDD2]"
             />
 
             {/* GPU Scroll-Linked Gold Filament */}
             <div
               aria-hidden="true"
-              className="absolute left-[9px] sm:left-[11px] top-3 bottom-3 w-[2px] bg-[#C69722] origin-top will-change-transform pointer-events-none"
+              className="absolute left-[7px] sm:left-[11px] top-3 bottom-3 w-[2px] bg-[#C69722] origin-top will-change-transform pointer-events-none"
               style={{ transform: `scaleY(${roadProgress})` }}
             />
 
@@ -437,7 +437,7 @@ export function Events() {
                     <div className="relative flex items-baseline justify-between border-b border-[#0B1220]/15 pb-2 pt-1">
                       <span
                         aria-hidden="true"
-                        className={`absolute -left-[22px] sm:-left-[28px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${
+                        className={`absolute -left-[20px] sm:-left-[28px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${
                           groupHasFocalStop ? 'bg-[#C69722] scale-125' : 'bg-[#0B1220]/40'
                         }`}
                       />
@@ -512,7 +512,7 @@ export function Events() {
             className="ngwatano-panel-enter relative max-w-2xl w-full bg-[#0B1220] rounded-lg overflow-hidden border border-white/15"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
+            <div className="flex items-center justify-between gap-4 px-4 sm:px-5 py-3 border-b border-white/10 text-white">
               <h3 className="font-display text-base font-bold truncate">
                 {posterPreview.title}
               </h3>
@@ -520,17 +520,17 @@ export function Events() {
                 type="button"
                 onClick={() => setPosterPreview(null)}
                 aria-label="Close poster preview"
-                className="w-10 h-10 inline-flex items-center justify-center rounded-md hover:bg-white/10 text-slate-200"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-md hover:bg-white/10 text-slate-200 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="max-h-[80vh] overflow-auto flex justify-center bg-[#10192D] p-4">
+            <div className="max-h-[80dvh] overflow-auto flex justify-center bg-[#10192D] p-3 sm:p-4">
               <img
                 src={posterPreview.posterUrl}
                 alt={posterPreview.title}
                 referrerPolicy="no-referrer"
-                className="max-h-[75vh] w-auto object-contain rounded"
+                className="max-h-[74dvh] w-auto object-contain rounded"
               />
             </div>
           </div>
@@ -545,7 +545,7 @@ function TodayRoadMarker({ todayIso }: { todayIso: string }) {
     <div className="relative py-2.5 flex items-center gap-3">
       <span
         aria-hidden="true"
-        className="absolute -left-[24px] sm:-left-[30px] w-3 h-3 rounded-full bg-[#F8F6F1] border-2 border-[#C69722] ring-4 ring-[#F8F6F1]"
+        className="absolute -left-[22px] sm:-left-[30px] w-3 h-3 rounded-full bg-[#F8F6F1] border-2 border-[#C69722] ring-4 ring-[#F8F6F1]"
       />
       <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D] whitespace-nowrap">
         Today · {formatLongDate(todayIso)}
@@ -598,7 +598,7 @@ function RoadStopItem({
       {/* Road Stop Node (scales cleanly via GPU on scroll focus & pointer hover) */}
       <span
         aria-hidden="true"
-        className={`absolute -left-[24px] sm:-left-[30px] top-[22px] w-3 h-3 rounded-full border-2 ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${markerClasses}`}
+        className={`absolute -left-[22px] sm:-left-[30px] top-[20px] sm:top-[22px] w-3 h-3 rounded-full border-2 ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${markerClasses}`}
       />
 
       <div
@@ -610,16 +610,16 @@ function RoadStopItem({
             : 'bg-transparent border-transparent group-hover:bg-white group-hover:border-[#E2DDD2]'
         }`}
       >
-        {/* Compact Collapsed Row */}
+        {/* Compact Collapsed Row: 2-tier scannable layout on mobile, 4-col tabular ledger on tablet/desktop */}
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={isExpanded}
-          className="w-full text-left px-3 sm:px-4 py-3 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4 items-baseline sm:items-center focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg"
+          className="w-full text-left px-3 sm:px-4 py-3 min-h-[44px] grid grid-cols-12 gap-x-2 gap-y-1 sm:gap-4 items-center focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg"
         >
           {/* Date */}
           <span
-            className={`sm:col-span-2 font-mono tabular-nums text-xs sm:text-sm font-semibold whitespace-nowrap ngwatano-gpu-glide ${
+            className={`col-span-6 sm:col-span-2 order-1 font-mono tabular-nums text-xs sm:text-sm font-semibold whitespace-nowrap ngwatano-gpu-glide ${
               isExpanded || isInFocusBand
                 ? 'text-[#8C660D]'
                 : isRecap
@@ -631,14 +631,14 @@ function RoadStopItem({
           </span>
 
           {/* Constituency / Ward */}
-          <span className="sm:col-span-3 text-xs font-medium text-[#1E3A5F] truncate">
+          <span className="col-span-12 sm:col-span-3 order-4 sm:order-2 text-xs font-medium text-[#1E3A5F] truncate">
             {formatLocationLabel(evt)}
           </span>
 
-          {/* Event Title (micro GPU slide on hover) */}
+          {/* Event Title (micro GPU slide on hover-capable screens) */}
           <span
-            className={`sm:col-span-5 font-display text-sm sm:text-base font-bold leading-snug ngwatano-gpu-glide ${
-              isExpanded ? '' : 'truncate group-hover:translate-x-1'
+            className={`col-span-12 sm:col-span-5 order-3 sm:order-3 font-display text-sm sm:text-base font-bold leading-snug ngwatano-gpu-glide ${
+              isExpanded ? '' : 'sm:truncate sm:group-hover:translate-x-1'
             } ${
               isRecap
                 ? 'text-slate-700 group-hover:text-[#0B1220]'
@@ -649,7 +649,7 @@ function RoadStopItem({
           </span>
 
           {/* Category / Notice Indicator + Interactive Chevron */}
-          <span className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
+          <span className="col-span-6 sm:col-span-2 order-2 sm:order-4 flex items-center justify-end gap-2">
             <span
               className={`text-xs whitespace-nowrap ngwatano-gpu-glide ${
                 isMajor
@@ -673,7 +673,7 @@ function RoadStopItem({
               className={`w-4 h-4 shrink-0 ngwatano-gpu-glide ${
                 isExpanded
                   ? 'rotate-180 text-[#0B1220]'
-                  : 'text-slate-400 group-hover:text-[#C69722] group-hover:translate-y-0.5'
+                  : 'text-slate-400 group-hover:text-[#C69722] sm:group-hover:translate-y-0.5'
               }`}
             />
           </span>
@@ -699,14 +699,14 @@ function RoadStopItem({
                 <span className="font-mono tabular-nums">{evt.timeLabel}</span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
+              <div className="flex items-start gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0 mt-0.5" />
                 <span>{evt.venue}</span>
               </div>
 
               {evt.chairpersonOrHost && (
-                <div className="flex items-center gap-2">
-                  <Users className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
+                <div className="flex items-start gap-2">
+                  <Users className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0 mt-0.5" />
                   <span>{evt.chairpersonOrHost}</span>
                 </div>
               )}
@@ -717,7 +717,7 @@ function RoadStopItem({
                 <button
                   type="button"
                   onClick={() => onOpenPoster(evt)}
-                  className="inline-flex items-center gap-3 text-left p-2 rounded-md border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] ngwatano-gpu-glide"
+                  className="inline-flex items-center gap-3 text-left p-2 min-h-[44px] rounded-md border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] ngwatano-gpu-glide"
                 >
                   <img
                     src={evt.posterUrl}
@@ -732,11 +732,11 @@ function RoadStopItem({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => downloadEventIcs(evt)}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold hover:bg-[#10192D] ngwatano-gpu-glide whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold hover:bg-[#10192D] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <CalendarPlus className="w-3.5 h-3.5" />
                 <span>Add to Calendar (.ics)</span>
@@ -746,7 +746,7 @@ function RoadStopItem({
                 href={buildEventWhatsAppUrl(evt)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <MessageCircle className="w-3.5 h-3.5 text-[#1E3A5F]" />
                 <span>Share on WhatsApp</span>
@@ -758,7 +758,7 @@ function RoadStopItem({
                     ? `/join?constituency=${encodeURIComponent(evt.constituency)}`
                     : '/join'
                 }
-                className="inline-flex items-center gap-1 px-2 py-2 min-h-[38px] text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] ngwatano-gpu-glide whitespace-nowrap"
+                className="inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <span>Join Chapter</span>
                 <ArrowRight className="w-3.5 h-3.5" />

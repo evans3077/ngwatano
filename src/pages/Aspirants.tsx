@@ -224,7 +224,7 @@ export function Aspirants() {
             <div
               role="tablist"
               aria-label="Filter aspirants by electoral seat"
-              className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-fit max-w-full"
+              className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-full lg:w-fit"
             >
               {(['All', ...SEAT_TYPES] as SeatFilter[]).map((seat) => {
                 const active = selectedSeat === seat;
@@ -236,7 +236,7 @@ export function Aspirants() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleSeatChange(seat)}
-                    className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                    className={`px-2.5 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
                       active
                         ? 'bg-[#0B1220] text-[#E3B84F]'
                         : 'text-slate-700 hover:text-[#0B1220] hover:bg-white/70'
@@ -252,38 +252,38 @@ export function Aspirants() {
             <div
               role="group"
               aria-label="Directory layout view"
-              className="inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-fit shrink-0"
+              className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-full sm:w-fit shrink-0"
             >
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                     : 'text-slate-600 hover:text-[#0B1220]'
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
                 <span>All Aspirants Grid</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('grouped')}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grouped'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                     : 'text-slate-600 hover:text-[#0B1220]'
                 }`}
               >
-                <ListTree className="w-3.5 h-3.5" />
-                <span>Grouped by Seat &amp; Area</span>
+                <ListTree className="w-3.5 h-3.5 shrink-0" />
+                <span>Grouped by Seat</span>
               </button>
             </div>
           </div>
 
           {/* Search + Cascading Constituency / Ward / Endorsement Filters */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-            <div className="lg:col-span-4 relative">
+            <div className="sm:col-span-2 lg:col-span-4 relative">
               <label htmlFor="aspirant-search" className="sr-only">
                 Search aspirants by name, slogan, or issue
               </label>
@@ -294,7 +294,7 @@ export function Aspirants() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, slogan, or issue..."
-                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               />
             </div>
 
@@ -306,7 +306,7 @@ export function Aspirants() {
                 id="constituency-filter"
                 value={selectedConstituency}
                 onChange={(e) => handleConstituencyChange(e.target.value)}
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">All Constituencies</option>
                 <option value="Countywide">Countywide Seats</option>
@@ -327,7 +327,7 @@ export function Aspirants() {
                 value={selectedWard}
                 disabled={selectedConstituency === 'Countywide'}
                 onChange={(e) => setSelectedWard(e.target.value)}
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] disabled:bg-[#F2EFE9] disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] disabled:bg-[#F2EFE9] disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">
                   {selectedConstituency === 'Countywide'
@@ -354,7 +354,7 @@ export function Aspirants() {
                 onChange={(e) =>
                   setSelectedEndorsement(e.target.value as EndorsementFilter)
                 }
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">All Endorsements</option>
                 <option value="Official Flagbearer">Official Flagbearer</option>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, Megaphone, Menu, X } from 'lucide-react';
 import { NgwatanoLogo } from './NgwatanoLogo';
 import { loadDatabase } from '../services/storageService';
@@ -14,10 +14,24 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
+  const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [announcement, setAnnouncement] = useState<CommunityAnnouncement>(
     () => loadDatabase().announcement
   );
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   useEffect(() => {
     const syncAnnouncement = () => {
@@ -36,8 +50,8 @@ export function Navbar() {
       {/* Top Official Community Notice Strip (non-sticky so mobile chrome stays minimal) */}
       {announcement.enabled && announcement.text.trim() && (
         <div className="bg-[#10192D] text-slate-100 border-b border-white/10">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4 text-xs">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-4 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
               <Megaphone className="w-3.5 h-3.5 text-[#C69722] shrink-0" />
               <p className="truncate font-medium text-slate-200">
                 {announcement.text}
@@ -46,7 +60,7 @@ export function Navbar() {
             {announcement.linkLabel && announcement.linkTo && (
               <Link
                 to={announcement.linkTo}
-                className="inline-flex items-center gap-1 text-[#E3B84F] font-semibold hover:underline whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 py-1.5 -my-1 px-1 text-[#E3B84F] font-semibold hover:underline whitespace-nowrap shrink-0"
               >
                 <span>{announcement.linkLabel}</span>
                 <ArrowRight className="w-3 h-3" />
@@ -103,7 +117,7 @@ export function Navbar() {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/join"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69722]"
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69722]"
             >
               Join Ngwatano
             </Link>
@@ -124,7 +138,7 @@ export function Navbar() {
         {mobileOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="md:hidden bg-[#10192D] border-t border-white/10 px-4 py-4 space-y-1"
+            className="md:hidden bg-[#10192D] border-t border-white/10 px-4 py-4 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto"
           >
             {NAV_LINKS.map((item) => (
               <NavLink

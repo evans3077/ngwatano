@@ -134,16 +134,16 @@ export function Join() {
                   as <strong>{registeredMember.interest}</strong> has been saved to our
                   community directory.
                 </p>
-                <div className="pt-2 flex flex-wrap gap-3">
+                <div className="pt-2 flex flex-wrap gap-4">
                   <Link
                     to="/events"
-                    className="text-xs font-semibold text-emerald-900 underline"
+                    className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-semibold text-emerald-900 underline"
                   >
                     See Upcoming Kilifi Barazas
                   </Link>
                   <Link
                     to="/aspirants"
-                    className="text-xs font-semibold text-emerald-900 underline"
+                    className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-semibold text-emerald-900 underline"
                   >
                     Browse Aspirants
                   </Link>
@@ -187,7 +187,7 @@ export function Join() {
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Catherine Mutheu"
                       required
-                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
 
@@ -205,7 +205,7 @@ export function Join() {
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="07XX XXX XXX"
                       required
-                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
                 </div>
@@ -223,7 +223,7 @@ export function Join() {
                       value={constituency}
                       onChange={(e) => handleConstituencyChange(e.target.value)}
                       required
-                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     >
                       {ALL_CONSTITUENCY_NAMES.map((c) => (
                         <option key={c} value={c}>
@@ -245,7 +245,7 @@ export function Join() {
                       value={ward}
                       onChange={(e) => setWard(e.target.value)}
                       required
-                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     >
                       {wards.map((w) => (
                         <option key={w} value={w}>
@@ -269,7 +269,7 @@ export function Join() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
               </div>
@@ -341,7 +341,7 @@ export function Join() {
                         ? 'Share your chama, youth group, market association, or SACCO name and ward...'
                         : 'Share your bodaboda stage, market association, or skills you would like to contribute...'
                     }
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
               </div>

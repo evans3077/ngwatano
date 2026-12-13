@@ -38,29 +38,29 @@ export function Footer() {
             <h3 className="font-display text-sm font-semibold text-white">
               Civic Directory
             </h3>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-1 text-sm">
               <li>
-                <Link to="/aspirants" className="text-slate-400 hover:text-white transition-colors">
+                <Link to="/aspirants" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Aspirants Directory
                 </Link>
               </li>
               <li>
-                <Link to="/events" className="text-slate-400 hover:text-white transition-colors">
+                <Link to="/events" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Kilifi Events Timeline
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="text-slate-400 hover:text-white transition-colors">
+                <Link to="/about" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Charter &amp; Committee
                 </Link>
               </li>
               <li>
-                <Link to="/join" className="text-slate-400 hover:text-white transition-colors">
+                <Link to="/join" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Ward Registration
                 </Link>
               </li>
               <li>
-                <Link to="/admin" className="text-slate-400 hover:text-white transition-colors">
+                <Link to="/admin" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
                   Handover Admin
                 </Link>
               </li>
@@ -71,12 +71,12 @@ export function Footer() {
             <h3 className="font-display text-sm font-semibold text-white">
               Kilifi County Chapters
             </h3>
-            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-sm">
+            <div className="flex flex-wrap gap-x-3 gap-y-2 text-sm">
               {KILIFI_CONSTITUENCIES.map((c, i) => (
                 <span key={c.name} className="inline-flex items-center gap-3">
                   <Link
                     to={`/aspirants?constituency=${encodeURIComponent(c.name)}`}
-                    className="text-slate-400 hover:text-[#E3B84F] transition-colors"
+                    className="py-1 text-slate-400 hover:text-[#E3B84F] transition-colors"
                   >
                     {c.name}
                   </Link>
@@ -91,7 +91,7 @@ export function Footer() {
             <div className="pt-3">
               <Link
                 to="/join"
-                className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
               >
                 Register as a Member
               </Link>

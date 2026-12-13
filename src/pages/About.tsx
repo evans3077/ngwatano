@@ -276,25 +276,25 @@ export function About() {
           </div>
           <Link
             to="/admin"
-            className="text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
+            className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
           >
             Edit Committee in Admin &rarr;
           </Link>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="bg-white border border-[#E2DDD2] rounded-xl p-3.5 sm:p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div
             role="tablist"
             aria-label="Filter committee by leadership category"
-            className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-fit"
+            className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-full lg:w-fit"
           >
             <button
               type="button"
               role="tab"
               aria-selected={categoryFilter === 'All'}
               onClick={() => setCategoryFilter('All')}
-              className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold transition-colors ${
                 categoryFilter === 'All'
                   ? 'bg-[#0B1220] text-[#E3B84F]'
                   : 'text-slate-700 hover:text-[#0B1220]'
@@ -307,7 +307,7 @@ export function About() {
               role="tab"
               aria-selected={categoryFilter === 'Executive'}
               onClick={() => setCategoryFilter('Executive')}
-              className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold transition-colors ${
                 categoryFilter === 'Executive'
                   ? 'bg-[#0B1220] text-[#E3B84F]'
                   : 'text-slate-700 hover:text-[#0B1220]'
@@ -320,7 +320,7 @@ export function About() {
               role="tab"
               aria-selected={categoryFilter === 'Constituency & Ward Coordinators'}
               onClick={() => setCategoryFilter('Constituency & Ward Coordinators')}
-              className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold text-left sm:text-center transition-colors ${
                 categoryFilter === 'Constituency & Ward Coordinators'
                   ? 'bg-[#0B1220] text-[#E3B84F]'
                   : 'text-slate-700 hover:text-[#0B1220]'
@@ -341,7 +341,7 @@ export function About() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter name, role, or area..."
-              className="w-full pl-9 pr-3 py-2 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+              className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#D5CFC2] text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
             />
           </div>
         </div>
@@ -540,7 +540,7 @@ export function About() {
         </div>
 
         {/* Direct CTA Banner */}
-        <div className="bg-[#0B1220] text-white rounded-2xl p-8 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="bg-[#0B1220] text-white rounded-2xl p-6 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
               Get Involved with Ngwatano
@@ -550,7 +550,7 @@ export function About() {
               this month&rsquo;s baraza dates.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 shrink-0">
             <Link
               to="/join"
               className="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
