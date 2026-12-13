@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   LayoutGrid,
   ListTree,
   MapPin,
@@ -28,6 +26,7 @@ import {
 import {
   useSplitScrollProgress,
   useStickySafe,
+  useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import {
@@ -81,7 +80,6 @@ export function Aspirants() {
   const [matrixDomain, setMatrixDomain] = useState<PolicyDomainId>('water');
   const [leadImageError, setLeadImageError] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [mobileSeatGroupIdx, setMobileSeatGroupIdx] = useState(0);
 
   useEffect(() => {
     const syncData = () => {
@@ -248,6 +246,12 @@ export function Aspirants() {
   const seatStickyRef = useRef<HTMLDivElement | null>(null);
   const canSeatStick = useStickySafe(seatStickyRef, 92, viewMode);
   const seatScroll = useSplitScrollProgress(groupedBySeat.length, viewMode);
+  const seatGroupKey = groupedBySeat.map((g) => g.seat).join(',');
+  const mobileSeatSpy = useStickySectionSpy(
+    viewMode === 'grouped' ? groupedBySeat.length : 0,
+    106,
+    `${viewMode}-${seatGroupKey}`
+  );
 
   const hasActiveFilter =
     selectedSeat !== 'All' ||
@@ -281,12 +285,6 @@ export function Aspirants() {
     (selectedWard !== 'All' ? 1 : 0) +
     (selectedEndorsement !== 'All' ? 1 : 0);
 
-  const safeMobileSeatGroupIdx =
-    groupedBySeat.length > 0
-      ? Math.min(mobileSeatGroupIdx, groupedBySeat.length - 1)
-      : 0;
-  const activeMobileSeatGroup = groupedBySeat[safeMobileSeatGroupIdx];
-
   const seatCountLookup = useMemo(() => {
     const counts = new Map<SeatFilter, number>();
     counts.set('All', aspirants.length);
@@ -303,9 +301,9 @@ export function Aspirants() {
     <div className="bg-[#F8F6F1]">
       {/* Coastal Navy Institutional Header + Broadsheet Slate Ledger */}
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-5 sm:space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4">
-            <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12 space-y-3 sm:space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-1.5 sm:gap-4">
+            <div className="space-y-1 sm:space-y-2 max-w-2xl">
               <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
                 Kilifi County · Unity Slate &amp; Ward Contenders
               </p>
@@ -324,7 +322,7 @@ export function Aspirants() {
             </div>
           </div>
 
-          <div className="grid grid-cols-4 border-t border-white/15 pt-4 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
+          <div className="grid grid-cols-4 border-t border-white/15 pt-3 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
             <div className="pr-2 sm:pr-4 border-r border-white/10">
               <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#E3B84F]">
                 {aspirants.length}
@@ -367,9 +365,9 @@ export function Aspirants() {
 
       {/* Filter Controls */}
       <section className="bg-white border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 sm:py-5 space-y-2.5 sm:space-y-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-5 space-y-2 sm:space-y-4">
           {/* Top Row: Horizontal Scrollable Seat Tabs (Mobile) + 3-Way View Mode Toggle */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
             <div
               role="tablist"
               aria-label="Filter aspirants by electoral seat"
@@ -607,7 +605,7 @@ export function Aspirants() {
       </section>
 
       {/* Directory Content */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-6 sm:py-12">
         <div
           key={`${selectedSeat}-${selectedConstituency}-${selectedWard}-${selectedEndorsement}-${viewMode}`}
           className="ngwatano-panel-enter"
@@ -630,7 +628,7 @@ export function Aspirants() {
               </button>
             </div>
           ) : viewMode === 'grid' ? (
-            <div className="space-y-5 sm:space-y-10">
+            <div className="space-y-3.5 sm:space-y-10">
               {/* Broadsheet Lead Feature when browsing the full slate */}
               {leadAspirant && (
                 <article className="bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200">
@@ -640,7 +638,7 @@ export function Aspirants() {
                     style={{
                       viewTransitionName: `aspirant-portrait-${leadAspirant.id}`,
                     }}
-                    className="lg:col-span-4 relative h-44 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F2EFE9] overflow-hidden block"
+                    className="lg:col-span-4 relative h-36 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F2EFE9] overflow-hidden block"
                   >
                     {!leadImageError && leadAspirant.portraitUrl ? (
                       <img
@@ -652,7 +650,7 @@ export function Aspirants() {
                         className="w-full h-full object-cover object-top transition-transform duration-300 ease-out hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="w-full h-full min-h-[176px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
+                      <div className="w-full h-full min-h-[144px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
                         <User className="w-10 h-10 text-[#C69722] mb-2" />
                         <span className="text-sm font-medium text-white">
                           {leadAspirant.fullName}
@@ -661,7 +659,7 @@ export function Aspirants() {
                     )}
                   </Link>
 
-                  <div className="lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4">
+                  <div className="lg:col-span-8 p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4">
                     <div className="space-y-2 sm:space-y-2.5">
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
                         <span className="font-semibold text-[#8C660D]">
@@ -735,7 +733,7 @@ export function Aspirants() {
                 </article>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
                 {gridAspirants.map((aspirant) => (
                   <AspirantCard
                     key={aspirant.id}
@@ -747,22 +745,23 @@ export function Aspirants() {
             </div>
           ) : viewMode === 'grouped' ? (
             <>
-              {/* Mobile / Tablet: Eased Submenu Switching One Seat Group at a Time */}
-              {activeMobileSeatGroup && (
-                <div className="lg:hidden space-y-4">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#8C660D]">
+              {/* Mobile / Tablet: Semi-Fixed Hover/Scroll Sliding Submenu + Continuous Seat Chapters */}
+              {groupedBySeat.length > 0 && (
+                <div className="lg:hidden">
+                  <div className="mb-1.5">
+                    <span className="text-xs font-semibold text-[#8C660D]">
                       Ballot Seat Chapters
-                    </span>
-                    <span className="font-mono tabular-nums text-slate-500">
-                      {String(safeMobileSeatGroupIdx + 1).padStart(2, '0')} /{' '}
-                      {String(groupedBySeat.length).padStart(2, '0')}
                     </span>
                   </div>
 
                   <MobileSectionSubmenu
-                    surface="stone"
+                    sticky
+                    surface="cream"
                     ariaLabel="Select ballot seat chapter"
+                    stickyHeaderRight={`${String(mobileSeatSpy.activeIndex + 1).padStart(
+                      2,
+                      '0'
+                    )}/${String(groupedBySeat.length).padStart(2, '0')}`}
                     items={groupedBySeat.map((group, idx) => ({
                       id: group.seat,
                       indexLabel: String(idx + 1).padStart(2, '0'),
@@ -772,66 +771,55 @@ export function Aspirants() {
                           : group.seat
                       } (${group.items.length})`,
                     }))}
-                    activeIndex={safeMobileSeatGroupIdx}
-                    onSelect={setMobileSeatGroupIdx}
+                    activeIndex={mobileSeatSpy.activeIndex}
+                    onSelect={mobileSeatSpy.jumpToSection}
                   />
 
-                  <div
-                    key={activeMobileSeatGroup.seat}
-                    className="ngwatano-mobile-ease space-y-3.5"
-                  >
-                    <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-[#E2DDD2]">
-                      <h2 className="font-display text-xl font-bold text-[#0B1220]">
-                        {activeMobileSeatGroup.label}
-                      </h2>
-                      <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
-                        {activeMobileSeatGroup.items.length}{' '}
-                        {activeMobileSeatGroup.items.length === 1
-                          ? 'candidate'
-                          : 'candidates'}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5">
-                      {activeMobileSeatGroup.items.map((aspirant) => (
-                        <AspirantCard
-                          key={aspirant.id}
-                          aspirant={aspirant}
-                          endorsementCount={
-                            endorsementCounts.get(aspirant.id) ?? 0
-                          }
-                        />
-                      ))}
-                    </div>
-
-                    {groupedBySeat.length > 1 && (
-                      <div className="pt-2 flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setMobileSeatGroupIdx((prev) =>
-                              prev === 0 ? groupedBySeat.length - 1 : prev - 1
-                            )
-                          }
-                          className="inline-flex items-center gap-1 px-3 py-2 min-h-[40px] rounded-md border border-[#D5CFC2] bg-white text-xs font-semibold text-[#0B1220]"
+                  <div className="mt-3 space-y-5">
+                    {groupedBySeat.map((group, idx) => {
+                      const isActive = mobileSeatSpy.activeIndex === idx;
+                      return (
+                        <div
+                          key={group.seat}
+                          ref={(el) => {
+                            mobileSeatSpy.itemRefs.current[idx] = el;
+                          }}
+                          onPointerEnter={(e) => {
+                            if (e.pointerType !== 'touch') {
+                              mobileSeatSpy.activateOnHover(idx);
+                            }
+                          }}
+                          onFocusCapture={() => mobileSeatSpy.activateOnHover(idx)}
+                          className="space-y-2.5"
                         >
-                          <ChevronLeft className="w-4 h-4" />
-                          <span>Previous Seat</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setMobileSeatGroupIdx(
-                              (prev) => (prev + 1) % groupedBySeat.length
-                            )
-                          }
-                          className="inline-flex items-center gap-1 px-3 py-2 min-h-[40px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold"
-                        >
-                          <span>Next Seat</span>
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
+                          <div
+                            className={`flex items-baseline justify-between gap-2 pb-1.5 border-b transition-colors duration-200 ${
+                              isActive ? 'border-[#C69722]' : 'border-[#E2DDD2]'
+                            }`}
+                          >
+                            <h2 className="font-display text-lg font-bold text-[#0B1220]">
+                              {group.label}
+                            </h2>
+                            <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
+                              {group.items.length}{' '}
+                              {group.items.length === 1 ? 'candidate' : 'candidates'}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5">
+                            {group.items.map((aspirant) => (
+                              <AspirantCard
+                                key={aspirant.id}
+                                aspirant={aspirant}
+                                endorsementCount={
+                                  endorsementCounts.get(aspirant.id) ?? 0
+                                }
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -949,16 +937,16 @@ export function Aspirants() {
             </>
           ) : (
             /* Cross-Candidate Kilifi Policy Alignment Matrix View */
-            <div className="bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-7 space-y-5 sm:space-y-6">
-              <div className="space-y-3 sm:space-y-4">
-                <div className="space-y-1.5">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-6">
+              <div className="space-y-2.5 sm:space-y-4">
+                <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#8C660D]">
                     Cross-Candidate Policy Comparison
                   </p>
                   <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
                     {activeMatrixMeta.title}
                   </h2>
-                  <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
                     {activeMatrixMeta.charterStandard}
                   </p>
                 </div>
@@ -977,7 +965,7 @@ export function Aspirants() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setMatrixDomain(domain.id)}
-                        className={`px-2.5 pb-2.5 pt-2 min-h-[42px] lg:min-h-[38px] text-xs font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 ${
+                        className={`px-2.5 pb-2.5 pt-2 min-h-[40px] lg:min-h-[38px] text-xs font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 ${
                           active
                             ? 'border-[#0B1220] text-[#0B1220]'
                             : 'border-transparent text-slate-500 hover:text-[#0B1220]'
@@ -1002,7 +990,7 @@ export function Aspirants() {
                   return (
                     <div
                       key={aspirant.id}
-                      className="py-5 px-3 -mx-3 rounded-md hover:bg-[#F8F6F1]/75 transition-colors duration-150 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
+                      className="py-3 sm:py-5 px-2.5 sm:px-3 -mx-2.5 sm:-mx-3 rounded-md hover:bg-[#F8F6F1]/75 transition-colors duration-150 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-4 items-start"
                     >
                       <div className="lg:col-span-4 space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">

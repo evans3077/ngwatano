@@ -61,7 +61,7 @@ export function AspirantCard({
         to={`/aspirants/${aspirant.slug}`}
         viewTransition
         style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
-        className={`block relative bg-[#F2EFE9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C69722] h-full min-h-[126px] ${
+        className={`block relative bg-[#F2EFE9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C69722] h-full min-h-[112px] ${
           isHorizontal ? 'sm:h-full sm:min-h-[192px]' : 'sm:h-52 sm:min-h-0'
         }`}
       >
@@ -89,8 +89,8 @@ export function AspirantCard({
         <div
           className={
             isHorizontal
-              ? 'p-3 sm:p-5 space-y-1.5 sm:space-y-2'
-              : 'p-3 sm:p-5 space-y-1.5 sm:space-y-2.5'
+              ? 'p-2.5 sm:p-5 space-y-1 sm:space-y-2'
+              : 'p-2.5 sm:p-5 space-y-1 sm:space-y-2.5'
           }
         >
           <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-600">
@@ -175,8 +175,8 @@ export function AspirantCard({
         <div
           className={`border-t border-[#F2EFE9] flex items-center justify-between gap-2 ${
             isHorizontal
-              ? 'px-3 sm:px-5 py-2 sm:py-3'
-              : 'px-3 sm:px-5 py-2 sm:pb-4 sm:pt-3'
+              ? 'px-2.5 sm:px-5 py-1.5 sm:py-3'
+              : 'px-2.5 sm:px-5 py-1.5 sm:pb-4 sm:pt-3'
           }`}
         >
           <Link

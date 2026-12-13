@@ -223,3 +223,215 @@ export function useRevealOnce(
 
   return visible;
 }
+
+/**
+ * Synchronizes a semi-fixed top submenu with vertical content sections that follow
+ * each other down the page: tracks scroll position cleanly, activates immediately on
+ * section pointer-hover/focus, and locks scroll-spy briefly when jumping via tab click.
+ */
+export function useStickySectionSpy(
+  itemCount: number,
+  stickyOffsetPx = 104,
+  recheckKey?: unknown
+) {
+  const itemRefs = useRef<(HTMLElement | null)[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const scrollLockUntilRef = useRef(0);
+  const hoveredIndexRef = useRef<number | null>(null);
+  const lastHoverScrollYRef = useRef(0);
+  const lastScrollAtRef = useRef(0);
+  const lastRealMoveAtRef = useRef(0);
+  const lastMoveScrollYRef = useRef(0);
+  const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null);
+  const pendingHoverTimerRef = useRef<number | null>(null);
+
+  const clearPendingHover = () => {
+    if (pendingHoverTimerRef.current !== null) {
+      window.clearTimeout(pendingHoverTimerRef.current);
+      pendingHoverTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    hoveredIndexRef.current = null;
+    clearPendingHover();
+    setActiveIndex((prev) =>
+      itemCount <= 0 ? 0 : Math.min(prev, itemCount - 1)
+    );
+  }, [itemCount, recheckKey]);
+
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const prev = lastPointerPosRef.current;
+      if (!prev || Math.hypot(e.clientX - prev.x, e.clientY - prev.y) >= 1) {
+        lastPointerPosRef.current = { x: e.clientX, y: e.clientY };
+        lastRealMoveAtRef.current = Date.now();
+        lastMoveScrollYRef.current = window.scrollY;
+      }
+    };
+    window.addEventListener('pointermove', onPointerMove, {
+      capture: true,
+      passive: true,
+    });
+    return () => {
+      clearPendingHover();
+      window.removeEventListener('pointermove', onPointerMove, { capture: true });
+    };
+  }, []);
+
+  useEffect(() => {
+    if (itemCount <= 0) return;
+    let rafId = 0;
+
+    const getEffectiveOffset = () =>
+      window.innerWidth >= 768 ? Math.max(stickyOffsetPx, 124) : stickyOffsetPx;
+
+    const update = () => {
+      rafId = 0;
+      if (Date.now() < scrollLockUntilRef.current) return;
+
+      if (hoveredIndexRef.current !== null) {
+        if (Math.abs(window.scrollY - lastHoverScrollYRef.current) <= 28) {
+          return;
+        }
+        hoveredIndexRef.current = null;
+      }
+
+      const offset = getEffectiveOffset();
+      const viewportH = window.innerHeight;
+      const focalY = Math.min(viewportH * 0.38, offset + 56);
+      const doc = document.documentElement;
+      const nearBottom =
+        window.scrollY + viewportH >= doc.scrollHeight - 28;
+
+      if (nearBottom) {
+        const lastEl = itemRefs.current[itemCount - 1];
+        if (lastEl) {
+          const lr = lastEl.getBoundingClientRect();
+          if (lr.top < viewportH && lr.bottom > offset) {
+            setActiveIndex((prev) =>
+              prev === itemCount - 1 ? prev : itemCount - 1
+            );
+            return;
+          }
+        }
+      }
+
+      let bestIdx = -1;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < itemCount; i++) {
+        const node = itemRefs.current[i];
+        if (!node || node.offsetParent === null) continue;
+        const r = node.getBoundingClientRect();
+        if (r.top <= focalY && r.bottom >= focalY - 12) {
+          bestIdx = i;
+          break;
+        }
+        const dist = Math.abs(r.top - focalY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      }
+
+      if (bestIdx >= 0) {
+        setActiveIndex((prev) => (prev === bestIdx ? prev : bestIdx));
+      }
+    };
+
+    const onScroll = () => {
+      lastScrollAtRef.current = Date.now();
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    const onResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [itemCount, stickyOffsetPx, recheckKey]);
+
+  const commitHover = (index: number) => {
+    hoveredIndexRef.current = index;
+    lastHoverScrollYRef.current = window.scrollY;
+    setActiveIndex((prev) => (prev === index ? prev : index));
+  };
+
+  const isIntentionalPointerHover = () => {
+    const now = Date.now();
+    const scrolledRecently = now - lastScrollAtRef.current < 220;
+    const movedRecently = now - lastRealMoveAtRef.current < 220;
+    const scrolledSinceLastMove =
+      Math.abs(window.scrollY - lastMoveScrollYRef.current) > 6;
+    return !scrolledSinceLastMove && (!scrolledRecently || movedRecently);
+  };
+
+  const activateOnHover = (
+    index: number,
+    source: 'pointer' | 'focus' = 'pointer'
+  ) => {
+    if (index < 0 || index >= itemCount) return;
+    if (Date.now() < scrollLockUntilRef.current) return;
+    clearPendingHover();
+
+    if (source === 'focus') {
+      commitHover(index);
+      return;
+    }
+
+    if (isIntentionalPointerHover()) {
+      commitHover(index);
+      return;
+    }
+
+    // Chromium fires pointerenter immediately before pointermove in the same dispatch.
+    // Defer 16ms so an authentic move updates lastRealMoveAtRef/lastMoveScrollYRef first,
+    // while synthetic pointerenter fired by scrolling under a stationary cursor is dropped.
+    pendingHoverTimerRef.current = window.setTimeout(() => {
+      pendingHoverTimerRef.current = null;
+      if (Date.now() < scrollLockUntilRef.current) return;
+      if (isIntentionalPointerHover()) {
+        commitHover(index);
+      }
+    }, 16);
+  };
+
+  const jumpToSection = (index: number) => {
+    if (index < 0 || index >= itemCount) return;
+    clearPendingHover();
+    hoveredIndexRef.current = null;
+    scrollLockUntilRef.current = Date.now() + 700;
+    setActiveIndex(index);
+
+    const target = itemRefs.current[index];
+    if (!target) return;
+    const offset =
+      window.innerWidth >= 768 ? Math.max(stickyOffsetPx, 124) : stickyOffsetPx;
+    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
+
+  return {
+    itemRefs,
+    activeIndex,
+    setActiveIndex,
+    activateOnHover,
+    jumpToSection,
+  };
+}
+

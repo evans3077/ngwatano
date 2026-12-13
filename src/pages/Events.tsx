@@ -13,7 +13,9 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { ALL_CONSTITUENCY_NAMES } from '../data/kilifiGeography';
+import { useStickySectionSpy } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { CommunityEvent } from '../types/ngwatano';
 import {
@@ -155,6 +157,13 @@ export function Events() {
       }));
   }, [filteredEvents, selectedMonth, horizon, todayMonthKey, todayIso]);
 
+  const monthGroupKey = monthGroups.map((g) => g.monthKey).join(',');
+  const mobileMonthSpy = useStickySectionSpy(
+    monthGroups.length,
+    106,
+    `${horizon}-${monthGroupKey}`
+  );
+
   // Smooth rAF scroll choreography: fills the gold progress filament and tracks the dominant event on screen
   useEffect(() => {
     if (filteredEvents.length === 0) {
@@ -275,7 +284,7 @@ export function Events() {
     <div className="bg-[#F8F6F1] min-h-[70vh]">
       {/* 1. Institutional Header aligned with site 6xl grid */}
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-4">
           <div className="space-y-1 sm:space-y-1.5 max-w-2xl">
             <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
               Kilifi County Barazas &amp; Chapter Notices
@@ -296,7 +305,7 @@ export function Events() {
 
       {/* 2. Single Compact Filter Strip */}
       <section className="bg-white border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
           {/* Upcoming vs Archive Toggle */}
           <div
             role="tablist"
@@ -401,7 +410,7 @@ export function Events() {
       </section>
 
       {/* 3. Far-Left Timeline Rail (Left 7 Cols) + Sticky Dominant Spotlight Stage (Right 5 Cols) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-12">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-2.5 pb-6 sm:py-12">
         {monthGroups.length === 0 ? (
           <div className="bg-white border border-[#E2DDD2] rounded-lg p-8 sm:p-10 text-center space-y-3 max-w-2xl mx-auto">
             <p className="font-display text-lg font-bold text-[#0B1220]">
@@ -432,28 +441,25 @@ export function Events() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
             {/* Far-Left Vertical Timeline Rail & Event Stops */}
             <div className="lg:col-span-7 lg:pb-56">
               {monthGroups.length > 1 && (
-                <div className="lg:hidden mb-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                  {monthGroups.map((group) => (
-                    <button
-                      key={group.monthKey}
-                      type="button"
-                      onClick={() => {
-                        const first = group.items[0];
-                        if (first) scrollToStop(first.id);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-md border border-[#E2DDD2] bg-white text-xs font-semibold text-[#0B1220] whitespace-nowrap shrink-0 active:scale-95 transition-transform"
-                    >
-                      <span>{group.heading}</span>
-                      <span className="font-mono text-[11px] text-[#8C660D]">
-                        {group.items.length}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                <MobileSectionSubmenu
+                  sticky
+                  surface="cream"
+                  ariaLabel="Jump to event month"
+                  stickyHeaderRight={`${String(mobileMonthSpy.activeIndex + 1).padStart(
+                    2,
+                    '0'
+                  )}/${String(monthGroups.length).padStart(2, '0')}`}
+                  items={monthGroups.map((group) => ({
+                    id: group.monthKey,
+                    label: `${group.heading} (${group.items.length})`,
+                  }))}
+                  activeIndex={mobileMonthSpy.activeIndex}
+                  onSelect={mobileMonthSpy.jumpToSection}
+                />
               )}
 
               <div
@@ -464,7 +470,9 @@ export function Events() {
                     setHoveredId(null);
                   }
                 }}
-                className="relative pl-4 sm:pl-7"
+                className={`relative pl-4 sm:pl-7 ${
+                  monthGroups.length > 1 ? 'mt-2.5 lg:mt-0' : ''
+                }`}
               >
                 {/* Continuous Far-Left Base Road Track */}
                 <div
@@ -479,8 +487,8 @@ export function Events() {
                   style={{ transform: `scaleY(${roadProgress})` }}
                 />
 
-                <div className="space-y-7 sm:space-y-10">
-                  {monthGroups.map((group) => {
+                <div className="space-y-4 sm:space-y-10">
+                  {monthGroups.map((group, groupIdx) => {
                     const isTodayMonth =
                       horizon !== 'archive' && group.monthKey === todayMonthKey;
                     const firstUpcomingIdx = isTodayMonth
@@ -500,9 +508,21 @@ export function Events() {
                     );
 
                     return (
-                      <div key={group.monthKey} className="space-y-2 sm:space-y-2.5">
+                      <div
+                        key={group.monthKey}
+                        ref={(el) => {
+                          mobileMonthSpy.itemRefs.current[groupIdx] = el;
+                        }}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType !== 'touch') {
+                            mobileMonthSpy.activateOnHover(groupIdx);
+                          }
+                        }}
+                        onFocusCapture={() => mobileMonthSpy.activateOnHover(groupIdx)}
+                        className="space-y-1.5 sm:space-y-2.5"
+                      >
                         {/* Month Chapter Milestone along the Far-Left Rail */}
-                        <div className="relative flex items-baseline justify-between border-b border-[#0B1220]/15 pb-1.5 sm:pb-2 pt-1">
+                        <div className="relative flex items-baseline justify-between border-b border-[#0B1220]/15 pb-1.5 sm:pb-2 pt-0.5 sm:pt-1">
                           <span
                             aria-hidden="true"
                             className={`absolute -left-[16px] sm:-left-[26px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${

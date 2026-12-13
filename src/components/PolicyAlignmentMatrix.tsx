@@ -97,7 +97,7 @@ export function PolicyAlignmentMatrix({
 
   return (
     <section
-      className={`bg-white border rounded-lg p-4 sm:p-7 space-y-5 transition-colors duration-200 ${
+      className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
         isActiveChapter ? 'border-[#C69722]/75' : 'border-[#E2DDD2]'
       }`}
     >
@@ -277,7 +277,7 @@ export function PolicyAlignmentMatrix({
             return (
               <div
                 key={domain.id}
-                className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
+                className="py-3 sm:py-4 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start"
               >
                 <div className="md:col-span-3 space-y-1">
                   <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D]">
@@ -352,7 +352,7 @@ export function PolicyAlignmentMatrix({
             return (
               <div
                 key={domain.id}
-                className={`py-3.5 px-2 sm:px-3 -mx-2 sm:-mx-3 rounded-md transition-colors duration-150 ${
+                className={`py-2.5 sm:py-3.5 px-2 sm:px-3 -mx-2 sm:-mx-3 rounded-md transition-colors duration-150 ${
                   isOpen ? 'bg-[#F8F6F1]' : 'hover:bg-[#F8F6F1]/75'
                 }`}
               >

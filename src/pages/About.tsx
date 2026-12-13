@@ -3,8 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Phone,
   Search,
 } from 'lucide-react';
@@ -14,6 +12,7 @@ import {
   useRevealOnce,
   useSplitScrollProgress,
   useStickySafe,
+  useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { CommitteeMember } from '../types/ngwatano';
@@ -94,11 +93,11 @@ export function About() {
   const [categoryFilter, setCategoryFilter] = useState<CommitteeFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [openGuidelineId, setOpenGuidelineId] = useState<string>('conduct');
-  const [mobileRootIdx, setMobileRootIdx] = useState(0);
 
   const rootsStickyRef = useRef<HTMLDivElement | null>(null);
   const canRootsStick = useStickySafe(rootsStickyRef, 108);
   const rootsScroll = useSplitScrollProgress(WELFARE_FOUNDATIONS.length);
+  const rootsMobileSpy = useStickySectionSpy(WELFARE_FOUNDATIONS.length, 106);
 
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const galleryVisible = useRevealOnce(galleryRef, 0.12);
@@ -131,15 +130,12 @@ export function About() {
     (c) => c.category === 'Constituency & Ward Coordinators'
   ).length;
 
-  const activeMobileRoot =
-    WELFARE_FOUNDATIONS[mobileRootIdx] ?? WELFARE_FOUNDATIONS[0];
-
   return (
     <div className="bg-[#F8F6F1]">
       {/* 1. Institutional Identity Header */}
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4 lg:space-y-5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-center">
+          <div className="lg:col-span-7 space-y-2.5 lg:space-y-5">
             <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.1] [text-wrap:balance]">
               Rooted in Welfare. Active in All 7 Kilifi Constituencies.
             </h1>
@@ -197,30 +193,29 @@ export function About() {
         </div>
       </section>
 
-      {/* 2. Kilifi Welfare Charter & Solidarity Foundations (Submenu on Mobile, Sticky Split on Desktop) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-14">
-        {/* Mobile Eased Submenu & Single Focused Root Card */}
-        <div className="lg:hidden space-y-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#8C660D]">Community Pillars</span>
-              <span className="font-mono tabular-nums text-slate-500">
-                {String(mobileRootIdx + 1).padStart(2, '0')} /{' '}
-                {String(WELFARE_FOUNDATIONS.length).padStart(2, '0')}
-              </span>
-            </div>
-            <h2 className="font-display text-2xl font-bold text-[#0B1220] [text-wrap:balance]">
+      {/* 2. Kilifi Welfare Charter & Solidarity Foundations (Continuous + Semi-Fixed Submenu on Mobile, Sticky Split on Desktop) */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
+        {/* Mobile Continuous Welfare Foundations + Semi-Fixed Sliding Submenu */}
+        <div className="lg:hidden">
+          <div className="space-y-1 mb-2.5">
+            <p className="text-xs font-semibold text-[#8C660D]">Community Pillars</p>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220] [text-wrap:balance]">
               Our Welfare Roots
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Before any election cycle, Ngwatano is a neighborhood safety net for
               families, small businesses, and students living across Kilifi County.
             </p>
           </div>
 
           <MobileSectionSubmenu
+            sticky
             surface="cream"
             ariaLabel="Select welfare foundation"
+            stickyHeaderRight={`${String(rootsMobileSpy.activeIndex + 1).padStart(
+              2,
+              '0'
+            )}/${String(WELFARE_FOUNDATIONS.length).padStart(2, '0')}`}
             items={WELFARE_FOUNDATIONS.map((item) => ({
               id: item.index,
               indexLabel: item.index,
@@ -233,57 +228,50 @@ export function About() {
                   ? 'Bursaries'
                   : 'Neighbors',
             }))}
-            activeIndex={mobileRootIdx}
-            onSelect={setMobileRootIdx}
+            activeIndex={rootsMobileSpy.activeIndex}
+            onSelect={rootsMobileSpy.jumpToSection}
           />
 
-          <article
-            key={activeMobileRoot.index}
-            className="ngwatano-mobile-ease bg-white border border-[#E2DDD2] rounded-lg p-4 space-y-3"
-          >
-            <div className="flex items-center gap-2.5">
-              <span aria-hidden="true" className="h-[2px] w-6 bg-[#C69722]" />
-              <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D]">
-                {activeMobileRoot.index}
-              </span>
-            </div>
-            <h3 className="font-display text-xl font-bold text-[#0B1220]">
-              {activeMobileRoot.title}
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              {activeMobileRoot.description}
-            </p>
-
-            <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-label="Previous welfare pillar"
-                  onClick={() =>
-                    setMobileRootIdx((prev) =>
-                      prev === 0 ? WELFARE_FOUNDATIONS.length - 1 : prev - 1
-                    )
-                  }
-                  className="w-10 h-10 rounded-md border border-[#D5CFC2] bg-[#F8F6F1] inline-flex items-center justify-center text-[#0B1220] active:scale-95 transition-transform"
+          <div className="mt-2.5 border border-[#E2DDD2] rounded-lg overflow-hidden divide-y divide-[#E2DDD2] bg-white">
+            {WELFARE_FOUNDATIONS.map((item, idx) => {
+              const isActive = rootsMobileSpy.activeIndex === idx;
+              return (
+                <article
+                  key={item.index}
+                  ref={(el) => {
+                    rootsMobileSpy.itemRefs.current[idx] = el;
+                  }}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'touch') {
+                      rootsMobileSpy.activateOnHover(idx);
+                    }
+                  }}
+                  onFocusCapture={() => rootsMobileSpy.activateOnHover(idx)}
+                  className={`p-3.5 space-y-1 transition-colors duration-150 ${
+                    isActive ? 'bg-[#F8F6F1]' : 'bg-white hover:bg-[#F8F6F1]/75'
+                  }`}
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next welfare pillar"
-                  onClick={() =>
-                    setMobileRootIdx((prev) => (prev + 1) % WELFARE_FOUNDATIONS.length)
-                  }
-                  className="w-10 h-10 rounded-md border border-[#D5CFC2] bg-[#F8F6F1] inline-flex items-center justify-center text-[#0B1220] active:scale-95 transition-transform"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-              <span className="text-xs font-mono text-slate-500">
-                Pillar {activeMobileRoot.index} of 04
-              </span>
-            </div>
-          </article>
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`h-[2px] w-5 transition-colors duration-200 ${
+                        isActive ? 'bg-[#C69722]' : 'bg-[#D5CFC2]'
+                      }`}
+                    />
+                    <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D]">
+                      {item.index}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-base font-bold text-[#0B1220] leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {item.description}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
         </div>
 
         {/* Desktop Sticky Split Layout */}
@@ -409,22 +397,22 @@ export function About() {
 
       {/* 3. How Ngwatano Works */}
       <section className="bg-white border-y border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-14">
-          <div className="max-w-2xl space-y-1.5 sm:space-y-2 mb-5 sm:mb-10">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
+          <div className="max-w-2xl space-y-1 sm:space-y-2 mb-3.5 sm:mb-10">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1220]">
               How Chapters Work
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-base text-slate-600 leading-relaxed">
               Every ward chapter links everyday family concerns with organized civic
               dialogue.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
             {HOW_IT_WORKS.map((stage) => (
               <div
                 key={stage.step}
-                className="border-t border-[#E2DDD2] pt-3.5 sm:pt-5 space-y-1.5 sm:space-y-2"
+                className="border-t border-[#E2DDD2] pt-2.5 sm:pt-5 space-y-1 sm:space-y-2"
               >
                 <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D] block">
                   {stage.step}
@@ -432,7 +420,7 @@ export function About() {
                 <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1220]">
                   {stage.title}
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {stage.detail}
                 </p>
               </div>
@@ -442,13 +430,13 @@ export function About() {
       </section>
 
       {/* 4. Leadership Committee & Ward Coordination Directory */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-14">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 mb-5 sm:mb-6">
-          <div className="space-y-1">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-1.5 sm:gap-4 mb-3.5 sm:mb-6">
+          <div className="space-y-0.5 sm:space-y-1">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1220]">
               Committee &amp; Ward Coordinators
             </h2>
-            <p className="text-sm text-slate-600 max-w-2xl">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
               Executive officials and constituency coordinators serving our Kilifi
               chapters.
             </p>
@@ -462,7 +450,7 @@ export function About() {
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="mb-5 sm:mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="mb-3.5 sm:mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
           <div
             role="tablist"
             aria-label="Filter committee by leadership category"
@@ -571,11 +559,11 @@ export function About() {
                       {groupItems.length === 1 ? 'leader' : 'leaders'}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-6">
                     {groupItems.map((member) => (
                       <article
                         key={member.id}
-                        className="bg-white border border-[#E2DDD2] rounded-lg p-3.5 sm:p-6 flex flex-col justify-between space-y-2.5 sm:space-y-4"
+                        className="bg-white border border-[#E2DDD2] rounded-lg p-3.5 sm:p-6 flex flex-col justify-between space-y-2 sm:space-y-4"
                       >
                         <div className="space-y-1.5 sm:space-y-2.5">
                           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
@@ -631,12 +619,12 @@ export function About() {
 
       {/* 5. Handover & Governance Transparency Accordion */}
       <section className="bg-white border-y border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-          <div className="lg:col-span-5 space-y-2">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-start">
+          <div className="lg:col-span-5 space-y-1.5 sm:space-y-2">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1220]">
               Charter &amp; Handover Notes
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Practical guidelines that keep chapter funds, candidate listings, and
               community records clear for members and incoming officials.
             </p>
@@ -683,13 +671,13 @@ export function About() {
       </section>
 
       {/* 6. Community Heritage & Mobilization Gallery + Action Bar */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-14 space-y-8 sm:space-y-12">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-5 sm:space-y-12">
         <div ref={galleryRef}>
-          <div className="max-w-2xl space-y-1 mb-5 sm:mb-8">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
+          <div className="max-w-2xl space-y-0.5 sm:space-y-1 mb-3.5 sm:mb-8">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1220]">
               Outreach &amp; Ceremonies
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-xs sm:text-sm text-slate-600">
               Snapshots from ward outreach and official Ngwatano gatherings in Kilifi.
             </p>
           </div>
@@ -757,12 +745,12 @@ export function About() {
         </div>
 
         {/* Direct CTA Banner */}
-        <div className="bg-[#0B1220] text-white rounded-lg p-5 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
-          <div className="space-y-1.5 sm:space-y-2 max-w-xl">
+        <div className="bg-[#0B1220] text-white rounded-lg p-4 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6">
+          <div className="space-y-1 sm:space-y-2 max-w-xl">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-white">
               Get Involved with Ngwatano
             </h2>
-            <p className="text-sm sm:text-base text-slate-300">
+            <p className="text-xs sm:text-base text-slate-300">
               Sign up with your ward chapter, meet Kilifi County aspirants, or check
               this month&rsquo;s baraza dates.
             </p>

@@ -76,12 +76,12 @@ export function CommunityEndorsementFeed({
 
   return (
     <section
-      className={`bg-white border rounded-lg p-4 sm:p-7 space-y-5 transition-colors duration-200 ${
+      className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
         isActiveChapter ? 'border-[#C69722]/75' : 'border-[#E2DDD2]'
       }`}
     >
       {/* Header + Add Endorsement Trigger */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs">
             <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
@@ -94,10 +94,10 @@ export function CommunityEndorsementFeed({
               Kilifi Ward Voices
             </span>
           </div>
-          <h2 className="font-display text-2xl font-bold text-[#0B1220]">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
             Community Endorsement Feed
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Public endorsements submitted by Kilifi elders, chama treasurers,
             bodaboda leaders, and ward residents.
           </p>
@@ -106,7 +106,7 @@ export function CommunityEndorsementFeed({
         <button
           type="button"
           onClick={onStartEndorsement}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[38px] rounded-lg bg-[#0B1220] text-[#E3B84F] text-xs font-bold hover:bg-[#10192D] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] lg:min-h-[38px] rounded-lg bg-[#0B1220] text-[#E3B84F] text-xs font-bold hover:bg-[#10192D] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
         >
           <MessageSquarePlus className="w-4 h-4 shrink-0" />
           <span>Add Your Endorsement</span>
@@ -114,7 +114,7 @@ export function CommunityEndorsementFeed({
       </div>
 
       {/* Broadsheet Coverage Ledger */}
-      <div className="grid grid-cols-3 border-y border-[#E2DDD2] py-3 gap-2.5 sm:gap-4">
+      <div className="grid grid-cols-3 border-y border-[#E2DDD2] py-2 sm:py-3 gap-2.5 sm:gap-4">
         <div>
           <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B1220]">
             {endorsements.length}

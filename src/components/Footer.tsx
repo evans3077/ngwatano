@@ -5,18 +5,18 @@ import { KILIFI_CONSTITUENCIES } from '../data/kilifiGeography';
 export function Footer() {
   return (
     <footer className="bg-[#0B1220] text-slate-300 border-t border-white/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-6 lg:gap-10 pb-6 md:pb-10 border-b border-white/10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 lg:gap-10 pb-4 md:pb-10 border-b border-white/10">
           {/* Brand Summary */}
-          <div className="md:col-span-5 space-y-2.5 md:space-y-4">
+          <div className="md:col-span-5 space-y-2 md:space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 md:gap-3">
                 <NgwatanoLogo
                   variant="mark"
-                  className="h-8 md:h-9 w-auto text-[#E3B84F] shrink-0"
+                  className="h-7 md:h-9 w-auto text-[#E3B84F] shrink-0"
                 />
                 <div className="leading-tight">
-                  <span className="font-display text-lg md:text-xl font-bold text-white tracking-tight block">
+                  <span className="font-display text-base md:text-xl font-bold text-white tracking-tight block">
                     NGWATANO
                   </span>
                   <span className="text-[11px] md:text-xs font-medium text-slate-300 block">
@@ -27,7 +27,7 @@ export function Footer() {
 
               <Link
                 to="/join"
-                className="md:hidden inline-flex items-center justify-center px-3.5 py-2 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-xs font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap shrink-0"
+                className="md:hidden inline-flex items-center justify-center px-3 py-1.5 min-h-[38px] rounded-md bg-[#C69722] text-[#0B1220] text-xs font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap shrink-0"
               >
                 Join Chapter
               </Link>
@@ -43,16 +43,16 @@ export function Footer() {
           </div>
 
           {/* Mobile: Compact 2-Column Directory + Chapters | Desktop: Side-by-side 3 + 4 Cols */}
-          <div className="md:col-span-7 grid grid-cols-2 md:grid-cols-7 gap-5 md:gap-6">
-            <div className="md:col-span-3 space-y-2">
+          <div className="md:col-span-7 grid grid-cols-2 md:grid-cols-7 gap-4 md:gap-6">
+            <div className="md:col-span-3 space-y-1.5">
               <h3 className="font-display text-xs sm:text-sm font-semibold text-white">
                 Directory
               </h3>
-              <ul className="space-y-1 text-xs sm:text-sm">
+              <ul className="space-y-0.5 text-xs sm:text-sm">
                 <li>
                   <Link
                     to="/aspirants"
-                    className="inline-flex items-center py-1 min-h-[36px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[32px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
                   >
                     Aspirants
                   </Link>
@@ -60,7 +60,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/events"
-                    className="inline-flex items-center py-1 min-h-[36px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[32px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
                   >
                     Baraza Calendar
                   </Link>
@@ -68,7 +68,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/about"
-                    className="inline-flex items-center py-1 min-h-[36px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[32px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
                   >
                     Charter &amp; Leads
                   </Link>
@@ -76,7 +76,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/join"
-                    className="inline-flex items-center py-1 min-h-[36px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[32px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
                   >
                     Ward Registration
                   </Link>
@@ -84,7 +84,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/admin"
-                    className="inline-flex items-center py-1 min-h-[36px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[32px] md:min-h-0 text-slate-400 hover:text-white transition-colors"
                   >
                     Admin
                   </Link>
@@ -92,16 +92,16 @@ export function Footer() {
               </ul>
             </div>
 
-            <div className="md:col-span-4 space-y-2">
+            <div className="md:col-span-4 space-y-1.5">
               <h3 className="font-display text-xs sm:text-sm font-semibold text-white">
                 Kilifi Chapters
               </h3>
-              <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-x-2.5 gap-y-0.5 sm:gap-y-1.5 text-xs sm:text-sm">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-x-2.5 gap-y-0 sm:gap-y-1.5 text-xs sm:text-sm">
                 {KILIFI_CONSTITUENCIES.map((c, i) => (
                   <span key={c.name} className="inline-flex items-center gap-2.5">
                     <Link
                       to={`/aspirants?constituency=${encodeURIComponent(c.name)}`}
-                      className="inline-flex items-center py-1 min-h-[34px] md:min-h-0 text-slate-400 hover:text-[#E3B84F] transition-colors"
+                      className="inline-flex items-center py-0.5 min-h-[30px] md:min-h-0 text-slate-400 hover:text-[#E3B84F] transition-colors"
                     >
                       {c.name}
                     </Link>
@@ -125,7 +125,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="pt-4 md:pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4 text-[11px] sm:text-xs text-slate-500">
+        <div className="pt-3 md:pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-4 text-[11px] sm:text-xs text-slate-500">
           <p>
             &copy; {new Date().getFullYear()} The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;).
           </p>

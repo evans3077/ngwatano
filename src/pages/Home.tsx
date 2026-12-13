@@ -3,8 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Calendar,
-  ChevronLeft,
-  ChevronRight,
   MapPin,
   MessageCircle,
   User,
@@ -19,6 +17,7 @@ import {
   useRevealOnce,
   useSplitScrollProgress,
   useStickySafe,
+  useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { Aspirant, CommunityEvent, SeatType } from '../types/ngwatano';
@@ -124,8 +123,6 @@ export function Home() {
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [quickConstituency, setQuickConstituency] = useState<string>('');
   const [leadImageError, setLeadImageError] = useState(false);
-  const [mobileSeatIdx, setMobileSeatIdx] = useState(0);
-  const [mobilePillarIdx, setMobilePillarIdx] = useState(0);
 
   const heroMediaRef = useRef<HTMLDivElement | null>(null);
   const heroMediaVisible = useRevealOnce(heroMediaRef, 0.1);
@@ -139,10 +136,12 @@ export function Home() {
   const seatStickyRef = useRef<HTMLDivElement | null>(null);
   const canSeatStick = useStickySafe(seatStickyRef, 92);
   const seatScroll = useSplitScrollProgress(SEAT_SHOWCASE.length);
+  const seatMobileSpy = useStickySectionSpy(SEAT_SHOWCASE.length, 106);
 
   const videoStickyRef = useRef<HTMLDivElement | null>(null);
   const canVideoStick = useStickySafe(videoStickyRef, 88);
   const pillarScroll = useSplitScrollProgress(CORE_PILLARS.length);
+  const pillarMobileSpy = useStickySectionSpy(CORE_PILLARS.length, 106);
 
   useEffect(() => {
     const syncData = () => {
@@ -179,39 +178,33 @@ export function Home() {
     navigate(`/aspirants?constituency=${encodeURIComponent(value)}`);
   };
 
-  const activeMobileSeat = SEAT_SHOWCASE[mobileSeatIdx] ?? SEAT_SHOWCASE[0];
-  const activeMobileSeatCount = aspirants.filter(
-    (a) => a.seat === activeMobileSeat.seat
-  ).length;
-  const activeMobilePillar = CORE_PILLARS[mobilePillarIdx] ?? CORE_PILLARS[0];
-
   return (
     <div className="bg-[#F8F6F1]">
       {/* 1. Institutional Hero + Civic Reach Ledger */}
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-7 pb-6 lg:pt-16 lg:pb-12 space-y-6 lg:space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-between space-y-4 sm:space-y-6">
-              <div className="space-y-3 sm:space-y-5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-4 lg:pt-16 lg:pb-12 space-y-4 lg:space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-between space-y-3 sm:space-y-6">
+              <div className="space-y-2 sm:space-y-5">
                 <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
                   The Kilifi Kamba Community · Kilifi County
                 </p>
 
-                <h1 className="font-display text-[1.75rem] sm:text-5xl font-bold tracking-tight text-white leading-[1.08] sm:leading-[1.06] [text-wrap:balance]">
+                <h1 className="font-display text-[1.7rem] sm:text-5xl font-bold tracking-tight text-white leading-[1.08] sm:leading-[1.06] [text-wrap:balance]">
                   One Community. One Voice. Accountable Leadership in Kilifi.
                 </h1>
 
-                <p className="text-sm sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+                <p className="text-xs sm:text-lg text-slate-300 leading-relaxed max-w-xl">
                   Bringing together Akamba families, traders, elders, and youth across
                   Kilifi North, Kilifi South, Malindi, Magarini, Ganze, Kaloleni, and
                   Rabai under one shared civic forum.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3 pt-0.5 sm:pt-2">
                 <Link
                   to="/aspirants"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md bg-[#C69722] text-[#0B1220] text-xs sm:text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md bg-[#C69722] text-[#0B1220] text-xs sm:text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
                 >
                   <span className="sm:hidden">Unity Slate</span>
                   <span className="hidden sm:inline">Meet the Unity Slate</span>
@@ -220,7 +213,7 @@ export function Home() {
 
                 <Link
                   to="/join"
-                  className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-white/25 text-white text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md border border-white/25 text-white text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
                 >
                   <span className="sm:hidden">Join Chapter</span>
                   <span className="hidden sm:inline">Join Your Ward Chapter</span>
@@ -228,10 +221,10 @@ export function Home() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 flex flex-col gap-2 sm:gap-3">
+            <div className="lg:col-span-6 flex flex-col gap-1.5 sm:gap-3">
               <div
                 ref={heroMediaRef}
-                className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] flex-1 h-44 sm:h-auto sm:min-h-[260px] lg:min-h-[340px]"
+                className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] flex-1 h-36 sm:h-auto sm:min-h-[260px] lg:min-h-[340px]"
               >
                 <img
                   src={HERO_COMMUNITY_IMAGE}
@@ -251,7 +244,7 @@ export function Home() {
           </div>
 
           {/* Civic Reach Ledger */}
-          <div className="grid grid-cols-4 border-t border-white/15 pt-4 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
+          <div className="grid grid-cols-4 border-t border-white/15 pt-3 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
             <div className="pr-2 sm:pr-4 border-r border-white/10">
               <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#E3B84F]">
                 7
@@ -294,8 +287,8 @@ export function Home() {
 
       {/* 2. Constituency & Ward Quick Finder (Asymmetric Warm Stone Surface) */}
       <section className="bg-[#F2EFE9] border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-          <div className="lg:col-span-4 space-y-2.5 sm:space-y-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-start">
+          <div className="lg:col-span-4 space-y-1.5 sm:space-y-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-semibold text-[#8C660D]">
                 All 7 Kilifi Constituencies
@@ -308,10 +301,10 @@ export function Home() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
               Find aspirants where you live
             </h2>
-            <p className="text-sm text-slate-700 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
               Choose your constituency to see MPs, MCAs, and countywide candidates
               standing in your area.
             </p>
@@ -359,7 +352,7 @@ export function Home() {
               <Link
                 key={c.name}
                 to={`/aspirants?constituency=${encodeURIComponent(c.name)}`}
-                className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-md px-3 sm:px-4 py-2.5 sm:py-3.5 min-h-[52px] sm:min-h-[56px] flex items-center justify-between gap-2 transition-colors duration-200 ease-out"
+                className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-md px-2.5 sm:px-4 py-2 sm:py-3.5 min-h-[46px] sm:min-h-[56px] flex items-center justify-between gap-2 transition-colors duration-200 ease-out"
               >
                 <div className="min-w-0">
                   <span className="font-display text-sm sm:text-base font-bold text-[#0B1220] group-hover:text-[#1E3A5F] block truncate">
@@ -375,7 +368,7 @@ export function Home() {
 
             <Link
               to="/aspirants?constituency=Countywide"
-              className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-md px-3 sm:px-4 py-2.5 sm:py-3.5 min-h-[52px] sm:min-h-[56px] flex items-center justify-between gap-2 transition-colors duration-200 ease-out col-span-2 lg:col-span-2"
+              className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-md px-2.5 sm:px-4 py-2 sm:py-3.5 min-h-[46px] sm:min-h-[56px] flex items-center justify-between gap-2 transition-colors duration-200 ease-out col-span-2 lg:col-span-2"
             >
               <div className="min-w-0">
                 <span className="font-display text-sm sm:text-base font-bold text-[#0B1220] group-hover:text-[#1E3A5F] block truncate">
@@ -395,17 +388,17 @@ export function Home() {
       {leadAspirant && (
         <section
           ref={leadSectionRef}
-          className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-5 sm:space-y-6"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-12 space-y-3.5 sm:space-y-6"
         >
           <div
             data-visible={leadVisible}
-            className="ngwatano-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3"
+            className="ngwatano-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-3"
           >
-            <div className="max-w-2xl space-y-1">
+            <div className="max-w-2xl space-y-0.5 sm:space-y-1">
               <p className="text-xs font-semibold text-[#8C660D]">
                 Ngwatano Unity Slate
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
+              <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
                 Meet the people we are backing
               </h2>
               <p className="hidden sm:block text-sm text-slate-600 leading-relaxed max-w-prose">
@@ -416,7 +409,7 @@ export function Home() {
 
             <Link
               to="/aspirants"
-              className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors whitespace-nowrap shrink-0"
             >
               <span>See all {aspirants.length} profiles</span>
               <ArrowRight className="w-4 h-4" />
@@ -432,7 +425,7 @@ export function Home() {
               to={`/aspirants/${leadAspirant.slug}`}
               viewTransition
               style={{ viewTransitionName: `aspirant-portrait-${leadAspirant.id}` }}
-              className="lg:col-span-4 relative h-44 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F2EFE9] overflow-hidden block"
+              className="lg:col-span-4 relative h-36 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F2EFE9] overflow-hidden block"
             >
               {!leadImageError && leadAspirant.portraitUrl ? (
                 <img
@@ -446,7 +439,7 @@ export function Home() {
                   className="ngwatano-media-settle w-full h-full object-cover object-top"
                 />
               ) : (
-                <div className="w-full h-full min-h-[176px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
+                <div className="w-full h-full min-h-[144px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
                   <User className="w-10 h-10 text-[#C69722] mb-2" />
                   <span className="text-sm font-medium text-white">
                     {leadAspirant.fullName}
@@ -455,7 +448,7 @@ export function Home() {
               )}
             </Link>
 
-            <div className="lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4">
+            <div className="lg:col-span-8 p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4">
               <div className="space-y-2 sm:space-y-2.5">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
                   {(leadAspirant.endorsedStatus === 'Official Flagbearer' ||
@@ -523,7 +516,7 @@ export function Home() {
 
           {/* Tier 2: Supporting Featured Leaders */}
           {secondaryFeatured.length > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-5">
               {secondaryFeatured.map((aspirant) => (
                 <AspirantCard
                   key={aspirant.id}
@@ -536,27 +529,25 @@ export function Home() {
         </section>
       )}
 
-      {/* 4. Electoral Seats Split Ledger (Sticky on Desktop, Eased Submenu on Mobile) */}
+      {/* 4. Electoral Seats Split Ledger (Semi-Fixed Hover/Scroll Submenu on Mobile, Sticky Split on Desktop) */}
       <section className="bg-white border-y border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-16">
-          {/* Mobile / Tablet Interactive Seat Submenu + Single Focused Card */}
-          <div className="lg:hidden space-y-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#8C660D]">Electoral Seats</span>
-                <span className="font-mono tabular-nums text-slate-500">
-                  {String(mobileSeatIdx + 1).padStart(2, '0')} /{' '}
-                  {String(SEAT_SHOWCASE.length).padStart(2, '0')}
-                </span>
-              </div>
-              <h2 className="font-display text-2xl font-bold text-[#0B1220] [text-wrap:balance]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-16">
+          {/* Mobile / Tablet Continuous Downward Seat Flow + Semi-Fixed Sliding Submenu */}
+          <div className="lg:hidden">
+            <div className="space-y-1 mb-2.5">
+              <p className="text-xs font-semibold text-[#8C660D]">Electoral Seats</p>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220] [text-wrap:balance]">
                 From County Hall to your ward
               </h2>
             </div>
 
             <MobileSectionSubmenu
+              sticky
               surface="white"
               ariaLabel="Select electoral seat"
+              stickyHeaderRight={`${String(seatMobileSpy.activeIndex + 1).padStart(2, '0')}/${String(
+                SEAT_SHOWCASE.length
+              ).padStart(2, '0')}`}
               items={SEAT_SHOWCASE.map((item, idx) => ({
                 id: item.seat,
                 indexLabel: String(idx + 1).padStart(2, '0'),
@@ -565,71 +556,68 @@ export function Home() {
                     ? 'Women Rep'
                     : item.seat,
               }))}
-              activeIndex={mobileSeatIdx}
-              onSelect={setMobileSeatIdx}
+              activeIndex={seatMobileSpy.activeIndex}
+              onSelect={seatMobileSpy.jumpToSection}
             />
 
-            <article
-              key={activeMobileSeat.seat}
-              className="ngwatano-mobile-ease bg-[#F8F6F1] border border-[#E2DDD2] rounded-lg p-4 space-y-3.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span aria-hidden="true" className="h-[2px] w-5 bg-[#C69722]" />
-                  <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D]">
-                    {String(mobileSeatIdx + 1).padStart(2, '0')}
-                  </span>
-                </div>
-                <span className="font-mono tabular-nums text-xs font-medium text-slate-600">
-                  {activeMobileSeatCount}{' '}
-                  {activeMobileSeatCount === 1 ? 'profile' : 'profiles'}
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <h3 className="font-display text-xl font-bold text-[#0B1220]">
-                  {activeMobileSeat.displayName}
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  {activeMobileSeat.scope}
-                </p>
-              </div>
-
-              <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label="Previous seat"
-                    onClick={() =>
-                      setMobileSeatIdx((prev) =>
-                        prev === 0 ? SEAT_SHOWCASE.length - 1 : prev - 1
-                      )
-                    }
-                    className="w-10 h-10 rounded-md border border-[#D5CFC2] bg-white inline-flex items-center justify-center text-[#0B1220] active:scale-95 transition-transform"
+            <div className="mt-2.5 border border-[#E2DDD2] rounded-lg overflow-hidden divide-y divide-[#E2DDD2] bg-white">
+              {SEAT_SHOWCASE.map((item, idx) => {
+                const count = aspirants.filter((a) => a.seat === item.seat).length;
+                const isActive = seatMobileSpy.activeIndex === idx;
+                return (
+                  <div
+                    key={item.seat}
+                    ref={(el) => {
+                      seatMobileSpy.itemRefs.current[idx] = el;
+                    }}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType !== 'touch') seatMobileSpy.activateOnHover(idx);
+                    }}
+                    onFocusCapture={() => seatMobileSpy.activateOnHover(idx)}
                   >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next seat"
-                    onClick={() =>
-                      setMobileSeatIdx((prev) => (prev + 1) % SEAT_SHOWCASE.length)
-                    }
-                    className="w-10 h-10 rounded-md border border-[#D5CFC2] bg-white inline-flex items-center justify-center text-[#0B1220] active:scale-95 transition-transform"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <Link
-                  to={`/aspirants?seat=${encodeURIComponent(activeMobileSeat.seat)}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold whitespace-nowrap"
-                >
-                  <span>Browse {activeMobileSeat.seat === 'Women Representative' ? 'Women Rep' : activeMobileSeat.seat}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </article>
+                    <Link
+                      to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
+                      className={`group px-3.5 py-3 flex items-center justify-between gap-3 transition-colors duration-150 ${
+                        isActive ? 'bg-[#F8F6F1]' : 'bg-white hover:bg-[#F8F6F1]/75'
+                      }`}
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2 text-[11px]">
+                          <span
+                            aria-hidden="true"
+                            className={`h-[2px] w-4 transition-colors duration-200 ${
+                              isActive ? 'bg-[#C69722]' : 'bg-[#D5CFC2]'
+                            }`}
+                          />
+                          <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span aria-hidden="true" className="text-slate-300">
+                            ·
+                          </span>
+                          <span className="font-mono tabular-nums text-slate-600">
+                            {count} {count === 1 ? 'profile' : 'profiles'}
+                          </span>
+                        </div>
+                        <h3 className="font-display text-base font-bold text-[#0B1220] group-hover:text-[#1E3A5F] leading-snug">
+                          {item.displayName}
+                        </h3>
+                        <p className="text-xs text-slate-600 leading-snug">
+                          {item.scope}
+                        </p>
+                      </div>
+                      <ArrowRight
+                        className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                          isActive
+                            ? 'text-[#8C660D] translate-x-0.5'
+                            : 'text-slate-400 group-hover:text-[#0B1220]'
+                        }`}
+                      />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           {/* Desktop Sticky Split Layout */}
@@ -780,10 +768,10 @@ export function Home() {
         </div>
       </section>
 
-      {/* 5. Community Remarks (Sticky Static Left) & Chapter Focus (Scrolling Right on Desktop / Submenu on Mobile) */}
+      {/* 5. Community Remarks (Sticky Static Left) & Chapter Focus (Scrolling Right on Desktop / Continuous Flow + Submenu on Mobile) */}
       <section className="bg-[#F2EFE9] border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-6 lg:gap-12 items-start">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-4 lg:gap-12 items-start">
             {/* Static Left Column: Video & Desktop Progress */}
             <div
               ref={videoStickyRef}
@@ -877,29 +865,27 @@ export function Home() {
               </div>
             </div>
 
-            {/* Right Column: Eased-out Mobile Submenu + Card on <lg, Full Open Sequence on lg+ */}
-            <div className="min-w-0 space-y-4 lg:space-y-6">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-                    What Kilifi chapters focus on
-                  </h2>
-                  <span className="lg:hidden font-mono tabular-nums text-xs text-slate-500 shrink-0">
-                    {String(mobilePillarIdx + 1).padStart(2, '0')} /{' '}
-                    {String(CORE_PILLARS.length).padStart(2, '0')}
-                  </span>
-                </div>
-                <p className="text-sm text-slate-700 leading-relaxed max-w-prose">
+            {/* Right Column: Continuous Mobile Chapter Flow + Semi-Fixed Sliding Submenu on <lg, Full Open Sequence on lg+ */}
+            <div className="min-w-0 space-y-2.5 lg:space-y-6">
+              <div className="space-y-0.5 sm:space-y-1">
+                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1220]">
+                  What Kilifi chapters focus on
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-prose">
                   How local chapters support households, traders, and students across
                   Kilifi County.
                 </p>
               </div>
 
-              {/* Mobile Eased Submenu & Single Focused Card */}
-              <div className="lg:hidden space-y-3">
+              {/* Mobile Continuous Downward Chapter Flow + Semi-Fixed Sliding Submenu */}
+              <div className="lg:hidden">
                 <MobileSectionSubmenu
+                  sticky
                   surface="stone"
                   ariaLabel="Select chapter focus area"
+                  stickyHeaderRight={`${String(pillarMobileSpy.activeIndex + 1).padStart(2, '0')}/${String(
+                    CORE_PILLARS.length
+                  ).padStart(2, '0')}`}
                   items={CORE_PILLARS.map((p, idx) => ({
                     id: p.id,
                     indexLabel: String(idx + 1).padStart(2, '0'),
@@ -912,72 +898,67 @@ export function Home() {
                         ? 'Chamas & Youth'
                         : 'Accountability',
                   }))}
-                  activeIndex={mobilePillarIdx}
-                  onSelect={setMobilePillarIdx}
+                  activeIndex={pillarMobileSpy.activeIndex}
+                  onSelect={pillarMobileSpy.jumpToSection}
                 />
 
-                <article
-                  key={activeMobilePillar.id}
-                  className="ngwatano-mobile-ease bg-white border border-[#E2DDD2] rounded-lg p-4 space-y-3"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span aria-hidden="true" className="h-[2px] w-6 bg-[#C69722]" />
-                    <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D]">
-                      {String(mobilePillarIdx + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-
-                  <h3 className="font-display text-xl font-bold text-[#0B1220]">
-                    {activeMobilePillar.title}
-                  </h3>
-
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    {activeMobilePillar.summary}
-                  </p>
-
-                  <ul className="divide-y divide-[#E2DDD2] border-t border-[#E2DDD2] text-xs text-slate-700">
-                    {activeMobilePillar.residentFocus.map((point) => (
-                      <li key={point} className="py-2 leading-relaxed">
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label="Previous focus area"
-                        onClick={() =>
-                          setMobilePillarIdx((prev) =>
-                            prev === 0 ? CORE_PILLARS.length - 1 : prev - 1
-                          )
-                        }
-                        className="w-10 h-10 rounded-md border border-[#D5CFC2] bg-[#F8F6F1] inline-flex items-center justify-center text-[#0B1220] active:scale-95 transition-transform"
+                <div className="mt-2.5 space-y-2.5">
+                  {CORE_PILLARS.map((pillar, idx) => {
+                    const isActive = pillarMobileSpy.activeIndex === idx;
+                    return (
+                      <article
+                        key={pillar.id}
+                        ref={(el) => {
+                          pillarMobileSpy.itemRefs.current[idx] = el;
+                        }}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType !== 'touch') pillarMobileSpy.activateOnHover(idx);
+                        }}
+                        onFocusCapture={() => pillarMobileSpy.activateOnHover(idx)}
+                        className={`bg-white border rounded-lg p-3.5 space-y-2 transition-colors duration-200 ${
+                          isActive ? 'border-[#C69722]/75' : 'border-[#E2DDD2]'
+                        }`}
                       >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Next focus area"
-                        onClick={() =>
-                          setMobilePillarIdx((prev) => (prev + 1) % CORE_PILLARS.length)
-                        }
-                        className="w-10 h-10 rounded-md border border-[#D5CFC2] bg-[#F8F6F1] inline-flex items-center justify-center text-[#0B1220] active:scale-95 transition-transform"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className={`h-[2px] w-5 transition-colors duration-200 ${
+                                isActive ? 'bg-[#C69722]' : 'bg-[#D5CFC2]'
+                              }`}
+                            />
+                            <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D]">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                          </div>
+                          <Link
+                            to={pillar.linkTo}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220]"
+                          >
+                            <span>{pillar.linkLabel}</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
 
-                    <Link
-                      to={activeMobilePillar.linkTo}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] min-h-[40px]"
-                    >
-                      <span>{activeMobilePillar.linkLabel}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </article>
+                        <h3 className="font-display text-lg font-bold text-[#0B1220] leading-snug">
+                          {pillar.title}
+                        </h3>
+
+                        <p className="text-xs text-slate-700 leading-relaxed">
+                          {pillar.summary}
+                        </p>
+
+                        <ul className="divide-y divide-[#E2DDD2] border-t border-[#E2DDD2] text-xs text-slate-600">
+                          {pillar.residentFocus.map((point) => (
+                            <li key={point} className="py-1.5 leading-snug">
+                              {point}
+                            </li>
+                          ))}
+                        </ul>
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Desktop Full Open Sequence */}
@@ -1051,23 +1032,23 @@ export function Home() {
       {/* 6. Upcoming Barazas & Notices */}
       <section
         ref={barazaSectionRef}
-        className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-16"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-16"
       >
         <div
           data-visible={barazaVisible}
-          className="ngwatano-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 mb-5 sm:mb-8"
+          className="ngwatano-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-4 mb-3 sm:mb-8"
         >
-          <div className="space-y-1">
+          <div className="space-y-0.5 sm:space-y-1">
             <p className="text-xs font-semibold text-[#8C660D]">
               From the Kilifi calendar
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B1220]">
               Upcoming Barazas &amp; Notices
             </h2>
           </div>
           <Link
             to="/events"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[40px] sm:min-h-0"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[36px] sm:min-h-0"
           >
             <span>Full baraza calendar</span>
             <ArrowRight className="w-4 h-4" />
@@ -1081,7 +1062,7 @@ export function Home() {
         ) : (
           <>
             {/* Mobile Compact Agenda List */}
-            <div className="md:hidden border-y border-[#E2DDD2] divide-y divide-[#E2DDD2] bg-white rounded-lg border-x px-3.5">
+            <div className="md:hidden border-y border-[#E2DDD2] divide-y divide-[#E2DDD2] bg-white rounded-lg border-x px-3">
               {upcomingEvents.map((evt) => {
                 const dateParts = splitTimelineDateParts(evt.date, evt.endDate);
                 const area =
@@ -1092,7 +1073,7 @@ export function Home() {
                   <Link
                     key={evt.id}
                     to="/events"
-                    className="py-3.5 flex items-start gap-3.5 group"
+                    className="py-2.5 flex items-start gap-3 group"
                   >
                     <div className="w-11 shrink-0 pt-0.5 text-center border-r border-[#E2DDD2] pr-3">
                       <span className="font-display text-xl font-bold tabular-nums text-[#0B1220] block leading-none">
@@ -1225,13 +1206,13 @@ export function Home() {
       </section>
 
       {/* 7. Ward Membership Callout */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-10 sm:pb-16">
-        <div className="bg-[#0B1220] text-white rounded-lg p-5 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
-          <div className="space-y-2 max-w-2xl">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-6 sm:pb-16">
+        <div className="bg-[#0B1220] text-white rounded-lg p-4 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6">
+          <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-white [text-wrap:balance]">
               Register with your Kilifi ward chapter
             </h2>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-base text-slate-300 leading-relaxed">
               Sign up under your constituency and ward to receive baraza dates,
               welfare notices, and local coordination updates.
             </p>

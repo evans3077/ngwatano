@@ -133,7 +133,7 @@ export function Join() {
   return (
     <div className="bg-[#F8F6F1]">
       <section className="bg-[#0B1220] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-2">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12 space-y-1.5 sm:space-y-2">
           <h1 className="font-display text-2xl sm:text-4xl font-bold text-white">
             Join Your Kilifi Ward Chapter
           </h1>
@@ -144,9 +144,9 @@ export function Join() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-7 space-y-5 sm:space-y-6">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-start">
+          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-lg p-3.5 sm:p-7 space-y-4 sm:space-y-6">
             {registeredMember && (
               <div
                 role="status"
@@ -201,11 +201,11 @@ export function Join() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-8">
               {/* Section 1: Contact & Kilifi Ward Details */}
-              <div className="space-y-4">
-                <div className="border-b border-[#E2DDD2] pb-2.5">
-                  <h2 className="font-display text-lg font-bold text-[#0B1220]">
+              <div className="space-y-3 sm:space-y-4">
+                <div className="border-b border-[#E2DDD2] pb-2 sm:pb-2.5">
+                  <h2 className="font-display text-base sm:text-lg font-bold text-[#0B1220]">
                     Your Contact &amp; Ward Details
                   </h2>
                   <p className="text-xs text-slate-600 mt-0.5">
@@ -213,7 +213,7 @@ export function Join() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
                   <div>
                     <label
                       htmlFor="join-name"
@@ -251,7 +251,7 @@ export function Join() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
                   <div>
                     <label
                       htmlFor="join-constituency"
@@ -316,9 +316,9 @@ export function Join() {
               </div>
 
               {/* Section 2: Selectable Participation Role */}
-              <div className="space-y-4">
-                <div className="border-b border-[#E2DDD2] pb-2.5">
-                  <h2 className="font-display text-lg font-bold text-[#0B1220]">
+              <div className="space-y-3 sm:space-y-4">
+                <div className="border-b border-[#E2DDD2] pb-2 sm:pb-2.5">
+                  <h2 className="font-display text-base sm:text-lg font-bold text-[#0B1220]">
                     How You Want to Take Part
                   </h2>
                   <p className="text-xs text-slate-600 mt-0.5">
@@ -329,7 +329,7 @@ export function Join() {
                 <div
                   role="radiogroup"
                   aria-label="Participation role"
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3"
                 >
                   {PARTICIPATION_OPTIONS.map((option) => {
                     const selected = interest === option.role;
@@ -340,7 +340,7 @@ export function Join() {
                         role="radio"
                         aria-checked={selected}
                         onClick={() => setInterest(option.role)}
-                        className={`text-left p-3 sm:p-4 rounded-lg border transition-[background-color,border-color,color] duration-200 ease-out space-y-0.5 sm:space-y-1 min-h-[64px] sm:min-h-[76px] ${
+                        className={`text-left p-2.5 sm:p-4 rounded-lg border transition-[background-color,border-color,color] duration-200 ease-out space-y-0.5 sm:space-y-1 min-h-[56px] sm:min-h-[76px] ${
                           selected
                             ? 'bg-[#0B1220] text-white border-[#0B1220]'
                             : 'bg-[#F8F6F1] text-[#0B1220] border-[#E2DDD2] hover:bg-[#F2EFE9] hover:border-[#C69722]/70'
@@ -412,7 +412,7 @@ export function Join() {
           <aside className="lg:col-span-5 lg:sticky lg:top-20">
             {/* Mobile Compact Disclosure */}
             <details className="lg:hidden bg-[#F2EFE9] text-[#0B1220] rounded-lg border border-[#E2DDD2] group">
-              <summary className="list-none cursor-pointer px-4 py-3.5 min-h-[44px] flex items-center justify-between gap-3 font-display text-base font-bold text-[#0B1220]">
+              <summary className="list-none cursor-pointer px-3.5 py-2.5 min-h-[42px] flex items-center justify-between gap-3 font-display text-base font-bold text-[#0B1220]">
                 <span>What Ward Registration Helps Us Do</span>
                 <ChevronDown className="w-4 h-4 text-slate-600 transition-transform group-open:rotate-180 shrink-0" />
               </summary>
