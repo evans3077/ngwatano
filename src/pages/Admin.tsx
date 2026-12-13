@@ -1,13 +1,21 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
+  Copy,
   Download,
   ExternalLink,
+  KeyRound,
+  Lock,
   Pencil,
   Plus,
   RotateCcw,
+  Search,
+  ShieldCheck,
   Trash2,
+  Unlock,
   Upload,
   Video,
 } from 'lucide-react';
@@ -17,6 +25,7 @@ import {
 } from '../data/kilifiGeography';
 import {
   addVideoToAspirant,
+  DEFAULT_ADMIN_PASSCODE,
   deleteAspirant,
   deleteCommitteeMember,
   deleteEvent,
@@ -24,13 +33,21 @@ import {
   exportDatabaseJson,
   exportInquiriesCsv,
   exportMembersCsv,
+  getAdminPasscode,
   importFullDatabaseJson,
+  isAdminGateEnabled,
+  isAdminUnlocked,
   loadDatabase,
+  moveCommitteeMember,
   removeVideoFromAspirant,
   resetDatabaseToSeed,
+  setAdminGateEnabled,
+  setAdminPasscode,
+  setAdminUnlocked,
+  setInquiryStatus,
   slugifyName,
-  toggleInquiryStatus,
   updateAnnouncement,
+  updateVideoOnAspirant,
   upsertAspirant,
   upsertCommitteeMember,
   upsertEvent,
@@ -38,6 +55,8 @@ import {
 import {
   SEAT_TYPES,
   type Aspirant,
+  type AspirantInquiry,
+  type CampaignVideo,
   type CommitteeMember,
   type CommunityEvent,
   type NgwatanoDatabase,
@@ -53,6 +72,10 @@ type AdminTab =
   | 'backup';
 
 export function Admin() {
+  const [unlocked, setUnlocked] = useState<boolean>(() => isAdminUnlocked());
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [gateError, setGateError] = useState('');
+
   const [db, setDb] = useState<NgwatanoDatabase>(() => loadDatabase());
   const [activeTab, setActiveTab] = useState<AdminTab>('aspirants');
   const [toast, setToast] = useState<string>('');
@@ -65,7 +88,8 @@ export function Admin() {
   const [aspConstituency, setAspConstituency] = useState('Malindi');
   const [aspWard, setAspWard] = useState('');
   const [aspParty, setAspParty] = useState('Ngwatano Unity Slate');
-  const [aspStatus, setAspStatus] = useState<Aspirant['endorsedStatus']>('Endorsed');
+  const [aspStatus, setAspStatus] =
+    useState<Aspirant['endorsedStatus']>('Endorsed');
   const [aspFeatured, setAspFeatured] = useState(false);
   const [aspTagline, setAspTagline] = useState('');
   const [aspBio, setAspBio] = useState('');
@@ -75,10 +99,14 @@ export function Admin() {
   const [aspPillarsText, setAspPillarsText] = useState('');
   const [confirmDeleteAspId, setConfirmDeleteAspId] = useState<string | null>(null);
 
-  // Quick Video Attach State
+  // Campaign Video Publisher State (Add & Edit)
   const [videoTargetId, setVideoTargetId] = useState<string>('');
+  const [editingVideoId, setEditingVideoId] = useState<string | null>(null);
   const [videoTitle, setVideoTitle] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
+  const [videoDate, setVideoDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
   const [videoDuration, setVideoDuration] = useState('');
   const [videoDesc, setVideoDesc] = useState('');
 
@@ -86,20 +114,18 @@ export function Admin() {
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [showEventForm, setShowEventForm] = useState(false);
   const [evtTitle, setEvtTitle] = useState('');
-  const [evtCategory, setEvtCategory] = useState<CommunityEvent['category']>('Town Hall');
+  const [evtCategory, setEvtCategory] =
+    useState<CommunityEvent['category']>('Town Hall');
   const [evtDate, setEvtDate] = useState('2026-12-20');
   const [evtTime, setEvtTime] = useState('10:00 A.M.');
   const [evtVenue, setEvtVenue] = useState('');
   const [evtConstituency, setEvtConstituency] = useState('Malindi');
+  const [evtWard, setEvtWard] = useState('');
   const [evtHost, setEvtHost] = useState('');
   const [evtPoster, setEvtPoster] = useState('');
   const [evtSummary, setEvtSummary] = useState('');
   const [evtFeatured, setEvtFeatured] = useState(false);
   const [confirmDeleteEvtId, setConfirmDeleteEvtId] = useState<string | null>(null);
-
-  // Backup State
-  const [backupError, setBackupError] = useState('');
-  const [confirmReset, setConfirmReset] = useState(false);
 
   // Announcement Banner State
   const [annEnabled, setAnnEnabled] = useState<boolean>(
@@ -129,6 +155,25 @@ export function Admin() {
     null
   );
 
+  // Members Filter State
+  const [memberSearch, setMemberSearch] = useState('');
+  const [memberConstituencyFilter, setMemberConstituencyFilter] = useState('All');
+  const [memberRoleFilter, setMemberRoleFilter] = useState('All');
+
+  // Inquiries Filter State
+  const [inquirySearch, setInquirySearch] = useState('');
+  const [inquiryStatusFilter, setInquiryStatusFilter] = useState<'All' | AspirantInquiry['status']>('All');
+
+  // Backup & Passcode Config State
+  const [backupError, setBackupError] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [gateEnabled, setGateEnabled] = useState<boolean>(() =>
+    isAdminGateEnabled()
+  );
+  const [newPasscode, setNewPasscode] = useState<string>(() =>
+    getAdminPasscode()
+  );
+
   const notify = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3500);
@@ -141,6 +186,135 @@ export function Admin() {
       setVideoTargetId(loaded.aspirants[0].id);
     }
   }, [videoTargetId]);
+
+  const filteredMembers = useMemo(() => {
+    const q = memberSearch.trim().toLowerCase();
+    return db.members.filter((m) => {
+      if (
+        memberConstituencyFilter !== 'All' &&
+        m.constituency !== memberConstituencyFilter
+      ) {
+        return false;
+      }
+      if (memberRoleFilter !== 'All' && m.interest !== memberRoleFilter) {
+        return false;
+      }
+      if (q) {
+        const hay = `${m.fullName} ${m.phone} ${m.email ?? ''} ${m.constituency} ${m.ward} ${m.notes ?? ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [db.members, memberSearch, memberConstituencyFilter, memberRoleFilter]);
+
+  const filteredInquiries = useMemo(() => {
+    const q = inquirySearch.trim().toLowerCase();
+    return db.inquiries.filter((inq) => {
+      if (
+        inquiryStatusFilter !== 'All' &&
+        inq.status !== inquiryStatusFilter
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = `${inq.senderName} ${inq.senderPhone} ${inq.senderEmail ?? ''} ${inq.senderWard} ${inq.aspirantName} ${inq.question}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [db.inquiries, inquirySearch, inquiryStatusFilter]);
+
+  const handleUnlock = (e: FormEvent) => {
+    e.preventDefault();
+    const expected = getAdminPasscode();
+    if (passcodeInput.trim() === expected) {
+      setAdminUnlocked(true);
+      setUnlocked(true);
+      setPasscodeInput('');
+      setGateError('');
+    } else {
+      setGateError('Incorrect handover passcode. Please check and try again.');
+    }
+  };
+
+  const handleLockAdmin = () => {
+    if (!isAdminGateEnabled()) {
+      setAdminGateEnabled(true);
+      setGateEnabled(true);
+    }
+    setAdminUnlocked(false);
+    setUnlocked(false);
+  };
+
+  // Gate View if locked
+  if (!unlocked) {
+    return (
+      <div className="bg-[#F8FAFC] py-16 px-4 sm:px-6">
+        <div className="max-w-md mx-auto bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="bg-[#070B14] text-white p-6 sm:p-8 space-y-3">
+            <div className="w-11 h-11 rounded-lg bg-[#FACC15] text-[#070B14] flex items-center justify-center">
+              <Lock className="w-5 h-5" />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
+              Handover Admin Access Gate
+            </p>
+            <h1 className="font-display text-2xl font-bold text-white">
+              Unlock Ngwatano CMS
+            </h1>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Protected to prevent accidental public edits. Enter the organization
+              handover passcode to manage aspirants, events, committee leads, and
+              exports.
+            </p>
+          </div>
+
+          <form onSubmit={handleUnlock} className="p-6 sm:p-8 space-y-4">
+            {gateError && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900"
+              >
+                {gateError}
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="admin-passcode"
+                className="block text-xs font-semibold text-slate-800 mb-1.5"
+              >
+                Admin Passcode
+              </label>
+              <input
+                id="admin-passcode"
+                type="password"
+                required
+                value={passcodeInput}
+                onChange={(e) => setPasscodeInput(e.target.value)}
+                placeholder="Enter passcode"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm text-[#070B14] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+              />
+              <p className="text-xs text-slate-500 mt-2">
+                Default handover code:{' '}
+                <code className="font-mono font-semibold text-[#070B14]">
+                  {DEFAULT_ADMIN_PASSCODE}
+                </code>{' '}
+                (configurable inside Backup &amp; Settings).
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
+            >
+              <Unlock className="w-4 h-4" />
+              <span>Unlock Admin Console</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   const openNewAspirantForm = () => {
     setEditingAspirantId(null);
@@ -178,6 +352,29 @@ export function Admin() {
       a.manifestoPillars.map((p) => `${p.title} | ${p.summary}`).join('\n')
     );
     setShowAspirantForm(true);
+  };
+
+  const handleDuplicateAspirant = (a: Aspirant) => {
+    const duplicate: Aspirant = {
+      ...a,
+      id: `asp-${Date.now()}`,
+      slug: `${slugifyName(a.fullName)}-copy-${Date.now().toString().slice(-4)}`,
+      fullName: `${a.fullName} (Copy)`,
+      featured: false,
+      createdAt: new Date().toISOString(),
+      manifestoPillars: a.manifestoPillars.map((p, idx) => ({
+        ...p,
+        id: `pil-${Date.now()}-${idx}`,
+      })),
+      videos: a.videos.map((v, idx) => ({
+        ...v,
+        id: `vid-${Date.now()}-${idx}`,
+      })),
+    };
+    const next = upsertAspirant(duplicate);
+    setDb(next);
+    openEditAspirantForm(duplicate);
+    notify(`Duplicated ${a.fullName} — edit details below`);
   };
 
   const handleSaveAspirant = (e: FormEvent) => {
@@ -233,25 +430,39 @@ export function Admin() {
     notify(existing ? `Updated ${record.fullName}` : `Added ${record.fullName}`);
   };
 
-  const handleAttachVideo = (e: FormEvent) => {
+  const resetVideoForm = () => {
+    setEditingVideoId(null);
+    setVideoTitle('');
+    setVideoUrl('');
+    setVideoDate(new Date().toISOString().slice(0, 10));
+    setVideoDuration('');
+    setVideoDesc('');
+  };
+
+  const handleSaveVideo = (e: FormEvent) => {
     e.preventDefault();
     if (!videoTargetId || !videoTitle.trim() || !videoUrl.trim()) return;
 
-    const next = addVideoToAspirant(videoTargetId, {
-      id: `vid-${Date.now()}`,
+    const payload: CampaignVideo = {
+      id: editingVideoId ?? `vid-${Date.now()}`,
       title: videoTitle.trim(),
       url: videoUrl.trim(),
-      publishedAt: new Date().toISOString().slice(0, 10),
+      publishedAt: videoDate || new Date().toISOString().slice(0, 10),
       duration: videoDuration.trim() || undefined,
       description: videoDesc.trim() || undefined,
-    });
+    };
+
+    const next = editingVideoId
+      ? updateVideoOnAspirant(videoTargetId, payload)
+      : addVideoToAspirant(videoTargetId, payload);
 
     setDb(next);
-    setVideoTitle('');
-    setVideoUrl('');
-    setVideoDuration('');
-    setVideoDesc('');
-    notify('Campaign video attached to aspirant profile');
+    resetVideoForm();
+    notify(
+      editingVideoId
+        ? 'Updated campaign video details'
+        : 'Campaign video attached to aspirant profile'
+    );
   };
 
   const openNewEventForm = () => {
@@ -262,6 +473,7 @@ export function Admin() {
     setEvtTime('10:00 A.M.');
     setEvtVenue('');
     setEvtConstituency('Malindi');
+    setEvtWard('');
     setEvtHost('');
     setEvtPoster('');
     setEvtSummary('');
@@ -277,6 +489,7 @@ export function Admin() {
     setEvtTime(evt.timeLabel);
     setEvtVenue(evt.venue);
     setEvtConstituency(evt.constituency);
+    setEvtWard(evt.ward ?? '');
     setEvtHost(evt.chairpersonOrHost ?? '');
     setEvtPoster(evt.posterUrl ?? '');
     setEvtSummary(evt.summary);
@@ -296,6 +509,7 @@ export function Admin() {
       timeLabel: evtTime.trim() || '9:00 A.M.',
       venue: evtVenue.trim(),
       constituency: evtConstituency,
+      ward: evtWard.trim() || undefined,
       chairpersonOrHost: evtHost.trim() || undefined,
       posterUrl: evtPoster.trim() || undefined,
       summary: evtSummary.trim(),
@@ -305,7 +519,11 @@ export function Admin() {
     const next = upsertEvent(record);
     setDb(next);
     setShowEventForm(false);
-    notify(editingEventId ? `Updated event "${record.title}"` : `Added event "${record.title}"`);
+    notify(
+      editingEventId
+        ? `Updated event "${record.title}"`
+        : `Added event "${record.title}"`
+    );
   };
 
   const handleImportJsonFile = (e: ChangeEvent<HTMLInputElement>) => {
@@ -318,7 +536,11 @@ export function Admin() {
         const text = String(reader.result ?? '');
         const next = importFullDatabaseJson(text);
         setDb(next);
-        notify('Full JSON backup imported successfully');
+        setAnnEnabled(next.announcement.enabled);
+        setAnnText(next.announcement.text);
+        setAnnLinkLabel(next.announcement.linkLabel);
+        setAnnLinkTo(next.announcement.linkTo);
+        notify('Full JSON backup restored successfully');
       } catch (err) {
         setBackupError(
           err instanceof Error ? err.message : 'Failed to parse JSON backup file.'
@@ -334,49 +556,101 @@ export function Admin() {
       ? []
       : getWardsForConstituency(aspConstituency);
 
+  const availableEventWards =
+    evtConstituency === 'Countywide'
+      ? []
+      : getWardsForConstituency(evtConstituency);
+
   return (
-    <div>
-      {/* Admin Header */}
+    <div className="bg-[#F8FAFC]">
+      {/* Admin Header + Handover & Data Status Strip */}
       <section className="bg-[#070B14] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
-              Handover Content Management System
-            </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
-              Ngwatano Admin Console
-            </h1>
-            <p className="text-sm text-slate-300 max-w-xl">
-              Manage endorsed aspirants, attach YouTube campaign videos, post Kilifi
-              barazas, and export community member or voter inquiry records.
-            </p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
+                Handover Content Management System
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                Ngwatano Admin Console
+              </h1>
+              <p className="text-sm text-slate-300 max-w-2xl">
+                Manage aspirants, videos, Kilifi barazas, and leadership committee
+                records without editing code.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const date = new Date().toISOString().slice(0, 10);
+                  downloadTextFile(
+                    `ngwatano-backup-${date}.json`,
+                    exportDatabaseJson(),
+                    'application/json'
+                  );
+                  notify('Downloaded full JSON backup');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg border border-white/25 text-xs font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 text-[#FACC15]" />
+                <span>Quick JSON Backup</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLockAdmin}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-white/10 border border-white/15 text-xs font-semibold text-slate-100 hover:bg-white/20 transition-colors whitespace-nowrap"
+              >
+                <Lock className="w-3.5 h-3.5 text-[#FACC15]" />
+                <span>Lock Admin</span>
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-3 text-left">
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-3.5 py-2.5">
+          {/* Handover & Data Status Summary Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3">
               <p className="text-xs text-slate-400">Aspirants</p>
-              <p className="font-mono tabular-nums text-lg font-bold text-white">
+              <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
                 {db.aspirants.length}
               </p>
             </div>
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-3.5 py-2.5">
-              <p className="text-xs text-slate-400">Events</p>
-              <p className="font-mono tabular-nums text-lg font-bold text-white">
+            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3">
+              <p className="text-xs text-slate-400">Events &amp; Barazas</p>
+              <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
                 {db.events.length}
               </p>
             </div>
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-3.5 py-2.5">
+            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3">
+              <p className="text-xs text-slate-400">Committee Leads</p>
+              <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
+                {db.committee.length}
+              </p>
+            </div>
+            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3">
               <p className="text-xs text-slate-400">Members</p>
-              <p className="font-mono tabular-nums text-lg font-bold text-[#FACC15]">
+              <p className="font-mono tabular-nums text-xl font-bold text-[#FACC15] mt-0.5">
                 {db.members.length}
               </p>
             </div>
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-3.5 py-2.5">
-              <p className="text-xs text-slate-400">Inquiries</p>
-              <p className="font-mono tabular-nums text-lg font-bold text-[#FACC15]">
+            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3 col-span-2 sm:col-span-1">
+              <p className="text-xs text-slate-400">Voter Inquiries</p>
+              <p className="font-mono tabular-nums text-xl font-bold text-[#FACC15] mt-0.5">
                 {db.inquiries.length}
               </p>
             </div>
+          </div>
+
+          <div className="flex items-start gap-2.5 text-xs text-slate-300 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5">
+            <ShieldCheck className="w-4 h-4 text-[#FACC15] shrink-0 mt-0.5" />
+            <p>
+              <strong>Handover Storage Note:</strong> Changes save automatically to this
+              browser&apos;s local storage. Always download a{' '}
+              <strong>Full JSON Backup</strong> before switching computers or handing
+              over stewardship to an incoming committee official.
+            </p>
           </div>
         </div>
       </section>
@@ -388,11 +662,11 @@ export function Admin() {
             {(
               [
                 ['aspirants', 'Aspirants & Videos'],
-                ['events', 'Events CMS'],
+                ['events', 'Events & Notices'],
                 ['committee', 'Committee'],
-                ['members', 'Members Directory'],
+                ['members', 'Members'],
                 ['inquiries', 'Voter Inquiries'],
-                ['backup', 'JSON Backup'],
+                ['backup', 'Backup & Settings'],
               ] as [AdminTab, string][]
             ).map(([key, label]) => (
               <button
@@ -402,7 +676,7 @@ export function Admin() {
                 className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === key
                     ? 'bg-[#070B14] text-[#FACC15]'
-                    : 'text-slate-700 hover:text-slate-950 hover:bg-white/60'
+                    : 'text-slate-700 hover:text-[#070B14] hover:bg-white/60'
                 }`}
               >
                 {label}
@@ -428,17 +702,18 @@ export function Admin() {
           <div className="space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-slate-950">
+                <h2 className="font-display text-xl font-bold text-[#070B14]">
                   Aspirant Profiles
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Add, edit, or remove candidate profiles and manifesto pillars.
+                  Add, edit, duplicate, or delete candidate profiles across all 5 seats
+                  and 35 Kilifi wards.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={openNewAspirantForm}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Aspirant</span>
@@ -451,13 +726,13 @@ export function Admin() {
                 className="bg-white border border-slate-200 rounded-xl p-6 space-y-5"
               >
                 <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-3">
-                  <h3 className="font-display text-lg font-bold text-slate-950">
+                  <h3 className="font-display text-lg font-bold text-[#070B14]">
                     {editingAspirantId ? 'Edit Aspirant Profile' : 'New Aspirant Profile'}
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowAspirantForm(false)}
-                    className="text-xs font-semibold text-slate-600 hover:text-slate-950"
+                    className="text-xs font-semibold text-slate-600 hover:text-[#070B14]"
                   >
                     Cancel
                   </button>
@@ -497,7 +772,7 @@ export function Admin() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-800 mb-1">
-                      Status
+                      Endorsement Status
                     </label>
                     <select
                       value={aspStatus}
@@ -513,13 +788,15 @@ export function Admin() {
                     </select>
                   </div>
 
-                  {aspSeat === 'MP' || aspSeat === 'MCA' ? (
+                  {(aspSeat === 'MP' || aspSeat === 'MCA') && (
                     <div>
                       <label className="block text-xs font-semibold text-slate-800 mb-1">
                         Constituency
                       </label>
                       <select
-                        value={aspConstituency === 'Countywide' ? 'Malindi' : aspConstituency}
+                        value={
+                          aspConstituency === 'Countywide' ? 'Malindi' : aspConstituency
+                        }
                         onChange={(e) => {
                           setAspConstituency(e.target.value);
                           setAspWard('');
@@ -533,7 +810,7 @@ export function Admin() {
                         ))}
                       </select>
                     </div>
-                  ) : null}
+                  )}
 
                   {aspSeat === 'MCA' && (
                     <div>
@@ -596,7 +873,7 @@ export function Admin() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-800 mb-1">
-                    Campaign Tagline
+                    Campaign Tagline / Slogan
                   </label>
                   <input
                     type="text"
@@ -652,7 +929,7 @@ export function Admin() {
                     onChange={(e) => setAspFeatured(e.target.checked)}
                     className="w-4 h-4 rounded border-slate-300"
                   />
-                  <span>Feature on Home landing spotlight</span>
+                  <span>Feature on Home spotlight</span>
                 </label>
 
                 <div className="flex items-center gap-3 pt-2">
@@ -690,13 +967,14 @@ export function Admin() {
                     {db.aspirants.map((a) => (
                       <tr key={a.id} className="hover:bg-slate-50/70">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-slate-950">{a.fullName}</div>
+                          <div className="font-semibold text-[#070B14]">{a.fullName}</div>
                           <div className="text-xs text-slate-500 line-clamp-1">
                             {a.tagline}
                           </div>
                         </td>
                         <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
-                          {a.seat} · {a.ward ? `${a.ward}, ${a.constituency}` : a.constituency}
+                          {a.seat} ·{' '}
+                          {a.ward ? `${a.ward}, ${a.constituency}` : a.constituency}
                         </td>
                         <td className="py-3.5 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">
                           {a.endorsedStatus}
@@ -705,10 +983,10 @@ export function Admin() {
                           {a.videos.length}
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-2">
+                          <div className="inline-flex items-center gap-1.5">
                             <Link
                               to={`/aspirants/${a.slug}`}
-                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#070B14]"
                               title="View public profile"
                             >
                               <ExternalLink className="w-4 h-4" />
@@ -716,10 +994,18 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => openEditAspirantForm(a)}
-                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#070B14]"
                               title="Edit aspirant"
                             >
                               <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDuplicateAspirant(a)}
+                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#070B14]"
+                              title="Duplicate aspirant"
+                            >
+                              <Copy className="w-4 h-4" />
                             </button>
                             {confirmDeleteAspId === a.id ? (
                               <button
@@ -753,28 +1039,50 @@ export function Admin() {
               </div>
             </div>
 
-            {/* Media & Video Publisher */}
+            {/* Media & Video Publisher (Add / Edit / Remove) */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-              <div className="space-y-1">
-                <h3 className="font-display text-lg font-bold text-slate-950 flex items-center gap-2">
-                  <Video className="w-5 h-5 text-amber-700" />
-                  <span>Media &amp; Video Publisher</span>
-                </h3>
-                <p className="text-sm text-slate-600">
-                  Paste a YouTube or Vimeo link to publish a campaign video directly onto an
-                  aspirant&apos;s page.
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <h3 className="font-display text-lg font-bold text-[#070B14] flex items-center gap-2">
+                    <Video className="w-5 h-5 text-amber-700" />
+                    <span>
+                      {editingVideoId
+                        ? 'Edit Campaign Video'
+                        : 'Campaign Video Publisher'}
+                    </span>
+                  </h3>
+                  <p className="text-sm text-slate-600">
+                    Attach, edit, or remove YouTube/Vimeo campaign videos on any
+                    aspirant&apos;s page.
+                  </p>
+                </div>
+                {editingVideoId && (
+                  <button
+                    type="button"
+                    onClick={resetVideoForm}
+                    className="text-xs font-semibold text-slate-600 hover:text-[#070B14]"
+                  >
+                    Cancel Edit
+                  </button>
+                )}
               </div>
 
-              <form onSubmit={handleAttachVideo} className="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <form
+                onSubmit={handleSaveVideo}
+                className="grid grid-cols-1 md:grid-cols-12 gap-3"
+              >
                 <div className="md:col-span-4">
                   <label className="block text-xs font-semibold text-slate-800 mb-1">
                     Select Aspirant
                   </label>
                   <select
                     value={videoTargetId}
-                    onChange={(e) => setVideoTargetId(e.target.value)}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
+                    disabled={Boolean(editingVideoId)}
+                    onChange={(e) => {
+                      setVideoTargetId(e.target.value);
+                      resetVideoForm();
+                    }}
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm disabled:bg-slate-100"
                   >
                     {db.aspirants.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -814,7 +1122,19 @@ export function Admin() {
 
                 <div className="md:col-span-3">
                   <label className="block text-xs font-semibold text-slate-800 mb-1">
-                    Duration (Optional)
+                    Publish Date
+                  </label>
+                  <input
+                    type="date"
+                    value={videoDate}
+                    onChange={(e) => setVideoDate(e.target.value)}
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Duration
                   </label>
                   <input
                     type="text"
@@ -825,15 +1145,15 @@ export function Admin() {
                   />
                 </div>
 
-                <div className="md:col-span-6">
+                <div className="md:col-span-4">
                   <label className="block text-xs font-semibold text-slate-800 mb-1">
-                    Short Description (Optional)
+                    Short Summary (Optional)
                   </label>
                   <input
                     type="text"
                     value={videoDesc}
                     onChange={(e) => setVideoDesc(e.target.value)}
-                    placeholder="Brief summary of the speech or ward meeting"
+                    placeholder="Brief summary of the speech or ward tour"
                     className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
                   />
                 </div>
@@ -841,14 +1161,13 @@ export function Admin() {
                 <div className="md:col-span-3 flex items-end">
                   <button
                     type="submit"
-                    className="w-full px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors"
+                    className="w-full px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
                   >
-                    Publish Video
+                    {editingVideoId ? 'Save Video Changes' : 'Publish Video'}
                   </button>
                 </div>
               </form>
 
-              {/* Existing Videos for Selected Aspirant */}
               {videoTargetId && (
                 <div className="pt-3 border-t border-slate-100 space-y-2">
                   <p className="text-xs font-semibold text-slate-600">
@@ -868,27 +1187,45 @@ export function Admin() {
                         {target.videos.map((v) => (
                           <li
                             key={v.id}
-                            className="py-2 flex items-center justify-between gap-4 text-sm"
+                            className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
                           >
                             <div className="min-w-0">
-                              <span className="font-medium text-slate-900 block truncate">
+                              <span className="font-medium text-[#070B14] block truncate">
                                 {v.title}
                               </span>
                               <span className="text-xs text-slate-500 font-mono">
-                                {v.publishedAt} · {v.url}
+                                {v.publishedAt}
+                                {v.duration ? ` · ${v.duration}` : ''} · {v.url}
                               </span>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const next = removeVideoFromAspirant(target.id, v.id);
-                                setDb(next);
-                                notify('Removed campaign video');
-                              }}
-                              className="text-xs font-semibold text-red-600 hover:underline shrink-0"
-                            >
-                              Remove
-                            </button>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingVideoId(v.id);
+                                  setVideoTitle(v.title);
+                                  setVideoUrl(v.url);
+                                  setVideoDate(v.publishedAt);
+                                  setVideoDuration(v.duration ?? '');
+                                  setVideoDesc(v.description ?? '');
+                                }}
+                                className="text-xs font-semibold text-slate-700 hover:underline"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = removeVideoFromAspirant(target.id, v.id);
+                                  setDb(next);
+                                  if (editingVideoId === v.id) resetVideoForm();
+                                  notify('Removed campaign video');
+                                }}
+                                className="text-xs font-semibold text-red-600 hover:underline"
+                              >
+                                Remove
+                              </button>
+                            </div>
                           </li>
                         ))}
                       </ul>
@@ -900,10 +1237,9 @@ export function Admin() {
           </div>
         )}
 
-        {/* TAB 2: EVENTS CMS & ANNOUNCEMENT BAR */}
+        {/* TAB 2: EVENTS & ANNOUNCEMENT BAR */}
         {activeTab === 'events' && (
           <div className="space-y-8">
-            {/* Top Announcement Bar Editor */}
             <form
               onSubmit={(e: FormEvent) => {
                 e.preventDefault();
@@ -920,7 +1256,7 @@ export function Admin() {
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-slate-950">
+                  <h2 className="font-display text-lg font-bold text-[#070B14]">
                     Top Announcement Bar
                   </h2>
                   <p className="text-xs text-slate-600">
@@ -992,17 +1328,17 @@ export function Admin() {
 
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-slate-950">
-                  Kilifi Events &amp; Announcements
+                <h2 className="font-display text-xl font-bold text-[#070B14]">
+                  Kilifi Events &amp; Barazas
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Publish upcoming ceremonies, town halls, and community notices.
+                  Publish upcoming ceremonies, town halls, and mobilization notices.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={openNewEventForm}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Event</span>
@@ -1014,7 +1350,7 @@ export function Admin() {
                 onSubmit={handleSaveEvent}
                 className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
               >
-                <h3 className="font-display text-lg font-bold text-slate-950">
+                <h3 className="font-display text-lg font-bold text-[#070B14]">
                   {editingEventId ? 'Edit Community Event' : 'New Community Event'}
                 </h3>
 
@@ -1079,7 +1415,10 @@ export function Admin() {
                     </label>
                     <select
                       value={evtConstituency}
-                      onChange={(e) => setEvtConstituency(e.target.value)}
+                      onChange={(e) => {
+                        setEvtConstituency(e.target.value);
+                        setEvtWard('');
+                      }}
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
                     >
                       <option value="Countywide">Countywide</option>
@@ -1091,7 +1430,26 @@ export function Admin() {
                     </select>
                   </div>
 
-                  <div className="sm:col-span-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Ward (Optional)
+                    </label>
+                    <select
+                      value={evtWard}
+                      disabled={evtConstituency === 'Countywide'}
+                      onChange={(e) => setEvtWard(e.target.value)}
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm disabled:bg-slate-100"
+                    >
+                      <option value="">All Wards</option>
+                      {availableEventWards.map((w) => (
+                        <option key={w} value={w}>
+                          {w}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
                     <label className="block text-xs font-semibold text-slate-800 mb-1">
                       Venue
                     </label>
@@ -1186,9 +1544,10 @@ export function Admin() {
                     {db.events.map((evt) => (
                       <tr key={evt.id} className="hover:bg-slate-50/70">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-slate-950">{evt.title}</div>
+                          <div className="font-semibold text-[#070B14]">{evt.title}</div>
                           <div className="text-xs text-slate-500">
-                            {evt.category} · {evt.constituency}
+                            {evt.category} ·{' '}
+                            {evt.ward ? `${evt.ward}, ${evt.constituency}` : evt.constituency}
                           </div>
                         </td>
                         <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-700 whitespace-nowrap">
@@ -1239,17 +1598,17 @@ export function Admin() {
           </div>
         )}
 
-        {/* TAB 3: LEADERSHIP COMMITTEE */}
+        {/* TAB 3: LEADERSHIP COMMITTEE (WITH REORDER) */}
         {activeTab === 'committee' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-slate-950">
+                <h2 className="font-display text-xl font-bold text-[#070B14]">
                   Leadership Committee &amp; Ward Coordinators
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Manage executive officials and Kilifi constituency/ward coordinators
-                  shown on the About &amp; Leadership page.
+                  Add, edit, reorder, or remove executive officials and Kilifi
+                  coordinators displayed on /about.
                 </p>
               </div>
               <button
@@ -1264,7 +1623,7 @@ export function Admin() {
                   setComResp('');
                   setShowComForm(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Committee Leader</span>
@@ -1298,7 +1657,7 @@ export function Admin() {
                 }}
                 className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
               >
-                <h3 className="font-display text-lg font-bold text-slate-950">
+                <h3 className="font-display text-lg font-bold text-[#070B14]">
                   {editingComId ? 'Edit Committee Leader' : 'New Committee Leader'}
                 </h3>
 
@@ -1411,6 +1770,7 @@ export function Admin() {
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                      <th className="py-3 px-4 font-semibold">Order</th>
                       <th className="py-3 px-4 font-semibold">Leader</th>
                       <th className="py-3 px-4 font-semibold">Role &amp; Group</th>
                       <th className="py-3 px-4 font-semibold">Chapter / Area</th>
@@ -1418,10 +1778,32 @@ export function Admin() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {db.committee.map((c) => (
+                    {db.committee.map((c, idx) => (
                       <tr key={c.id} className="hover:bg-slate-50/70">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => setDb(moveCommitteeMember(c.id, 'up'))}
+                              title="Move up"
+                              className="p-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === db.committee.length - 1}
+                              onClick={() => setDb(moveCommitteeMember(c.id, 'down'))}
+                              title="Move down"
+                              className="p-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-slate-950">{c.name}</div>
+                          <div className="font-semibold text-[#070B14]">{c.name}</div>
                           {c.contact && (
                             <div className="text-xs font-mono tabular-nums text-slate-500">
                               {c.contact}
@@ -1486,22 +1868,30 @@ export function Admin() {
           </div>
         )}
 
-        {/* TAB 4: MEMBERS DIRECTORY */}
+        {/* TAB 4: MEMBERS DIRECTORY (SEARCHABLE + FILTERABLE) */}
         {activeTab === 'members' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-slate-950">
+                <h2 className="font-display text-xl font-bold text-[#070B14]">
                   Registered Community Members
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Akamba residents and volunteers registered across Kilifi wards.
+                  Showing{' '}
+                  <span className="font-mono tabular-nums font-semibold">
+                    {filteredMembers.length}
+                  </span>{' '}
+                  of{' '}
+                  <span className="font-mono tabular-nums font-semibold">
+                    {db.members.length}
+                  </span>{' '}
+                  registered Kilifi residents.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  exportMembersCsv(db.members);
+                  exportMembersCsv(filteredMembers);
                   notify('Exported members CSV');
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
@@ -1511,10 +1901,48 @@ export function Admin() {
               </button>
             </div>
 
+            {/* Member Search & Filters */}
+            <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={memberSearch}
+                  onChange={(e) => setMemberSearch(e.target.value)}
+                  placeholder="Search name, phone, ward, chama..."
+                  className="w-full pl-9 pr-3 py-2 min-h-[40px] rounded-lg border border-slate-300 text-sm"
+                />
+              </div>
+              <select
+                value={memberConstituencyFilter}
+                onChange={(e) => setMemberConstituencyFilter(e.target.value)}
+                className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-sm"
+              >
+                <option value="All">All Constituencies</option>
+                {ALL_CONSTITUENCY_NAMES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={memberRoleFilter}
+                onChange={(e) => setMemberRoleFilter(e.target.value)}
+                className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-sm"
+              >
+                <option value="All">All Participation Roles</option>
+                <option value="General Member">General Member</option>
+                <option value="Volunteer Mobilizer">Volunteer Mobilizer</option>
+                <option value="Youth Wing">Youth Wing</option>
+                <option value="Women League">Women League</option>
+                <option value="Elders Council">Elders Council</option>
+              </select>
+            </div>
+
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-              {db.members.length === 0 ? (
+              {filteredMembers.length === 0 ? (
                 <p className="p-8 text-sm text-slate-600 text-center">
-                  No member registrations recorded yet.
+                  No matching member registrations found.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
@@ -1529,10 +1957,10 @@ export function Admin() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {db.members.map((m) => (
+                      {filteredMembers.map((m) => (
                         <tr key={m.id} className="hover:bg-slate-50/70">
                           <td className="py-3.5 px-4">
-                            <div className="font-semibold text-slate-950">{m.fullName}</div>
+                            <div className="font-semibold text-[#070B14]">{m.fullName}</div>
                             {m.notes && (
                               <div className="text-xs text-slate-500">{m.notes}</div>
                             )}
@@ -1559,22 +1987,23 @@ export function Admin() {
           </div>
         )}
 
-        {/* TAB 4: INQUIRIES INBOX */}
+        {/* TAB 5: VOTER INQUIRIES (NEW / REVIEWED / REPLIED/RESOLVED) */}
         {activeTab === 'inquiries' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-slate-950">
-                  Aspirant Voter Inquiries
+                <h2 className="font-display text-xl font-bold text-[#070B14]">
+                  Aspirant Voter Inquiries &amp; Endorsement Notes
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Questions submitted through the &ldquo;Ask the Aspirant&rdquo; forms.
+                  Review questions and endorsement messages submitted on candidate
+                  profiles.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  exportInquiriesCsv(db.inquiries);
+                  exportInquiriesCsv(filteredInquiries);
                   notify('Exported inquiries CSV');
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
@@ -1584,10 +2013,37 @@ export function Admin() {
               </button>
             </div>
 
+            <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={inquirySearch}
+                  onChange={(e) => setInquirySearch(e.target.value)}
+                  placeholder="Search sender, aspirant, ward, or message..."
+                  className="w-full pl-9 pr-3 py-2 min-h-[40px] rounded-lg border border-slate-300 text-sm"
+                />
+              </div>
+              <select
+                value={inquiryStatusFilter}
+                onChange={(e) =>
+                  setInquiryStatusFilter(
+                    e.target.value as 'All' | AspirantInquiry['status']
+                  )
+                }
+                className="w-full px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-sm"
+              >
+                <option value="All">All Inquiry Statuses</option>
+                <option value="New">New</option>
+                <option value="Reviewed">Reviewed</option>
+                <option value="Replied/Resolved">Replied/Resolved</option>
+              </select>
+            </div>
+
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-              {db.inquiries.length === 0 ? (
+              {filteredInquiries.length === 0 ? (
                 <p className="p-8 text-sm text-slate-600 text-center">
-                  No voter inquiries submitted yet.
+                  No matching voter inquiries found.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
@@ -1595,17 +2051,16 @@ export function Admin() {
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
                         <th className="py-3 px-4 font-semibold">Voter</th>
-                        <th className="py-3 px-4 font-semibold">Aspirant</th>
-                        <th className="py-3 px-4 font-semibold">Question</th>
-                        <th className="py-3 px-4 font-semibold">Status</th>
-                        <th className="py-3 px-4 font-semibold text-right">Action</th>
+                        <th className="py-3 px-4 font-semibold">Aspirant &amp; Type</th>
+                        <th className="py-3 px-4 font-semibold">Message</th>
+                        <th className="py-3 px-4 font-semibold text-right">Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {db.inquiries.map((inq) => (
+                      {filteredInquiries.map((inq) => (
                         <tr key={inq.id} className="hover:bg-slate-50/70">
                           <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="font-semibold text-slate-950">
+                            <div className="font-semibold text-[#070B14]">
                               {inq.senderName}
                             </div>
                             <div className="text-xs text-slate-500 font-mono tabular-nums">
@@ -1626,28 +2081,24 @@ export function Admin() {
                           <td className="py-3.5 px-4 text-slate-700 max-w-md">
                             {inq.question}
                           </td>
-                          <td className="py-3.5 px-4 text-xs font-semibold whitespace-nowrap">
-                            <span
-                              className={
-                                inq.status === 'New'
-                                  ? 'text-amber-700'
-                                  : 'text-emerald-700'
-                              }
-                            >
-                              {inq.status}
-                            </span>
-                          </td>
                           <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const next = toggleInquiryStatus(inq.id);
+                            <select
+                              aria-label={`Status for inquiry from ${inq.senderName}`}
+                              value={inq.status}
+                              onChange={(e) => {
+                                const next = setInquiryStatus(
+                                  inq.id,
+                                  e.target.value as AspirantInquiry['status']
+                                );
                                 setDb(next);
+                                notify(`Inquiry marked ${e.target.value}`);
                               }}
-                              className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#070B14]"
                             >
-                              Mark {inq.status === 'New' ? 'Reviewed' : 'New'}
-                            </button>
+                              <option value="New">New</option>
+                              <option value="Reviewed">Reviewed</option>
+                              <option value="Replied/Resolved">Replied/Resolved</option>
+                            </select>
                           </td>
                         </tr>
                       ))}
@@ -1659,90 +2110,150 @@ export function Admin() {
           </div>
         )}
 
-        {/* TAB 5: BACKUP & RESTORE */}
+        {/* TAB 6: BACKUP, RESTORE & HANDOVER SETTINGS */}
         {activeTab === 'backup' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-              <h2 className="font-display text-lg font-bold text-slate-950">
-                Export Full JSON Backup
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Download a complete snapshot of all Ngwatano aspirants, videos, events,
-                members, and voter inquiries for archival handover or device transfer.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  const date = new Date().toISOString().slice(0, 10);
-                  downloadTextFile(
-                    `ngwatano-backup-${date}.json`,
-                    exportDatabaseJson(),
-                    'application/json'
-                  );
-                  notify('Downloaded full JSON backup');
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download JSON Backup</span>
-              </button>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-              <h2 className="font-display text-lg font-bold text-slate-950">
-                Import JSON Backup or Reset
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Restore a previously exported `.json` backup file or reset the workspace
-                back to the initial Ngwatano dataset.
-              </p>
-
-              {backupError && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900"
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <h2 className="font-display text-lg font-bold text-[#070B14]">
+                  Download Full JSON Backup
+                </h2>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Export a complete JSON snapshot of all Ngwatano aspirants, videos,
+                  events, announcement settings, committee leaders, members, and voter
+                  inquiries for archival handover or device migration.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const date = new Date().toISOString().slice(0, 10);
+                    downloadTextFile(
+                      `ngwatano-backup-${date}.json`,
+                      exportDatabaseJson(),
+                      'application/json'
+                    );
+                    notify('Downloaded full JSON backup');
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
                 >
-                  {backupError}
-                </div>
-              )}
+                  <Download className="w-4 h-4" />
+                  <span>Download Full JSON Backup</span>
+                </button>
+              </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] cursor-pointer transition-colors">
-                  <Upload className="w-4 h-4" />
-                  <span>Import JSON File</span>
-                  <input
-                    type="file"
-                    accept="application/json,.json"
-                    onChange={handleImportJsonFile}
-                    className="sr-only"
-                  />
-                </label>
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <h2 className="font-display text-lg font-bold text-[#070B14]">
+                  Restore from JSON File or Reset
+                </h2>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Upload a previously exported `.json` backup file to restore all
+                  records, or reset the workspace back to the initial Ngwatano seed
+                  dataset.
+                </p>
 
-                {confirmReset ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const fresh = resetDatabaseToSeed();
-                      setDb(fresh);
-                      setConfirmReset(false);
-                      notify('Restored initial Ngwatano dataset');
-                    }}
-                    className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-600 text-white text-sm font-semibold"
+                {backupError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900"
                   >
-                    Confirm Reset Data
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmReset(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                    <span>Reset to Seed Data</span>
-                  </button>
+                    {backupError}
+                  </div>
                 )}
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] cursor-pointer transition-colors">
+                    <Upload className="w-4 h-4" />
+                    <span>Restore from JSON File</span>
+                    <input
+                      type="file"
+                      accept="application/json,.json"
+                      onChange={handleImportJsonFile}
+                      className="sr-only"
+                    />
+                  </label>
+
+                  {confirmReset ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const fresh = resetDatabaseToSeed();
+                        setDb(fresh);
+                        setConfirmReset(false);
+                        notify('Restored initial Ngwatano dataset');
+                      }}
+                      className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-600 text-white text-sm font-semibold"
+                    >
+                      Confirm Reset Data
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(true)}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      <span>Reset to Seed Data</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
+
+            {/* Handover Passcode Configuration */}
+            <form
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                setAdminPasscode(newPasscode);
+                setAdminGateEnabled(gateEnabled);
+                notify('Updated Admin access & handover passcode settings');
+              }}
+              className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+            >
+              <div className="flex items-center gap-2.5">
+                <KeyRound className="w-5 h-5 text-amber-700" />
+                <h2 className="font-display text-lg font-bold text-[#070B14]">
+                  Admin Access Gate &amp; Handover Passcode
+                </h2>
+              </div>
+              <p className="text-sm text-slate-600 max-w-2xl">
+                Customize the handover passcode before sharing admin access with a new
+                committee official, or toggle the passcode lock on or off.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end max-w-2xl">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Handover Passcode
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newPasscode}
+                    onChange={(e) => setNewPasscode(e.target.value)}
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 font-mono text-sm"
+                  />
+                </div>
+
+                <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm font-semibold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={gateEnabled}
+                    onChange={(e) => setGateEnabled(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300"
+                  />
+                  <span>Require passcode when opening /admin</span>
+                </label>
+              </div>
+
+              <div>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                >
+                  Save Access Settings
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </section>

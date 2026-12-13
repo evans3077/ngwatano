@@ -90,7 +90,7 @@ export interface AspirantInquiry {
   senderEmail?: string;
   senderWard: string;
   question: string;
-  status: 'New' | 'Reviewed';
+  status: 'New' | 'Reviewed' | 'Replied/Resolved';
   createdAt: string;
 }
 

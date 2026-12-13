@@ -11,6 +11,40 @@ import type {
 } from '../types/ngwatano';
 
 const STORAGE_KEY = 'ngwatano_kilifi_db_v1';
+const ADMIN_PASSCODE_KEY = 'ngwatano_admin_passcode_v1';
+const ADMIN_GATE_ENABLED_KEY = 'ngwatano_admin_gate_enabled_v1';
+const ADMIN_UNLOCKED_KEY = 'ngwatano_admin_unlocked_v1';
+export const DEFAULT_ADMIN_PASSCODE = 'NGWATANO2026';
+
+export function getAdminPasscode(): string {
+  return localStorage.getItem(ADMIN_PASSCODE_KEY) || DEFAULT_ADMIN_PASSCODE;
+}
+
+export function setAdminPasscode(code: string): void {
+  localStorage.setItem(ADMIN_PASSCODE_KEY, code.trim() || DEFAULT_ADMIN_PASSCODE);
+}
+
+export function isAdminGateEnabled(): boolean {
+  const raw = localStorage.getItem(ADMIN_GATE_ENABLED_KEY);
+  return raw === null ? true : raw === 'true';
+}
+
+export function setAdminGateEnabled(enabled: boolean): void {
+  localStorage.setItem(ADMIN_GATE_ENABLED_KEY, String(enabled));
+}
+
+export function isAdminUnlocked(): boolean {
+  if (!isAdminGateEnabled()) return true;
+  return sessionStorage.getItem(ADMIN_UNLOCKED_KEY) === 'true';
+}
+
+export function setAdminUnlocked(unlocked: boolean): void {
+  if (unlocked) {
+    sessionStorage.setItem(ADMIN_UNLOCKED_KEY, 'true');
+  } else {
+    sessionStorage.removeItem(ADMIN_UNLOCKED_KEY);
+  }
+}
 
 function cloneSeed(): NgwatanoDatabase {
   return JSON.parse(JSON.stringify(SEED_DATABASE)) as NgwatanoDatabase;
@@ -63,6 +97,7 @@ export function loadDatabase(): NgwatanoDatabase {
 
 export function saveDatabase(db: NgwatanoDatabase): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
 }
 
 export function resetDatabaseToSeed(): NgwatanoDatabase {
@@ -116,6 +151,25 @@ export function addVideoToAspirant(
     a.id === aspirantId ? { ...a, videos: [video, ...a.videos] } : a
   );
   saveDatabase(db);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
+  return db;
+}
+
+export function updateVideoOnAspirant(
+  aspirantId: string,
+  video: CampaignVideo
+): NgwatanoDatabase {
+  const db = loadDatabase();
+  db.aspirants = db.aspirants.map((a) =>
+    a.id === aspirantId
+      ? {
+          ...a,
+          videos: a.videos.map((v) => (v.id === video.id ? video : v)),
+        }
+      : a
+  );
+  saveDatabase(db);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
   return db;
 }
 
@@ -130,6 +184,7 @@ export function removeVideoFromAspirant(
       : a
   );
   saveDatabase(db);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
   return db;
 }
 
@@ -224,6 +279,37 @@ export function upsertCommitteeMember(
 export function deleteCommitteeMember(memberId: string): NgwatanoDatabase {
   const db = loadDatabase();
   db.committee = db.committee.filter((c) => c.id !== memberId);
+  saveDatabase(db);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
+  return db;
+}
+
+export function moveCommitteeMember(
+  memberId: string,
+  direction: 'up' | 'down'
+): NgwatanoDatabase {
+  const db = loadDatabase();
+  const idx = db.committee.findIndex((c) => c.id === memberId);
+  if (idx < 0) return db;
+  const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+  if (targetIdx < 0 || targetIdx >= db.committee.length) return db;
+  const nextList = [...db.committee];
+  const [moved] = nextList.splice(idx, 1);
+  nextList.splice(targetIdx, 0, moved);
+  db.committee = nextList;
+  saveDatabase(db);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
+  return db;
+}
+
+export function setInquiryStatus(
+  inquiryId: string,
+  status: AspirantInquiry['status']
+): NgwatanoDatabase {
+  const db = loadDatabase();
+  db.inquiries = db.inquiries.map((inq) =>
+    inq.id === inquiryId ? { ...inq, status } : inq
+  );
   saveDatabase(db);
   window.dispatchEvent(new Event('ngwatano-db-updated'));
   return db;
