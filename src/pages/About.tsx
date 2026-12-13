@@ -369,52 +369,81 @@ export function About() {
             No committee members match your current filter.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {filteredCommittee.map((member) => (
-              <article
-                key={member.id}
-                className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between space-y-4"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                        member.category === 'Executive'
-                          ? 'bg-[#070B14] text-[#FACC15]'
-                          : 'bg-amber-50 text-amber-900 border border-amber-200'
-                      }`}
-                    >
-                      {member.category === 'Executive'
-                        ? 'Executive Role'
-                        : 'Area Coordinator'}
-                    </span>
-                    <span className="text-xs font-medium text-slate-500">
-                      {member.chapter}
-                    </span>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
-                      {member.role}
-                    </p>
-                    <h3 className="font-display text-lg font-bold text-[#070B14] mt-0.5">
-                      {member.name}
+          <div className="space-y-10">
+            {(categoryFilter === 'All'
+              ? ([
+                  'Executive',
+                  'Constituency & Ward Coordinators',
+                ] as CommitteeMember['category'][])
+              : [categoryFilter]
+            ).map((groupCategory) => {
+              const groupItems = filteredCommittee.filter(
+                (m) => m.category === groupCategory
+              );
+              if (groupItems.length === 0) return null;
+              return (
+                <div key={groupCategory} className="space-y-4">
+                  <div className="flex items-baseline justify-between border-b border-slate-200 pb-2.5">
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#070B14]">
+                      {groupCategory === 'Executive'
+                        ? 'Executive Committee'
+                        : 'Constituency & Ward Coordinators'}
                     </h3>
+                    <span className="font-mono tabular-nums text-xs font-semibold text-slate-500">
+                      {groupItems.length}{' '}
+                      {groupItems.length === 1 ? 'leader' : 'leaders'}
+                    </span>
                   </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {groupItems.map((member) => (
+                      <article
+                        key={member.id}
+                        className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between space-y-4"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                                member.category === 'Executive'
+                                  ? 'bg-[#070B14] text-[#FACC15]'
+                                  : 'bg-amber-50 text-amber-900 border border-amber-200'
+                              }`}
+                            >
+                              {member.category === 'Executive'
+                                ? 'Executive Role'
+                                : 'Area Coordinator'}
+                            </span>
+                            <span className="text-xs font-medium text-slate-500">
+                              {member.chapter}
+                            </span>
+                          </div>
 
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {member.responsibility}
-                  </p>
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+                              {member.role}
+                            </p>
+                            <h4 className="font-display text-lg font-bold text-[#070B14] mt-0.5">
+                              {member.name}
+                            </h4>
+                          </div>
+
+                          <p className="text-sm text-slate-600 leading-relaxed">
+                            {member.responsibility}
+                          </p>
+                        </div>
+
+                        {member.contact && (
+                          <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs font-mono tabular-nums text-slate-700">
+                            <Phone className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                            <span>{member.contact}</span>
+                          </div>
+                        )}
+                      </article>
+                    ))}
+                  </div>
                 </div>
-
-                {member.contact && (
-                  <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs font-mono tabular-nums text-slate-700">
-                    <Phone className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                    <span>{member.contact}</span>
-                  </div>
-                )}
-              </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
