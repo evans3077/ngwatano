@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { ALL_CONSTITUENCY_NAMES } from '../data/kilifiGeography';
+import { useStickySafe } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { CommunityEvent } from '../types/ngwatano';
 import {
@@ -24,6 +25,7 @@ import {
   formatMonthKeyHeading,
   formatShortDateRange,
   getMonthKey,
+  getRelativeDayLabel,
   getTodayIsoDate,
   splitTimelineDateParts,
 } from '../utils/calendarUtils';
@@ -43,12 +45,14 @@ export function Events() {
   const [selectedConstituency, setSelectedConstituency] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [activeScrollId, setActiveScrollId] = useState<string | null>(null);
   const [roadProgress, setRoadProgress] = useState<number>(0);
   const [posterPreview, setPosterPreview] = useState<CommunityEvent | null>(null);
 
   const roadContainerRef = useRef<HTMLDivElement | null>(null);
   const stopRefs = useRef<Record<string, HTMLElement | null>>({});
+  const spotlightStickyRef = useRef<HTMLDivElement | null>(null);
 
   const todayIso = useMemo(() => getTodayIsoDate(), []);
   const todayMonthKey = useMemo(() => getMonthKey(todayIso), [todayIso]);
@@ -153,7 +157,7 @@ export function Events() {
       }));
   }, [filteredEvents, selectedMonth, horizon, todayMonthKey, todayIso]);
 
-  // Smooth rAF scroll choreography: fills the gold progress filament and highlights the stop in the focal reading band
+  // Smooth rAF scroll choreography: fills the gold progress filament and tracks the dominant event on screen
   useEffect(() => {
     if (filteredEvents.length === 0) {
       setRoadProgress(0);
@@ -169,7 +173,7 @@ export function Events() {
       if (!container) return;
 
       const viewportH = window.innerHeight;
-      const focalY = viewportH * 0.38;
+      const focalY = viewportH * 0.36;
       const rect = container.getBoundingClientRect();
 
       if (rect.height > 0) {
@@ -185,9 +189,8 @@ export function Events() {
         const node = stopRefs.current[evt.id];
         if (!node) return;
         const r = node.getBoundingClientRect();
-        // Consider elements near or within the viewport
         if (r.bottom < -40 || r.top > viewportH + 40) return;
-        const centerY = r.top + Math.min(r.height, 80) * 0.5;
+        const centerY = r.top + Math.min(r.height, 96) * 0.45;
         const dist = Math.abs(centerY - focalY);
         if (dist < closestDist) {
           closestDist = dist;
@@ -225,6 +228,32 @@ export function Events() {
     [filteredEvents, activeScrollId]
   );
 
+  // Dominant Spotlight event: Hovered stop > Expanded stop > Scroll-focused stop
+  const spotlightId = hoveredId ?? expandedId ?? activeScrollId ?? filteredEvents[0]?.id ?? null;
+  const spotlightEvent = useMemo(
+    () => filteredEvents.find((e) => e.id === spotlightId) ?? filteredEvents[0],
+    [filteredEvents, spotlightId]
+  );
+  const spotlightIndex = useMemo(
+    () =>
+      spotlightEvent
+        ? filteredEvents.findIndex((e) => e.id === spotlightEvent.id)
+        : -1,
+    [filteredEvents, spotlightEvent]
+  );
+
+  const spotlightStatusLabel = hoveredId
+    ? 'Hover Preview'
+    : expandedId
+    ? 'Selected Stop'
+    : 'In View';
+
+  const canSpotlightStick = useStickySafe(
+    spotlightStickyRef,
+    76,
+    spotlightEvent?.id
+  );
+
   const hasActiveFilter =
     selectedMonth !== 'All' ||
     selectedConstituency !== 'All' ||
@@ -234,6 +263,7 @@ export function Events() {
     setHorizon(next);
     setSelectedMonth('All');
     setExpandedId(null);
+    setHoveredId(null);
   };
 
   const handleReset = () => {
@@ -242,18 +272,28 @@ export function Events() {
     setSearchQuery('');
   };
 
+  const scrollToStop = (evtId: string) => {
+    const target = stopRefs.current[evtId];
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  };
+
   return (
     <div className="bg-[#F8F6F1] min-h-[70vh]">
-      {/* 1. Quiet Header */}
-      <section className="bg-[#0B1220] text-white border-b border-white/10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5 max-w-xl">
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+      {/* 1. Institutional Header aligned with site 6xl grid */}
+      <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
+              Kilifi County Barazas &amp; Chapter Notices
+            </p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight [text-wrap:balance]">
               Events &amp; Baraza Schedule
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Follow the Kilifi calendar road and click any stop to inspect venue,
-              host, and share options.
+              Follow the Kilifi calendar rail on the left—scroll or hover any stop to
+              spotlight its venue, host, and calendar actions.
             </p>
           </div>
           <p className="font-mono tabular-nums text-xs text-slate-300 whitespace-nowrap">
@@ -264,7 +304,7 @@ export function Events() {
 
       {/* 2. Single Compact Filter Strip */}
       <section className="bg-white border-b border-[#E2DDD2]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Upcoming vs Archive Toggle */}
           <div
             role="tablist"
@@ -368,10 +408,10 @@ export function Events() {
         </div>
       </section>
 
-      {/* 3. Vertical Road / Line with Scroll-Linked Brass Progress & Expandable Stops */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      {/* 3. Far-Left Timeline Rail (Left 7 Cols) + Sticky Dominant Spotlight Stage (Right 5 Cols) */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {monthGroups.length === 0 ? (
-          <div className="bg-white border border-[#E2DDD2] rounded-lg p-8 sm:p-10 text-center space-y-3">
+          <div className="bg-white border border-[#E2DDD2] rounded-lg p-8 sm:p-10 text-center space-y-3 max-w-2xl mx-auto">
             <p className="font-display text-lg font-bold text-[#0B1220]">
               No Events Found for This Filter
             </p>
@@ -400,101 +440,304 @@ export function Events() {
             </div>
           </div>
         ) : (
-          <div ref={roadContainerRef} className="relative pl-6 sm:pl-9">
-            {/* Continuous Base Road Track */}
-            <div
-              aria-hidden="true"
-              className="absolute left-[7px] sm:left-[11px] top-3 bottom-3 w-[2px] bg-[#E2DDD2]"
-            />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Far-Left Vertical Timeline Rail & Event Stops */}
+            <div className="lg:col-span-7">
+              <div
+                ref={roadContainerRef}
+                onMouseLeave={() => setHoveredId(null)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) {
+                    setHoveredId(null);
+                  }
+                }}
+                className="relative pl-5 sm:pl-7"
+              >
+                {/* Continuous Far-Left Base Road Track */}
+                <div
+                  aria-hidden="true"
+                  className="absolute left-[4px] sm:left-[5px] top-3 bottom-3 w-[2px] bg-[#E2DDD2]"
+                />
 
-            {/* GPU Scroll-Linked Gold Filament */}
-            <div
-              aria-hidden="true"
-              className="absolute left-[7px] sm:left-[11px] top-3 bottom-3 w-[2px] bg-[#C69722] origin-top will-change-transform pointer-events-none"
-              style={{ transform: `scaleY(${roadProgress})` }}
-            />
+                {/* GPU Scroll-Linked Gold Filament */}
+                <div
+                  aria-hidden="true"
+                  className="absolute left-[4px] sm:left-[5px] top-3 bottom-3 w-[2px] bg-[#C69722] origin-top will-change-transform pointer-events-none"
+                  style={{ transform: `scaleY(${roadProgress})` }}
+                />
 
-            <div className="space-y-10">
-              {monthGroups.map((group) => {
-                const isTodayMonth =
-                  horizon !== 'archive' && group.monthKey === todayMonthKey;
-                const firstUpcomingIdx = isTodayMonth
-                  ? group.items.findIndex((evt) => evt.date >= todayIso)
-                  : -1;
-                const todayInsertIdx = !isTodayMonth
-                  ? -1
-                  : firstUpcomingIdx === -1
-                  ? group.items.length
-                  : firstUpcomingIdx;
+                <div className="space-y-10">
+                  {monthGroups.map((group) => {
+                    const isTodayMonth =
+                      horizon !== 'archive' && group.monthKey === todayMonthKey;
+                    const firstUpcomingIdx = isTodayMonth
+                      ? group.items.findIndex((evt) => evt.date >= todayIso)
+                      : -1;
+                    const todayInsertIdx = !isTodayMonth
+                      ? -1
+                      : firstUpcomingIdx === -1
+                      ? group.items.length
+                      : firstUpcomingIdx;
 
-                const groupHasFocalStop = group.items.some(
-                  (e) => e.id === activeScrollId || e.id === expandedId
-                );
+                    const groupHasFocalStop = group.items.some(
+                      (e) =>
+                        e.id === activeScrollId ||
+                        e.id === expandedId ||
+                        e.id === hoveredId
+                    );
 
-                return (
-                  <div key={group.monthKey} className="space-y-2">
-                    {/* Month Chapter Milestone along the Road */}
-                    <div className="relative flex items-baseline justify-between border-b border-[#0B1220]/15 pb-2 pt-1">
-                      <span
-                        aria-hidden="true"
-                        className={`absolute -left-[20px] sm:-left-[28px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${
-                          groupHasFocalStop ? 'bg-[#C69722] scale-125' : 'bg-[#0B1220]/40'
-                        }`}
-                      />
-                      <h2
-                        className={`font-display text-xl sm:text-2xl font-bold ngwatano-gpu-glide ${
-                          groupHasFocalStop ? 'text-[#0B1220]' : 'text-[#0B1220]/80'
-                        }`}
-                      >
-                        {group.heading}
-                      </h2>
-                      <span className="font-mono tabular-nums text-xs text-slate-600">
-                        {group.items.length}{' '}
-                        {group.items.length === 1 ? 'stop' : 'stops'}
+                    return (
+                      <div key={group.monthKey} className="space-y-2.5">
+                        {/* Month Chapter Milestone along the Far-Left Rail */}
+                        <div className="relative flex items-baseline justify-between border-b border-[#0B1220]/15 pb-2 pt-1">
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-[19px] sm:-left-[26px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${
+                              groupHasFocalStop
+                                ? 'bg-[#C69722] scale-125'
+                                : 'bg-[#0B1220]/40'
+                            }`}
+                          />
+                          <h2
+                            className={`font-display text-xl sm:text-2xl font-bold ngwatano-gpu-glide ${
+                              groupHasFocalStop ? 'text-[#0B1220]' : 'text-[#0B1220]/80'
+                            }`}
+                          >
+                            {group.heading}
+                          </h2>
+                          <span className="font-mono tabular-nums text-xs text-slate-600">
+                            {group.items.length}{' '}
+                            {group.items.length === 1 ? 'stop' : 'stops'}
+                          </span>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          {group.items.map((evt, idx) => {
+                            const globalIdx = filteredEvents.findIndex(
+                              (item) => item.id === evt.id
+                            );
+                            const isTraversed =
+                              activeScrollIndex >= 0 && globalIdx <= activeScrollIndex;
+                            const isDominant = spotlightEvent?.id === evt.id;
+
+                            return (
+                              <div key={evt.id}>
+                                {isTodayMonth && idx === todayInsertIdx && (
+                                  <TodayRoadMarker todayIso={todayIso} />
+                                )}
+                                <RoadStopItem
+                                  evt={evt}
+                                  todayIso={todayIso}
+                                  isExpanded={expandedId === evt.id}
+                                  isDominant={isDominant}
+                                  isHovered={hoveredId === evt.id}
+                                  hasAnyFocus={Boolean(spotlightEvent)}
+                                  isTraversed={isTraversed}
+                                  onHover={() => setHoveredId(evt.id)}
+                                  onToggle={() =>
+                                    setExpandedId((prev) =>
+                                      prev === evt.id ? null : evt.id
+                                    )
+                                  }
+                                  onOpenPoster={setPosterPreview}
+                                  registerRef={(el) => {
+                                    stopRefs.current[evt.id] = el;
+                                  }}
+                                />
+                              </div>
+                            );
+                          })}
+
+                          {isTodayMonth && todayInsertIdx === group.items.length && (
+                            <TodayRoadMarker todayIso={todayIso} />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Sticky Stage: Dominant Live Dispatch for Current On-Screen / Hovered Event */}
+            {spotlightEvent && (
+              <aside className="hidden lg:block lg:col-span-5">
+                <div
+                  ref={spotlightStickyRef}
+                  className={canSpotlightStick ? 'sticky top-[74px]' : ''}
+                >
+                  <div className="bg-white border border-[#D5CFC2] rounded-lg overflow-hidden shadow-[0_14px_34px_-18px_rgba(11,18,32,0.18)]">
+                    {/* Top Index & Live Stage Header */}
+                    <div className="bg-[#0B1220] text-white px-5 py-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="font-semibold text-[#E3B84F]">
+                          {spotlightStatusLabel}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-500">
+                          ·
+                        </span>
+                        <span className="text-slate-300">
+                          {getRelativeDayLabel(
+                            spotlightEvent.date,
+                            todayIso,
+                            spotlightEvent.endDate
+                          )}
+                        </span>
+                      </div>
+                      <span className="font-mono tabular-nums text-xs text-[#E3B84F]">
+                        {String(spotlightIndex + 1).padStart(2, '0')} /{' '}
+                        {String(filteredEvents.length).padStart(2, '0')}
                       </span>
                     </div>
 
-                    <div className="divide-y divide-[#E2DDD2]/80">
-                      {group.items.map((evt, idx) => {
-                        const globalIdx = filteredEvents.findIndex(
-                          (item) => item.id === evt.id
-                        );
-                        const isTraversed =
-                          activeScrollIndex >= 0 && globalIdx <= activeScrollIndex;
-                        const isInFocusBand = activeScrollId === evt.id;
+                    <div
+                      key={spotlightEvent.id}
+                      className="ngwatano-panel-enter p-5 space-y-4"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                          <span className="font-semibold text-[#8C660D]">
+                            {spotlightEvent.isMajorAnnouncement &&
+                            spotlightEvent.status !== 'Recap'
+                              ? 'Major Notice'
+                              : spotlightEvent.status === 'Recap'
+                              ? 'Archive Recap'
+                              : spotlightEvent.category}
+                          </span>
+                          <span aria-hidden="true" className="text-slate-300">
+                            ·
+                          </span>
+                          <span className="font-medium text-[#1E3A5F]">
+                            {formatLocationLabel(spotlightEvent)}
+                          </span>
+                        </div>
 
-                        return (
-                          <div key={evt.id}>
-                            {isTodayMonth && idx === todayInsertIdx && (
-                              <TodayRoadMarker todayIso={todayIso} />
+                        <h3 className="font-display text-2xl font-bold text-[#0B1220] leading-snug [text-wrap:balance]">
+                          {spotlightEvent.title}
+                        </h3>
+                      </div>
+
+                      <p className="text-sm text-slate-700 leading-relaxed">
+                        {spotlightEvent.summary}
+                      </p>
+
+                      {/* Logistics Ledger */}
+                      <dl className="grid grid-cols-1 gap-2 py-3 border-y border-[#E2DDD2] text-xs text-slate-700">
+                        <div className="flex items-center justify-between gap-3">
+                          <dt className="inline-flex items-center gap-1.5 text-slate-500">
+                            <Calendar className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                            <span>Date</span>
+                          </dt>
+                          <dd className="font-mono tabular-nums font-semibold text-[#0B1220] text-right">
+                            {formatShortDateRange(
+                              spotlightEvent.date,
+                              spotlightEvent.endDate
                             )}
-                            <RoadStopItem
-                              evt={evt}
-                              isExpanded={expandedId === evt.id}
-                              isInFocusBand={isInFocusBand}
-                              isTraversed={isTraversed}
-                              onToggle={() =>
-                                setExpandedId((prev) =>
-                                  prev === evt.id ? null : evt.id
-                                )
-                              }
-                              onOpenPoster={setPosterPreview}
-                              registerRef={(el) => {
-                                stopRefs.current[evt.id] = el;
-                              }}
-                            />
+                          </dd>
+                        </div>
+                        <div className="flex items-center justify-between gap-3">
+                          <dt className="inline-flex items-center gap-1.5 text-slate-500">
+                            <Clock className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                            <span>Time</span>
+                          </dt>
+                          <dd className="font-mono tabular-nums font-medium text-[#0B1220] text-right">
+                            {spotlightEvent.timeLabel}
+                          </dd>
+                        </div>
+                        <div className="flex items-start justify-between gap-3">
+                          <dt className="inline-flex items-center gap-1.5 text-slate-500 shrink-0">
+                            <MapPin className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                            <span>Venue</span>
+                          </dt>
+                          <dd className="font-medium text-[#0B1220] text-right">
+                            {spotlightEvent.venue}
+                          </dd>
+                        </div>
+                        {spotlightEvent.chairpersonOrHost && (
+                          <div className="flex items-start justify-between gap-3">
+                            <dt className="inline-flex items-center gap-1.5 text-slate-500 shrink-0">
+                              <Users className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                              <span>Host</span>
+                            </dt>
+                            <dd className="text-slate-700 text-right">
+                              {spotlightEvent.chairpersonOrHost}
+                            </dd>
                           </div>
-                        );
-                      })}
+                        )}
+                      </dl>
 
-                      {isTodayMonth && todayInsertIdx === group.items.length && (
-                        <TodayRoadMarker todayIso={todayIso} />
+                      {spotlightEvent.posterUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setPosterPreview(spotlightEvent)}
+                          className="w-full flex items-center gap-3 text-left p-2 rounded-md border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] transition-colors"
+                        >
+                          <img
+                            src={spotlightEvent.posterUrl}
+                            alt={spotlightEvent.title}
+                            referrerPolicy="no-referrer"
+                            decoding="async"
+                            className="w-11 h-11 rounded object-cover object-top shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[#0B1220]">
+                              View Official Event Poster
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              Click to open full notice image
+                            </p>
+                          </div>
+                        </button>
                       )}
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => downloadEventIcs(spotlightEvent)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-xs font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
+                        >
+                          <CalendarPlus className="w-3.5 h-3.5" />
+                          <span>Add to Calendar</span>
+                        </button>
+
+                        <a
+                          href={buildEventWhatsAppUrl(spotlightEvent)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5 text-emerald-800" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-1 text-xs">
+                        <Link
+                          to={
+                            spotlightEvent.constituency !== 'Countywide'
+                              ? `/join?constituency=${encodeURIComponent(
+                                  spotlightEvent.constituency
+                                )}`
+                              : '/join'
+                          }
+                          className="inline-flex items-center gap-1 font-semibold text-[#1E3A5F] hover:text-[#0B1220]"
+                        >
+                          <span>Join local chapter</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => scrollToStop(spotlightEvent.id)}
+                          className="text-slate-500 hover:text-[#0B1220] font-medium"
+                        >
+                          Focus in rail
+                        </button>
+                      </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              </aside>
+            )}
           </div>
         )}
       </section>
@@ -546,7 +789,7 @@ function TodayRoadMarker({ todayIso }: { todayIso: string }) {
     <div className="relative py-2.5 flex items-center gap-3">
       <span
         aria-hidden="true"
-        className="absolute -left-[22px] sm:-left-[30px] w-3 h-3 rounded-full bg-[#F8F6F1] border-2 border-[#C69722] ring-4 ring-[#F8F6F1]"
+        className="absolute -left-[21px] sm:-left-[28px] w-3 h-3 rounded-full bg-[#F8F6F1] border-2 border-[#C69722] ring-4 ring-[#F8F6F1]"
       />
       <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D] whitespace-nowrap">
         Today · {formatLongDate(todayIso)}
@@ -558,9 +801,13 @@ function TodayRoadMarker({ todayIso }: { todayIso: string }) {
 
 interface RoadStopItemProps {
   evt: CommunityEvent;
+  todayIso: string;
   isExpanded: boolean;
-  isInFocusBand: boolean;
+  isDominant: boolean;
+  isHovered: boolean;
+  hasAnyFocus: boolean;
   isTraversed: boolean;
+  onHover: () => void;
   onToggle: () => void;
   onOpenPoster: (evt: CommunityEvent) => void;
   registerRef: (el: HTMLElement | null) => void;
@@ -568,9 +815,13 @@ interface RoadStopItemProps {
 
 function RoadStopItem({
   evt,
+  todayIso,
   isExpanded,
-  isInFocusBand,
+  isDominant,
+  isHovered,
+  hasAnyFocus,
   isTraversed,
+  onHover,
   onToggle,
   onOpenPoster,
   registerRef,
@@ -578,116 +829,163 @@ function RoadStopItem({
   const dateParts = splitTimelineDateParts(evt.date, evt.endDate);
   const isRecap = evt.status === 'Recap';
   const isMajor = evt.isMajorAnnouncement && !isRecap;
+  const relativeLabel = getRelativeDayLabel(evt.date, todayIso, evt.endDate);
 
-  // Dynamic road node state driven by expand, viewport focus, scroll traversal, and hover
-  const markerClasses = isExpanded
-    ? 'bg-[#C69722] border-[#0B1220] scale-125'
-    : isInFocusBand
-    ? isMajor
+  // Node marker styling driven by dominant / hover / expanded / scroll traversal
+  const markerClasses =
+    isExpanded || isHovered
       ? 'bg-[#C69722] border-[#0B1220] scale-125'
-      : 'bg-[#0B1220] border-[#C69722] scale-125'
-    : isMajor
-    ? 'bg-[#C69722] border-[#C69722] group-hover:scale-125 group-hover:border-[#0B1220]'
-    : isTraversed
-    ? 'bg-[#C69722] border-[#C69722] group-hover:scale-125'
-    : isRecap
-    ? 'bg-[#F8F6F1] border-slate-400 group-hover:scale-125 group-hover:border-[#C69722]'
-    : 'bg-[#0B1220] border-[#0B1220] group-hover:scale-125 group-hover:bg-[#C69722] group-hover:border-[#C69722]';
+      : isDominant
+      ? isMajor
+        ? 'bg-[#C69722] border-[#0B1220] scale-125'
+        : 'bg-[#0B1220] border-[#C69722] scale-125'
+      : isMajor
+      ? 'bg-[#C69722] border-[#C69722] group-hover:scale-125 group-hover:border-[#0B1220]'
+      : isTraversed
+      ? 'bg-[#C69722] border-[#C69722] group-hover:scale-125'
+      : isRecap
+      ? 'bg-[#F8F6F1] border-slate-400 group-hover:scale-125 group-hover:border-[#C69722]'
+      : 'bg-[#0B1220] border-[#0B1220] group-hover:scale-125 group-hover:bg-[#C69722] group-hover:border-[#C69722]';
+
+  const isHighlighted = isExpanded || isDominant || isHovered;
 
   return (
-    <article ref={registerRef} className="group relative py-1.5">
-      {/* Road Stop Node (scales cleanly via GPU on scroll focus & pointer hover) */}
+    <article
+      ref={registerRef}
+      onMouseEnter={onHover}
+      onFocus={onHover}
+      className="group relative py-1"
+    >
+      {/* Far-Left Road Stop Node */}
       <span
         aria-hidden="true"
-        className={`absolute -left-[22px] sm:-left-[30px] top-[20px] sm:top-[22px] w-3 h-3 rounded-full border-2 ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${markerClasses}`}
+        className={`absolute -left-[21px] sm:-left-[28px] top-[24px] w-3 h-3 rounded-full border-2 ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${markerClasses}`}
+      />
+
+      {/* Horizontal Brass Connector Spur extending from left rail to hovered/dominant card */}
+      <span
+        aria-hidden="true"
+        className={`hidden sm:block absolute -left-[16px] top-[29px] w-4 h-[1.5px] bg-[#C69722] origin-left transition-transform duration-200 ease-out ${
+          isHighlighted ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+        }`}
       />
 
       <div
-        className={`rounded-lg border ngwatano-gpu-glide ${
+        className={`rounded-lg border transition-[transform,opacity,background-color,border-color,box-shadow] duration-200 ease-out ${
           isExpanded
-            ? 'bg-white border-[#C69722]/70 my-1.5'
-            : isInFocusBand
-            ? 'bg-white/90 border-[#E2DDD2] group-hover:bg-white group-hover:border-[#C69722]/60'
-            : 'bg-transparent border-transparent group-hover:bg-white group-hover:border-[#E2DDD2]'
+            ? 'bg-white border-[#C69722]/75 shadow-[0_10px_28px_-14px_rgba(11,18,32,0.16)] sm:translate-x-1.5 opacity-100'
+            : isHighlighted
+            ? 'bg-white border-[#C69722]/65 shadow-[0_10px_28px_-14px_rgba(11,18,32,0.14)] sm:translate-x-1.5 opacity-100'
+            : hasAnyFocus
+            ? 'bg-white/55 border-[#E2DDD2]/70 opacity-65 hover:opacity-100 hover:bg-white hover:border-[#C69722]/55 sm:hover:translate-x-1.5'
+            : 'bg-white/75 border-[#E2DDD2] hover:bg-white hover:border-[#C69722]/60 sm:hover:translate-x-1.5'
         }`}
       >
-        {/* Compact Collapsed Row: 2-tier scannable layout on mobile, 4-col tabular ledger on tablet/desktop */}
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={isExpanded}
-          className="w-full text-left px-3 sm:px-4 py-3 min-h-[44px] grid grid-cols-12 gap-x-2 gap-y-1 sm:gap-4 items-center focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg"
+          className="w-full text-left px-3.5 sm:px-5 py-3.5 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg space-y-1.5"
         >
-          {/* Date */}
-          <span
-            className={`col-span-6 sm:col-span-2 order-1 font-mono tabular-nums text-xs sm:text-sm font-semibold whitespace-nowrap ngwatano-gpu-glide ${
-              isExpanded || isInFocusBand
-                ? 'text-[#8C660D]'
+          {/* Top Metadata Line: Date · Relative Time · Location · Notice Status */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+              <span
+                className={`font-mono tabular-nums font-semibold whitespace-nowrap ngwatano-gpu-glide ${
+                  isHighlighted
+                    ? 'text-[#8C660D]'
+                    : isRecap
+                    ? 'text-slate-500 group-hover:text-[#0B1220]'
+                    : 'text-[#0B1220] group-hover:text-[#8C660D]'
+                }`}
+              >
+                {dateParts.dayDisplay} {dateParts.monthShort}
+              </span>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+              <span className="font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                {relativeLabel}
+              </span>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+              <span className="font-medium text-[#1E3A5F] truncate">
+                {formatLocationLabel(evt)}
+              </span>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 shrink-0">
+              <span
+                className={`text-xs whitespace-nowrap ngwatano-gpu-glide ${
+                  isMajor || evt.status === 'Postponed / Updated'
+                    ? 'font-semibold text-[#8C660D]'
+                    : isRecap
+                    ? 'text-slate-500'
+                    : 'text-slate-600 group-hover:text-[#0B1220]'
+                }`}
+              >
+                {isMajor
+                  ? 'Major Notice'
+                  : evt.status === 'Postponed / Updated'
+                  ? 'Updated'
+                  : isRecap
+                  ? 'Recap'
+                  : evt.category}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 ngwatano-gpu-glide ${
+                  isExpanded
+                    ? 'rotate-180 text-[#0B1220]'
+                    : isHighlighted
+                    ? 'text-[#C69722]'
+                    : 'text-slate-400 group-hover:text-[#C69722] sm:group-hover:translate-y-0.5'
+                }`}
+              />
+            </span>
+          </div>
+
+          {/* Dominant Event Headline */}
+          <h3
+            className={`font-display text-base sm:text-lg font-bold leading-snug ngwatano-gpu-glide ${
+              isHighlighted
+                ? 'text-[#0B1220]'
                 : isRecap
-                ? 'text-slate-500 group-hover:text-[#0B1220]'
-                : 'text-[#0B1220] group-hover:text-[#8C660D]'
-            }`}
-          >
-            {dateParts.dayDisplay} {dateParts.monthShort}
-          </span>
-
-          {/* Constituency / Ward */}
-          <span className="col-span-12 sm:col-span-3 order-4 sm:order-2 text-xs font-medium text-[#1E3A5F] truncate">
-            {formatLocationLabel(evt)}
-          </span>
-
-          {/* Event Title (micro GPU slide on hover-capable screens) */}
-          <span
-            className={`col-span-12 sm:col-span-5 order-3 sm:order-3 font-display text-sm sm:text-base font-bold leading-snug ngwatano-gpu-glide ${
-              isExpanded ? '' : 'sm:truncate sm:group-hover:translate-x-1'
-            } ${
-              isRecap
                 ? 'text-slate-700 group-hover:text-[#0B1220]'
                 : 'text-[#0B1220] group-hover:text-[#1E3A5F]'
             }`}
           >
             {evt.title}
-          </span>
+          </h3>
 
-          {/* Category / Notice Indicator + Interactive Chevron */}
-          <span className="col-span-6 sm:col-span-2 order-2 sm:order-4 flex items-center justify-end gap-2">
+          {/* Consistent-height Venue & Time line (zero layout shift on hover/scroll) */}
+          <p
+            className={`text-xs flex flex-wrap items-center gap-x-2 gap-y-0.5 ngwatano-gpu-glide ${
+              isHighlighted ? 'text-slate-700' : 'text-slate-500'
+            }`}
+          >
             <span
-              className={`text-xs whitespace-nowrap ngwatano-gpu-glide ${
-                isMajor
-                  ? 'font-semibold text-[#8C660D]'
-                  : evt.status === 'Postponed / Updated'
-                  ? 'font-semibold text-[#8C660D]'
-                  : isRecap
-                  ? 'text-slate-500'
-                  : 'text-slate-600 group-hover:text-[#0B1220]'
+              className={`font-mono tabular-nums ${
+                isHighlighted ? 'text-[#0B1220] font-semibold' : 'font-medium'
               }`}
             >
-              {isMajor
-                ? 'Major Notice'
-                : evt.status === 'Postponed / Updated'
-                ? 'Updated'
-                : isRecap
-                ? 'Recap'
-                : evt.category}
+              {evt.timeLabel}
             </span>
-            <ChevronDown
-              className={`w-4 h-4 shrink-0 ngwatano-gpu-glide ${
-                isExpanded
-                  ? 'rotate-180 text-[#0B1220]'
-                  : 'text-slate-400 group-hover:text-[#C69722] sm:group-hover:translate-y-0.5'
-              }`}
-            />
-          </span>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
+            <span className="truncate">{evt.venue}</span>
+          </p>
         </button>
 
-        {/* Expandable Stop Details (smooth CSS grid-row unfold) */}
+        {/* Expandable Stop Details (smooth CSS grid-row unfold, essential on mobile/tablet and pin on desktop) */}
         <div
           className="ngwatano-accordion-body"
           data-open={isExpanded}
           aria-hidden={!isExpanded}
         >
           <div className="ngwatano-accordion-inner">
-            <div className="px-3 sm:px-4 pb-4 pt-3 border-t border-[#F2EFE9] space-y-4">
+            <div className="px-3.5 sm:px-5 pb-4 pt-3 border-t border-[#F2EFE9] space-y-4">
               <p className="text-sm text-slate-700 leading-relaxed max-w-2xl">
                 {evt.summary}
               </p>
