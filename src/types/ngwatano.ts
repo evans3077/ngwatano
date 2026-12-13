@@ -98,7 +98,9 @@ export interface CommitteeMember {
   id: string;
   name: string;
   role: string;
+  category: 'Executive' | 'Constituency & Ward Coordinators';
   chapter: string;
+  contact?: string;
   responsibility: string;
 }
 

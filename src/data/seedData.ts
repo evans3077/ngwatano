@@ -469,32 +469,104 @@ export const SEED_DATABASE: NgwatanoDatabase = {
   ],
   committee: [
     {
-      id: 'com-1',
+      id: 'com-exec-1',
+      name: 'Hon. Meshack Mulwa Nzomo',
+      role: 'Chairperson',
+      category: 'Executive',
+      chapter: 'Kilifi Countywide',
+      contact: '+254 722 410 118',
+      responsibility:
+        'Chairs Ngwatano county executive sessions, leads inter-community dialogue across Kilifi County, and oversees institutional governance.',
+    },
+    {
+      id: 'com-exec-2',
+      name: 'Miriam Mwikali Mutiso',
+      role: 'Secretary-General',
+      category: 'Executive',
+      chapter: 'Kilifi Countywide',
+      contact: '+254 714 882 309',
+      responsibility:
+        'Maintains official membership registers, baraza minutes, handover backups, and community correspondence across all 35 wards.',
+    },
+    {
+      id: 'com-exec-3',
+      name: 'David Kilonzo Muli',
+      role: 'Treasurer',
+      category: 'Executive',
+      chapter: 'Kilifi Countywide',
+      contact: '+254 733 509 421',
+      responsibility:
+        'Stewards welfare benevolence contributions, bereavement solidarity funds, and transparent financial reporting to chapter delegates.',
+    },
+    {
+      id: 'com-exec-4',
       name: 'Malindi Bodabodas Chairman',
-      role: 'Ceremony Host & Transport Mobilization Chair',
+      role: 'Organizing Secretary & Installation Host',
+      category: 'Executive',
       chapter: 'Malindi Sub-County',
-      responsibility: 'Coordinates transport stage networks, community mobilization, and civic baraza logistics across Malindi.',
+      contact: '+254 720 671 540',
+      responsibility:
+        'Coordinates transport stage networks, community baraza logistics, and major cultural installations across Malindi and coastal towns.',
     },
     {
-      id: 'com-2',
-      name: 'Elder Jonathan Mwangangi',
-      role: 'Council of Elders Patron',
-      chapter: 'Kilifi Countywide',
-      responsibility: 'Guides unity consensus, cultural installation protocols, and peaceful inter-community dialogue.',
-    },
-    {
-      id: 'com-3',
+      id: 'com-exec-5',
       name: 'Joyce Ndunge Kasyoka',
-      role: 'Women & Chama Empowerment Lead',
+      role: 'Women League & Chama Lead',
+      category: 'Executive',
       chapter: 'Kilifi North & South',
-      responsibility: 'Oversees women cooperative registration, welfare support, and household civic education.',
+      contact: '+254 711 940 202',
+      responsibility:
+        'Champions women table-banking cooperatives, market trader protections, and girls’ education bursary advocacy.',
     },
     {
-      id: 'com-4',
+      id: 'com-exec-6',
       name: 'Brian Mutuku Nzioka',
-      role: 'Youth & Digital Communications Coordinator',
+      role: 'Youth Wing & Communications Lead',
+      category: 'Executive',
       chapter: 'Kilifi Countywide',
-      responsibility: 'Manages community updates, WhatsApp channels, and aspirant town-hall media documentation.',
+      contact: '+254 792 318 650',
+      responsibility:
+        'Drives youth vocational mobilization, digital communications, and aspirant town-hall documentation.',
+    },
+    {
+      id: 'com-coord-1',
+      name: 'Elder Jonathan Mwangangi',
+      role: 'Council of Elders & Kilifi North Coordinator',
+      category: 'Constituency & Ward Coordinators',
+      chapter: 'Kilifi North (Sokoni, Watamu, Tezo)',
+      contact: '+254 725 119 840',
+      responsibility:
+        'Guides consensus among Kilifi North elders and coordinates ward welfare meetings across Sokoni, Watamu, and Mnarani.',
+    },
+    {
+      id: 'com-coord-2',
+      name: 'Agnes Kavata Musyoki',
+      role: 'Kilifi South Constituency Coordinator',
+      category: 'Constituency & Ward Coordinators',
+      chapter: 'Kilifi South (Shimo La Tewa, Mtepeni, Junju)',
+      contact: '+254 717 604 712',
+      responsibility:
+        'Coordinates Mtwapa and Shimo La Tewa member registration, women chamas, and rapid family emergency support.',
+    },
+    {
+      id: 'com-coord-3',
+      name: 'Peter Kioko Ndeti',
+      role: 'Magarini & Ganze Coordinator',
+      category: 'Constituency & Ward Coordinators',
+      chapter: 'Magarini & Ganze Wards',
+      contact: '+254 728 450 933',
+      responsibility:
+        'Connects farming households and rural traders in Marafa, Gongoni, Bamba, and Ganze with county bursary and water advocacy.',
+    },
+    {
+      id: 'com-coord-4',
+      name: 'Stephen Wambua Kyalo',
+      role: 'Kaloleni & Rabai Coordinator',
+      category: 'Constituency & Ward Coordinators',
+      chapter: 'Kaloleni & Rabai (Mariakani, Mwanamwinga, Ruruma)',
+      contact: '+254 721 774 305',
+      responsibility:
+        'Oversees Mariakani corridor mobilization, small-business associations, and ward-level voter civic education.',
     },
   ],
 };

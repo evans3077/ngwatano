@@ -3,6 +3,7 @@ import type {
   Aspirant,
   AspirantInquiry,
   CampaignVideo,
+  CommitteeMember,
   CommunityAnnouncement,
   CommunityEvent,
   MemberRegistration,
@@ -29,6 +30,20 @@ export function loadDatabase(): NgwatanoDatabase {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
       return fallback;
     }
+    const rawCommittee = Array.isArray(parsed.committee)
+      ? parsed.committee
+      : SEED_DATABASE.committee;
+    const normalizedCommittee: CommitteeMember[] = rawCommittee.map((c) => ({
+      ...c,
+      category:
+        c.category === 'Constituency & Ward Coordinators' ||
+        c.category === 'Executive'
+          ? c.category
+          : c.role.toLowerCase().includes('coordinator')
+          ? 'Constituency & Ward Coordinators'
+          : 'Executive',
+    }));
+
     return {
       version: parsed.version ?? 1,
       announcement:
@@ -39,7 +54,7 @@ export function loadDatabase(): NgwatanoDatabase {
       events: parsed.events,
       members: Array.isArray(parsed.members) ? parsed.members : [],
       inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
-      committee: Array.isArray(parsed.committee) ? parsed.committee : SEED_DATABASE.committee,
+      committee: normalizedCommittee,
     };
   } catch {
     return cloneSeed();
@@ -186,6 +201,29 @@ export function updateAnnouncement(
 ): NgwatanoDatabase {
   const db = loadDatabase();
   db.announcement = announcement;
+  saveDatabase(db);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
+  return db;
+}
+
+export function upsertCommitteeMember(
+  member: CommitteeMember
+): NgwatanoDatabase {
+  const db = loadDatabase();
+  const idx = db.committee.findIndex((c) => c.id === member.id);
+  if (idx >= 0) {
+    db.committee[idx] = member;
+  } else {
+    db.committee.push(member);
+  }
+  saveDatabase(db);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
+  return db;
+}
+
+export function deleteCommitteeMember(memberId: string): NgwatanoDatabase {
+  const db = loadDatabase();
+  db.committee = db.committee.filter((c) => c.id !== memberId);
   saveDatabase(db);
   window.dispatchEvent(new Event('ngwatano-db-updated'));
   return db;

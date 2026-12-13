@@ -18,6 +18,7 @@ import {
 import {
   addVideoToAspirant,
   deleteAspirant,
+  deleteCommitteeMember,
   deleteEvent,
   downloadTextFile,
   exportDatabaseJson,
@@ -31,17 +32,25 @@ import {
   toggleInquiryStatus,
   updateAnnouncement,
   upsertAspirant,
+  upsertCommitteeMember,
   upsertEvent,
 } from '../services/storageService';
 import {
   SEAT_TYPES,
   type Aspirant,
+  type CommitteeMember,
   type CommunityEvent,
   type NgwatanoDatabase,
   type SeatType,
 } from '../types/ngwatano';
 
-type AdminTab = 'aspirants' | 'events' | 'members' | 'inquiries' | 'backup';
+type AdminTab =
+  | 'aspirants'
+  | 'events'
+  | 'committee'
+  | 'members'
+  | 'inquiries'
+  | 'backup';
 
 export function Admin() {
   const [db, setDb] = useState<NgwatanoDatabase>(() => loadDatabase());
@@ -104,6 +113,20 @@ export function Admin() {
   );
   const [annLinkTo, setAnnLinkTo] = useState<string>(
     () => loadDatabase().announcement.linkTo
+  );
+
+  // Leadership Committee Editor State
+  const [editingComId, setEditingComId] = useState<string | null>(null);
+  const [showComForm, setShowComForm] = useState(false);
+  const [comName, setComName] = useState('');
+  const [comRole, setComRole] = useState('');
+  const [comCategory, setComCategory] =
+    useState<CommitteeMember['category']>('Executive');
+  const [comChapter, setComChapter] = useState('Kilifi Countywide');
+  const [comContact, setComContact] = useState('');
+  const [comResp, setComResp] = useState('');
+  const [confirmDeleteComId, setConfirmDeleteComId] = useState<string | null>(
+    null
   );
 
   const notify = (msg: string) => {
@@ -366,6 +389,7 @@ export function Admin() {
               [
                 ['aspirants', 'Aspirants & Videos'],
                 ['events', 'Events CMS'],
+                ['committee', 'Committee'],
                 ['members', 'Members Directory'],
                 ['inquiries', 'Voter Inquiries'],
                 ['backup', 'JSON Backup'],
@@ -1215,7 +1239,254 @@ export function Admin() {
           </div>
         )}
 
-        {/* TAB 3: MEMBERS DIRECTORY */}
+        {/* TAB 3: LEADERSHIP COMMITTEE */}
+        {activeTab === 'committee' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-display text-xl font-bold text-slate-950">
+                  Leadership Committee &amp; Ward Coordinators
+                </h2>
+                <p className="text-sm text-slate-600">
+                  Manage executive officials and Kilifi constituency/ward coordinators
+                  shown on the About &amp; Leadership page.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingComId(null);
+                  setComName('');
+                  setComRole('');
+                  setComCategory('Executive');
+                  setComChapter('Kilifi Countywide');
+                  setComContact('');
+                  setComResp('');
+                  setShowComForm(true);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Committee Leader</span>
+              </button>
+            </div>
+
+            {showComForm && (
+              <form
+                onSubmit={(e: FormEvent) => {
+                  e.preventDefault();
+                  if (!comName.trim() || !comRole.trim()) return;
+                  const record: CommitteeMember = {
+                    id: editingComId ?? `com-${Date.now()}`,
+                    name: comName.trim(),
+                    role: comRole.trim(),
+                    category: comCategory,
+                    chapter: comChapter.trim() || 'Kilifi Countywide',
+                    contact: comContact.trim() || undefined,
+                    responsibility:
+                      comResp.trim() ||
+                      'Supports Ngwatano community coordination across Kilifi County.',
+                  };
+                  const next = upsertCommitteeMember(record);
+                  setDb(next);
+                  setShowComForm(false);
+                  notify(
+                    editingComId
+                      ? `Updated ${record.name}`
+                      : `Added ${record.name} to Committee`
+                  );
+                }}
+                className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+              >
+                <h3 className="font-display text-lg font-bold text-slate-950">
+                  {editingComId ? 'Edit Committee Leader' : 'New Committee Leader'}
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={comName}
+                      onChange={(e) => setComName(e.target.value)}
+                      placeholder="e.g. Hon. Meshack Mulwa"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Role / Title
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={comRole}
+                      onChange={(e) => setComRole(e.target.value)}
+                      placeholder="e.g. Chairperson or Malindi Coordinator"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Committee Group
+                    </label>
+                    <select
+                      value={comCategory}
+                      onChange={(e) =>
+                        setComCategory(
+                          e.target.value as CommitteeMember['category']
+                        )
+                      }
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
+                    >
+                      <option value="Executive">Executive</option>
+                      <option value="Constituency & Ward Coordinators">
+                        Constituency &amp; Ward Coordinators
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Chapter / Constituency Area
+                    </label>
+                    <input
+                      type="text"
+                      value={comChapter}
+                      onChange={(e) => setComChapter(e.target.value)}
+                      placeholder="e.g. Kilifi North or Kilifi Countywide"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Contact Phone (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={comContact}
+                      onChange={(e) => setComContact(e.target.value)}
+                      placeholder="+254 7XX XXX XXX"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Mandate / Responsibility Summary
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={comResp}
+                    onChange={(e) => setComResp(e.target.value)}
+                    placeholder="Key community welfare or coordination responsibilities..."
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                  />
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800"
+                  >
+                    {editingComId ? 'Save Changes' : 'Add Leader'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowComForm(false)}
+                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                      <th className="py-3 px-4 font-semibold">Leader</th>
+                      <th className="py-3 px-4 font-semibold">Role &amp; Group</th>
+                      <th className="py-3 px-4 font-semibold">Chapter / Area</th>
+                      <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {db.committee.map((c) => (
+                      <tr key={c.id} className="hover:bg-slate-50/70">
+                        <td className="py-3.5 px-4">
+                          <div className="font-semibold text-slate-950">{c.name}</div>
+                          {c.contact && (
+                            <div className="text-xs font-mono tabular-nums text-slate-500">
+                              {c.contact}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="font-medium text-slate-900">{c.role}</div>
+                          <div className="text-xs text-slate-500">{c.category}</div>
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-700">{c.chapter}</td>
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingComId(c.id);
+                                setComName(c.name);
+                                setComRole(c.role);
+                                setComCategory(c.category);
+                                setComChapter(c.chapter);
+                                setComContact(c.contact ?? '');
+                                setComResp(c.responsibility);
+                                setShowComForm(true);
+                              }}
+                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+                              title="Edit leader"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            {confirmDeleteComId === c.id ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = deleteCommitteeMember(c.id);
+                                  setDb(next);
+                                  setConfirmDeleteComId(null);
+                                  notify(`Removed ${c.name}`);
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold"
+                              >
+                                Confirm
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteComId(c.id)}
+                                className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                                title="Delete leader"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: MEMBERS DIRECTORY */}
         {activeTab === 'members' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
