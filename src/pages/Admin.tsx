@@ -696,9 +696,10 @@ export function Admin() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-        {/* TAB 1: ASPIRANTS & VIDEOS */}
-        {activeTab === 'aspirants' && (
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div key={activeTab} className="ngwatano-panel-enter space-y-8">
+          {/* TAB 1: ASPIRANTS & VIDEOS */}
+          {activeTab === 'aspirants' && (
           <div className="space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -1932,6 +1933,11 @@ export function Admin() {
               >
                 <option value="All">All Participation Roles</option>
                 <option value="General Member">General Member</option>
+                <option value="Ward Volunteer">Ward Volunteer</option>
+                <option value="Chama / Group Representative">
+                  Chama / Group Representative
+                </option>
+                <option value="Event & Baraza Updates">Event &amp; Baraza Updates</option>
                 <option value="Volunteer Mobilizer">Volunteer Mobilizer</option>
                 <option value="Youth Wing">Youth Wing</option>
                 <option value="Women League">Women League</option>
@@ -2256,6 +2262,7 @@ export function Admin() {
             </form>
           </div>
         )}
+        </div>
       </section>
     </div>
   );

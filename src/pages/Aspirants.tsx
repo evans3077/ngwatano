@@ -380,51 +380,56 @@ export function Aspirants() {
 
       {/* Directory Content */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-        {filteredAspirants.length === 0 ? (
-          <div className="bg-white border border-[#E2DDD2] rounded-xl p-10 text-center space-y-4 max-w-lg mx-auto">
-            <h2 className="font-display text-xl font-bold text-[#0B1220]">
-              No Matching Aspirants Found
-            </h2>
-            <p className="text-sm text-slate-600">
-              No profiles match the current seat, constituency, ward, or endorsement
-              filter. Reset filters to view all Kilifi County aspirants.
-            </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredAspirants.map((aspirant) => (
-              <AspirantCard key={aspirant.id} aspirant={aspirant} />
-            ))}
-          </div>
-        ) : (
-          <div className="space-y-12">
-            {groupedBySeat.map((group) => (
-              <div key={group.seat} className="space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
-                    {group.label}
-                  </h2>
-                  <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
-                    {group.items.length}{' '}
-                    {group.items.length === 1 ? 'candidate' : 'candidates'}
-                  </span>
+        <div
+          key={`${selectedSeat}-${selectedConstituency}-${selectedWard}-${selectedEndorsement}-${viewMode}`}
+          className="ngwatano-panel-enter"
+        >
+          {filteredAspirants.length === 0 ? (
+            <div className="bg-white border border-[#E2DDD2] rounded-xl p-10 text-center space-y-4 max-w-lg mx-auto">
+              <h2 className="font-display text-xl font-bold text-[#0B1220]">
+                No Matching Aspirants Found
+              </h2>
+              <p className="text-sm text-slate-600">
+                No profiles match the current seat, constituency, ward, or endorsement
+                filter. Reset filters to view all Kilifi County aspirants.
+              </p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-200 ease-out"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : viewMode === 'grid' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredAspirants.map((aspirant) => (
+                <AspirantCard key={aspirant.id} aspirant={aspirant} />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-12">
+              {groupedBySeat.map((group) => (
+                <div key={group.seat} className="space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
+                      {group.label}
+                    </h2>
+                    <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
+                      {group.items.length}{' '}
+                      {group.items.length === 1 ? 'candidate' : 'candidates'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {group.items.map((aspirant) => (
+                      <AspirantCard key={aspirant.id} aspirant={aspirant} />
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {group.items.map((aspirant) => (
-                    <AspirantCard key={aspirant.id} aspirant={aspirant} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

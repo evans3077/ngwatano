@@ -57,24 +57,63 @@ const SEAT_SHOWCASE: SeatCardMeta[] = [
   },
 ];
 
-const CORE_PILLARS = [
+interface MandatePillar {
+  index: string;
+  title: string;
+  summary: string;
+  residentFocus: string[];
+  linkLabel: string;
+  linkTo: string;
+}
+
+const CORE_PILLARS: MandatePillar[] = [
   {
     index: '01',
-    title: 'Looking Out for Households',
-    description:
-      'Standing together across Kilifi during bereavement, medical emergencies, and family milestones through local chapter support.',
+    title: 'Community Welfare & Solidarity',
+    summary:
+      'Standing alongside Akamba households across Kilifi during bereavement, hospital stays, and sudden family emergencies through coordinated ward benevolence.',
+    residentFocus: [
+      'Rapid ward-level mobilization and hospital visitation across all 7 constituencies',
+      'Shared welfare fund transparency handled by elected chapter treasurers',
+    ],
+    linkLabel: 'Join your ward chapter',
+    linkTo: '/join',
   },
   {
     index: '02',
-    title: 'Clear Information for Voters',
-    description:
-      'Putting candidate profiles, baraza schedules, and direct question channels in one straightforward place.',
+    title: 'Water & Local Livelihoods',
+    summary:
+      'Elevating reliable water kiosks, borehole maintenance, fair market stall levies, and feeder road repairs so small traders and rural households thrive.',
+    residentFocus: [
+      'Ward-by-ward tracking of water supply, market shade, and bodaboda stage priorities',
+      'Direct questions from residents routed to MCA, MP, and Governor desks',
+    ],
+    linkLabel: 'Browse MCA & MP candidates',
+    linkTo: '/aspirants',
   },
   {
     index: '03',
-    title: 'Fair Priorities in Every Ward',
-    description:
-      'Speaking with one voice on water access, bursaries, and market fees from Mariakani to Malindi and Magarini.',
+    title: 'Youth & Women Enterprise',
+    summary:
+      'Connecting table-banking chamas, market women cooperatives, and technical college youth with county trade funds, bursary dates, and mentorship.',
+    residentFocus: [
+      'Early sharing of Kilifi County, NGAAF, and NG-CDF bursary application windows',
+      'Chama and SACCO representation inside local Ngwatano chapters',
+    ],
+    linkLabel: 'Register a chama or youth role',
+    linkTo: '/join',
+  },
+  {
+    index: '04',
+    title: 'Ward & County Accountability',
+    summary:
+      'Putting every endorsed and community aspirant on record with clear profiles, open town-hall barazas, and follow-through after elections.',
+    residentFocus: [
+      'Equal profile space and video remarks across multi-candidate races',
+      'Documented baraza schedules and voter inquiries open to chapter review',
+    ],
+    linkLabel: 'Read our charter & committee roles',
+    linkTo: '/about',
   },
 ];
 
@@ -93,6 +132,7 @@ function formatEventDateParts(isoDate: string): { month: string; day: string; ye
 export function Home() {
   const [aspirants, setAspirants] = useState<Aspirant[]>([]);
   const [events, setEvents] = useState<CommunityEvent[]>([]);
+  const [activePillarIndex, setActivePillarIndex] = useState<string>('01');
 
   useEffect(() => {
     const syncData = () => {
@@ -108,6 +148,8 @@ export function Home() {
   const featuredVideoAspirant = aspirants.find((a) => a.videos.length > 0);
   const featuredVideo = featuredVideoAspirant?.videos[0];
   const upcomingEvents = events.slice(0, 3);
+  const activePillar =
+    CORE_PILLARS.find((p) => p.index === activePillarIndex) ?? CORE_PILLARS[0];
 
   return (
     <div className="bg-[#F8F6F1]">
@@ -306,33 +348,90 @@ export function Home() {
               )}
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="divide-y divide-[#E2DDD2] border-y border-[#E2DDD2]">
-                {CORE_PILLARS.map((pillar) => (
-                  <div key={pillar.index} className="py-6 first:pt-2 space-y-2">
-                    <div className="flex items-baseline gap-3">
-                      <span className="font-mono text-sm font-bold text-[#8C660D]">
-                        {pillar.index}
-                      </span>
-                      <h3 className="font-display text-lg font-bold text-[#0B1220]">
-                        {pillar.title}
-                      </h3>
-                    </div>
-                    <p className="text-sm text-slate-600 leading-relaxed pl-8">
-                      {pillar.description}
-                    </p>
-                  </div>
-                ))}
+            <div className="lg:col-span-6 space-y-5">
+              <div className="space-y-1">
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1220]">
+                  Four Pillars Guiding Kilifi Chapters
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Select a pillar to see what Ngwatano focuses on in your constituency.
+                </p>
               </div>
 
-              <div className="pt-5">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] min-h-[40px]"
-                >
-                  <span>Meet the Ngwatano committee &amp; ward coordinators</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+              <div
+                role="tablist"
+                aria-label="Ngwatano mandate pillars"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              >
+                {CORE_PILLARS.map((pillar) => {
+                  const selected = pillar.index === activePillar.index;
+                  return (
+                    <button
+                      key={pillar.index}
+                      type="button"
+                      role="tab"
+                      id={`pillar-tab-${pillar.index}`}
+                      aria-selected={selected}
+                      aria-controls={`pillar-panel-${pillar.index}`}
+                      onClick={() => setActivePillarIndex(pillar.index)}
+                      className={`text-left px-4 py-3 min-h-[52px] rounded-xl border transition-[background-color,border-color,color] duration-200 ease-out flex items-start gap-3 ${
+                        selected
+                          ? 'bg-[#0B1220] text-white border-[#0B1220]'
+                          : 'bg-[#F8F6F1] text-[#0B1220] border-[#E2DDD2] hover:bg-[#F2EFE9] hover:border-[#C69722]/70'
+                      }`}
+                    >
+                      <span
+                        className={`font-mono tabular-nums text-xs font-bold pt-0.5 shrink-0 ${
+                          selected ? 'text-[#E3B84F]' : 'text-[#8C660D]'
+                        }`}
+                      >
+                        {pillar.index}
+                      </span>
+                      <span className="font-display text-sm font-bold leading-snug">
+                        {pillar.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                key={activePillar.index}
+                role="tabpanel"
+                id={`pillar-panel-${activePillar.index}`}
+                aria-labelledby={`pillar-tab-${activePillar.index}`}
+                className="ngwatano-panel-enter bg-[#F8F6F1] border border-[#E2DDD2] rounded-xl p-6 space-y-4"
+              >
+                <div className="flex items-baseline gap-2.5">
+                  <span className="font-mono tabular-nums text-sm font-bold text-[#8C660D]">
+                    {activePillar.index}
+                  </span>
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B1220]">
+                    {activePillar.title}
+                  </h3>
+                </div>
+
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  {activePillar.summary}
+                </p>
+
+                <ul className="divide-y divide-[#E2DDD2] border-t border-[#E2DDD2] text-xs sm:text-sm text-slate-700">
+                  {activePillar.residentFocus.map((point) => (
+                    <li key={point} className="py-2.5 leading-relaxed">
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pt-1">
+                  <Link
+                    to={activePillar.linkTo}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors duration-200 ease-out"
+                  >
+                    <span>{activePillar.linkLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

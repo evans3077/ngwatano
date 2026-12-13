@@ -6,14 +6,37 @@ import {
   getWardsForConstituency,
 } from '../data/kilifiGeography';
 import { addMemberRegistration } from '../services/storageService';
-import type { MemberRegistration } from '../types/ngwatano';
+import type {
+  MemberParticipationRole,
+  MemberRegistration,
+} from '../types/ngwatano';
 
-const INTEREST_OPTIONS: MemberRegistration['interest'][] = [
-  'General Member',
-  'Volunteer Mobilizer',
-  'Youth Wing',
-  'Women League',
-  'Elders Council',
+interface ParticipationOption {
+  role: MemberParticipationRole;
+  description: string;
+}
+
+const PARTICIPATION_OPTIONS: ParticipationOption[] = [
+  {
+    role: 'General Member',
+    description:
+      'Receive ward chapter updates and join community welfare activities.',
+  },
+  {
+    role: 'Ward Volunteer',
+    description:
+      'Assist local coordinators with household outreach and registration drives.',
+  },
+  {
+    role: 'Chama / Group Representative',
+    description:
+      'Link a women chama, youth group, market traders group, or bodaboda SACCO.',
+  },
+  {
+    role: 'Event & Baraza Updates',
+    description:
+      'Get timely notices for Kilifi town halls, ceremonies, and bursary dates.',
+  },
 ];
 
 export function Join() {
@@ -88,7 +111,7 @@ export function Join() {
             {registeredMember && (
               <div
                 role="status"
-                className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2"
+                className="ngwatano-panel-enter p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2"
               >
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
@@ -130,113 +153,100 @@ export function Join() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="join-name"
-                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
-                  >
-                    Full Name
-                  </label>
-                  <input
-                    id="join-name"
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Catherine Mutheu"
-                    required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
-                  />
+            <form onSubmit={handleSubmit} className="space-y-8">
+              {/* Section 1: Contact & Kilifi Ward Details */}
+              <div className="space-y-4">
+                <div className="border-b border-[#E2DDD2] pb-2.5">
+                  <h2 className="font-display text-lg font-bold text-[#0B1220]">
+                    01. Contact &amp; Kilifi Ward Details
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Used by your constituency and ward coordinators to share local notices.
+                  </p>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="join-phone"
-                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
-                  >
-                    Phone / WhatsApp Number
-                  </label>
-                  <input
-                    id="join-phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="07XX XXX XXX"
-                    required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
-                  />
-                </div>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="join-name"
+                      className="block text-xs font-semibold text-[#0B1220] mb-1.5"
+                    >
+                      Full Name
+                    </label>
+                    <input
+                      id="join-name"
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g. Catherine Mutheu"
+                      required
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="join-constituency"
-                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
-                  >
-                    Kilifi Constituency
-                  </label>
-                  <select
-                    id="join-constituency"
-                    value={constituency}
-                    onChange={(e) => handleConstituencyChange(e.target.value)}
-                    required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
-                  >
-                    {ALL_CONSTITUENCY_NAMES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                  <div>
+                    <label
+                      htmlFor="join-phone"
+                      className="block text-xs font-semibold text-[#0B1220] mb-1.5"
+                    >
+                      Phone / WhatsApp Number
+                    </label>
+                    <input
+                      id="join-phone"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="07XX XXX XXX"
+                      required
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="join-ward"
-                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
-                  >
-                    Ward
-                  </label>
-                  <select
-                    id="join-ward"
-                    value={ward}
-                    onChange={(e) => setWard(e.target.value)}
-                    required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
-                  >
-                    {wards.map((w) => (
-                      <option key={w} value={w}>
-                        {w}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="join-constituency"
+                      className="block text-xs font-semibold text-[#0B1220] mb-1.5"
+                    >
+                      Kilifi Constituency
+                    </label>
+                    <select
+                      id="join-constituency"
+                      value={constituency}
+                      onChange={(e) => handleConstituencyChange(e.target.value)}
+                      required
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    >
+                      {ALL_CONSTITUENCY_NAMES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="join-interest"
-                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
-                  >
-                    Participation Role
-                  </label>
-                  <select
-                    id="join-interest"
-                    value={interest}
-                    onChange={(e) =>
-                      setInterest(e.target.value as MemberRegistration['interest'])
-                    }
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
-                  >
-                    {INTEREST_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
+                  <div>
+                    <label
+                      htmlFor="join-ward"
+                      className="block text-xs font-semibold text-[#0B1220] mb-1.5"
+                    >
+                      Ward
+                    </label>
+                    <select
+                      id="join-ward"
+                      value={ward}
+                      onChange={(e) => setWard(e.target.value)}
+                      required
+                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    >
+                      {wards.map((w) => (
+                        <option key={w} value={w}>
+                          {w}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div>
@@ -257,26 +267,81 @@ export function Join() {
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="join-notes"
-                  className="block text-xs font-semibold text-[#0B1220] mb-1.5"
+              {/* Section 2: Selectable Participation Role */}
+              <div className="space-y-4">
+                <div className="border-b border-[#E2DDD2] pb-2.5">
+                  <h2 className="font-display text-lg font-bold text-[#0B1220]">
+                    02. How You Would Like to Participate
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Select the role that best fits how you want to stay connected.
+                  </p>
+                </div>
+
+                <div
+                  role="radiogroup"
+                  aria-label="Participation role"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-3"
                 >
-                  Community Group, Chama, or Association (Optional)
-                </label>
-                <textarea
-                  id="join-notes"
-                  rows={3}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Share your bodaboda stage, market association, or skills you would like to contribute..."
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
-                />
+                  {PARTICIPATION_OPTIONS.map((option) => {
+                    const selected = interest === option.role;
+                    return (
+                      <button
+                        key={option.role}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setInterest(option.role)}
+                        className={`text-left p-4 rounded-xl border transition-[background-color,border-color,color] duration-200 ease-out space-y-1 min-h-[76px] ${
+                          selected
+                            ? 'bg-[#0B1220] text-white border-[#0B1220]'
+                            : 'bg-[#F8F6F1] text-[#0B1220] border-[#E2DDD2] hover:bg-[#F2EFE9] hover:border-[#C69722]/70'
+                        }`}
+                      >
+                        <span
+                          className={`block font-display text-sm font-bold ${
+                            selected ? 'text-[#E3B84F]' : 'text-[#0B1220]'
+                          }`}
+                        >
+                          {option.role}
+                        </span>
+                        <span
+                          className={`block text-xs leading-relaxed ${
+                            selected ? 'text-slate-300' : 'text-slate-600'
+                          }`}
+                        >
+                          {option.description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="join-notes"
+                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
+                  >
+                    Community Group, Chama, or Association (Optional)
+                  </label>
+                  <textarea
+                    id="join-notes"
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder={
+                      interest === 'Chama / Group Representative'
+                        ? 'Share your chama, youth group, market association, or SACCO name and ward...'
+                        : 'Share your bodaboda stage, market association, or skills you would like to contribute...'
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                  />
+                </div>
               </div>
 
               <button
                 type="submit"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-200 ease-out"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Complete Registration</span>

@@ -346,12 +346,13 @@ export function About() {
           </div>
         </div>
 
-        {filteredCommittee.length === 0 ? (
-          <div className="bg-white border border-[#E2DDD2] rounded-xl p-8 text-center text-sm text-slate-600">
-            No committee members match your current filter.
-          </div>
-        ) : (
-          <div className="space-y-10">
+        <div key={categoryFilter} className="ngwatano-panel-enter">
+          {filteredCommittee.length === 0 ? (
+            <div className="bg-white border border-[#E2DDD2] rounded-xl p-8 text-center text-sm text-slate-600">
+              No committee members match your current filter.
+            </div>
+          ) : (
+            <div className="space-y-10">
             {(categoryFilter === 'All'
               ? ([
                   'Executive',
@@ -429,8 +430,9 @@ export function About() {
                 </div>
               );
             })}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* 5. Handover & Governance Transparency Accordion */}
@@ -469,13 +471,13 @@ export function About() {
                       {item.title}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-600 shrink-0 transition-transform duration-150 ${
+                      className={`w-4 h-4 text-slate-600 shrink-0 transition-transform duration-200 ease-out ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-2 text-sm text-slate-700 leading-relaxed border-t border-[#E2DDD2] bg-white">
+                    <div className="ngwatano-panel-enter px-5 pb-5 pt-2 text-sm text-slate-700 leading-relaxed border-t border-[#E2DDD2] bg-white">
                       {item.content}
                     </div>
                   )}

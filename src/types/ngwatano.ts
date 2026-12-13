@@ -68,6 +68,16 @@ export interface CommunityEvent {
   featured: boolean;
 }
 
+export type MemberParticipationRole =
+  | 'General Member'
+  | 'Ward Volunteer'
+  | 'Chama / Group Representative'
+  | 'Event & Baraza Updates'
+  | 'Volunteer Mobilizer'
+  | 'Youth Wing'
+  | 'Women League'
+  | 'Elders Council';
+
 export interface MemberRegistration {
   id: string;
   fullName: string;
@@ -75,7 +85,7 @@ export interface MemberRegistration {
   email?: string;
   constituency: string;
   ward: string;
-  interest: 'General Member' | 'Volunteer Mobilizer' | 'Youth Wing' | 'Women League' | 'Elders Council';
+  interest: MemberParticipationRole;
   notes?: string;
   createdAt: string;
 }

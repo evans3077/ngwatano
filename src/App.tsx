@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { About } from './pages/About';
 import { Admin } from './pages/Admin';
 import { AspirantDetail } from './pages/AspirantDetail';
@@ -37,6 +38,7 @@ export function App() {
           </Routes>
         </main>
         <Footer />
+        <ScrollToTopButton />
       </div>
     </BrowserRouter>
   );

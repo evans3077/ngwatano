@@ -73,8 +73,9 @@ export function Events() {
       </section>
 
       {/* Events List */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
-        {filteredEvents.length === 0 ? (
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+        <div key={categoryFilter} className="ngwatano-panel-enter space-y-6">
+          {filteredEvents.length === 0 ? (
           <div className="bg-white border border-[#E2DDD2] rounded-xl p-10 text-center space-y-3">
             <p className="font-display text-lg font-bold text-[#0B1220]">
               No Events in This Category
@@ -175,6 +176,7 @@ export function Events() {
             </article>
           ))
         )}
+        </div>
       </section>
 
       {/* Poster Lightbox */}
@@ -187,7 +189,7 @@ export function Events() {
           onClick={() => setPosterPreview(null)}
         >
           <div
-            className="relative max-w-2xl w-full bg-[#0B1220] rounded-xl overflow-hidden border border-white/15"
+            className="ngwatano-panel-enter relative max-w-2xl w-full bg-[#0B1220] rounded-xl overflow-hidden border border-white/15"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-white/10 text-white">
