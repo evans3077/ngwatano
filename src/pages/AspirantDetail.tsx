@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -8,6 +8,7 @@ import {
   Copy,
   MapPin,
   MessageCircle,
+  MessageSquarePlus,
   Send,
   User,
 } from 'lucide-react';
@@ -19,7 +20,6 @@ import { getAllWards } from '../data/kilifiGeography';
 import {
   useRevealOnce,
   useSplitScrollProgress,
-  useStickySafe,
 } from '../hooks/useScrollEditorial';
 import {
   addAspirantInquiry,
@@ -38,6 +38,26 @@ const PROFILE_CHAPTERS = [
   { id: 'videos', label: 'Videos' },
 ] as const;
 
+function ChapterReveal({
+  children,
+  threshold = 0.08,
+}: {
+  children: (visible: boolean) => ReactNode;
+  threshold?: number;
+}) {
+  const revealRef = useRef<HTMLDivElement | null>(null);
+  const isVisible = useRevealOnce(revealRef, threshold);
+  return (
+    <div
+      ref={revealRef}
+      data-visible={isVisible}
+      className="ngwatano-reveal"
+    >
+      {children(isVisible)}
+    </div>
+  );
+}
+
 export function AspirantDetail() {
   const { slug } = useParams<{ slug: string }>();
   const [aspirant, setAspirant] = useState<Aspirant | undefined>(undefined);
@@ -50,6 +70,7 @@ export function AspirantDetail() {
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
 
   // Inquiry / Endorsement form state
   const [inquiryType, setInquiryType] = useState<'Question' | 'Endorsement Note'>(
@@ -61,6 +82,8 @@ export function AspirantDetail() {
   const [senderEmail, setSenderEmail] = useState('');
   const [senderWard, setSenderWard] = useState('');
   const [question, setQuestion] = useState('');
+  const [deskTopicHint, setDeskTopicHint] = useState('');
+  const [deskHighlight, setDeskHighlight] = useState(false);
   const [formError, setFormError] = useState('');
   const [submittedType, setSubmittedType] = useState<
     'Question' | 'Endorsement Note' | null
@@ -68,12 +91,6 @@ export function AspirantDetail() {
 
   const heroPortraitRef = useRef<HTMLDivElement | null>(null);
   const heroPortraitVisible = useRevealOnce(heroPortraitRef, 0.08);
-  const deskStickyRef = useRef<HTMLElement | null>(null);
-  const canDeskStick = useStickySafe(
-    deskStickyRef,
-    80,
-    `${aspirant?.id ?? 'none'}-${inquiryType}`
-  );
   const chapterScroll = useSplitScrollProgress(
     PROFILE_CHAPTERS.length,
     aspirant?.id
@@ -117,6 +134,8 @@ export function AspirantDetail() {
 
     setSubmittedType(null);
     setFormError('');
+    setDeskTopicHint('');
+    setActiveVideoIdx(0);
     loadProfile();
     window.addEventListener('ngwatano-db-updated', loadProfile);
     return () => window.removeEventListener('ngwatano-db-updated', loadProfile);
@@ -137,30 +156,43 @@ export function AspirantDetail() {
     setCoSignedIds(result.coSignedIds);
   };
 
+  const pulseDeskCard = () => {
+    setDeskHighlight(false);
+    window.requestAnimationFrame(() => setDeskHighlight(true));
+    window.setTimeout(() => setDeskHighlight(false), 1150);
+  };
+
   const scrollToDeskAndFocus = (focusTarget: 'name' | 'question') => {
-    deskCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    pulseDeskCard();
+    if (window.innerWidth < 1024) {
+      deskCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     window.setTimeout(() => {
       if (focusTarget === 'name') {
         nameInputRef.current?.focus();
       } else {
         questionInputRef.current?.focus();
       }
-    }, 220);
+    }, 180);
   };
 
   const handleStartEndorsement = () => {
     setInquiryType('Endorsement Note');
     setSubmittedType(null);
     setFormError('');
+    setDeskTopicHint('');
     scrollToDeskAndFocus('name');
   };
 
-  const handleAskAboutDomain = (domainTitle: string) => {
+  const handleAskAboutTopic = (topicTitle: string) => {
     setInquiryType('Question');
     setSubmittedType(null);
     setFormError('');
+    setDeskTopicHint(topicTitle);
     setQuestion((prev) =>
-      prev.trim() ? prev : `Regarding ${domainTitle}: `
+      prev.trim() && !prev.startsWith('Regarding ')
+        ? prev
+        : `Regarding ${topicTitle}: `
     );
     scrollToDeskAndFocus('question');
   };
@@ -200,13 +232,14 @@ export function AspirantDetail() {
     setSenderEmail('');
     setSenderWard('');
     setQuestion('');
+    setDeskTopicHint('');
     setFormError('');
     setSubmittedType(inquiryType);
   };
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-center text-slate-600">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center text-slate-600">
         Loading aspirant profile...
       </div>
     );
@@ -214,7 +247,7 @@ export function AspirantDetail() {
 
   if (!aspirant) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 text-center space-y-4">
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
           Aspirant Profile Not Found
         </h1>
@@ -252,11 +285,17 @@ export function AspirantDetail() {
     (i) => i.aspirantId === aspirant.id && i.inquiryType === 'Endorsement Note'
   ).length;
 
+  const safeVideoIdx =
+    aspirant.videos.length > 0
+      ? Math.min(activeVideoIdx, aspirant.videos.length - 1)
+      : 0;
+  const activeVideo = aspirant.videos[safeVideoIdx];
+
   return (
     <div className="bg-[#F8F6F1]">
       {/* Coastal Navy Profile Hero */}
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-12 space-y-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-9 space-y-6">
           {/* Breadcrumb & Back Navigation */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
@@ -292,7 +331,7 @@ export function AspirantDetail() {
 
             <Link
               to={backToDirectoryHref}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E3B84F] hover:underline min-h-[44px] sm:min-h-[36px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E3B84F] hover:underline min-h-[40px] sm:min-h-[34px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to {aspirant.seat} List</span>
@@ -303,7 +342,7 @@ export function AspirantDetail() {
             <div className="md:col-span-5">
               <div
                 ref={heroPortraitRef}
-                className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] aspect-[4/3] md:h-full"
+                className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] aspect-[4/3] md:aspect-auto md:min-h-[290px] md:h-full"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
               >
                 {!imageError && aspirant.portraitUrl ? (
@@ -327,8 +366,8 @@ export function AspirantDetail() {
               </div>
             </div>
 
-            <div className="md:col-span-7 flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
+            <div className="md:col-span-7 flex flex-col justify-between space-y-5">
+              <div className="ngwatano-panel-enter space-y-3.5">
                 {(showDecisionStatus || aspirant.partyOrCoalition) && (
                   <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                     {showDecisionStatus && (
@@ -366,17 +405,17 @@ export function AspirantDetail() {
                   {aspirant.fullName}
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
+                <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
                   &ldquo;{aspirant.tagline}&rdquo;
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href={buildWhatsAppShareUrl(aspirant)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Share on WhatsApp</span>
@@ -385,7 +424,7 @@ export function AspirantDetail() {
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded-lg border border-white/25 text-white text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-white/25 text-white text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   {copied ? (
                     <>
@@ -404,29 +443,41 @@ export function AspirantDetail() {
           </div>
 
           {/* Civic Record Strip */}
-          <dl className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 pt-6 gap-y-4">
+          <dl className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 pt-5 gap-y-4">
             <div className="pr-4 lg:border-r lg:border-white/10">
               <dt className="text-xs text-slate-400">Seat Contested</dt>
-              <dd className="font-display text-lg font-semibold text-white mt-0.5">
+              <dd className="font-display text-base sm:text-lg font-semibold text-white mt-0.5">
                 {aspirant.seat}
               </dd>
             </div>
             <div className="lg:px-6 lg:border-r lg:border-white/10">
               <dt className="text-xs text-slate-400">Jurisdiction</dt>
-              <dd className="font-display text-lg font-semibold text-white mt-0.5">
+              <dd className="font-display text-base sm:text-lg font-semibold text-white mt-0.5">
                 {locationLabel}
               </dd>
             </div>
             <div className="pr-4 lg:px-6 lg:border-r lg:border-white/10">
               <dt className="text-xs text-slate-400">Charter Domains</dt>
-              <dd className="font-mono tabular-nums text-xl font-semibold text-[#E3B84F] mt-0.5">
-                5
+              <dd className="mt-0.5">
+                <button
+                  type="button"
+                  onClick={() => chapterScroll.scrollToStep(2)}
+                  className="font-mono tabular-nums text-lg sm:text-xl font-semibold text-[#E3B84F] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#C69722] rounded"
+                >
+                  5 →
+                </button>
               </dd>
             </div>
             <div className="lg:pl-6">
               <dt className="text-xs text-slate-400">Community Endorsements</dt>
-              <dd className="font-mono tabular-nums text-xl font-semibold text-[#E3B84F] mt-0.5">
-                {endorsementCount}
+              <dd className="mt-0.5">
+                <button
+                  type="button"
+                  onClick={() => chapterScroll.scrollToStep(3)}
+                  className="font-mono tabular-nums text-lg sm:text-xl font-semibold text-[#E3B84F] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#C69722] rounded"
+                >
+                  {endorsementCount} →
+                </button>
               </dd>
             </div>
           </dl>
@@ -435,8 +486,8 @@ export function AspirantDetail() {
 
       {/* Quick Switcher for Contenders in the Same Seat */}
       {sameSeatContenders.length > 0 && (
-        <section className="bg-white border-b border-[#E2DDD2]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <section className="bg-[#F2EFE9] border-b border-[#E2DDD2]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs font-semibold tracking-wide text-[#1E3A5F] shrink-0">
               Other {aspirant.seat} Contenders:
             </p>
@@ -445,12 +496,28 @@ export function AspirantDetail() {
                 <Link
                   key={other.id}
                   to={`/aspirants/${other.slug}`}
-                  className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] hover:bg-white text-xs font-semibold text-[#0B1220] transition-colors"
+                  viewTransition
+                  className="group inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 min-h-[42px] sm:min-h-[38px] rounded-lg border border-[#E2DDD2] bg-white hover:border-[#C69722] text-xs font-semibold text-[#0B1220] transition-[border-color,transform] duration-150 active:scale-[0.98]"
                 >
-                  <span>{other.fullName}</span>
-                  <span className="text-slate-500 font-normal">
-                    ({other.ward ? `${other.ward}, ${other.constituency}` : other.constituency})
+                  {other.portraitUrl ? (
+                    <img
+                      src={other.portraitUrl}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="w-7 h-7 rounded-md object-cover object-top shrink-0 border border-[#E2DDD2]"
+                    />
+                  ) : (
+                    <span className="w-7 h-7 rounded-md bg-[#F2EFE9] flex items-center justify-center shrink-0">
+                      <User className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                    </span>
+                  )}
+                  <span className="flex flex-wrap items-baseline gap-x-1.5">
+                    <span>{other.fullName}</span>
+                    <span className="text-slate-500 font-normal">
+                      ({other.ward ? `${other.ward}, ${other.constituency}` : other.constituency})
+                    </span>
                   </span>
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#8C660D] group-hover:translate-x-0.5 transition-[transform,color] duration-150 shrink-0" />
                 </Link>
               ))}
             </div>
@@ -458,142 +525,306 @@ export function AspirantDetail() {
         </section>
       )}
 
-      {/* Main Content Split */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left 7 Cols: Bio, Priorities, Policy Alignment Matrix, Community Endorsements, Videos */}
+      {/* Main Broadsheet Reading Spread */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
+          {/* Left 7 Cols: Unified Broadsheet Dossier Chapters (01..05) */}
           <div
             ref={chapterScroll.containerRef}
-            className="lg:col-span-7 space-y-10"
+            className="lg:col-span-7 space-y-6"
           >
-            {/* 1. Biography */}
+            {/* 01. Biography & Message */}
             <div
               ref={(el) => {
                 chapterScroll.itemRefs.current[0] = el;
               }}
-              className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6"
             >
-              <h2 className="font-display text-2xl font-bold text-[#0B1220]">
-                Biography &amp; Track Record
-              </h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-prose first-letter:font-display first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none first-letter:text-[#0B1220]">
-                {aspirant.bio}
-              </p>
+              <ChapterReveal>
+                {(visible) => (
+                  <article
+                    className={`bg-white border rounded-lg p-5 sm:p-7 space-y-5 transition-colors duration-200 ${
+                      chapterScroll.activeIndex === 0
+                        ? 'border-[#C69722]/75'
+                        : 'border-[#E2DDD2]'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
+                          01
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                        <span className="font-semibold text-[#8C660D]">
+                          Background &amp; Public Service
+                        </span>
+                      </div>
+                      <h2 className="font-display text-2xl font-bold text-[#0B1220]">
+                        Biography &amp; Track Record
+                      </h2>
+                    </div>
 
-              <div className="py-5 border-y border-[#E2DDD2] space-y-2">
-                <p className="text-xs font-semibold tracking-wide text-[#8C660D]">
-                  Message to the People of Kilifi
-                </p>
-                <blockquote className="font-display italic text-xl sm:text-2xl font-medium text-[#0B1220] leading-relaxed">
-                  &ldquo;{aspirant.messageToKilifi}&rdquo;
-                </blockquote>
-              </div>
+                    <p className="text-[15px] sm:text-base text-slate-700 leading-[1.72] first-letter:font-display first-letter:text-[3.25rem] first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none first-letter:text-[#0B1220]">
+                      {aspirant.bio}
+                    </p>
+
+                    <div className="bg-[#F8F6F1] border border-[#E2DDD2] rounded-md px-5 py-4 space-y-2">
+                      <div className="flex items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          data-visible={visible}
+                          className="ngwatano-rule-draw h-[2px] w-10 bg-[#C69722] shrink-0"
+                        />
+                        <p className="text-xs font-semibold tracking-wide text-[#8C660D]">
+                          Message to the People of Kilifi
+                        </p>
+                      </div>
+                      <blockquote className="font-display italic text-lg sm:text-xl font-medium text-[#0B1220] leading-relaxed">
+                        &ldquo;{aspirant.messageToKilifi}&rdquo;
+                      </blockquote>
+                    </div>
+                  </article>
+                )}
+              </ChapterReveal>
             </div>
 
-            {/* 2. Manifesto Pillars */}
+            {/* 02. Key Priorities */}
             <div
               ref={(el) => {
                 chapterScroll.itemRefs.current[1] = el;
               }}
-              className="space-y-4"
             >
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
-                Key Priorities
-              </h2>
-              {aspirant.manifestoPillars.length === 0 ? (
-                <p className="text-sm text-slate-600 bg-white border border-[#E2DDD2] rounded-lg p-6">
-                  Priorities are being updated by the candidate&apos;s desk.
-                </p>
-              ) : (
-                <div className="bg-white border border-[#E2DDD2] rounded-lg divide-y divide-[#F2EFE9]">
-                  {aspirant.manifestoPillars.map((pillar) => (
-                    <div key={pillar.id} className="p-5 sm:p-6 space-y-1.5">
-                      <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1220]">
-                        {pillar.title}
-                      </h3>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {pillar.summary}
-                      </p>
+              <ChapterReveal>
+                {() => (
+                  <section
+                    className={`bg-white border rounded-lg p-5 sm:p-7 space-y-4 transition-colors duration-200 ${
+                      chapterScroll.activeIndex === 1
+                        ? 'border-[#C69722]/75'
+                        : 'border-[#E2DDD2]'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
+                            02
+                          </span>
+                          <span aria-hidden="true" className="text-slate-300">
+                            ·
+                          </span>
+                          <span className="font-semibold text-[#8C660D]">
+                            Ward Agenda
+                          </span>
+                        </div>
+                        <h2 className="font-display text-2xl font-bold text-[#0B1220]">
+                          Key Priorities
+                        </h2>
+                      </div>
+                      <span className="font-mono tabular-nums text-xs text-slate-500">
+                        {aspirant.manifestoPillars.length}{' '}
+                        {aspirant.manifestoPillars.length === 1 ? 'priority' : 'priorities'}
+                      </span>
                     </div>
-                  ))}
-                </div>
-              )}
+
+                    {aspirant.manifestoPillars.length === 0 ? (
+                      <p className="text-sm text-slate-600 py-3 border-t border-[#E2DDD2]">
+                        Priorities are being updated by the candidate&apos;s desk.
+                      </p>
+                    ) : (
+                      <ol className="divide-y divide-[#E2DDD2] border-y border-[#E2DDD2]">
+                        {aspirant.manifestoPillars.map((pillar, idx) => (
+                          <li
+                            key={pillar.id}
+                            className="py-4 px-3 -mx-3 rounded-md hover:bg-[#F8F6F1]/75 transition-colors duration-150 group"
+                          >
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex items-start gap-3.5 min-w-0">
+                                <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D] pt-1 shrink-0">
+                                  {String(idx + 1).padStart(2, '0')}
+                                </span>
+                                <div className="space-y-1 min-w-0">
+                                  <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1220]">
+                                    {pillar.title}
+                                  </h3>
+                                  <p className="text-sm text-slate-600 leading-relaxed">
+                                    {pillar.summary}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleAskAboutTopic(pillar.title)}
+                                title={`Ask ${aspirant.fullName} about ${pillar.title}`}
+                                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-md border border-[#E2DDD2] bg-[#F8F6F1] text-[11px] font-semibold text-[#1E3A5F] hover:border-[#C69722] hover:bg-white hover:text-[#0B1220] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
+                              >
+                                <MessageSquarePlus className="w-3.5 h-3.5 shrink-0" />
+                                <span className="hidden sm:inline">Ask</span>
+                              </button>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </section>
+                )}
+              </ChapterReveal>
             </div>
 
-            {/* 3. Interactive Policy Alignment Matrix */}
+            {/* 03. Interactive Policy Alignment Matrix */}
             <div
               ref={(el) => {
                 chapterScroll.itemRefs.current[2] = el;
               }}
             >
-              <PolicyAlignmentMatrix
-                aspirant={aspirant}
-                contenders={allContenders}
-                onAskAboutDomain={handleAskAboutDomain}
-              />
+              <ChapterReveal>
+                {() => (
+                  <PolicyAlignmentMatrix
+                    aspirant={aspirant}
+                    contenders={allContenders}
+                    onAskAboutDomain={handleAskAboutTopic}
+                    isActiveChapter={chapterScroll.activeIndex === 2}
+                    chapterNumber="03"
+                  />
+                )}
+              </ChapterReveal>
             </div>
 
-            {/* 4. Community Endorsement Feed */}
+            {/* 04. Community Endorsement Feed */}
             <div
               ref={(el) => {
                 chapterScroll.itemRefs.current[3] = el;
               }}
             >
-              <CommunityEndorsementFeed
-                aspirant={aspirant}
-                inquiries={inquiries}
-                coSignedIds={coSignedIds}
-                onToggleCoSign={handleToggleCoSign}
-                onStartEndorsement={handleStartEndorsement}
-              />
+              <ChapterReveal>
+                {() => (
+                  <CommunityEndorsementFeed
+                    aspirant={aspirant}
+                    inquiries={inquiries}
+                    coSignedIds={coSignedIds}
+                    onToggleCoSign={handleToggleCoSign}
+                    onStartEndorsement={handleStartEndorsement}
+                    isActiveChapter={chapterScroll.activeIndex === 3}
+                    chapterNumber="04"
+                  />
+                )}
+              </ChapterReveal>
             </div>
 
-            {/* 5. Campaign Video Hub */}
+            {/* 05. Campaign Video Hub */}
             <div
               ref={(el) => {
                 chapterScroll.itemRefs.current[4] = el;
               }}
-              className="space-y-4"
             >
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
-                  Campaign Videos
-                </h2>
-                <span className="text-xs font-mono tabular-nums text-slate-500">
-                  {aspirant.videos.length}{' '}
-                  {aspirant.videos.length === 1 ? 'video' : 'videos'}
-                </span>
-              </div>
+              <ChapterReveal>
+                {() => (
+                  <section
+                    className={`bg-white border rounded-lg p-5 sm:p-7 space-y-4 transition-colors duration-200 ${
+                      chapterScroll.activeIndex === 4
+                        ? 'border-[#C69722]/75'
+                        : 'border-[#E2DDD2]'
+                    }`}
+                  >
+                    <div className="flex items-end justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
+                            05
+                          </span>
+                          <span aria-hidden="true" className="text-slate-300">
+                            ·
+                          </span>
+                          <span className="font-semibold text-[#8C660D]">
+                            Kilifi Town Hall Addresses
+                          </span>
+                        </div>
+                        <h2 className="font-display text-2xl font-bold text-[#0B1220]">
+                          Campaign Videos
+                        </h2>
+                      </div>
+                      <span className="text-xs font-mono tabular-nums text-slate-500">
+                        {aspirant.videos.length}{' '}
+                        {aspirant.videos.length === 1 ? 'video' : 'videos'}
+                      </span>
+                    </div>
 
-              {aspirant.videos.length === 0 ? (
-                <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 text-sm text-slate-600">
-                  No videos posted for this profile yet. Check back after upcoming
-                  Kilifi town halls.
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  {aspirant.videos.map((video) => (
-                    <VideoPlayer key={video.id} video={video} />
-                  ))}
-                </div>
-              )}
+                    {aspirant.videos.length === 0 ? (
+                      <p className="text-sm text-slate-600 py-4 border-t border-[#E2DDD2]">
+                        No videos posted for this profile yet. Check back after upcoming
+                        Kilifi town halls.
+                      </p>
+                    ) : (
+                      <div className="space-y-3.5">
+                        {aspirant.videos.length > 1 && (
+                          <div
+                            role="tablist"
+                            aria-label="Select campaign video"
+                            className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                          >
+                            {aspirant.videos.map((vid, idx) => {
+                              const selected = idx === safeVideoIdx;
+                              return (
+                                <button
+                                  key={vid.id}
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={selected}
+                                  onClick={() => setActiveVideoIdx(idx)}
+                                  className={`text-left px-3.5 py-2.5 rounded-md border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.99] space-y-0.5 ${
+                                    selected
+                                      ? 'bg-[#0B1220] text-white border-[#0B1220]'
+                                      : 'bg-[#F8F6F1] text-[#0B1220] border-[#E2DDD2] hover:border-[#C69722]'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+                                    <span
+                                      className={
+                                        selected ? 'text-[#E3B84F]' : 'text-[#8C660D]'
+                                      }
+                                    >
+                                      Video {String(idx + 1).padStart(2, '0')}
+                                    </span>
+                                    <span
+                                      className={
+                                        selected ? 'text-slate-300' : 'text-slate-500'
+                                      }
+                                    >
+                                      {vid.duration || vid.publishedAt}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs font-semibold leading-snug">
+                                    {vid.title}
+                                  </p>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {activeVideo && (
+                          <div key={activeVideo.id} className="ngwatano-panel-enter">
+                            <VideoPlayer video={activeVideo} framed={false} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
+              </ChapterReveal>
             </div>
           </div>
 
-          {/* Right 5 Cols: Chapter Reading Tracker + Ask the Aspirant / Endorsement Form */}
-          <aside
-            ref={deskStickyRef}
-            className={`lg:col-span-5 space-y-3 ${
-              canDeskStick ? 'lg:sticky lg:top-[76px]' : ''
-            }`}
-          >
+          {/* Right 5 Cols: Always-Sticky Reading Tracker + Interactive Candidate Desk */}
+          <aside className="lg:col-span-5 lg:sticky lg:top-[74px] lg:max-h-[calc(100dvh-88px)] lg:overflow-y-auto space-y-2.5">
             <nav
               aria-label="Profile reading sections"
               className="hidden lg:block bg-white border border-[#E2DDD2] rounded-lg px-4 py-2.5 space-y-2"
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#0B1220]">
-                  Profile Sections
+                  {PROFILE_CHAPTERS[chapterScroll.activeIndex]?.label ?? 'Profile Sections'}
                 </span>
                 <span className="font-mono tabular-nums text-[#8C660D]">
                   {String(chapterScroll.activeIndex + 1).padStart(2, '0')} /{' '}
@@ -631,13 +862,15 @@ export function AspirantDetail() {
 
             <div
               ref={deskCardRef}
-              className="bg-white border border-[#E2DDD2] rounded-lg p-5 space-y-3.5"
+              className={`bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-5 space-y-3 ${
+                deskHighlight ? 'ngwatano-desk-ring' : ''
+              }`}
             >
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1220]">
                   Write to {aspirant.fullName}&apos;s Desk
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Ask about ward priorities or publish an endorsement note from your
                   Kilifi chapter.
                 </p>
@@ -649,8 +882,11 @@ export function AspirantDetail() {
                   <button
                     key={mode}
                     type="button"
-                    onClick={() => setInquiryType(mode)}
-                    className={`px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                    onClick={() => {
+                      setInquiryType(mode);
+                      if (mode === 'Endorsement Note') setDeskTopicHint('');
+                    }}
+                    className={`px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                       inquiryType === mode
                         ? 'bg-[#0B1220] text-[#E3B84F]'
                         : 'text-slate-700 hover:text-[#0B1220]'
@@ -661,13 +897,31 @@ export function AspirantDetail() {
                 ))}
               </div>
 
+              {deskTopicHint && inquiryType === 'Question' && (
+                <div className="ngwatano-panel-enter flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-[#F8F6F1] border border-[#E2DDD2] text-xs">
+                  <span className="text-slate-700 truncate">
+                    Topic: <strong className="text-[#0B1220]">{deskTopicHint}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeskTopicHint('');
+                      setQuestion('');
+                    }}
+                    className="text-[11px] font-semibold text-[#1E3A5F] hover:underline shrink-0"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+
               {submittedType && (
                 <div
                   role="status"
-                  className="ngwatano-panel-enter p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-2.5"
+                  className="ngwatano-panel-enter p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-2.5"
                 >
                   <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                  <div className="text-xs sm:text-sm space-y-0.5">
+                  <div className="text-xs space-y-0.5">
                     <p className="font-semibold">
                       {submittedType === 'Endorsement Note'
                         ? 'Endorsement Note Published'
@@ -685,20 +939,14 @@ export function AspirantDetail() {
               {formError && (
                 <div
                   role="alert"
-                  className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs sm:text-sm text-red-900"
+                  className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900"
                 >
                   {formError}
                 </div>
               )}
 
-              <form onSubmit={handleInquirySubmit} className="space-y-3">
-                <div
-                  className={
-                    inquiryType === 'Endorsement Note'
-                      ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
-                      : ''
-                  }
-                >
+              <form onSubmit={handleInquirySubmit} className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label
                       htmlFor="inq-name"
@@ -714,12 +962,41 @@ export function AspirantDetail() {
                       onChange={(e) => setSenderName(e.target.value)}
                       placeholder="e.g. Samuel Nzau"
                       required
-                      className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
 
-                  {inquiryType === 'Endorsement Note' && (
-                    <div>
+                  <div>
+                    <label
+                      htmlFor="inq-ward"
+                      className="block text-xs font-semibold text-[#0B1220] mb-1"
+                    >
+                      Your Kilifi Ward / Area
+                    </label>
+                    <select
+                      id="inq-ward"
+                      value={senderWard}
+                      onChange={(e) => setSenderWard(e.target.value)}
+                      required
+                      className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    >
+                      <option value="">Select Kilifi Ward</option>
+                      {allWards.map((w) => (
+                        <option key={w} value={w}>
+                          {w}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Smooth accordion row for Endorsement Note attribution */}
+                <div
+                  className="ngwatano-accordion-body"
+                  data-open={inquiryType === 'Endorsement Note'}
+                >
+                  <div className="ngwatano-accordion-inner">
+                    <div className="pt-0.5">
                       <label
                         htmlFor="inq-role"
                         className="block text-xs font-semibold text-[#0B1220] mb-1"
@@ -729,13 +1006,14 @@ export function AspirantDetail() {
                       <input
                         id="inq-role"
                         type="text"
+                        tabIndex={inquiryType === 'Endorsement Note' ? 0 : -1}
                         value={senderRole}
                         onChange={(e) => setSenderRole(e.target.value)}
-                        placeholder="e.g. Trader, Elder, Youth"
-                        className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                        placeholder="e.g. Trader, Elder, Youth Representative"
+                        className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                       />
                     </div>
-                  )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -752,7 +1030,7 @@ export function AspirantDetail() {
                       value={senderPhone}
                       onChange={(e) => setSenderPhone(e.target.value)}
                       placeholder="07XX XXX XXX"
-                      className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
 
@@ -769,32 +1047,9 @@ export function AspirantDetail() {
                       value={senderEmail}
                       onChange={(e) => setSenderEmail(e.target.value)}
                       placeholder="Optional email"
-                      className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="inq-ward"
-                    className="block text-xs font-semibold text-[#0B1220] mb-1"
-                  >
-                    Your Kilifi Ward / Area
-                  </label>
-                  <select
-                    id="inq-ward"
-                    value={senderWard}
-                    onChange={(e) => setSenderWard(e.target.value)}
-                    required
-                    className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
-                  >
-                    <option value="">Select Kilifi Ward</option>
-                    {allWards.map((w) => (
-                      <option key={w} value={w}>
-                        {w}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 <div>
@@ -824,7 +1079,7 @@ export function AspirantDetail() {
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-[background-color,transform] duration-150 active:scale-[0.98]"
                 >
                   <Send className="w-4 h-4" />
                   <span>

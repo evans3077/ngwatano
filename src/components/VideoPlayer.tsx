@@ -5,6 +5,7 @@ import type { CampaignVideo } from '../types/ngwatano';
 interface VideoPlayerProps {
   video: CampaignVideo;
   compact?: boolean;
+  framed?: boolean;
 }
 
 export function extractEmbedUrl(rawUrl: string): string | null {
@@ -39,12 +40,22 @@ export function extractEmbedUrl(rawUrl: string): string | null {
   return null;
 }
 
-export function VideoPlayer({ video, compact = false }: VideoPlayerProps) {
+export function VideoPlayer({
+  video,
+  compact = false,
+  framed = true,
+}: VideoPlayerProps) {
   const [loaded, setLoaded] = useState(false);
   const embedUrl = extractEmbedUrl(video.url);
 
   return (
-    <div className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
+    <div
+      className={
+        framed
+          ? 'bg-white border border-[#E2DDD2] rounded-lg overflow-hidden'
+          : 'bg-[#F8F6F1] border border-[#E2DDD2] rounded-md overflow-hidden'
+      }
+    >
       <div className="relative aspect-video bg-[#0B1220] text-white">
         {loaded && embedUrl ? (
           <iframe
@@ -52,7 +63,7 @@ export function VideoPlayer({ video, compact = false }: VideoPlayerProps) {
             title={video.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
-            className="w-full h-full border-0"
+            className="ngwatano-panel-enter w-full h-full border-0"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#0B1220] via-[#10192D] to-[#1E3A5F]">
@@ -65,11 +76,11 @@ export function VideoPlayer({ video, compact = false }: VideoPlayerProps) {
                 }`}
               >
                 <span
-                  className={`rounded-full bg-[#C69722] text-[#0B1220] flex items-center justify-center transition-transform duration-150 group-hover:scale-105 ${
-                    compact ? 'w-12 h-12' : 'w-16 h-16'
+                  className={`rounded-full bg-[#C69722] group-hover:bg-[#E3B84F] text-[#0B1220] flex items-center justify-center transition-[transform,background-color] duration-150 group-hover:scale-105 ${
+                    compact ? 'w-12 h-12' : 'w-14 h-14'
                   }`}
                 >
-                  <Play className={`${compact ? 'w-5 h-5' : 'w-7 h-7'} fill-current ml-0.5`} />
+                  <Play className={`${compact ? 'w-5 h-5' : 'w-6 h-6'} fill-current ml-0.5`} />
                 </span>
                 <span className="text-sm font-semibold text-white">
                   Tap to Load Video

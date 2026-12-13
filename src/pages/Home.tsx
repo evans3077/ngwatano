@@ -358,38 +358,48 @@ export function Home() {
         </div>
       </section>
 
-      {/* 3. Meet the People We Are Backing (3-Tier Editorial Hierarchy) */}
+      {/* 3. Meet the People We Are Backing (Compact 2-Tier Editorial Showcase) */}
       {leadAspirant && (
         <section
           ref={leadSectionRef}
-          className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6"
         >
           <div
             data-visible={leadVisible}
-            className="ngwatano-reveal max-w-2xl space-y-2"
+            className="ngwatano-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-3"
           >
-            <p className="text-xs font-semibold text-[#8C660D]">
-              Ngwatano Unity Slate
-            </p>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#0B1220] [text-wrap:balance]">
-              Meet the people we are backing
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Read what each candidate stands for, hear from them directly, or share
-              their profile with family and neighbours in Kilifi.
-            </p>
+            <div className="max-w-2xl space-y-1.5">
+              <p className="text-xs font-semibold text-[#8C660D]">
+                Ngwatano Unity Slate
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
+                Meet the people we are backing
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Read what each candidate stands for, hear from them directly, or share
+                their profile with family and neighbours in Kilifi.
+              </p>
+            </div>
+
+            <Link
+              to="/aspirants"
+              className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>See all {aspirants.length} profiles</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
 
-          {/* Tier 1: Lead Flagbearer Broadsheet Feature */}
+          {/* Tier 1: Lead Flagbearer Broadsheet Feature (Compact height so image fits cleanly in viewport) */}
           <article
             data-visible={leadVisible}
-            className="ngwatano-reveal bg-white border border-[#E2DDD2] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+            className="ngwatano-reveal bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200"
           >
             <Link
               to={`/aspirants/${leadAspirant.slug}`}
               viewTransition
               style={{ viewTransitionName: `aspirant-portrait-${leadAspirant.id}` }}
-              className="lg:col-span-5 relative aspect-[4/3] lg:aspect-auto bg-[#F2EFE9] overflow-hidden block"
+              className="lg:col-span-4 relative h-52 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F2EFE9] overflow-hidden block"
             >
               {!leadImageError && leadAspirant.portraitUrl ? (
                 <img
@@ -403,7 +413,7 @@ export function Home() {
                   className="ngwatano-media-settle w-full h-full object-cover object-top"
                 />
               ) : (
-                <div className="w-full h-full min-h-[240px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
+                <div className="w-full h-full min-h-[208px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
                   <User className="w-10 h-10 text-[#C69722] mb-2" />
                   <span className="text-sm font-medium text-white">
                     {leadAspirant.fullName}
@@ -412,8 +422,8 @@ export function Home() {
               )}
             </Link>
 
-            <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-4">
+            <div className="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {(leadAspirant.endorsedStatus === 'Official Flagbearer' ||
                     leadAspirant.endorsedStatus === 'Endorsed') && (
@@ -435,28 +445,30 @@ export function Home() {
                   <span className="text-slate-600">{leadAspirant.constituency}</span>
                 </div>
 
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] leading-tight">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220] leading-tight">
                   <Link
                     to={`/aspirants/${leadAspirant.slug}`}
+                    viewTransition
                     className="hover:text-[#1E3A5F] transition-colors"
                   >
                     {leadAspirant.fullName}
                   </Link>
                 </h3>
 
-                <p className="text-base text-slate-700 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
                   {leadAspirant.tagline}
                 </p>
 
-                <blockquote className="pt-3 border-t border-[#E2DDD2] font-display italic text-base sm:text-lg text-slate-800 leading-relaxed">
+                <blockquote className="pt-2.5 border-t border-[#E2DDD2] font-display italic text-sm sm:text-base text-slate-700 leading-relaxed">
                   &ldquo;{leadAspirant.messageToKilifi}&rdquo;
                 </blockquote>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Link
                   to={`/aspirants/${leadAspirant.slug}`}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-md bg-[#0B1220] text-white text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
+                  viewTransition
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] sm:min-h-[38px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <span>Read Profile</span>
                   <ArrowRight className="w-4 h-4 text-[#E3B84F]" />
@@ -466,7 +478,7 @@ export function Home() {
                   href={buildWhatsAppShareUrl(leadAspirant)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#E2DDD2] text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[42px] sm:min-h-[38px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                 >
                   <MessageCircle className="w-4 h-4 text-emerald-800" />
                   <span>Share on WhatsApp</span>
@@ -475,24 +487,18 @@ export function Home() {
             </div>
           </article>
 
-          {/* Tier 2: Supporting Featured Leaders */}
+          {/* Tier 2: Supporting Featured Leaders (Horizontal Split Cards) */}
           {secondaryFeatured.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {secondaryFeatured.map((aspirant) => (
-                <AspirantCard key={aspirant.id} aspirant={aspirant} />
+                <AspirantCard
+                  key={aspirant.id}
+                  aspirant={aspirant}
+                  layout="horizontal"
+                />
               ))}
             </div>
           )}
-
-          <div className="pt-2">
-            <Link
-              to="/aspirants"
-              className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors"
-            >
-              <span>See all {aspirants.length} candidate profiles</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
         </section>
       )}
 

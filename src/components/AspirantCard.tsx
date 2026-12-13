@@ -6,6 +6,7 @@ import type { Aspirant } from '../types/ngwatano';
 interface AspirantCardProps {
   aspirant: Aspirant;
   endorsementCount?: number;
+  layout?: 'vertical' | 'horizontal';
 }
 
 export function buildWhatsAppShareUrl(aspirant: Aspirant): string {
@@ -31,7 +32,11 @@ export function getEndorsementTextClass(status: Aspirant['endorsedStatus']): str
   }
 }
 
-export function AspirantCard({ aspirant, endorsementCount = 0 }: AspirantCardProps) {
+export function AspirantCard({
+  aspirant,
+  endorsementCount = 0,
+  layout = 'vertical',
+}: AspirantCardProps) {
   const [imageError, setImageError] = useState(false);
 
   const locationLabel = aspirant.ward
@@ -42,35 +47,45 @@ export function AspirantCard({ aspirant, endorsementCount = 0 }: AspirantCardPro
     aspirant.endorsedStatus === 'Official Flagbearer' ||
     aspirant.endorsedStatus === 'Endorsed';
 
-  return (
-    <article className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-200 ease-out">
-      <div>
-        <Link
-          to={`/aspirants/${aspirant.slug}`}
-          viewTransition
-          style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
-          className="block relative aspect-[4/3] bg-[#F2EFE9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C69722]"
-        >
-          {!imageError && aspirant.portraitUrl ? (
-            <img
-              src={aspirant.portraitUrl}
-              alt={`${aspirant.fullName} — ${aspirant.seat}`}
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              decoding="async"
-              onError={() => setImageError(true)}
-              className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-            />
-          ) : (
-            <div className="w-full h-full bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
-              <User className="w-10 h-10 text-[#C69722] mb-2" />
-              <span className="text-sm font-medium text-white">{aspirant.fullName}</span>
-            </div>
-          )}
-        </Link>
+  const isHorizontal = layout === 'horizontal';
 
-        <div className="p-5 sm:p-6 space-y-2.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+  return (
+    <article
+      className={`group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden transition-colors duration-200 ease-out ${
+        isHorizontal
+          ? 'grid grid-cols-1 sm:grid-cols-[164px_minmax(0,1fr)] items-stretch'
+          : 'flex flex-col justify-between'
+      }`}
+    >
+      <Link
+        to={`/aspirants/${aspirant.slug}`}
+        viewTransition
+        style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
+        className={`block relative bg-[#F2EFE9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C69722] ${
+          isHorizontal ? 'h-48 sm:h-full sm:min-h-[192px]' : 'h-48 sm:h-52'
+        }`}
+      >
+        {!imageError && aspirant.portraitUrl ? (
+          <img
+            src={aspirant.portraitUrl}
+            alt={`${aspirant.fullName} — ${aspirant.seat}`}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
+            onError={() => setImageError(true)}
+            className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+          />
+        ) : (
+          <div className="w-full h-full bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-5 text-center">
+            <User className="w-9 h-9 text-[#C69722] mb-2" />
+            <span className="text-xs font-medium text-white">{aspirant.fullName}</span>
+          </div>
+        )}
+      </Link>
+
+      <div className="flex flex-col justify-between min-w-0">
+        <div className={isHorizontal ? 'p-4 sm:p-5 space-y-2' : 'p-4 sm:p-5 space-y-2.5'}>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
             <span className="font-semibold text-[#0B1220]">{aspirant.seat}</span>
             <span aria-hidden="true" className="text-slate-300">
               ·
@@ -91,7 +106,11 @@ export function AspirantCard({ aspirant, endorsementCount = 0 }: AspirantCardPro
             )}
           </div>
 
-          <h3 className="font-display text-xl font-bold text-[#0B1220] leading-snug">
+          <h3
+            className={`font-display font-bold text-[#0B1220] leading-snug ${
+              isHorizontal ? 'text-lg sm:text-xl' : 'text-xl'
+            }`}
+          >
             <Link
               to={`/aspirants/${aspirant.slug}`}
               viewTransition
@@ -101,12 +120,12 @@ export function AspirantCard({ aspirant, endorsementCount = 0 }: AspirantCardPro
             </Link>
           </h3>
 
-          <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
             {aspirant.tagline}
           </p>
 
           {(aspirant.videos.length > 0 || aspirant.partyOrCoalition || endorsementCount > 0) && (
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-500">
               {aspirant.partyOrCoalition && (
                 <span className="truncate max-w-[180px]">
                   {aspirant.partyOrCoalition}
@@ -144,28 +163,32 @@ export function AspirantCard({ aspirant, endorsementCount = 0 }: AspirantCardPro
             </div>
           )}
         </div>
-      </div>
 
-      <div className="px-4 sm:px-6 pb-5 pt-3.5 border-t border-[#F2EFE9] flex flex-wrap items-center justify-between gap-2.5">
-        <Link
-          to={`/aspirants/${aspirant.slug}`}
-          viewTransition
-          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-colors"
+        <div
+          className={`border-t border-[#F2EFE9] flex flex-wrap items-center justify-between gap-2 ${
+            isHorizontal ? 'px-4 sm:px-5 py-3' : 'px-4 sm:px-5 pb-4 pt-3'
+          }`}
         >
-          <span>Read Profile</span>
-          <ArrowRight className="w-3.5 h-3.5 text-[#E3B84F]" />
-        </Link>
+          <Link
+            to={`/aspirants/${aspirant.slug}`}
+            viewTransition
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] sm:min-h-[36px] rounded-md bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[0.98]"
+          >
+            <span>Read Profile</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#E3B84F]" />
+          </Link>
 
-        <a
-          href={buildWhatsAppShareUrl(aspirant)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Share ${aspirant.fullName} on WhatsApp`}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
-        >
-          <MessageCircle className="w-4 h-4 text-emerald-800" />
-          <span>WhatsApp</span>
-        </a>
+          <a
+            href={buildWhatsAppShareUrl(aspirant)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Share ${aspirant.fullName} on WhatsApp`}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-[36px] rounded-md border border-[#E2DDD2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
+          >
+            <MessageCircle className="w-3.5 h-3.5 text-emerald-800" />
+            <span>WhatsApp</span>
+          </a>
+        </div>
       </div>
     </article>
   );

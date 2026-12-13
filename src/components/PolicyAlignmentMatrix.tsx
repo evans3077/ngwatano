@@ -10,28 +10,34 @@ interface PolicyAlignmentMatrixProps {
   aspirant: Aspirant;
   contenders: Aspirant[];
   onAskAboutDomain?: (domainTitle: string) => void;
+  isActiveChapter?: boolean;
+  chapterNumber?: string;
 }
 
 type DomainFilter = 'all' | PolicyDomainId;
 
 function getAlignmentLabelStyle(level: AlignmentLevel): {
   barColor: string;
+  barWidth: string;
   textColor: string;
 } {
   switch (level) {
     case 'Primary Mandate':
       return {
         barColor: 'bg-[#C69722]',
+        barWidth: 'w-6',
         textColor: 'text-[#8C660D] font-semibold',
       };
     case 'Active Backing':
       return {
         barColor: 'bg-[#1E3A5F]',
+        barWidth: 'w-4',
         textColor: 'text-[#1E3A5F] font-semibold',
       };
     case 'Oversight & Advocacy':
       return {
         barColor: 'bg-slate-400',
+        barWidth: 'w-2.5',
         textColor: 'text-slate-600 font-medium',
       };
   }
@@ -41,6 +47,8 @@ export function PolicyAlignmentMatrix({
   aspirant,
   contenders,
   onAskAboutDomain,
+  isActiveChapter = false,
+  chapterNumber = '03',
 }: PolicyAlignmentMatrixProps) {
   const [selectedDomain, setSelectedDomain] = useState<DomainFilter>('all');
   const [compareId, setCompareId] = useState<string>('');
@@ -88,17 +96,29 @@ export function PolicyAlignmentMatrix({
   const firstSameSeat = sameSeatFirst.sameSeat[0];
 
   return (
-    <section className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6">
+    <section
+      className={`bg-white border rounded-lg p-5 sm:p-7 space-y-5 transition-colors duration-200 ${
+        isActiveChapter ? 'border-[#C69722]/75' : 'border-[#E2DDD2]'
+      }`}
+    >
       {/* Header & Quick Contender Compare */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-[#8C660D]">
-            Ngwatano Charter Alignment
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
+              {chapterNumber}
+            </span>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
+            <span className="font-semibold text-[#8C660D]">
+              Ngwatano Charter Alignment
+            </span>
+          </div>
           <h2 className="font-display text-2xl font-bold text-[#0B1220]">
             Policy Alignment Matrix
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
+          <p className="text-sm text-slate-600 leading-relaxed">
             How {aspirant.fullName}&apos;s seat mandate and public commitments align
             with Kilifi community priorities across five core areas.
           </p>
@@ -113,7 +133,7 @@ export function PolicyAlignmentMatrix({
                   prev === firstSameSeat.id ? '' : firstSameSeat.id
                 )
               }
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs font-semibold border transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] sm:min-h-[38px] rounded-md text-xs font-semibold border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap ${
                 compareId === firstSameSeat.id
                   ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
                   : 'bg-[#F8F6F1] text-[#0B1220] border-[#D5CFC2] hover:border-[#C69722]'
@@ -121,9 +141,7 @@ export function PolicyAlignmentMatrix({
             >
               <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
               <span>
-                {compareId === firstSameSeat.id
-                  ? `Comparing vs ${firstSameSeat.fullName.split(' ').slice(-1)[0]}`
-                  : `Compare vs ${firstSameSeat.fullName.split(' ').slice(-1)[0]}`}
+                Compare vs {firstSameSeat.fullName.split(' ').slice(-1)[0]}
               </span>
             </button>
           )}
@@ -207,7 +225,7 @@ export function PolicyAlignmentMatrix({
       </div>
 
       {/* Broadsheet Alignment Summary Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-y border-[#E2DDD2] text-xs text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-[#E2DDD2] text-xs text-slate-600">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>
             <strong className="text-[#0B1220] font-semibold">
@@ -236,14 +254,19 @@ export function PolicyAlignmentMatrix({
           )}
         </div>
         <span className="text-slate-500">
-          Select any row to inspect ward benchmark &amp; delivery path
+          {compareAspirant
+            ? 'Side-by-side Kilifi charter alignment'
+            : 'Select any row to inspect ward benchmark'}
         </span>
       </div>
 
       {/* Matrix Rows */}
       {compareAspirant && compareCommitments ? (
         /* Side-by-Side Comparison Matrix */
-        <div className="divide-y divide-[#E2DDD2] border-b border-[#E2DDD2]">
+        <div
+          key={`cmp-${compareAspirant.id}-${selectedDomain}`}
+          className="ngwatano-panel-enter divide-y divide-[#E2DDD2] border-b border-[#E2DDD2]"
+        >
           <div className="hidden md:grid md:grid-cols-12 gap-4 pb-2.5 text-xs font-semibold text-slate-500">
             <div className="md:col-span-3">Kilifi Policy Domain</div>
             <div className="md:col-span-4 text-[#0B1220]">{aspirant.fullName}</div>
@@ -262,7 +285,7 @@ export function PolicyAlignmentMatrix({
             return (
               <div
                 key={domain.id}
-                className="py-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-start"
+                className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
               >
                 <div className="md:col-span-3 space-y-1">
                   <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D]">
@@ -283,7 +306,7 @@ export function PolicyAlignmentMatrix({
                   <div className="flex items-center gap-2 text-xs">
                     <span
                       aria-hidden="true"
-                      className={`h-[2px] w-4 ${leftStyle.barColor}`}
+                      className={`h-[2px] ${leftStyle.barWidth} ${leftStyle.barColor}`}
                     />
                     <span className={leftStyle.textColor}>{left.level}</span>
                   </div>
@@ -302,7 +325,7 @@ export function PolicyAlignmentMatrix({
                   <div className="flex items-center gap-2 text-xs">
                     <span
                       aria-hidden="true"
-                      className={`h-[2px] w-4 ${rightStyle.barColor}`}
+                      className={`h-[2px] ${rightStyle.barWidth} ${rightStyle.barColor}`}
                     />
                     <span className={rightStyle.textColor}>{right.level}</span>
                   </div>
@@ -319,7 +342,10 @@ export function PolicyAlignmentMatrix({
         </div>
       ) : (
         /* Single Aspirant Charter Alignment Matrix */
-        <div className="divide-y divide-[#E2DDD2] border-b border-[#E2DDD2]">
+        <div
+          key={`single-${selectedDomain}`}
+          className="ngwatano-panel-enter divide-y divide-[#E2DDD2] border-b border-[#E2DDD2]"
+        >
           {visibleDomains.map((domain) => {
             const domainIndex =
               POLICY_DOMAINS.findIndex((d) => d.id === domain.id) + 1;
@@ -332,7 +358,12 @@ export function PolicyAlignmentMatrix({
             const isOpen = expandedDomainId === domain.id;
 
             return (
-              <div key={domain.id} className="py-4">
+              <div
+                key={domain.id}
+                className={`py-3.5 px-3 -mx-3 rounded-md transition-colors duration-150 ${
+                  isOpen ? 'bg-[#F8F6F1]' : 'hover:bg-[#F8F6F1]/75'
+                }`}
+              >
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -341,7 +372,7 @@ export function PolicyAlignmentMatrix({
                       prev === domain.id ? null : domain.id
                     )
                   }
-                  className="w-full text-left grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-5 items-start py-1 group focus-visible:outline-2 focus-visible:outline-[#C69722] rounded"
+                  className="w-full text-left grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-4 items-start py-1 group focus-visible:outline-2 focus-visible:outline-[#C69722] rounded"
                 >
                   <div className="md:col-span-4 space-y-1">
                     <div className="flex items-center gap-2 text-xs">
@@ -353,11 +384,11 @@ export function PolicyAlignmentMatrix({
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`h-[2px] w-4 ${style.barColor}`}
+                        className={`h-[2px] ${style.barWidth} ${style.barColor}`}
                       />
                       <span className={style.textColor}>{commitment.level}</span>
                     </div>
-                    <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1220] group-hover:text-[#1E3A5F] transition-colors">
+                    <h3 className="font-display text-base font-bold text-[#0B1220] group-hover:text-[#1E3A5F] transition-colors">
                       {domain.title}
                     </h3>
                   </div>
@@ -382,7 +413,7 @@ export function PolicyAlignmentMatrix({
 
                 <div className="ngwatano-accordion-body" data-open={isOpen}>
                   <div className="ngwatano-accordion-inner">
-                    <div className="mt-3 pt-3 border-t border-[#F2EFE9] grid grid-cols-1 sm:grid-cols-12 gap-4 items-center text-xs">
+                    <div className="mt-2.5 pt-3 border-t border-[#E2DDD2]/80 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center text-xs">
                       <div className="sm:col-span-8 space-y-1">
                         <p className="font-semibold text-[#0B1220]">
                           Ngwatano Chapter Benchmark
@@ -396,7 +427,7 @@ export function PolicyAlignmentMatrix({
                           <button
                             type="button"
                             onClick={() => onAskAboutDomain(domain.title)}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#D5CFC2] text-xs font-semibold text-[#1E3A5F] hover:border-[#C69722] hover:text-[#0B1220] transition-colors whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-xs font-semibold text-[#1E3A5F] hover:border-[#C69722] hover:text-[#0B1220] transition-[color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                           >
                             <MessageSquarePlus className="w-3.5 h-3.5" />
                             <span>Ask on {domain.shortLabel}</span>
