@@ -15,6 +15,7 @@ type SeatFilter = 'All' | SeatType;
 export function Aspirants() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSeat = (searchParams.get('seat') as SeatFilter) || 'All';
+  const initialConstituency = searchParams.get('constituency') || 'All';
 
   const [aspirants, setAspirants] = useState<Aspirant[]>([]);
   const [selectedSeat, setSelectedSeat] = useState<SeatFilter>(
@@ -22,7 +23,13 @@ export function Aspirants() {
       ? initialSeat
       : 'All'
   );
-  const [selectedConstituency, setSelectedConstituency] = useState<string>('All');
+  const [selectedConstituency, setSelectedConstituency] = useState<string>(
+    initialConstituency === 'All' ||
+      initialConstituency === 'Countywide' ||
+      ALL_CONSTITUENCY_NAMES.includes(initialConstituency)
+      ? initialConstituency
+      : 'All'
+  );
   const [selectedWard, setSelectedWard] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -38,6 +45,18 @@ export function Aspirants() {
     } else if (!paramSeat) {
       setSelectedSeat('All');
     }
+
+    const paramConstituency = searchParams.get('constituency');
+    if (
+      paramConstituency &&
+      (paramConstituency === 'Countywide' ||
+        ALL_CONSTITUENCY_NAMES.includes(paramConstituency))
+    ) {
+      setSelectedConstituency(paramConstituency);
+      setSelectedWard('All');
+    } else if (!paramConstituency) {
+      setSelectedConstituency('All');
+    }
   }, [searchParams]);
 
   const availableWards = useMemo(() => {
@@ -49,24 +68,33 @@ export function Aspirants() {
 
   const handleSeatChange = (seat: SeatFilter) => {
     setSelectedSeat(seat);
+    const next = new URLSearchParams(searchParams);
     if (seat === 'All') {
-      searchParams.delete('seat');
-      setSearchParams(searchParams, { replace: true });
+      next.delete('seat');
     } else {
-      setSearchParams({ seat }, { replace: true });
+      next.set('seat', seat);
     }
+    setSearchParams(next, { replace: true });
   };
 
   const handleConstituencyChange = (constituency: string) => {
     setSelectedConstituency(constituency);
     setSelectedWard('All');
+    const next = new URLSearchParams(searchParams);
+    if (constituency === 'All') {
+      next.delete('constituency');
+    } else {
+      next.set('constituency', constituency);
+    }
+    setSearchParams(next, { replace: true });
   };
 
   const handleResetFilters = () => {
-    handleSeatChange('All');
+    setSelectedSeat('All');
     setSelectedConstituency('All');
     setSelectedWard('All');
     setSearchQuery('');
+    setSearchParams({}, { replace: true });
   };
 
   const filteredAspirants = useMemo(() => {

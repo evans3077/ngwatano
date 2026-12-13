@@ -6,21 +6,28 @@ export function Footer() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
           <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <img
-                src="/images/logo.jpeg"
-                alt="The Kilifi Kamba Community — Ngwatano"
-                referrerPolicy="no-referrer"
-                className="h-10 w-auto rounded object-cover border border-white/15"
-              />
-              <span className="font-display text-lg font-bold text-white tracking-tight">
-                NGWATANO
-              </span>
+            <div className="flex items-center gap-3.5">
+              <div className="h-12 px-2 py-1.5 rounded-lg bg-black border border-[#FACC15]/35 flex items-center justify-center shrink-0">
+                <img
+                  src="/images/logo.jpeg"
+                  alt="The Kilifi Kamba Community — Ngwatano"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-auto object-contain"
+                />
+              </div>
+              <div className="leading-tight">
+                <span className="font-display text-lg font-bold text-white tracking-tight block">
+                  NGWATANO
+                </span>
+                <span className="text-xs font-medium text-[#FACC15] block">
+                  The Kilifi Kamba Community
+                </span>
+              </div>
             </div>
             <p className="text-sm leading-relaxed text-slate-400 max-w-md">
-              The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;) unites Akamba families and
-              residents across all seven constituencies of Kilifi County behind accountable
-              leadership and community empowerment.
+              Uniting Akamba families, traders, elders, and youth across all seven
+              constituencies of Kilifi County behind accountable leadership and
+              community empowerment.
             </p>
             <p className="text-xs text-[#FACC15] font-medium">
               Unity · Leadership · Community Empowerment

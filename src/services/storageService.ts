@@ -3,6 +3,7 @@ import type {
   Aspirant,
   AspirantInquiry,
   CampaignVideo,
+  CommunityAnnouncement,
   CommunityEvent,
   MemberRegistration,
   NgwatanoDatabase,
@@ -30,6 +31,10 @@ export function loadDatabase(): NgwatanoDatabase {
     }
     return {
       version: parsed.version ?? 1,
+      announcement:
+        parsed.announcement && typeof parsed.announcement.text === 'string'
+          ? parsed.announcement
+          : SEED_DATABASE.announcement,
       aspirants: parsed.aspirants,
       events: parsed.events,
       members: Array.isArray(parsed.members) ? parsed.members : [],
@@ -176,6 +181,16 @@ export function toggleInquiryStatus(inquiryId: string): NgwatanoDatabase {
   return db;
 }
 
+export function updateAnnouncement(
+  announcement: CommunityAnnouncement
+): NgwatanoDatabase {
+  const db = loadDatabase();
+  db.announcement = announcement;
+  saveDatabase(db);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
+  return db;
+}
+
 export function importFullDatabaseJson(jsonText: string): NgwatanoDatabase {
   const parsed = JSON.parse(jsonText) as Partial<NgwatanoDatabase>;
   if (!parsed || !Array.isArray(parsed.aspirants) || !Array.isArray(parsed.events)) {
@@ -183,6 +198,10 @@ export function importFullDatabaseJson(jsonText: string): NgwatanoDatabase {
   }
   const normalized: NgwatanoDatabase = {
     version: parsed.version ?? 1,
+    announcement:
+      parsed.announcement && typeof parsed.announcement.text === 'string'
+        ? parsed.announcement
+        : SEED_DATABASE.announcement,
     aspirants: parsed.aspirants,
     events: parsed.events,
     members: Array.isArray(parsed.members) ? parsed.members : [],
@@ -190,6 +209,7 @@ export function importFullDatabaseJson(jsonText: string): NgwatanoDatabase {
     committee: Array.isArray(parsed.committee) ? parsed.committee : SEED_DATABASE.committee,
   };
   saveDatabase(normalized);
+  window.dispatchEvent(new Event('ngwatano-db-updated'));
   return normalized;
 }
 

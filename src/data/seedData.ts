@@ -10,6 +10,12 @@ export const HERO_COMMUNITY_IMAGE = communityGatheringImg;
 
 export const SEED_DATABASE: NgwatanoDatabase = {
   version: 1,
+  announcement: {
+    enabled: true,
+    text: 'Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall · Installation Ceremony Dec 5, 2026',
+    linkLabel: 'View Schedule',
+    linkTo: '/events',
+  },
   aspirants: [
     {
       id: 'asp-gov-1',

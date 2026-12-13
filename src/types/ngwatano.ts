@@ -96,8 +96,16 @@ export interface CommitteeMember {
   responsibility: string;
 }
 
+export interface CommunityAnnouncement {
+  enabled: boolean;
+  text: string;
+  linkLabel: string;
+  linkTo: string;
+}
+
 export interface NgwatanoDatabase {
   version: number;
+  announcement: CommunityAnnouncement;
   aspirants: Aspirant[];
   events: CommunityEvent[];
   members: MemberRegistration[];

@@ -29,6 +29,7 @@ import {
   resetDatabaseToSeed,
   slugifyName,
   toggleInquiryStatus,
+  updateAnnouncement,
   upsertAspirant,
   upsertEvent,
 } from '../services/storageService';
@@ -90,6 +91,20 @@ export function Admin() {
   // Backup State
   const [backupError, setBackupError] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+
+  // Announcement Banner State
+  const [annEnabled, setAnnEnabled] = useState<boolean>(
+    () => loadDatabase().announcement.enabled
+  );
+  const [annText, setAnnText] = useState<string>(
+    () => loadDatabase().announcement.text
+  );
+  const [annLinkLabel, setAnnLinkLabel] = useState<string>(
+    () => loadDatabase().announcement.linkLabel
+  );
+  const [annLinkTo, setAnnLinkTo] = useState<string>(
+    () => loadDatabase().announcement.linkTo
+  );
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -860,9 +875,96 @@ export function Admin() {
           </div>
         )}
 
-        {/* TAB 2: EVENTS CMS */}
+        {/* TAB 2: EVENTS CMS & ANNOUNCEMENT BAR */}
         {activeTab === 'events' && (
-          <div className="space-y-6">
+          <div className="space-y-8">
+            {/* Top Announcement Bar Editor */}
+            <form
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                const next = updateAnnouncement({
+                  enabled: annEnabled,
+                  text: annText.trim(),
+                  linkLabel: annLinkLabel.trim() || 'View Details',
+                  linkTo: annLinkTo.trim() || '/events',
+                });
+                setDb(next);
+                notify('Updated top community announcement bar');
+              }}
+              className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-slate-950">
+                    Top Announcement Bar
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    Displays urgent community notices at the top of every page.
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={annEnabled}
+                    onChange={(e) => setAnnEnabled(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300"
+                  />
+                  <span>Show Banner</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div className="md:col-span-6">
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Notice Text
+                  </label>
+                  <input
+                    type="text"
+                    value={annText}
+                    onChange={(e) => setAnnText(e.target.value)}
+                    placeholder="Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                  />
+                </div>
+                <div className="md:col-span-3">
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Link Label
+                  </label>
+                  <input
+                    type="text"
+                    value={annLinkLabel}
+                    onChange={(e) => setAnnLinkLabel(e.target.value)}
+                    placeholder="View Schedule"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                  />
+                </div>
+                <div className="md:col-span-3">
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    Destination Page
+                  </label>
+                  <select
+                    value={annLinkTo}
+                    onChange={(e) => setAnnLinkTo(e.target.value)}
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
+                  >
+                    <option value="/events">Events (/events)</option>
+                    <option value="/aspirants">Aspirants (/aspirants)</option>
+                    <option value="/join">Join Ngwatano (/join)</option>
+                    <option value="/about">About (/about)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  className="px-4 py-2.5 min-h-[40px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                >
+                  Save Announcement
+                </button>
+              </div>
+            </form>
+
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-xl font-bold text-slate-950">
