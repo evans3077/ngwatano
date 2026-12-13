@@ -817,10 +817,10 @@ export function AspirantDetail() {
           </div>
 
           {/* Right 5 Cols: Always-Sticky Reading Tracker + Interactive Candidate Desk */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-[74px] lg:max-h-[calc(100dvh-88px)] lg:overflow-y-auto space-y-2.5">
+          <aside className="lg:col-span-5 lg:sticky lg:top-[72px] lg:max-h-[calc(100dvh-84px)] lg:overflow-y-auto space-y-2">
             <nav
               aria-label="Profile reading sections"
-              className="hidden lg:block bg-white border border-[#E2DDD2] rounded-lg px-4 py-2.5 space-y-2"
+              className="hidden lg:block bg-white border border-[#E2DDD2] rounded-lg px-3.5 py-2 space-y-1.5"
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#0B1220]">
@@ -847,7 +847,7 @@ export function AspirantDetail() {
                       key={chapter.id}
                       type="button"
                       onClick={() => chapterScroll.scrollToStep(idx)}
-                      className={`py-1 px-2 rounded text-[11px] font-medium transition-colors whitespace-nowrap ${
+                      className={`py-0.5 px-2 rounded text-[11px] font-medium transition-colors whitespace-nowrap ${
                         isActive
                           ? 'bg-[#0B1220] text-[#E3B84F] font-semibold'
                           : 'text-slate-600 hover:bg-[#F2EFE9] hover:text-[#0B1220]'
@@ -862,22 +862,22 @@ export function AspirantDetail() {
 
             <div
               ref={deskCardRef}
-              className={`bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-5 space-y-3 ${
+              className={`bg-white border border-[#E2DDD2] rounded-lg p-4 space-y-2.5 ${
                 deskHighlight ? 'ngwatano-desk-ring' : ''
               }`}
             >
               <div className="space-y-0.5">
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1220]">
+                <h2 className="font-display text-lg font-bold text-[#0B1220] leading-snug">
                   Write to {aspirant.fullName}&apos;s Desk
                 </h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-snug">
                   Ask about ward priorities or publish an endorsement note from your
                   Kilifi chapter.
                 </p>
               </div>
 
               {/* Inquiry Type Segmented Control */}
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F2EFE9] rounded-lg">
+              <div className="grid grid-cols-2 gap-1 p-1 bg-[#F2EFE9] rounded-lg">
                 {(['Question', 'Endorsement Note'] as const).map((mode) => (
                   <button
                     key={mode}
@@ -886,7 +886,7 @@ export function AspirantDetail() {
                       setInquiryType(mode);
                       if (mode === 'Endorsement Note') setDeskTopicHint('');
                     }}
-                    className={`px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`px-3 py-1.5 min-h-[34px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                       inquiryType === mode
                         ? 'bg-[#0B1220] text-[#E3B84F]'
                         : 'text-slate-700 hover:text-[#0B1220]'
@@ -918,7 +918,7 @@ export function AspirantDetail() {
               {submittedType && (
                 <div
                   role="status"
-                  className="ngwatano-panel-enter p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-2.5"
+                  className="ngwatano-panel-enter p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-2"
                 >
                   <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                   <div className="text-xs space-y-0.5">
@@ -945,12 +945,12 @@ export function AspirantDetail() {
                 </div>
               )}
 
-              <form onSubmit={handleInquirySubmit} className="space-y-2.5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <form onSubmit={handleInquirySubmit} className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
                     <label
                       htmlFor="inq-name"
-                      className="block text-xs font-semibold text-[#0B1220] mb-1"
+                      className="block text-[11px] font-semibold text-[#0B1220] mb-0.5"
                     >
                       Your Full Name
                     </label>
@@ -962,14 +962,14 @@ export function AspirantDetail() {
                       onChange={(e) => setSenderName(e.target.value)}
                       placeholder="e.g. Samuel Nzau"
                       required
-                      className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-2.5 py-1.5 min-h-[36px] rounded-md border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="inq-ward"
-                      className="block text-xs font-semibold text-[#0B1220] mb-1"
+                      className="block text-[11px] font-semibold text-[#0B1220] mb-0.5"
                     >
                       Your Kilifi Ward / Area
                     </label>
@@ -978,7 +978,7 @@ export function AspirantDetail() {
                       value={senderWard}
                       onChange={(e) => setSenderWard(e.target.value)}
                       required
-                      className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-2.5 py-1.5 min-h-[36px] rounded-md border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     >
                       <option value="">Select Kilifi Ward</option>
                       {allWards.map((w) => (
@@ -999,7 +999,7 @@ export function AspirantDetail() {
                     <div className="pt-0.5">
                       <label
                         htmlFor="inq-role"
-                        className="block text-xs font-semibold text-[#0B1220] mb-1"
+                        className="block text-[11px] font-semibold text-[#0B1220] mb-0.5"
                       >
                         Chama / Role (Optional)
                       </label>
@@ -1010,17 +1010,17 @@ export function AspirantDetail() {
                         value={senderRole}
                         onChange={(e) => setSenderRole(e.target.value)}
                         placeholder="e.g. Trader, Elder, Youth Representative"
-                        className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                        className="w-full px-2.5 py-1.5 min-h-[36px] rounded-md border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
                     <label
                       htmlFor="inq-phone"
-                      className="block text-xs font-semibold text-[#0B1220] mb-1"
+                      className="block text-[11px] font-semibold text-[#0B1220] mb-0.5"
                     >
                       Phone / WhatsApp
                     </label>
@@ -1030,14 +1030,14 @@ export function AspirantDetail() {
                       value={senderPhone}
                       onChange={(e) => setSenderPhone(e.target.value)}
                       placeholder="07XX XXX XXX"
-                      className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-2.5 py-1.5 min-h-[36px] rounded-md border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="inq-email"
-                      className="block text-xs font-semibold text-[#0B1220] mb-1"
+                      className="block text-[11px] font-semibold text-[#0B1220] mb-0.5"
                     >
                       Email (Optional)
                     </label>
@@ -1047,7 +1047,7 @@ export function AspirantDetail() {
                       value={senderEmail}
                       onChange={(e) => setSenderEmail(e.target.value)}
                       placeholder="Optional email"
-                      className="w-full px-3 py-1.5 min-h-[40px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                      className="w-full px-2.5 py-1.5 min-h-[36px] rounded-md border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                     />
                   </div>
                 </div>
@@ -1055,7 +1055,7 @@ export function AspirantDetail() {
                 <div>
                   <label
                     htmlFor="inq-question"
-                    className="block text-xs font-semibold text-[#0B1220] mb-1"
+                    className="block text-[11px] font-semibold text-[#0B1220] mb-0.5"
                   >
                     {inquiryType === 'Endorsement Note'
                       ? 'Your Endorsement Message'
@@ -1064,7 +1064,7 @@ export function AspirantDetail() {
                   <textarea
                     ref={questionInputRef}
                     id="inq-question"
-                    rows={3}
+                    rows={2}
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     placeholder={
@@ -1073,13 +1073,13 @@ export function AspirantDetail() {
                         : 'Ask about bursaries, water projects, market licensing, or ward priorities...'
                     }
                     required
-                    className="w-full px-3 py-2 rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                    className="w-full px-2.5 py-1.5 rounded-md border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-[background-color,transform] duration-150 active:scale-[0.98]"
                 >
                   <Send className="w-4 h-4" />
                   <span>

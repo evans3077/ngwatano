@@ -133,7 +133,7 @@ export function PolicyAlignmentMatrix({
                   prev === firstSameSeat.id ? '' : firstSameSeat.id
                 )
               }
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] sm:min-h-[38px] rounded-md text-xs font-semibold border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-md text-xs font-semibold border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap ${
                 compareId === firstSameSeat.id
                   ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
                   : 'bg-[#F8F6F1] text-[#0B1220] border-[#D5CFC2] hover:border-[#C69722]'
@@ -141,87 +141,85 @@ export function PolicyAlignmentMatrix({
             >
               <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
               <span>
-                Compare vs {firstSameSeat.fullName.split(' ').slice(-1)[0]}
+                vs {firstSameSeat.fullName.split(' ').slice(-1)[0]}
               </span>
             </button>
+          )}
+
+          {contenders.length > 0 && (
+            <div className="min-w-[185px]">
+              <label htmlFor="policy-matrix-compare" className="sr-only">
+                Compare policy matrix with another Kilifi aspirant
+              </label>
+              <select
+                id="policy-matrix-compare"
+                value={compareId}
+                onChange={(e) => setCompareId(e.target.value)}
+                className="w-full px-3 py-2 min-h-[38px] rounded-md border border-[#D5CFC2] bg-[#F8F6F1] text-xs font-semibold text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+              >
+                <option value="">Single Candidate View</option>
+                {sameSeatFirst.sameSeat.length > 0 && (
+                  <optgroup label={`Other ${aspirant.seat} Contenders`}>
+                    {sameSeatFirst.sameSeat.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        Compare: {c.fullName}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {sameSeatFirst.otherSeats.length > 0 && (
+                  <optgroup label="Other Kilifi Seats">
+                    {sameSeatFirst.otherSeats.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.fullName} ({c.seat})
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+            </div>
           )}
         </div>
       </div>
 
-      {/* Interactive Controls: Domain Filter Tabs + Candidate Comparison Picker */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-        <div
-          role="tablist"
-          aria-label="Filter policy alignment matrix by Kilifi priority"
-          className="flex flex-wrap items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-full md:w-fit"
+      {/* Broadsheet Domain Filter Tabs */}
+      <div
+        role="tablist"
+        aria-label="Filter policy alignment matrix by Kilifi priority"
+        className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-[#E2DDD2]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedDomain === 'all'}
+          onClick={() => setSelectedDomain('all')}
+          className={`pb-2.5 pt-1 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
+            selectedDomain === 'all'
+              ? 'border-[#C69722] text-[#0B1220]'
+              : 'border-transparent text-slate-500 hover:text-[#0B1220]'
+          }`}
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedDomain === 'all'}
-            onClick={() => setSelectedDomain('all')}
-            className={`px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-              selectedDomain === 'all'
-                ? 'bg-[#0B1220] text-[#E3B84F]'
-                : 'text-slate-700 hover:text-[#0B1220]'
-            }`}
-          >
-            All (5)
-          </button>
-          {POLICY_DOMAINS.map((domain) => {
-            const active = selectedDomain === domain.id;
-            return (
-              <button
-                key={domain.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSelectedDomain(domain.id)}
-                className={`px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-[#0B1220] text-[#E3B84F]'
-                    : 'text-slate-700 hover:text-[#0B1220]'
-                }`}
-              >
-                {domain.shortLabel}
-              </button>
-            );
-          })}
-        </div>
-
-        {contenders.length > 0 && (
-          <div className="shrink-0 min-w-[210px]">
-            <label htmlFor="policy-matrix-compare" className="sr-only">
-              Compare policy matrix with another Kilifi aspirant
-            </label>
-            <select
-              id="policy-matrix-compare"
-              value={compareId}
-              onChange={(e) => setCompareId(e.target.value)}
-              className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#D5CFC2] bg-white text-sm sm:text-xs font-medium text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+          All (5)
+        </button>
+        {POLICY_DOMAINS.map((domain) => {
+          const active = selectedDomain === domain.id;
+          return (
+            <button
+              key={domain.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSelectedDomain(domain.id)}
+              className={`pb-2.5 pt-1 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
+                active
+                  ? 'border-[#C69722] text-[#0B1220]'
+                  : 'border-transparent text-slate-500 hover:text-[#0B1220]'
+              }`}
             >
-              <option value="">Single Candidate View</option>
-              {sameSeatFirst.sameSeat.length > 0 && (
-                <optgroup label={`Other ${aspirant.seat} Contenders`}>
-                  {sameSeatFirst.sameSeat.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      Compare: {c.fullName}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {sameSeatFirst.otherSeats.length > 0 && (
-                <optgroup label="Other Kilifi Seats">
-                  {sameSeatFirst.otherSeats.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.fullName} ({c.seat})
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
-          </div>
-        )}
+              {domain.shortLabel}
+            </button>
+          );
+        })}
       </div>
 
       {/* Broadsheet Alignment Summary Strip */}
