@@ -249,13 +249,13 @@ export function Admin() {
   // Gate View if locked
   if (!unlocked) {
     return (
-      <div className="bg-[#F8FAFC] py-16 px-4 sm:px-6">
-        <div className="max-w-md mx-auto bg-white border border-slate-200 rounded-2xl overflow-hidden">
-          <div className="bg-[#070B14] text-white p-6 sm:p-8 space-y-3">
-            <div className="w-11 h-11 rounded-lg bg-[#FACC15] text-[#070B14] flex items-center justify-center">
+      <div className="bg-[#F8F6F1] py-16 px-4 sm:px-6">
+        <div className="max-w-md mx-auto bg-white border border-[#E2DDD2] rounded-2xl overflow-hidden">
+          <div className="bg-[#0B1220] text-white p-6 sm:p-8 space-y-3">
+            <div className="w-11 h-11 rounded-lg bg-[#C69722] text-[#0B1220] flex items-center justify-center">
               <Lock className="w-5 h-5" />
             </div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#C69722]">
               Handover Admin Access Gate
             </p>
             <h1 className="font-display text-2xl font-bold text-white">
@@ -292,11 +292,11 @@ export function Admin() {
                 value={passcodeInput}
                 onChange={(e) => setPasscodeInput(e.target.value)}
                 placeholder="Enter passcode"
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm text-[#070B14] focus:outline-none focus:ring-2 focus:ring-[#FACC15]"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
               />
               <p className="text-xs text-slate-500 mt-2">
                 Default handover code:{' '}
-                <code className="font-mono font-semibold text-[#070B14]">
+                <code className="font-mono font-semibold text-[#0B1220]">
                   {DEFAULT_ADMIN_PASSCODE}
                 </code>{' '}
                 (configurable inside Backup &amp; Settings).
@@ -305,7 +305,7 @@ export function Admin() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
             >
               <Unlock className="w-4 h-4" />
               <span>Unlock Admin Console</span>
@@ -562,13 +562,13 @@ export function Admin() {
       : getWardsForConstituency(evtConstituency);
 
   return (
-    <div className="bg-[#F8FAFC]">
+    <div className="bg-[#F8F6F1]">
       {/* Admin Header + Handover & Data Status Strip */}
-      <section className="bg-[#070B14] text-white border-b border-white/10">
+      <section className="bg-[#0B1220] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#C69722]">
                 Handover Content Management System
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
@@ -594,7 +594,7 @@ export function Admin() {
                 }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg border border-white/25 text-xs font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5 text-[#FACC15]" />
+                <Download className="w-3.5 h-3.5 text-[#C69722]" />
                 <span>Quick JSON Backup</span>
               </button>
 
@@ -603,7 +603,7 @@ export function Admin() {
                 onClick={handleLockAdmin}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-white/10 border border-white/15 text-xs font-semibold text-slate-100 hover:bg-white/20 transition-colors whitespace-nowrap"
               >
-                <Lock className="w-3.5 h-3.5 text-[#FACC15]" />
+                <Lock className="w-3.5 h-3.5 text-[#C69722]" />
                 <span>Lock Admin</span>
               </button>
             </div>
@@ -611,40 +611,40 @@ export function Admin() {
 
           {/* Handover & Data Status Summary Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3">
               <p className="text-xs text-slate-400">Aspirants</p>
               <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
                 {db.aspirants.length}
               </p>
             </div>
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3">
               <p className="text-xs text-slate-400">Events &amp; Barazas</p>
               <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
                 {db.events.length}
               </p>
             </div>
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3">
               <p className="text-xs text-slate-400">Committee Leads</p>
               <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
                 {db.committee.length}
               </p>
             </div>
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3">
               <p className="text-xs text-slate-400">Members</p>
-              <p className="font-mono tabular-nums text-xl font-bold text-[#FACC15] mt-0.5">
+              <p className="font-mono tabular-nums text-xl font-bold text-[#C69722] mt-0.5">
                 {db.members.length}
               </p>
             </div>
-            <div className="bg-[#0A0F1C] border border-white/10 rounded-lg px-4 py-3 col-span-2 sm:col-span-1">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 col-span-2 sm:col-span-1">
               <p className="text-xs text-slate-400">Voter Inquiries</p>
-              <p className="font-mono tabular-nums text-xl font-bold text-[#FACC15] mt-0.5">
+              <p className="font-mono tabular-nums text-xl font-bold text-[#C69722] mt-0.5">
                 {db.inquiries.length}
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-2.5 text-xs text-slate-300 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5">
-            <ShieldCheck className="w-4 h-4 text-[#FACC15] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-[#C69722] shrink-0 mt-0.5" />
             <p>
               <strong>Handover Storage Note:</strong> Changes save automatically to this
               browser&apos;s local storage. Always download a{' '}
@@ -656,7 +656,7 @@ export function Admin() {
       </section>
 
       {/* Tabs Bar */}
-      <section className="bg-white border-b border-slate-200">
+      <section className="bg-white border-b border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-lg">
             {(
@@ -675,8 +675,8 @@ export function Admin() {
                 onClick={() => setActiveTab(key)}
                 className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === key
-                    ? 'bg-[#070B14] text-[#FACC15]'
-                    : 'text-slate-700 hover:text-[#070B14] hover:bg-white/60'
+                    ? 'bg-[#0B1220] text-[#C69722]'
+                    : 'text-slate-700 hover:text-[#0B1220] hover:bg-white/60'
                 }`}
               >
                 {label}
@@ -702,7 +702,7 @@ export function Admin() {
           <div className="space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#070B14]">
+                <h2 className="font-display text-xl font-bold text-[#0B1220]">
                   Aspirant Profiles
                 </h2>
                 <p className="text-sm text-slate-600">
@@ -713,7 +713,7 @@ export function Admin() {
               <button
                 type="button"
                 onClick={openNewAspirantForm}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Aspirant</span>
@@ -723,16 +723,16 @@ export function Admin() {
             {showAspirantForm && (
               <form
                 onSubmit={handleSaveAspirant}
-                className="bg-white border border-slate-200 rounded-xl p-6 space-y-5"
+                className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-5"
               >
                 <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-3">
-                  <h3 className="font-display text-lg font-bold text-[#070B14]">
+                  <h3 className="font-display text-lg font-bold text-[#0B1220]">
                     {editingAspirantId ? 'Edit Aspirant Profile' : 'New Aspirant Profile'}
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowAspirantForm(false)}
-                    className="text-xs font-semibold text-slate-600 hover:text-[#070B14]"
+                    className="text-xs font-semibold text-slate-600 hover:text-[#0B1220]"
                   >
                     Cancel
                   </button>
@@ -935,7 +935,7 @@ export function Admin() {
                 <div className="flex items-center gap-3 pt-2">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800 transition-colors"
                   >
                     {editingAspirantId ? 'Save Changes' : 'Create Aspirant'}
                   </button>
@@ -951,11 +951,11 @@ export function Admin() {
             )}
 
             {/* Aspirants List Table */}
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
                       <th className="py-3 px-4 font-semibold">Candidate</th>
                       <th className="py-3 px-4 font-semibold">Seat &amp; Area</th>
                       <th className="py-3 px-4 font-semibold">Status</th>
@@ -967,7 +967,7 @@ export function Admin() {
                     {db.aspirants.map((a) => (
                       <tr key={a.id} className="hover:bg-slate-50/70">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-[#070B14]">{a.fullName}</div>
+                          <div className="font-semibold text-[#0B1220]">{a.fullName}</div>
                           <div className="text-xs text-slate-500 line-clamp-1">
                             {a.tagline}
                           </div>
@@ -986,7 +986,7 @@ export function Admin() {
                           <div className="inline-flex items-center gap-1.5">
                             <Link
                               to={`/aspirants/${a.slug}`}
-                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#070B14]"
+                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0B1220]"
                               title="View public profile"
                             >
                               <ExternalLink className="w-4 h-4" />
@@ -994,7 +994,7 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => openEditAspirantForm(a)}
-                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#070B14]"
+                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0B1220]"
                               title="Edit aspirant"
                             >
                               <Pencil className="w-4 h-4" />
@@ -1002,7 +1002,7 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => handleDuplicateAspirant(a)}
-                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#070B14]"
+                              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0B1220]"
                               title="Duplicate aspirant"
                             >
                               <Copy className="w-4 h-4" />
@@ -1040,10 +1040,10 @@ export function Admin() {
             </div>
 
             {/* Media & Video Publisher (Add / Edit / Remove) */}
-            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <h3 className="font-display text-lg font-bold text-[#070B14] flex items-center gap-2">
+                  <h3 className="font-display text-lg font-bold text-[#0B1220] flex items-center gap-2">
                     <Video className="w-5 h-5 text-amber-700" />
                     <span>
                       {editingVideoId
@@ -1060,7 +1060,7 @@ export function Admin() {
                   <button
                     type="button"
                     onClick={resetVideoForm}
-                    className="text-xs font-semibold text-slate-600 hover:text-[#070B14]"
+                    className="text-xs font-semibold text-slate-600 hover:text-[#0B1220]"
                   >
                     Cancel Edit
                   </button>
@@ -1161,7 +1161,7 @@ export function Admin() {
                 <div className="md:col-span-3 flex items-end">
                   <button
                     type="submit"
-                    className="w-full px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
+                    className="w-full px-4 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
                   >
                     {editingVideoId ? 'Save Video Changes' : 'Publish Video'}
                   </button>
@@ -1190,7 +1190,7 @@ export function Admin() {
                             className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
                           >
                             <div className="min-w-0">
-                              <span className="font-medium text-[#070B14] block truncate">
+                              <span className="font-medium text-[#0B1220] block truncate">
                                 {v.title}
                               </span>
                               <span className="text-xs text-slate-500 font-mono">
@@ -1252,11 +1252,11 @@ export function Admin() {
                 setDb(next);
                 notify('Updated top community announcement bar');
               }}
-              className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+              className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#070B14]">
+                  <h2 className="font-display text-lg font-bold text-[#0B1220]">
                     Top Announcement Bar
                   </h2>
                   <p className="text-xs text-slate-600">
@@ -1319,7 +1319,7 @@ export function Admin() {
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  className="px-4 py-2.5 min-h-[40px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                  className="px-4 py-2.5 min-h-[40px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800 transition-colors"
                 >
                   Save Announcement
                 </button>
@@ -1328,7 +1328,7 @@ export function Admin() {
 
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#070B14]">
+                <h2 className="font-display text-xl font-bold text-[#0B1220]">
                   Kilifi Events &amp; Barazas
                 </h2>
                 <p className="text-sm text-slate-600">
@@ -1338,7 +1338,7 @@ export function Admin() {
               <button
                 type="button"
                 onClick={openNewEventForm}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Event</span>
@@ -1348,9 +1348,9 @@ export function Admin() {
             {showEventForm && (
               <form
                 onSubmit={handleSaveEvent}
-                className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+                className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4"
               >
-                <h3 className="font-display text-lg font-bold text-[#070B14]">
+                <h3 className="font-display text-lg font-bold text-[#0B1220]">
                   {editingEventId ? 'Edit Community Event' : 'New Community Event'}
                 </h3>
 
@@ -1514,7 +1514,7 @@ export function Admin() {
                 <div className="flex items-center gap-3">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800"
+                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800"
                   >
                     {editingEventId ? 'Save Event' : 'Publish Event'}
                   </button>
@@ -1529,11 +1529,11 @@ export function Admin() {
               </form>
             )}
 
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
                       <th className="py-3 px-4 font-semibold">Event</th>
                       <th className="py-3 px-4 font-semibold">Date &amp; Time</th>
                       <th className="py-3 px-4 font-semibold">Venue</th>
@@ -1544,7 +1544,7 @@ export function Admin() {
                     {db.events.map((evt) => (
                       <tr key={evt.id} className="hover:bg-slate-50/70">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-[#070B14]">{evt.title}</div>
+                          <div className="font-semibold text-[#0B1220]">{evt.title}</div>
                           <div className="text-xs text-slate-500">
                             {evt.category} ·{' '}
                             {evt.ward ? `${evt.ward}, ${evt.constituency}` : evt.constituency}
@@ -1603,7 +1603,7 @@ export function Admin() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#070B14]">
+                <h2 className="font-display text-xl font-bold text-[#0B1220]">
                   Leadership Committee &amp; Ward Coordinators
                 </h2>
                 <p className="text-sm text-slate-600">
@@ -1623,7 +1623,7 @@ export function Admin() {
                   setComResp('');
                   setShowComForm(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Committee Leader</span>
@@ -1655,9 +1655,9 @@ export function Admin() {
                       : `Added ${record.name} to Committee`
                   );
                 }}
-                className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+                className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4"
               >
-                <h3 className="font-display text-lg font-bold text-[#070B14]">
+                <h3 className="font-display text-lg font-bold text-[#0B1220]">
                   {editingComId ? 'Edit Committee Leader' : 'New Committee Leader'}
                 </h3>
 
@@ -1750,7 +1750,7 @@ export function Admin() {
                 <div className="flex items-center gap-3">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800"
+                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800"
                   >
                     {editingComId ? 'Save Changes' : 'Add Leader'}
                   </button>
@@ -1765,11 +1765,11 @@ export function Admin() {
               </form>
             )}
 
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
                       <th className="py-3 px-4 font-semibold">Order</th>
                       <th className="py-3 px-4 font-semibold">Leader</th>
                       <th className="py-3 px-4 font-semibold">Role &amp; Group</th>
@@ -1787,7 +1787,7 @@ export function Admin() {
                               disabled={idx === 0}
                               onClick={() => setDb(moveCommitteeMember(c.id, 'up'))}
                               title="Move up"
-                              className="p-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                              className="p-1.5 rounded border border-[#E2DDD2] text-slate-600 hover:bg-slate-100 disabled:opacity-30"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
                             </button>
@@ -1796,14 +1796,14 @@ export function Admin() {
                               disabled={idx === db.committee.length - 1}
                               onClick={() => setDb(moveCommitteeMember(c.id, 'down'))}
                               title="Move down"
-                              className="p-1.5 rounded border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                              className="p-1.5 rounded border border-[#E2DDD2] text-slate-600 hover:bg-slate-100 disabled:opacity-30"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-[#070B14]">{c.name}</div>
+                          <div className="font-semibold text-[#0B1220]">{c.name}</div>
                           {c.contact && (
                             <div className="text-xs font-mono tabular-nums text-slate-500">
                               {c.contact}
@@ -1873,7 +1873,7 @@ export function Admin() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#070B14]">
+                <h2 className="font-display text-xl font-bold text-[#0B1220]">
                   Registered Community Members
                 </h2>
                 <p className="text-sm text-slate-600">
@@ -1894,7 +1894,7 @@ export function Admin() {
                   exportMembersCsv(filteredMembers);
                   notify('Exported members CSV');
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800 transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>Export Members CSV</span>
@@ -1902,7 +1902,7 @@ export function Admin() {
             </div>
 
             {/* Member Search & Filters */}
-            <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -1939,7 +1939,7 @@ export function Admin() {
               </select>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
               {filteredMembers.length === 0 ? (
                 <p className="p-8 text-sm text-slate-600 text-center">
                   No matching member registrations found.
@@ -1948,7 +1948,7 @@ export function Admin() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                      <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
                         <th className="py-3 px-4 font-semibold">Member</th>
                         <th className="py-3 px-4 font-semibold">Phone</th>
                         <th className="py-3 px-4 font-semibold">Constituency &amp; Ward</th>
@@ -1960,7 +1960,7 @@ export function Admin() {
                       {filteredMembers.map((m) => (
                         <tr key={m.id} className="hover:bg-slate-50/70">
                           <td className="py-3.5 px-4">
-                            <div className="font-semibold text-[#070B14]">{m.fullName}</div>
+                            <div className="font-semibold text-[#0B1220]">{m.fullName}</div>
                             {m.notes && (
                               <div className="text-xs text-slate-500">{m.notes}</div>
                             )}
@@ -1992,7 +1992,7 @@ export function Admin() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#070B14]">
+                <h2 className="font-display text-xl font-bold text-[#0B1220]">
                   Aspirant Voter Inquiries &amp; Endorsement Notes
                 </h2>
                 <p className="text-sm text-slate-600">
@@ -2006,14 +2006,14 @@ export function Admin() {
                   exportInquiriesCsv(filteredInquiries);
                   notify('Exported inquiries CSV');
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800 transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>Export Inquiries CSV</span>
               </button>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -2040,7 +2040,7 @@ export function Admin() {
               </select>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
               {filteredInquiries.length === 0 ? (
                 <p className="p-8 text-sm text-slate-600 text-center">
                   No matching voter inquiries found.
@@ -2049,7 +2049,7 @@ export function Admin() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                      <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
                         <th className="py-3 px-4 font-semibold">Voter</th>
                         <th className="py-3 px-4 font-semibold">Aspirant &amp; Type</th>
                         <th className="py-3 px-4 font-semibold">Message</th>
@@ -2060,7 +2060,7 @@ export function Admin() {
                       {filteredInquiries.map((inq) => (
                         <tr key={inq.id} className="hover:bg-slate-50/70">
                           <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="font-semibold text-[#070B14]">
+                            <div className="font-semibold text-[#0B1220]">
                               {inq.senderName}
                             </div>
                             <div className="text-xs text-slate-500 font-mono tabular-nums">
@@ -2093,7 +2093,7 @@ export function Admin() {
                                 setDb(next);
                                 notify(`Inquiry marked ${e.target.value}`);
                               }}
-                              className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#070B14]"
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0B1220]"
                             >
                               <option value="New">New</option>
                               <option value="Reviewed">Reviewed</option>
@@ -2114,8 +2114,8 @@ export function Admin() {
         {activeTab === 'backup' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-                <h2 className="font-display text-lg font-bold text-[#070B14]">
+              <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4">
+                <h2 className="font-display text-lg font-bold text-[#0B1220]">
                   Download Full JSON Backup
                 </h2>
                 <p className="text-sm text-slate-600 leading-relaxed">
@@ -2134,15 +2134,15 @@ export function Admin() {
                     );
                     notify('Downloaded full JSON backup');
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800 transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Full JSON Backup</span>
                 </button>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-                <h2 className="font-display text-lg font-bold text-[#070B14]">
+              <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4">
+                <h2 className="font-display text-lg font-bold text-[#0B1220]">
                   Restore from JSON File or Reset
                 </h2>
                 <p className="text-sm text-slate-600 leading-relaxed">
@@ -2161,7 +2161,7 @@ export function Admin() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] cursor-pointer transition-colors">
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] cursor-pointer transition-colors">
                     <Upload className="w-4 h-4" />
                     <span>Restore from JSON File</span>
                     <input
@@ -2207,11 +2207,11 @@ export function Admin() {
                 setAdminGateEnabled(gateEnabled);
                 notify('Updated Admin access & handover passcode settings');
               }}
-              className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+              className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4"
             >
               <div className="flex items-center gap-2.5">
                 <KeyRound className="w-5 h-5 text-amber-700" />
-                <h2 className="font-display text-lg font-bold text-[#070B14]">
+                <h2 className="font-display text-lg font-bold text-[#0B1220]">
                   Admin Access Gate &amp; Handover Passcode
                 </h2>
               </div>
@@ -2248,7 +2248,7 @@ export function Admin() {
               <div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#070B14] text-[#FACC15] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                  className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800 transition-colors"
                 >
                   Save Access Settings
                 </button>

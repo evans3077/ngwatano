@@ -17,16 +17,16 @@ export function buildWhatsAppShareUrl(aspirant: Aspirant): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
-export function getEndorsementStyle(status: Aspirant['endorsedStatus']): string {
+export function getEndorsementTextClass(status: Aspirant['endorsedStatus']): string {
   switch (status) {
     case 'Official Flagbearer':
-      return 'bg-[#070B14] text-[#FACC15] border border-[#070B14]';
+      return 'text-[#8C660D] font-semibold';
     case 'Endorsed':
-      return 'bg-amber-50 text-amber-900 border border-amber-300';
+      return 'text-[#1E3A5F] font-semibold';
     case 'Community Candidate':
-      return 'bg-slate-100 text-slate-700 border border-slate-200';
+      return 'text-slate-600 font-medium';
     default:
-      return 'bg-slate-100 text-slate-600 border border-slate-200';
+      return 'text-slate-500 font-medium';
   }
 }
 
@@ -38,11 +38,11 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
     : aspirant.constituency;
 
   return (
-    <article className="bg-white border border-slate-200 hover:border-amber-400/80 rounded-xl overflow-hidden flex flex-col justify-between transition-colors duration-150">
+    <article className="bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-xl overflow-hidden flex flex-col justify-between transition-colors duration-150">
       <div>
         <Link
           to={`/aspirants/${aspirant.slug}`}
-          className="block relative aspect-[4/3] bg-slate-100 overflow-hidden focus-visible:outline-2 focus-visible:outline-[#FACC15]"
+          className="block relative aspect-[4/3] bg-[#F2EFE9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C69722]"
         >
           {!imageError && aspirant.portraitUrl ? (
             <img
@@ -54,43 +54,46 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
               className="w-full h-full object-cover object-top transition-transform duration-300 hover:scale-[1.02]"
             />
           ) : (
-            <div className="w-full h-full bg-[#0A0F1C] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
-              <User className="w-10 h-10 text-[#FACC15] mb-2" />
+            <div className="w-full h-full bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
+              <User className="w-10 h-10 text-[#C69722] mb-2" />
               <span className="text-sm font-medium text-white">{aspirant.fullName}</span>
             </div>
           )}
         </Link>
 
         <div className="p-5 space-y-3">
-          {/* Status + Seat & Geography Metadata */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-tight ${getEndorsementStyle(
-                aspirant.endorsedStatus
-              )}`}
-            >
+          {/* Unboxed Editorial Status + Coalition Metadata */}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className={getEndorsementTextClass(aspirant.endorsedStatus)}>
               {aspirant.endorsedStatus}
             </span>
             {aspirant.partyOrCoalition && (
-              <span className="text-[11px] font-medium text-slate-500 truncate max-w-[160px]">
-                {aspirant.partyOrCoalition}
-              </span>
+              <>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="text-slate-600 truncate max-w-[180px]">
+                  {aspirant.partyOrCoalition}
+                </span>
+              </>
             )}
           </div>
 
           <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-            <span className="font-semibold text-[#070B14]">{aspirant.seat}</span>
-            <span aria-hidden="true">·</span>
+            <span className="font-semibold text-[#0B1220]">{aspirant.seat}</span>
+            <span aria-hidden="true" className="text-slate-400">
+              ·
+            </span>
             <span className="inline-flex items-center gap-1 truncate">
-              <MapPin className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
               <span className="truncate">{locationLabel}</span>
             </span>
           </div>
 
-          <h3 className="font-display text-lg font-bold text-[#070B14] leading-snug">
+          <h3 className="font-display text-lg font-bold text-[#0B1220] leading-snug">
             <Link
               to={`/aspirants/${aspirant.slug}`}
-              className="hover:text-amber-700 transition-colors"
+              className="hover:text-[#1E3A5F] transition-colors"
             >
               {aspirant.fullName}
             </Link>
@@ -102,13 +105,15 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
 
           <div className="flex items-center gap-3 pt-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5">
-              <PlayCircle className="w-3.5 h-3.5 text-slate-700 shrink-0" />
+              <PlayCircle className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
               <span className="font-mono tabular-nums">
                 {aspirant.videos.length}{' '}
                 {aspirant.videos.length === 1 ? 'video' : 'videos'}
               </span>
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
+            </span>
             <span className="font-mono tabular-nums">
               {aspirant.manifestoPillars.length}{' '}
               {aspirant.manifestoPillars.length === 1 ? 'pillar' : 'pillars'}
@@ -117,13 +122,13 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
         </div>
       </div>
 
-      <div className="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+      <div className="px-5 pb-5 pt-3 border-t border-[#F2EFE9] flex items-center justify-between gap-3">
         <Link
           to={`/aspirants/${aspirant.slug}`}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-[#070B14] text-[#FACC15] text-xs font-semibold hover:bg-slate-800 whitespace-nowrap transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-colors"
         >
           <span>View Profile</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-3.5 h-3.5 text-[#E3B84F]" />
         </Link>
 
         <a
@@ -131,9 +136,9 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Share ${aspirant.fullName} on WhatsApp`}
-          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#070B14] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg border border-[#E2DDD2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
         >
-          <MessageCircle className="w-4 h-4 text-emerald-700" />
+          <MessageCircle className="w-4 h-4 text-emerald-800" />
           <span>WhatsApp</span>
         </a>
       </div>

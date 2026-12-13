@@ -193,11 +193,11 @@ export function Aspirants() {
     searchQuery.trim().length > 0;
 
   return (
-    <div className="bg-[#F8FAFC]">
+    <div className="bg-[#F8F6F1]">
       {/* Header */}
-      <section className="bg-[#070B14] text-white border-b border-white/10">
+      <section className="bg-[#0B1220] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
+          <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
             Kilifi County Directory
           </p>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -206,7 +206,7 @@ export function Aspirants() {
                 Endorsed &amp; Community Aspirants
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Compare candidates, manifestos, and campaign addresses across all five
+                Review candidate backgrounds, manifestos, and remarks across all five
                 electoral seats and seven constituencies in Kilifi County.
               </p>
             </div>
@@ -220,14 +220,14 @@ export function Aspirants() {
       </section>
 
       {/* Filter Controls */}
-      <section className="bg-white border-b border-slate-200">
+      <section className="bg-white border-b border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
           {/* Top Row: Seat Segmented Tabs + View Mode Toggle */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div
               role="tablist"
               aria-label="Filter aspirants by electoral seat"
-              className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-lg w-fit max-w-full"
+              className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-fit max-w-full"
             >
               {(['All', ...SEAT_TYPES] as SeatFilter[]).map((seat) => {
                 const active = selectedSeat === seat;
@@ -241,8 +241,8 @@ export function Aspirants() {
                     onClick={() => handleSeatChange(seat)}
                     className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
                       active
-                        ? 'bg-[#070B14] text-[#FACC15]'
-                        : 'text-slate-700 hover:text-[#070B14] hover:bg-white/60'
+                        ? 'bg-[#0B1220] text-[#E3B84F]'
+                        : 'text-slate-700 hover:text-[#0B1220] hover:bg-white/70'
                     }`}
                   >
                     {label}
@@ -255,15 +255,15 @@ export function Aspirants() {
             <div
               role="group"
               aria-label="Directory layout view"
-              className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit shrink-0"
+              className="inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-fit shrink-0"
             >
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grid'
-                    ? 'bg-white text-[#070B14] shadow-sm'
-                    : 'text-slate-600 hover:text-[#070B14]'
+                    ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
+                    : 'text-slate-600 hover:text-[#0B1220]'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -274,8 +274,8 @@ export function Aspirants() {
                 onClick={() => setViewMode('grouped')}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grouped'
-                    ? 'bg-white text-[#070B14] shadow-sm'
-                    : 'text-slate-600 hover:text-[#070B14]'
+                    ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
+                    : 'text-slate-600 hover:text-[#0B1220]'
                 }`}
               >
                 <ListTree className="w-3.5 h-3.5" />
@@ -296,8 +296,8 @@ export function Aspirants() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name, slogan, or issue (e.g. bursaries, water)..."
-                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-[#070B14] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-[#070B14]"
+                placeholder="Search name, slogan, or issue..."
+                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               />
             </div>
 
@@ -309,7 +309,7 @@ export function Aspirants() {
                 id="constituency-filter"
                 value={selectedConstituency}
                 onChange={(e) => handleConstituencyChange(e.target.value)}
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-[#070B14] focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-[#070B14]"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">All Constituencies</option>
                 <option value="Countywide">Countywide Seats</option>
@@ -330,7 +330,7 @@ export function Aspirants() {
                 value={selectedWard}
                 disabled={selectedConstituency === 'Countywide'}
                 onChange={(e) => setSelectedWard(e.target.value)}
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-[#070B14] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-[#070B14]"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] disabled:bg-[#F2EFE9] disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">
                   {selectedConstituency === 'Countywide'
@@ -357,7 +357,7 @@ export function Aspirants() {
                 onChange={(e) =>
                   setSelectedEndorsement(e.target.value as EndorsementFilter)
                 }
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-[#070B14] focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-[#070B14]"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">All Endorsements</option>
                 <option value="Official Flagbearer">Official Flagbearer</option>
@@ -371,7 +371,7 @@ export function Aspirants() {
                 type="button"
                 onClick={handleResetFilters}
                 disabled={!hasActiveFilter}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Filters</span>
@@ -384,8 +384,8 @@ export function Aspirants() {
       {/* Directory Content */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         {filteredAspirants.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-4 max-w-lg mx-auto">
-            <h2 className="font-display text-xl font-bold text-[#070B14]">
+          <div className="bg-white border border-[#E2DDD2] rounded-xl p-10 text-center space-y-4 max-w-lg mx-auto">
+            <h2 className="font-display text-xl font-bold text-[#0B1220]">
               No Matching Aspirants Found
             </h2>
             <p className="text-sm text-slate-600">
@@ -395,7 +395,7 @@ export function Aspirants() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
+              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
             >
               Reset Filters
             </button>
@@ -410,8 +410,8 @@ export function Aspirants() {
           <div className="space-y-12">
             {groupedBySeat.map((group) => (
               <div key={group.seat} className="space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-slate-200">
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#070B14]">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
                     {group.label}
                   </h2>
                   <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">

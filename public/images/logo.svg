@@ -6,7 +6,7 @@
     x="140"
     y="56"
     text-anchor="middle"
-    fill="#070B14"
+    fill="#0B1220"
     font-family="'Outfit', 'Arial Narrow', 'Impact', system-ui, sans-serif"
     font-size="40"
     font-weight="900"
@@ -16,7 +16,7 @@
   </text>
 
   <!-- Crisp Monochrome Handshake Mark -->
-  <g transform="translate(40, 68)" fill="#070B14">
+  <g transform="translate(40, 68)" fill="#0B1220">
     <!-- Left Cuff -->
     <polygon points="34,12 49,20 31,58 16,50" />
     <!-- Right Cuff -->

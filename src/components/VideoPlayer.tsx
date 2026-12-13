@@ -43,8 +43,8 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
   const embedUrl = extractEmbedUrl(video.url);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-      <div className="relative aspect-video bg-[#070B14] text-white">
+    <div className="bg-white border border-[#E2DDD2] rounded-xl overflow-hidden">
+      <div className="relative aspect-video bg-[#0B1220] text-white">
         {loaded && embedUrl ? (
           <iframe
             src={embedUrl}
@@ -54,33 +54,33 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
             className="w-full h-full border-0"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#070B14] via-[#0A0F1C] to-[#131B2E]">
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#0B1220] via-[#10192D] to-[#1E3A5F]">
             {embedUrl ? (
               <button
                 type="button"
                 onClick={() => setLoaded(true)}
-                className="group flex flex-col items-center gap-3 focus-visible:outline-2 focus-visible:outline-[#FACC15] rounded-xl p-4"
+                className="group flex flex-col items-center gap-3 focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-xl p-4"
               >
-                <span className="w-16 h-16 rounded-full bg-[#FACC15] text-[#070B14] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
+                <span className="w-16 h-16 rounded-full bg-[#C69722] text-[#0B1220] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
                   <Play className="w-7 h-7 fill-current ml-0.5" />
                 </span>
                 <span className="text-sm font-semibold text-white">
                   Tap to Load Video
                 </span>
                 <span className="text-xs text-slate-300 max-w-sm">
-                  Data-saver mode keeps mobile bandwidth low until you choose to play.
+                  Keeps mobile data usage low until you choose to play.
                 </span>
               </button>
             ) : (
               <div className="space-y-3">
                 <p className="text-sm font-medium text-slate-200">
-                  External campaign video link
+                  External campaign video
                 </p>
                 <a
                   href={video.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-semibold hover:bg-[#AD8218] transition-colors"
                 >
                   <span>Watch Video</span>
                   <ExternalLink className="w-4 h-4" />
@@ -93,7 +93,7 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
 
       <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
-          <h4 className="font-display text-base font-semibold text-slate-950">
+          <h4 className="font-display text-base font-semibold text-[#0B1220]">
             {video.title}
           </h4>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -114,7 +114,7 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
           href={video.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-950 whitespace-nowrap shrink-0 min-h-[40px]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap shrink-0 min-h-[40px]"
         >
           <span>Open Source</span>
           <ExternalLink className="w-3.5 h-3.5" />

@@ -69,25 +69,25 @@ export function Join() {
   };
 
   return (
-    <div>
-      <section className="bg-[#070B14] text-white border-b border-white/10">
+    <div className="bg-[#F8F6F1]">
+      <section className="bg-[#0B1220] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#FACC15]">
-            Membership &amp; Volunteer Onboarding
+          <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
+            Chapter Registration
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
             Join The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;)
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-            Connect with your constituency and ward chapter in Kilifi County to receive
-            town-hall updates, voter mobilization schedules, and community welfare alerts.
+            Register with your constituency and ward chapter in Kilifi County to
+            receive town-hall updates, baraza dates, and community welfare notices.
           </p>
         </div>
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-xl p-6 sm:p-8 space-y-6">
             {registeredMember && (
               <div
                 role="status"
@@ -118,7 +118,7 @@ export function Join() {
                     to="/aspirants"
                     className="text-xs font-semibold text-emerald-900 underline"
                   >
-                    Browse Endorsed Aspirants
+                    Browse Aspirants
                   </Link>
                 </div>
               </div>
@@ -138,7 +138,7 @@ export function Join() {
                 <div>
                   <label
                     htmlFor="join-name"
-                    className="block text-xs font-semibold text-slate-800 mb-1.5"
+                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
                   >
                     Full Name
                   </label>
@@ -149,14 +149,14 @@ export function Join() {
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Catherine Mutheu"
                     required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="join-phone"
-                    className="block text-xs font-semibold text-slate-800 mb-1.5"
+                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
                   >
                     Phone / WhatsApp Number
                   </label>
@@ -167,7 +167,7 @@ export function Join() {
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="07XX XXX XXX"
                     required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
               </div>
@@ -176,7 +176,7 @@ export function Join() {
                 <div>
                   <label
                     htmlFor="join-constituency"
-                    className="block text-xs font-semibold text-slate-800 mb-1.5"
+                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
                   >
                     Kilifi Constituency
                   </label>
@@ -185,7 +185,7 @@ export function Join() {
                     value={constituency}
                     onChange={(e) => handleConstituencyChange(e.target.value)}
                     required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   >
                     {ALL_CONSTITUENCY_NAMES.map((c) => (
                       <option key={c} value={c}>
@@ -198,7 +198,7 @@ export function Join() {
                 <div>
                   <label
                     htmlFor="join-ward"
-                    className="block text-xs font-semibold text-slate-800 mb-1.5"
+                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
                   >
                     Ward
                   </label>
@@ -207,7 +207,7 @@ export function Join() {
                     value={ward}
                     onChange={(e) => setWard(e.target.value)}
                     required
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   >
                     {wards.map((w) => (
                       <option key={w} value={w}>
@@ -222,7 +222,7 @@ export function Join() {
                 <div>
                   <label
                     htmlFor="join-interest"
-                    className="block text-xs font-semibold text-slate-800 mb-1.5"
+                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
                   >
                     Participation Role
                   </label>
@@ -232,7 +232,7 @@ export function Join() {
                     onChange={(e) =>
                       setInterest(e.target.value as MemberRegistration['interest'])
                     }
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   >
                     {INTEREST_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -245,7 +245,7 @@ export function Join() {
                 <div>
                   <label
                     htmlFor="join-email"
-                    className="block text-xs font-semibold text-slate-800 mb-1.5"
+                    className="block text-xs font-semibold text-[#0B1220] mb-1.5"
                   >
                     Email Address (Optional)
                   </label>
@@ -255,7 +255,7 @@ export function Join() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                   />
                 </div>
               </div>
@@ -263,7 +263,7 @@ export function Join() {
               <div>
                 <label
                   htmlFor="join-notes"
-                  className="block text-xs font-semibold text-slate-800 mb-1.5"
+                  className="block text-xs font-semibold text-[#0B1220] mb-1.5"
                 >
                   Community Group, Chama, or Association (Optional)
                 </label>
@@ -273,13 +273,13 @@ export function Join() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Share your bodaboda stage, market association, or skills you would like to contribute..."
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#D5CFC2] text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Complete Registration</span>
@@ -288,24 +288,24 @@ export function Join() {
           </div>
 
           <aside className="lg:col-span-5 space-y-6">
-            <div className="bg-[#070B14] text-white rounded-xl p-6 sm:p-7 space-y-4 border border-white/10">
+            <div className="bg-[#0B1220] text-white rounded-xl p-6 sm:p-7 space-y-4 border border-white/10">
               <h2 className="font-display text-xl font-bold text-white">
                 Why Register with Your Ward Chapter?
               </h2>
               <ul className="space-y-3 text-sm text-slate-300 leading-relaxed">
                 <li>
-                  <strong className="text-white">01. Ward Notices:</strong> Receive
+                  <strong className="text-[#E3B84F]">01. Ward Notices:</strong> Receive
                   timely alerts for Malindi, Kilifi North, Kilifi South, Magarini,
                   Ganze, Kaloleni, and Rabai community barazas.
                 </li>
                 <li>
-                  <strong className="text-white">02. Volunteer Coordination:</strong>{' '}
+                  <strong className="text-[#E3B84F]">02. Volunteer Coordination:</strong>{' '}
                   Support voter education, youth mentorship, and women chama
-                  initiatives in your neighborhood.
+                  initiatives in your area.
                 </li>
                 <li>
-                  <strong className="text-white">03. Direct Representation:</strong>{' '}
-                  Your chapter directory helps Ngwatano leadership elevate ward
+                  <strong className="text-[#E3B84F]">03. Direct Representation:</strong>{' '}
+                  Your chapter directory helps Ngwatano leaders elevate ward
                   priorities directly to endorsed candidates.
                 </li>
               </ul>
