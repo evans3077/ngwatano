@@ -6,6 +6,7 @@ import { KILIFI_CONSTITUENCIES } from '../data/kilifiGeography';
 import { HERO_COMMUNITY_IMAGE } from '../data/seedData';
 import { loadDatabase } from '../services/storageService';
 import type { Aspirant, CommunityEvent, SeatType } from '../types/ngwatano';
+import { formatShortDateRange } from '../utils/calendarUtils';
 
 interface SeatLedgerMeta {
   index: string;
@@ -137,7 +138,17 @@ export function Home() {
 
   const featuredVideoAspirant = aspirants.find((a) => a.videos.length > 0);
   const featuredVideo = featuredVideoAspirant?.videos[0];
-  const upcomingEvents = events.slice(0, 3);
+  const upcomingEvents = [...events]
+    .sort((a, b) => {
+      const aActive = a.status !== 'Recap' ? 0 : 1;
+      const bActive = b.status !== 'Recap' ? 0 : 1;
+      if (aActive !== bActive) return aActive - bActive;
+      if (a.isMajorAnnouncement !== b.isMajorAnnouncement) {
+        return a.isMajorAnnouncement ? -1 : 1;
+      }
+      return a.date.localeCompare(b.date);
+    })
+    .slice(0, 3);
   const activePillar =
     CORE_PILLARS.find((p) => p.index === activePillarIndex) ?? CORE_PILLARS[0];
 
@@ -471,11 +482,18 @@ export function Home() {
 
                       <div className="text-right text-xs text-slate-600 space-y-0.5">
                         <span className="block font-semibold text-[#1E3A5F]">
-                          {evt.category}
+                          {evt.isMajorAnnouncement
+                            ? `Major Notice · ${evt.category}`
+                            : evt.category}
                         </span>
                         <span className="block font-mono tabular-nums">
                           {evt.timeLabel}
                         </span>
+                        {evt.status !== 'Upcoming' && (
+                          <span className="block font-semibold text-[#8C660D]">
+                            {evt.status}
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -505,7 +523,9 @@ export function Home() {
                     )}
                     <div className="flex items-center gap-2">
                       <Calendar className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
-                      <span className="font-mono tabular-nums">{evt.date}</span>
+                      <span className="font-mono tabular-nums">
+                        {formatShortDateRange(evt.date, evt.endDate)}
+                      </span>
                     </div>
                   </div>
                 </article>

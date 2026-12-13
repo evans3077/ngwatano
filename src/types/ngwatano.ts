@@ -53,19 +53,45 @@ export interface Aspirant {
   createdAt: string;
 }
 
+export type EventCategory =
+  | 'Baraza'
+  | 'Ceremony'
+  | 'Mobilization'
+  | 'Welfare'
+  | 'Announcement';
+
+export const EVENT_CATEGORIES: EventCategory[] = [
+  'Baraza',
+  'Ceremony',
+  'Mobilization',
+  'Welfare',
+  'Announcement',
+];
+
+export type EventStatus = 'Upcoming' | 'Postponed / Updated' | 'Recap';
+
+export const EVENT_STATUSES: EventStatus[] = [
+  'Upcoming',
+  'Postponed / Updated',
+  'Recap',
+];
+
 export interface CommunityEvent {
   id: string;
   title: string;
-  category: 'Ceremony' | 'Town Hall' | 'Mobilization' | 'Announcement';
+  category: EventCategory;
   date: string; // ISO YYYY-MM-DD
+  endDate?: string; // Optional ISO YYYY-MM-DD for multi-day notices/drives
   timeLabel: string;
   venue: string;
-  constituency: string;
-  ward?: string;
+  constituency: string; // "Countywide" or one of Kilifi's 7 constituencies
+  ward?: string; // Optional Kilifi ward
   chairpersonOrHost?: string;
   summary: string;
   posterUrl?: string;
   featured: boolean;
+  isMajorAnnouncement: boolean;
+  status: EventStatus;
 }
 
 export type MemberParticipationRole =

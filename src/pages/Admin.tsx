@@ -9,6 +9,7 @@ import {
   ExternalLink,
   KeyRound,
   Lock,
+  Megaphone,
   Pencil,
   Plus,
   RotateCcw,
@@ -44,8 +45,10 @@ import {
   setAdminGateEnabled,
   setAdminPasscode,
   setAdminUnlocked,
+  setEventStatus,
   setInquiryStatus,
   slugifyName,
+  toggleEventMajorAnnouncement,
   updateAnnouncement,
   updateVideoOnAspirant,
   upsertAspirant,
@@ -53,15 +56,20 @@ import {
   upsertEvent,
 } from '../services/storageService';
 import {
+  EVENT_CATEGORIES,
+  EVENT_STATUSES,
   SEAT_TYPES,
   type Aspirant,
   type AspirantInquiry,
   type CampaignVideo,
   type CommitteeMember,
   type CommunityEvent,
+  type EventCategory,
+  type EventStatus,
   type NgwatanoDatabase,
   type SeatType,
 } from '../types/ngwatano';
+import { formatLocationLabel, formatShortDateRange } from '../utils/calendarUtils';
 
 type AdminTab =
   | 'aspirants'
@@ -114,9 +122,10 @@ export function Admin() {
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [showEventForm, setShowEventForm] = useState(false);
   const [evtTitle, setEvtTitle] = useState('');
-  const [evtCategory, setEvtCategory] =
-    useState<CommunityEvent['category']>('Town Hall');
+  const [evtCategory, setEvtCategory] = useState<EventCategory>('Baraza');
+  const [evtStatus, setEvtStatus] = useState<EventStatus>('Upcoming');
   const [evtDate, setEvtDate] = useState('2026-12-20');
+  const [evtEndDate, setEvtEndDate] = useState('');
   const [evtTime, setEvtTime] = useState('10:00 A.M.');
   const [evtVenue, setEvtVenue] = useState('');
   const [evtConstituency, setEvtConstituency] = useState('Malindi');
@@ -125,6 +134,7 @@ export function Admin() {
   const [evtPoster, setEvtPoster] = useState('');
   const [evtSummary, setEvtSummary] = useState('');
   const [evtFeatured, setEvtFeatured] = useState(false);
+  const [evtIsMajorAnnouncement, setEvtIsMajorAnnouncement] = useState(false);
   const [confirmDeleteEvtId, setConfirmDeleteEvtId] = useState<string | null>(null);
 
   // Announcement Banner State
@@ -468,8 +478,10 @@ export function Admin() {
   const openNewEventForm = () => {
     setEditingEventId(null);
     setEvtTitle('');
-    setEvtCategory('Town Hall');
-    setEvtDate('2026-12-20');
+    setEvtCategory('Baraza');
+    setEvtStatus('Upcoming');
+    setEvtDate(new Date().toISOString().slice(0, 10));
+    setEvtEndDate('');
     setEvtTime('10:00 A.M.');
     setEvtVenue('');
     setEvtConstituency('Malindi');
@@ -477,7 +489,8 @@ export function Admin() {
     setEvtHost('');
     setEvtPoster('');
     setEvtSummary('');
-    setEvtFeatured(false);
+    setEvtFeatured(true);
+    setEvtIsMajorAnnouncement(false);
     setShowEventForm(true);
   };
 
@@ -485,7 +498,9 @@ export function Admin() {
     setEditingEventId(evt.id);
     setEvtTitle(evt.title);
     setEvtCategory(evt.category);
+    setEvtStatus(evt.status);
     setEvtDate(evt.date);
+    setEvtEndDate(evt.endDate ?? '');
     setEvtTime(evt.timeLabel);
     setEvtVenue(evt.venue);
     setEvtConstituency(evt.constituency);
@@ -494,6 +509,7 @@ export function Admin() {
     setEvtPoster(evt.posterUrl ?? '');
     setEvtSummary(evt.summary);
     setEvtFeatured(evt.featured);
+    setEvtIsMajorAnnouncement(evt.isMajorAnnouncement);
     setShowEventForm(true);
   };
 
@@ -501,11 +517,14 @@ export function Admin() {
     e.preventDefault();
     if (!evtTitle.trim() || !evtVenue.trim()) return;
 
+    const trimmedEnd = evtEndDate.trim();
     const record: CommunityEvent = {
       id: editingEventId ?? `evt-${Date.now()}`,
       title: evtTitle.trim(),
       category: evtCategory,
+      status: evtStatus,
       date: evtDate,
+      endDate: trimmedEnd && trimmedEnd >= evtDate ? trimmedEnd : undefined,
       timeLabel: evtTime.trim() || '9:00 A.M.',
       venue: evtVenue.trim(),
       constituency: evtConstituency,
@@ -514,6 +533,7 @@ export function Admin() {
       posterUrl: evtPoster.trim() || undefined,
       summary: evtSummary.trim(),
       featured: evtFeatured,
+      isMajorAnnouncement: evtIsMajorAnnouncement,
     };
 
     const next = upsertEvent(record);
@@ -521,8 +541,8 @@ export function Admin() {
     setShowEventForm(false);
     notify(
       editingEventId
-        ? `Updated event "${record.title}"`
-        : `Added event "${record.title}"`
+        ? `Updated calendar item "${record.title}"`
+        : `Published "${record.title}" to live calendar`
     );
   };
 
@@ -1330,41 +1350,54 @@ export function Admin() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-xl font-bold text-[#0B1220]">
-                  Kilifi Events &amp; Barazas
+                  Calendar Events &amp; Major Announcements
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Publish upcoming ceremonies, town halls, and mobilization notices.
+                  Manage scheduled barazas, welfare forums, ceremonies, and pinned
+                  major announcements synced to /events and Home.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={openNewEventForm}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Event</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/events"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] hover:border-[#C69722] transition-colors whitespace-nowrap"
+                >
+                  <span>Open Live Calendar</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={openNewEventForm}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Event or Notice</span>
+                </button>
+              </div>
             </div>
 
             {showEventForm && (
               <form
                 onSubmit={handleSaveEvent}
-                className="bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-4"
+                className="ngwatano-panel-enter bg-white border border-[#E2DDD2] rounded-xl p-6 space-y-5"
               >
                 <h3 className="font-display text-lg font-bold text-[#0B1220]">
-                  {editingEventId ? 'Edit Community Event' : 'New Community Event'}
+                  {editingEventId
+                    ? 'Edit Calendar Event or Notice'
+                    : 'New Calendar Event or Major Announcement'}
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="sm:col-span-2">
+                  <div className="sm:col-span-2 lg:col-span-1">
                     <label className="block text-xs font-semibold text-slate-800 mb-1">
-                      Event Title
+                      Title
                     </label>
                     <input
                       type="text"
                       required
                       value={evtTitle}
                       onChange={(e) => setEvtTitle(e.target.value)}
+                      placeholder="e.g. Malindi Ward Delegates Baraza"
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
                     />
                   </div>
@@ -1374,21 +1407,36 @@ export function Admin() {
                     </label>
                     <select
                       value={evtCategory}
-                      onChange={(e) =>
-                        setEvtCategory(e.target.value as CommunityEvent['category'])
-                      }
+                      onChange={(e) => setEvtCategory(e.target.value as EventCategory)}
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
                     >
-                      <option value="Ceremony">Ceremony</option>
-                      <option value="Town Hall">Town Hall</option>
-                      <option value="Mobilization">Mobilization</option>
-                      <option value="Announcement">Announcement</option>
+                      {EVENT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Status
+                    </label>
+                    <select
+                      value={evtStatus}
+                      onChange={(e) => setEvtStatus(e.target.value as EventStatus)}
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
+                    >
+                      {EVENT_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-800 mb-1">
-                      Date
+                      Start Date
                     </label>
                     <input
                       type="date"
@@ -1400,16 +1448,29 @@ export function Admin() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      End Date (Optional, Multi-Day)
+                    </label>
+                    <input
+                      type="date"
+                      min={evtDate}
+                      value={evtEndDate}
+                      onChange={(e) => setEvtEndDate(e.target.value)}
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
                       Time Label
                     </label>
                     <input
                       type="text"
                       value={evtTime}
                       onChange={(e) => setEvtTime(e.target.value)}
-                      placeholder="9:00 A.M."
+                      placeholder="10:00 A.M."
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
                     />
                   </div>
+
                   <div>
                     <label className="block text-xs font-semibold text-slate-800 mb-1">
                       Constituency
@@ -1459,34 +1520,36 @@ export function Admin() {
                       required
                       value={evtVenue}
                       onChange={(e) => setEvtVenue(e.target.value)}
-                      placeholder="e.g. Barani Secondary School, Malindi"
+                      placeholder="e.g. Malindi Town Hall"
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
                     />
                   </div>
+
                   <div>
                     <label className="block text-xs font-semibold text-slate-800 mb-1">
-                      Chairperson / Host (Optional)
+                      Organizer / Host (Optional)
                     </label>
                     <input
                       type="text"
                       value={evtHost}
                       onChange={(e) => setEvtHost(e.target.value)}
+                      placeholder="e.g. Ngwatano Malindi Chapter"
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
-                    Poster Image Path / URL (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={evtPoster}
-                    onChange={(e) => setEvtPoster(e.target.value)}
-                    placeholder="/images/installation.jpeg"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
-                  />
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      Poster Image Path / URL (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={evtPoster}
+                      onChange={(e) => setEvtPoster(e.target.value)}
+                      placeholder="/images/installation.jpeg"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -1498,26 +1561,82 @@ export function Admin() {
                     required
                     value={evtSummary}
                     onChange={(e) => setEvtSummary(e.target.value)}
+                    placeholder="Concise summary for Kilifi residents..."
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
                   />
                 </div>
 
-                <label className="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={evtFeatured}
-                    onChange={(e) => setEvtFeatured(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300"
-                  />
-                  <span>Feature on Home page</span>
-                </label>
+                <div className="flex flex-wrap items-center gap-6">
+                  <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={evtIsMajorAnnouncement}
+                      onChange={(e) => setEvtIsMajorAnnouncement(e.target.checked)}
+                      className="w-4 h-4 rounded border-slate-300"
+                    />
+                    <span>Pin as Major Announcement on /events</span>
+                  </label>
+
+                  <label className="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={evtFeatured}
+                      onChange={(e) => setEvtFeatured(e.target.checked)}
+                      className="w-4 h-4 rounded border-slate-300"
+                    />
+                    <span>Feature in Home page baraza section</span>
+                  </label>
+                </div>
+
+                {/* Live Calendar Card Preview */}
+                <div className="bg-[#F8F6F1] border border-[#E2DDD2] rounded-xl p-4 space-y-2">
+                  <p className="text-[11px] font-semibold text-[#1E3A5F]">
+                    Live Calendar Preview
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                    {evtIsMajorAnnouncement && (
+                      <>
+                        <span className="font-semibold text-[#8C660D]">
+                          Pinned Major Announcement
+                        </span>
+                        <span aria-hidden="true">·</span>
+                      </>
+                    )}
+                    <span className="font-semibold text-[#1E3A5F]">{evtCategory}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">
+                      {formatShortDateRange(
+                        evtDate,
+                        evtEndDate && evtEndDate >= evtDate ? evtEndDate : undefined
+                      )}{' '}
+                      · {evtTime || '10:00 A.M.'}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {evtWard ? `${evtWard} Ward, ${evtConstituency}` : evtConstituency}
+                    </span>
+                    {evtStatus !== 'Upcoming' && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-semibold text-[#8C660D]">{evtStatus}</span>
+                      </>
+                    )}
+                  </div>
+                  <p className="font-display text-base font-bold text-[#0B1220]">
+                    {evtTitle.trim() || 'Event or Announcement Title'}
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    {evtVenue.trim() || 'Venue'} —{' '}
+                    {evtSummary.trim() || 'Summary appears here once entered.'}
+                  </p>
+                </div>
 
                 <div className="flex items-center gap-3">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#C69722] text-sm font-semibold hover:bg-slate-800"
+                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0B1220] text-[#E3B84F] text-sm font-semibold hover:bg-slate-800"
                   >
-                    {editingEventId ? 'Save Event' : 'Publish Event'}
+                    {editingEventId ? 'Save Changes' : 'Publish to Calendar'}
                   </button>
                   <button
                     type="button"
@@ -1534,10 +1653,10 @@ export function Admin() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs uppercase text-slate-600">
-                      <th className="py-3 px-4 font-semibold">Event</th>
-                      <th className="py-3 px-4 font-semibold">Date &amp; Time</th>
-                      <th className="py-3 px-4 font-semibold">Venue</th>
+                    <tr className="border-b border-[#E2DDD2] bg-slate-50 text-xs text-slate-600">
+                      <th className="py-3 px-4 font-semibold">Event / Notice</th>
+                      <th className="py-3 px-4 font-semibold">Date &amp; Venue</th>
+                      <th className="py-3 px-4 font-semibold">Status</th>
                       <th className="py-3 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
@@ -1546,17 +1665,79 @@ export function Admin() {
                       <tr key={evt.id} className="hover:bg-slate-50/70">
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-[#0B1220]">{evt.title}</div>
-                          <div className="text-xs text-slate-500">
-                            {evt.category} ·{' '}
-                            {evt.ward ? `${evt.ward}, ${evt.constituency}` : evt.constituency}
+                          <div className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span className="font-medium text-[#1E3A5F]">
+                              {evt.category}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{formatLocationLabel(evt)}</span>
+                            {evt.isMajorAnnouncement && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-semibold text-[#8C660D]">
+                                  Pinned Notice
+                                </span>
+                              </>
+                            )}
+                            {evt.featured && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>Home Featured</span>
+                              </>
+                            )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-700 whitespace-nowrap">
-                          {evt.date} · {evt.timeLabel}
+                        <td className="py-3.5 px-4 text-xs text-slate-700">
+                          <div className="font-mono tabular-nums">
+                            {formatShortDateRange(evt.date, evt.endDate)} · {evt.timeLabel}
+                          </div>
+                          <div className="text-slate-500 mt-0.5">{evt.venue}</div>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700">{evt.venue}</td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <select
+                            aria-label={`Status for ${evt.title}`}
+                            value={evt.status}
+                            onChange={(e) => {
+                              const nextStatus = e.target.value as EventStatus;
+                              setDb(setEventStatus(evt.id, nextStatus));
+                              notify(`Marked "${evt.title}" as ${nextStatus}`);
+                            }}
+                            className="px-2.5 py-1.5 min-h-[36px] rounded-lg border border-[#D5CFC2] bg-white text-xs font-medium text-[#0B1220]"
+                          >
+                            {EVENT_STATUSES.map((st) => (
+                              <option key={st} value={st}>
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-2">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              aria-pressed={evt.isMajorAnnouncement}
+                              onClick={() => {
+                                const next = toggleEventMajorAnnouncement(evt.id);
+                                setDb(next);
+                                notify(
+                                  evt.isMajorAnnouncement
+                                    ? `Unpinned "${evt.title}"`
+                                    : `Pinned "${evt.title}" as Major Announcement`
+                                );
+                              }}
+                              title={
+                                evt.isMajorAnnouncement
+                                  ? 'Unpin major announcement'
+                                  : 'Pin as major announcement'
+                              }
+                              className={`p-2 rounded-lg border transition-colors ${
+                                evt.isMajorAnnouncement
+                                  ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
+                                  : 'border-transparent text-slate-500 hover:bg-slate-100 hover:text-[#0B1220]'
+                              }`}
+                            >
+                              <Megaphone className="w-4 h-4" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => openEditEventForm(evt)}

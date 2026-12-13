@@ -1,13 +1,17 @@
 import { SEED_DATABASE } from '../data/seedData';
-import type {
-  Aspirant,
-  AspirantInquiry,
-  CampaignVideo,
-  CommitteeMember,
-  CommunityAnnouncement,
-  CommunityEvent,
-  MemberRegistration,
-  NgwatanoDatabase,
+import {
+  EVENT_CATEGORIES,
+  EVENT_STATUSES,
+  type Aspirant,
+  type AspirantInquiry,
+  type CampaignVideo,
+  type CommitteeMember,
+  type CommunityAnnouncement,
+  type CommunityEvent,
+  type EventCategory,
+  type EventStatus,
+  type MemberRegistration,
+  type NgwatanoDatabase,
 } from '../types/ngwatano';
 
 const STORAGE_KEY = 'ngwatano_kilifi_db_v1';
@@ -50,6 +54,41 @@ function cloneSeed(): NgwatanoDatabase {
   return JSON.parse(JSON.stringify(SEED_DATABASE)) as NgwatanoDatabase;
 }
 
+function normalizeEventCategory(raw: string | undefined): EventCategory {
+  if (raw === 'Town Hall') return 'Baraza';
+  if (raw && (EVENT_CATEGORIES as string[]).includes(raw)) {
+    return raw as EventCategory;
+  }
+  return 'Baraza';
+}
+
+function normalizeEventStatus(raw: string | undefined): EventStatus {
+  if (raw && (EVENT_STATUSES as string[]).includes(raw)) {
+    return raw as EventStatus;
+  }
+  return 'Upcoming';
+}
+
+function normalizeEvents(rawEvents: Partial<CommunityEvent>[]): CommunityEvent[] {
+  return rawEvents.map((e, idx) => ({
+    id: e.id ?? `evt-legacy-${idx}`,
+    title: e.title ?? 'Community Notice',
+    category: normalizeEventCategory(e.category as string | undefined),
+    date: e.date ?? '2026-12-19',
+    endDate: e.endDate || undefined,
+    timeLabel: e.timeLabel ?? '10:00 A.M.',
+    venue: e.venue ?? 'Kilifi County',
+    constituency: e.constituency ?? 'Countywide',
+    ward: e.ward || undefined,
+    chairpersonOrHost: e.chairpersonOrHost || undefined,
+    summary: e.summary ?? '',
+    posterUrl: e.posterUrl || undefined,
+    featured: Boolean(e.featured),
+    isMajorAnnouncement: Boolean(e.isMajorAnnouncement),
+    status: normalizeEventStatus(e.status as string | undefined),
+  }));
+}
+
 export function loadDatabase(): NgwatanoDatabase {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -85,7 +124,7 @@ export function loadDatabase(): NgwatanoDatabase {
           ? parsed.announcement
           : SEED_DATABASE.announcement,
       aspirants: parsed.aspirants,
-      events: parsed.events,
+      events: normalizeEvents(parsed.events),
       members: Array.isArray(parsed.members) ? parsed.members : [],
       inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
       committee: normalizedCommittee,
@@ -211,6 +250,29 @@ export function deleteEvent(eventId: string): NgwatanoDatabase {
   return db;
 }
 
+export function toggleEventMajorAnnouncement(eventId: string): NgwatanoDatabase {
+  const db = loadDatabase();
+  db.events = db.events.map((e) =>
+    e.id === eventId
+      ? { ...e, isMajorAnnouncement: !e.isMajorAnnouncement }
+      : e
+  );
+  saveDatabase(db);
+  return db;
+}
+
+export function setEventStatus(
+  eventId: string,
+  status: EventStatus
+): NgwatanoDatabase {
+  const db = loadDatabase();
+  db.events = db.events.map((e) =>
+    e.id === eventId ? { ...e, status } : e
+  );
+  saveDatabase(db);
+  return db;
+}
+
 export function addMemberRegistration(
   member: Omit<MemberRegistration, 'id' | 'createdAt'>
 ): MemberRegistration {
@@ -327,7 +389,7 @@ export function importFullDatabaseJson(jsonText: string): NgwatanoDatabase {
         ? parsed.announcement
         : SEED_DATABASE.announcement,
     aspirants: parsed.aspirants,
-    events: parsed.events,
+    events: normalizeEvents(parsed.events),
     members: Array.isArray(parsed.members) ? parsed.members : [],
     inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
     committee: Array.isArray(parsed.committee) ? parsed.committee : SEED_DATABASE.committee,
