@@ -4,6 +4,7 @@ import type { CampaignVideo } from '../types/ngwatano';
 
 interface VideoPlayerProps {
   video: CampaignVideo;
+  compact?: boolean;
 }
 
 export function extractEmbedUrl(rawUrl: string): string | null {
@@ -38,7 +39,7 @@ export function extractEmbedUrl(rawUrl: string): string | null {
   return null;
 }
 
-export function VideoPlayer({ video }: VideoPlayerProps) {
+export function VideoPlayer({ video, compact = false }: VideoPlayerProps) {
   const [loaded, setLoaded] = useState(false);
   const embedUrl = extractEmbedUrl(video.url);
 
@@ -91,9 +92,17 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
         )}
       </div>
 
-      <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div
+        className={`${
+          compact ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'
+        } flex flex-col sm:flex-row sm:items-center justify-between gap-2.5`}
+      >
         <div className="space-y-1 min-w-0">
-          <h4 className="font-display text-base font-semibold text-[#0B1220]">
+          <h4
+            className={`font-display font-semibold text-[#0B1220] leading-snug ${
+              compact ? 'text-sm sm:text-base' : 'text-base'
+            }`}
+          >
             {video.title}
           </h4>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -106,7 +115,13 @@ export function VideoPlayer({ video }: VideoPlayerProps) {
             )}
           </div>
           {video.description && (
-            <p className="text-sm text-slate-600 pt-1">{video.description}</p>
+            <p
+              className={`text-slate-600 pt-0.5 leading-relaxed ${
+                compact ? 'text-xs line-clamp-2' : 'text-sm'
+              }`}
+            >
+              {video.description}
+            </p>
           )}
         </div>
 

@@ -19,6 +19,24 @@ function ScrollToTop() {
   return null;
 }
 
+function RoutePageWrapper() {
+  const { pathname } = useLocation();
+  return (
+    <div key={pathname} className="ngwatano-page-enter">
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/aspirants" element={<Aspirants />} />
+        <Route path="/aspirants/:slug" element={<AspirantDetail />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/events" element={<Events />} />
+        <Route path="/join" element={<Join />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter>
@@ -26,16 +44,7 @@ export function App() {
       <div className="min-h-screen flex flex-col bg-[#F8F6F1] text-[#0B1220] overflow-x-clip">
         <Navbar />
         <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/aspirants" element={<Aspirants />} />
-            <Route path="/aspirants/:slug" element={<AspirantDetail />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/events" element={<Events />} />
-            <Route path="/join" element={<Join />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <RoutePageWrapper />
         </main>
         <Footer />
         <ScrollToTopButton />

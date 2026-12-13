@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Calendar, MapPin, MessageCircle, User, Users } from 'lucide-react';
 import { AspirantCard, buildWhatsAppShareUrl } from '../components/AspirantCard';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { KILIFI_CONSTITUENCIES } from '../data/kilifiGeography';
 import { HERO_COMMUNITY_IMAGE } from '../data/seedData';
+import {
+  useRevealOnce,
+  useSplitScrollProgress,
+  useStickySafe,
+} from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { Aspirant, CommunityEvent, SeatType } from '../types/ngwatano';
 import { formatShortDateRange, splitTimelineDateParts } from '../utils/calendarUtils';
@@ -107,9 +112,25 @@ export function Home() {
   const navigate = useNavigate();
   const [aspirants, setAspirants] = useState<Aspirant[]>([]);
   const [events, setEvents] = useState<CommunityEvent[]>([]);
-  const [activePillarId, setActivePillarId] = useState<string>('welfare');
   const [quickConstituency, setQuickConstituency] = useState<string>('');
   const [leadImageError, setLeadImageError] = useState(false);
+
+  const heroMediaRef = useRef<HTMLDivElement | null>(null);
+  const heroMediaVisible = useRevealOnce(heroMediaRef, 0.1);
+
+  const leadSectionRef = useRef<HTMLElement | null>(null);
+  const leadVisible = useRevealOnce(leadSectionRef, 0.1);
+
+  const barazaSectionRef = useRef<HTMLElement | null>(null);
+  const barazaVisible = useRevealOnce(barazaSectionRef, 0.12);
+
+  const seatStickyRef = useRef<HTMLDivElement | null>(null);
+  const canSeatStick = useStickySafe(seatStickyRef, 108);
+  const seatScroll = useSplitScrollProgress(SEAT_SHOWCASE.length);
+
+  const videoStickyRef = useRef<HTMLDivElement | null>(null);
+  const canVideoStick = useStickySafe(videoStickyRef, 96);
+  const pillarScroll = useSplitScrollProgress(CORE_PILLARS.length);
 
   useEffect(() => {
     const syncData = () => {
@@ -139,9 +160,6 @@ export function Home() {
       return a.date.localeCompare(b.date);
     })
     .slice(0, 3);
-
-  const activePillar =
-    CORE_PILLARS.find((p) => p.id === activePillarId) ?? CORE_PILLARS[0];
 
   const handleQuickConstituencySelect = (value: string) => {
     setQuickConstituency(value);
@@ -191,12 +209,16 @@ export function Home() {
             </div>
 
             <div className="lg:col-span-6 flex flex-col gap-3">
-              <div className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] flex-1 min-h-[260px] lg:min-h-[360px]">
+              <div
+                ref={heroMediaRef}
+                className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] flex-1 min-h-[260px] lg:min-h-[360px]"
+              >
                 <img
                   src={HERO_COMMUNITY_IMAGE}
                   alt="Kilifi County community baraza gathering"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  data-visible={heroMediaVisible}
+                  className="ngwatano-media-settle w-full h-full object-cover"
                 />
               </div>
               <p className="text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -338,8 +360,14 @@ export function Home() {
 
       {/* 3. Meet the People We Are Backing (3-Tier Editorial Hierarchy) */}
       {leadAspirant && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
-          <div className="max-w-2xl space-y-2">
+        <section
+          ref={leadSectionRef}
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8"
+        >
+          <div
+            data-visible={leadVisible}
+            className="ngwatano-reveal max-w-2xl space-y-2"
+          >
             <p className="text-xs font-semibold text-[#8C660D]">
               Ngwatano Unity Slate
             </p>
@@ -353,9 +381,14 @@ export function Home() {
           </div>
 
           {/* Tier 1: Lead Flagbearer Broadsheet Feature */}
-          <article className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <article
+            data-visible={leadVisible}
+            className="ngwatano-reveal bg-white border border-[#E2DDD2] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+          >
             <Link
               to={`/aspirants/${leadAspirant.slug}`}
+              viewTransition
+              style={{ viewTransitionName: `aspirant-portrait-${leadAspirant.id}` }}
               className="lg:col-span-5 relative aspect-[4/3] lg:aspect-auto bg-[#F2EFE9] overflow-hidden block"
             >
               {!leadImageError && leadAspirant.portraitUrl ? (
@@ -365,8 +398,9 @@ export function Home() {
                   referrerPolicy="no-referrer"
                   loading="lazy"
                   decoding="async"
+                  data-visible={leadVisible}
                   onError={() => setLeadImageError(true)}
-                  className="w-full h-full object-cover object-top"
+                  className="ngwatano-media-settle w-full h-full object-cover object-top"
                 />
               ) : (
                 <div className="w-full h-full min-h-[240px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
@@ -462,17 +496,79 @@ export function Home() {
         </section>
       )}
 
-      {/* 4. Electoral Seats Split Ledger (Crisp White Surface) */}
+      {/* 4. Electoral Seats Split Ledger (Sticky Static Left + Scrolling Right) */}
       <section className="bg-white border-y border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
-              From County Hall to your ward
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Pick a seat to compare candidates, read their priorities, and send a
-              direct question from your ward.
-            </p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div
+            ref={seatStickyRef}
+            className={`lg:col-span-4 space-y-5 ${
+              canSeatStick ? 'lg:sticky lg:top-24' : ''
+            }`}
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[#8C660D]">
+                  Electoral Seats
+                </span>
+                <span className="font-mono tabular-nums text-slate-500">
+                  {String(seatScroll.activeIndex + 1).padStart(2, '0')} /{' '}
+                  {String(SEAT_SHOWCASE.length).padStart(2, '0')}
+                </span>
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
+                From County Hall to your ward
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Pick a seat to compare candidates, read their priorities, and send a
+                direct question from your ward.
+              </p>
+            </div>
+
+            {/* Vertical Brass Chapter Progress Rail */}
+            <nav
+              aria-label="Jump to electoral seat"
+              className="hidden lg:block relative pl-5 py-1"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#E2DDD2]"
+              />
+              <div
+                ref={seatScroll.filamentRef}
+                data-axis="y"
+                aria-hidden="true"
+                className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#C69722] origin-top will-change-transform"
+                style={{ transform: 'scaleY(0.2)' }}
+              />
+              <ol className="space-y-2.5">
+                {SEAT_SHOWCASE.map((item, idx) => {
+                  const isActive = seatScroll.activeIndex === idx;
+                  return (
+                    <li key={item.seat}>
+                      <button
+                        type="button"
+                        onClick={() => seatScroll.scrollToStep(idx)}
+                        className={`w-full text-left flex items-baseline gap-2.5 text-xs py-1 transition-colors duration-200 ${
+                          isActive
+                            ? 'text-[#0B1220] font-semibold'
+                            : 'text-slate-500 hover:text-[#1E3A5F]'
+                        }`}
+                      >
+                        <span
+                          className={`font-mono tabular-nums text-[11px] ${
+                            isActive ? 'text-[#8C660D]' : 'text-slate-400'
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="truncate">{item.seat}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+
             <div className="pt-1">
               <Link
                 to="/aspirants"
@@ -484,59 +580,94 @@ export function Home() {
             </div>
           </div>
 
-          <div className="lg:col-span-8 border-t border-[#E2DDD2] divide-y divide-[#E2DDD2]">
-            {SEAT_SHOWCASE.map((item) => {
+          <div
+            ref={seatScroll.containerRef}
+            className="lg:col-span-8 border-t border-[#E2DDD2] divide-y divide-[#E2DDD2]"
+          >
+            {SEAT_SHOWCASE.map((item, idx) => {
               const count = aspirants.filter((a) => a.seat === item.seat).length;
+              const isFocal = seatScroll.activeIndex === idx;
               return (
-                <Link
+                <div
                   key={item.seat}
-                  to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
-                  className="group py-5 px-2 sm:px-3 hover:bg-[#F8F6F1] transition-colors duration-200 ease-out flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  ref={(el) => {
+                    seatScroll.itemRefs.current[idx] = el;
+                  }}
                 >
-                  <div className="space-y-1 max-w-lg">
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B1220] group-hover:text-[#1E3A5F] transition-colors">
-                      {item.displayName}
-                    </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {item.scope}
-                    </p>
-                  </div>
+                  <Link
+                    to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
+                    className={`group py-6 px-3 sm:px-4 transition-[opacity,background-color] duration-200 ease-out flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                      isFocal
+                        ? 'bg-[#F8F6F1] opacity-100'
+                        : 'bg-transparent opacity-75 hover:opacity-100 hover:bg-[#F8F6F1]/70'
+                    }`}
+                  >
+                    <div
+                      className={`space-y-1.5 max-w-lg transition-transform duration-200 ease-out ${
+                        isFocal ? 'sm:translate-x-1' : ''
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className={`h-[2px] w-5 transition-colors duration-200 ${
+                            isFocal ? 'bg-[#C69722]' : 'bg-[#D5CFC2]'
+                          }`}
+                        />
+                        <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D]">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B1220] group-hover:text-[#1E3A5F] transition-colors">
+                        {item.displayName}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {item.scope}
+                      </p>
+                    </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-1 sm:pt-0">
-                    <span className="font-mono tabular-nums text-xs sm:text-sm text-slate-600 whitespace-nowrap">
-                      {count} {count === 1 ? 'profile' : 'profiles'}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E3A5F] group-hover:text-[#0B1220] whitespace-nowrap">
-                      <span>View</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </Link>
+                    <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-1 sm:pt-0">
+                      <span className="font-mono tabular-nums text-xs sm:text-sm text-slate-600 whitespace-nowrap">
+                        {count} {count === 1 ? 'profile' : 'profiles'}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E3A5F] group-hover:text-[#0B1220] whitespace-nowrap">
+                        <span>View</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </Link>
+                </div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 5. Community Remarks & Chapter Focus (Warm Stone Band) */}
+      {/* 5. Community Remarks (Sticky Static Left) & Chapter Focus (Scrolling Right) */}
       <section className="bg-[#F2EFE9] border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-6 space-y-5">
-              <div className="space-y-2">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Static Left Column: Compact & Sticky-Safe so zero text is ever clipped */}
+            <div
+              ref={videoStickyRef}
+              className={`lg:col-span-5 space-y-3.5 ${
+                canVideoStick ? 'lg:sticky lg:top-20' : ''
+              }`}
+            >
+              <div className="space-y-1.5">
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
                   Hear directly from Kilifi leaders
                 </h2>
-                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                   Watch town-hall remarks only when you choose to load them, keeping
                   mobile data costs low.
                 </p>
               </div>
 
               {featuredVideo && featuredVideoAspirant ? (
-                <div className="space-y-3">
-                  <VideoPlayer video={featuredVideo} />
-                  <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs text-slate-700 pt-1">
+                <div className="space-y-2.5">
+                  <VideoPlayer video={featuredVideo} compact />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
                     <span>
                       Speaker:{' '}
                       <strong className="text-[#0B1220]">
@@ -546,91 +677,143 @@ export function Home() {
                     </span>
                     <Link
                       to={`/aspirants/${featuredVideoAspirant.slug}`}
-                      className="inline-flex items-center min-h-[44px] sm:min-h-0 font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
+                      className="inline-flex items-center min-h-[36px] sm:min-h-0 font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
                     >
                       Read full profile &rarr;
                     </Link>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-lg border border-[#E2DDD2] bg-white p-6 text-sm text-slate-600">
+                <div className="rounded-lg border border-[#E2DDD2] bg-white p-5 text-sm text-slate-600">
                   Community address videos can be published from the Admin page.
                 </div>
               )}
+
+              {/* Live Chapter Reading Progress synced with scrolling right column */}
+              <div className="pt-3 border-t border-[#D8D2C5] space-y-2.5">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="font-medium text-[#0B1220] truncate">
+                    {CORE_PILLARS[pillarScroll.activeIndex]?.title}
+                  </span>
+                  <span className="font-mono tabular-nums font-semibold text-[#8C660D] shrink-0">
+                    {String(pillarScroll.activeIndex + 1).padStart(2, '0')} /{' '}
+                    {String(CORE_PILLARS.length).padStart(2, '0')}
+                  </span>
+                </div>
+
+                <div className="relative h-[2px] w-full bg-[#D8D2C5] overflow-hidden rounded-full">
+                  <div
+                    ref={pillarScroll.filamentRef}
+                    data-axis="x"
+                    className="h-full w-full bg-[#C69722] origin-left will-change-transform"
+                    style={{ transform: 'scaleX(0.25)' }}
+                  />
+                </div>
+
+                <div
+                  role="navigation"
+                  aria-label="Chapter focus progress"
+                  className="grid grid-cols-4 gap-1.5"
+                >
+                  {CORE_PILLARS.map((pillar, idx) => {
+                    const isCurrent = pillarScroll.activeIndex === idx;
+                    const isVisited = idx <= pillarScroll.activeIndex;
+                    return (
+                      <button
+                        key={pillar.id}
+                        type="button"
+                        onClick={() => pillarScroll.scrollToStep(idx)}
+                        aria-label={`Jump to ${pillar.title}`}
+                        aria-current={isCurrent ? 'step' : undefined}
+                        className={`text-left py-1.5 px-2 rounded text-[11px] font-mono tabular-nums transition-colors duration-200 ${
+                          isCurrent
+                            ? 'bg-[#0B1220] text-[#E3B84F] font-semibold'
+                            : isVisited
+                            ? 'bg-white/80 text-[#0B1220] hover:bg-white'
+                            : 'text-slate-600 hover:bg-white/60'
+                        }`}
+                      >
+                        {String(idx + 1).padStart(2, '0')}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
-            <div className="lg:col-span-6 space-y-5">
-              <div className="space-y-1">
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
+            {/* Scrolling Right Column: Full open sequence of all 4 priorities (never hidden or cut) */}
+            <div ref={pillarScroll.containerRef} className="lg:col-span-7 space-y-6">
+              <div className="space-y-1.5 pb-2">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
                   What Kilifi chapters focus on
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  Select a priority to see how local chapters support families and traders.
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  Scroll through each priority to see how local chapters support families
+                  and traders across Kilifi County.
                 </p>
               </div>
 
-              <div
-                role="tablist"
-                aria-label="Ngwatano community priorities"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-              >
-                {CORE_PILLARS.map((pillar) => {
-                  const selected = pillar.id === activePillar.id;
+              <div className="space-y-5">
+                {CORE_PILLARS.map((pillar, idx) => {
+                  const isFocal = pillarScroll.activeIndex === idx;
                   return (
-                    <button
+                    <article
                       key={pillar.id}
-                      type="button"
-                      role="tab"
-                      id={`pillar-tab-${pillar.id}`}
-                      aria-selected={selected}
-                      aria-controls={`pillar-panel-${pillar.id}`}
-                      onClick={() => setActivePillarId(pillar.id)}
-                      className={`text-left px-4 py-3 min-h-[52px] rounded-md border transition-[background-color,border-color,color] duration-200 ease-out flex items-center ${
-                        selected
-                          ? 'bg-[#0B1220] text-white border-[#0B1220]'
-                          : 'bg-white text-[#0B1220] border-[#E2DDD2] hover:bg-[#F8F6F1] hover:border-[#C69722]/70'
+                      ref={(el) => {
+                        pillarScroll.itemRefs.current[idx] = el;
+                      }}
+                      className={`rounded-lg border p-6 sm:p-7 space-y-4 transition-[background-color,border-color,opacity] duration-300 ease-out ${
+                        isFocal
+                          ? 'bg-white border-[#C69722]/65 opacity-100'
+                          : 'bg-white/60 border-[#E2DDD2] opacity-80 hover:opacity-100'
                       }`}
                     >
-                      <span className="font-display text-sm font-bold leading-snug">
-                        {pillar.title}
-                      </span>
-                    </button>
+                      <div
+                        className={`space-y-2 transition-transform duration-300 ease-out ${
+                          isFocal ? 'sm:translate-x-0.5' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            aria-hidden="true"
+                            className={`h-[2px] w-7 transition-colors duration-300 ${
+                              isFocal ? 'bg-[#C69722]' : 'bg-[#D5CFC2]'
+                            }`}
+                          />
+                          <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D]">
+                            Focus {String(idx + 1).padStart(2, '0')}
+                          </span>
+                        </div>
+
+                        <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
+                          {pillar.title}
+                        </h3>
+                      </div>
+
+                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                        {pillar.summary}
+                      </p>
+
+                      <ul className="divide-y divide-[#E2DDD2] border-t border-[#E2DDD2] text-xs sm:text-sm text-slate-700">
+                        {pillar.residentFocus.map((point) => (
+                          <li key={point} className="py-2.5 leading-relaxed">
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="pt-1">
+                        <Link
+                          to={pillar.linkTo}
+                          className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors duration-200 ease-out"
+                        >
+                          <span>{pillar.linkLabel}</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </Link>
+                      </div>
+                    </article>
                   );
                 })}
-              </div>
-
-              <div
-                key={activePillar.id}
-                role="tabpanel"
-                id={`pillar-panel-${activePillar.id}`}
-                aria-labelledby={`pillar-tab-${activePillar.id}`}
-                className="ngwatano-panel-enter bg-white border border-[#E2DDD2] rounded-lg p-6 space-y-4"
-              >
-                <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B1220]">
-                  {activePillar.title}
-                </h3>
-
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  {activePillar.summary}
-                </p>
-
-                <ul className="divide-y divide-[#E2DDD2] border-t border-[#E2DDD2] text-xs sm:text-sm text-slate-700">
-                  {activePillar.residentFocus.map((point) => (
-                    <li key={point} className="py-2.5 leading-relaxed">
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="pt-1">
-                  <Link
-                    to={activePillar.linkTo}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors duration-200 ease-out"
-                  >
-                    <span>{activePillar.linkLabel}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
               </div>
             </div>
           </div>
@@ -638,8 +821,14 @@ export function Home() {
       </section>
 
       {/* 6. Upcoming Barazas & Notices (Broadsheet Columns) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-8">
+      <section
+        ref={barazaSectionRef}
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16"
+      >
+        <div
+          data-visible={barazaVisible}
+          className="ngwatano-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-8"
+        >
           <div className="space-y-1">
             <p className="text-xs font-semibold text-[#8C660D]">
               From the Kilifi calendar
@@ -663,12 +852,14 @@ export function Home() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {upcomingEvents.map((evt) => {
+            {upcomingEvents.map((evt, idx) => {
               const dateParts = splitTimelineDateParts(evt.date, evt.endDate);
               return (
                 <article
                   key={evt.id}
-                  className="border-t-2 border-[#0B1220] pt-5 flex flex-col justify-between gap-5"
+                  data-visible={barazaVisible}
+                  style={{ transitionDelay: `${idx * 70}ms` }}
+                  className="ngwatano-reveal border-t-2 border-[#0B1220] pt-5 flex flex-col justify-between gap-5"
                 >
                   <div className="space-y-3.5">
                     <div className="flex items-baseline justify-between gap-4">

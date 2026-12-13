@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -7,6 +7,11 @@ import {
   Search,
 } from 'lucide-react';
 import { NgwatanoLogo } from '../components/NgwatanoLogo';
+import {
+  useRevealOnce,
+  useSplitScrollProgress,
+  useStickySafe,
+} from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { CommitteeMember } from '../types/ngwatano';
 
@@ -86,6 +91,13 @@ export function About() {
   const [categoryFilter, setCategoryFilter] = useState<CommitteeFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [openGuidelineId, setOpenGuidelineId] = useState<string>('conduct');
+
+  const rootsStickyRef = useRef<HTMLDivElement | null>(null);
+  const canRootsStick = useStickySafe(rootsStickyRef, 108);
+  const rootsScroll = useSplitScrollProgress(WELFARE_FOUNDATIONS.length);
+
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+  const galleryVisible = useRevealOnce(galleryRef, 0.12);
 
   useEffect(() => {
     const syncCommittee = () => {
@@ -177,32 +189,124 @@ export function About() {
         </div>
       </section>
 
-      {/* 2. Kilifi Welfare Charter & Solidarity Foundations */}
+      {/* 2. Kilifi Welfare Charter & Solidarity Foundations (Sticky Left + Scrolling Right) */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-        <div className="max-w-2xl space-y-2 mb-10">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-            Our Welfare Roots
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Before any election cycle, Ngwatano is a neighborhood safety net for
-            families, small businesses, and students living across Kilifi County.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
-          {WELFARE_FOUNDATIONS.map((item) => (
-            <div
-              key={item.index}
-              className="border-t border-[#E2DDD2] pt-5 space-y-1.5"
-            >
-              <h3 className="font-display text-lg font-bold text-[#0B1220]">
-                {item.title}
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                {item.description}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div
+            ref={rootsStickyRef}
+            className={`lg:col-span-5 space-y-5 ${
+              canRootsStick ? 'lg:sticky lg:top-24' : ''
+            }`}
+          >
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[#8C660D]">
+                  Community Pillars
+                </span>
+                <span className="font-mono tabular-nums text-slate-500">
+                  {String(rootsScroll.activeIndex + 1).padStart(2, '0')} /{' '}
+                  {String(WELFARE_FOUNDATIONS.length).padStart(2, '0')}
+                </span>
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
+                Our Welfare Roots
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Before any election cycle, Ngwatano is a neighborhood safety net for
+                families, small businesses, and students living across Kilifi County.
               </p>
             </div>
-          ))}
+
+            <nav
+              aria-label="Jump to welfare foundation"
+              className="hidden lg:block relative pl-5 py-1"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#E2DDD2]"
+              />
+              <div
+                ref={rootsScroll.filamentRef}
+                data-axis="y"
+                aria-hidden="true"
+                className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#C69722] origin-top will-change-transform"
+                style={{ transform: 'scaleY(0.25)' }}
+              />
+              <ol className="space-y-2.5">
+                {WELFARE_FOUNDATIONS.map((item, idx) => {
+                  const isActive = rootsScroll.activeIndex === idx;
+                  return (
+                    <li key={item.index}>
+                      <button
+                        type="button"
+                        onClick={() => rootsScroll.scrollToStep(idx)}
+                        className={`w-full text-left flex items-baseline gap-2.5 text-xs py-1 transition-colors duration-200 ${
+                          isActive
+                            ? 'text-[#0B1220] font-semibold'
+                            : 'text-slate-500 hover:text-[#1E3A5F]'
+                        }`}
+                      >
+                        <span
+                          className={`font-mono tabular-nums text-[11px] ${
+                            isActive ? 'text-[#8C660D]' : 'text-slate-400'
+                          }`}
+                        >
+                          {item.index}
+                        </span>
+                        <span className="truncate">{item.title}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          </div>
+
+          <div
+            ref={rootsScroll.containerRef}
+            className="lg:col-span-7 border-y border-[#E2DDD2] divide-y divide-[#E2DDD2]"
+          >
+            {WELFARE_FOUNDATIONS.map((item, idx) => {
+              const isFocal = rootsScroll.activeIndex === idx;
+              return (
+                <article
+                  key={item.index}
+                  ref={(el) => {
+                    rootsScroll.itemRefs.current[idx] = el;
+                  }}
+                  className={`py-7 sm:py-8 px-3 sm:px-4 transition-[opacity,background-color] duration-300 ease-out ${
+                    isFocal
+                      ? 'bg-white/85 opacity-100'
+                      : 'bg-transparent opacity-72 hover:opacity-100'
+                  }`}
+                >
+                  <div
+                    className={`space-y-2 transition-transform duration-300 ease-out ${
+                      isFocal ? 'sm:translate-x-1' : ''
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={`h-[2px] w-7 transition-colors duration-300 ${
+                          isFocal ? 'bg-[#C69722]' : 'bg-[#D5CFC2]'
+                        }`}
+                      />
+                      <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D]">
+                        {item.index}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B1220]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -445,11 +549,17 @@ export function About() {
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="ngwatano-panel-enter px-1 pb-5 pt-1 text-sm text-slate-700 leading-relaxed">
-                      {item.content}
+                  <div
+                    className="ngwatano-accordion-body"
+                    data-open={isOpen}
+                    aria-hidden={!isOpen}
+                  >
+                    <div className="ngwatano-accordion-inner">
+                      <div className="px-1 pb-5 pt-1 text-sm text-slate-700 leading-relaxed">
+                        {item.content}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
@@ -459,7 +569,7 @@ export function About() {
 
       {/* 6. Community Heritage & Mobilization Gallery + Action Bar */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-12">
-        <div>
+        <div ref={galleryRef}>
           <div className="max-w-2xl space-y-1.5 mb-8">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
               Outreach &amp; Ceremonies
@@ -470,43 +580,63 @@ export function About() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <figure className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
-              <img
-                src="/images/cap.jpeg"
-                alt="Official Ngwatano handshake emblem cap"
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                decoding="async"
-                className="w-full aspect-[4/3] object-cover"
-              />
+            <figure
+              data-visible={galleryVisible}
+              className="ngwatano-reveal bg-white border border-[#E2DDD2] rounded-lg overflow-hidden"
+            >
+              <div className="overflow-hidden">
+                <img
+                  src="/images/cap.jpeg"
+                  alt="Official Ngwatano handshake emblem cap"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
+                  data-visible={galleryVisible}
+                  className="ngwatano-media-settle w-full aspect-[4/3] object-cover"
+                />
+              </div>
               <figcaption className="p-4 text-xs text-slate-600">
                 Ngwatano cap featuring the monochrome handshake crest.
               </figcaption>
             </figure>
 
-            <figure className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
-              <img
-                src="/images/cap 2.jpeg"
-                alt="Close-up of Ngwatano embroidered cap"
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                decoding="async"
-                className="w-full aspect-[4/3] object-cover"
-              />
+            <figure
+              data-visible={galleryVisible}
+              style={{ transitionDelay: '70ms' }}
+              className="ngwatano-reveal bg-white border border-[#E2DDD2] rounded-lg overflow-hidden"
+            >
+              <div className="overflow-hidden">
+                <img
+                  src="/images/cap 2.jpeg"
+                  alt="Close-up of Ngwatano embroidered cap"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
+                  data-visible={galleryVisible}
+                  className="ngwatano-media-settle w-full aspect-[4/3] object-cover"
+                />
+              </div>
               <figcaption className="p-4 text-xs text-slate-600">
                 Outreach apparel worn during Kilifi ward barazas.
               </figcaption>
             </figure>
 
-            <figure className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden">
-              <img
-                src="/images/installation.jpeg"
-                alt="Installation of the Kamba Spokesperson poster"
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                decoding="async"
-                className="w-full aspect-[4/3] object-cover object-top"
-              />
+            <figure
+              data-visible={galleryVisible}
+              style={{ transitionDelay: '140ms' }}
+              className="ngwatano-reveal bg-white border border-[#E2DDD2] rounded-lg overflow-hidden"
+            >
+              <div className="overflow-hidden">
+                <img
+                  src="/images/installation.jpeg"
+                  alt="Installation of the Kamba Spokesperson poster"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
+                  data-visible={galleryVisible}
+                  className="ngwatano-media-settle w-full aspect-[4/3] object-cover object-top"
+                />
+              </div>
               <figcaption className="p-4 text-xs text-slate-600">
                 Barani Secondary School, Malindi — Spokesperson Installation notice.
               </figcaption>

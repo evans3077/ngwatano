@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -15,11 +15,22 @@ import { buildWhatsAppShareUrl } from '../components/AspirantCard';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { getAllWards } from '../data/kilifiGeography';
 import {
+  useRevealOnce,
+  useSplitScrollProgress,
+  useStickySafe,
+} from '../hooks/useScrollEditorial';
+import {
   addAspirantInquiry,
   getAspirantBySlug,
   loadDatabase,
 } from '../services/storageService';
 import type { Aspirant } from '../types/ngwatano';
+
+const PROFILE_CHAPTERS = [
+  { id: 'biography', label: 'Biography' },
+  { id: 'priorities', label: 'Priorities' },
+  { id: 'videos', label: 'Videos' },
+] as const;
 
 export function AspirantDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -42,6 +53,12 @@ export function AspirantDetail() {
   const [submittedType, setSubmittedType] = useState<
     'Question' | 'Endorsement Note' | null
   >(null);
+
+  const heroPortraitRef = useRef<HTMLDivElement | null>(null);
+  const heroPortraitVisible = useRevealOnce(heroPortraitRef, 0.08);
+  const deskStickyRef = useRef<HTMLElement | null>(null);
+  const canDeskStick = useStickySafe(deskStickyRef, 96);
+  const chapterScroll = useSplitScrollProgress(PROFILE_CHAPTERS.length);
 
   useEffect(() => {
     const loadProfile = () => {
@@ -213,15 +230,20 @@ export function AspirantDetail() {
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             <div className="md:col-span-5">
-              <div className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] aspect-[4/3] md:h-full">
+              <div
+                ref={heroPortraitRef}
+                className="rounded-lg overflow-hidden border border-white/15 bg-[#10192D] aspect-[4/3] md:h-full"
+                style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
+              >
                 {!imageError && aspirant.portraitUrl ? (
                   <img
                     src={aspirant.portraitUrl}
                     alt={`${aspirant.fullName} portrait`}
                     referrerPolicy="no-referrer"
                     decoding="async"
+                    data-visible={heroPortraitVisible}
                     onError={() => setImageError(true)}
-                    className="w-full h-full object-cover object-top"
+                    className="ngwatano-media-settle w-full h-full object-cover object-top"
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
@@ -341,9 +363,17 @@ export function AspirantDetail() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left 7 Cols: Bio, Message, Manifesto, Videos */}
-          <div className="lg:col-span-7 space-y-10">
+          <div
+            ref={chapterScroll.containerRef}
+            className="lg:col-span-7 space-y-10"
+          >
             {/* Biography */}
-            <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6">
+            <div
+              ref={(el) => {
+                chapterScroll.itemRefs.current[0] = el;
+              }}
+              className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6"
+            >
               <h2 className="font-display text-2xl font-bold text-[#0B1220]">
                 Biography &amp; Track Record
               </h2>
@@ -362,7 +392,12 @@ export function AspirantDetail() {
             </div>
 
             {/* Manifesto Pillars */}
-            <div className="space-y-4">
+            <div
+              ref={(el) => {
+                chapterScroll.itemRefs.current[1] = el;
+              }}
+              className="space-y-4"
+            >
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
                 Key Priorities
               </h2>
@@ -387,7 +422,12 @@ export function AspirantDetail() {
             </div>
 
             {/* Campaign Video Hub */}
-            <div className="space-y-4">
+            <div
+              ref={(el) => {
+                chapterScroll.itemRefs.current[2] = el;
+              }}
+              className="space-y-4"
+            >
               <div className="flex items-center justify-between gap-4">
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
                   Campaign Videos
@@ -413,9 +453,56 @@ export function AspirantDetail() {
             </div>
           </div>
 
-          {/* Right 5 Cols: Ask the Aspirant / Community Feedback Form */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
-            <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-7 space-y-5">
+          {/* Right 5 Cols: Chapter Reading Tracker + Ask the Aspirant Form */}
+          <aside
+            ref={deskStickyRef}
+            className={`lg:col-span-5 space-y-4 ${
+              canDeskStick ? 'lg:sticky lg:top-20' : ''
+            }`}
+          >
+            <nav
+              aria-label="Profile reading sections"
+              className="hidden lg:block bg-white border border-[#E2DDD2] rounded-lg px-4 py-3 space-y-2"
+            >
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#0B1220]">
+                  Profile Sections
+                </span>
+                <span className="font-mono tabular-nums text-[#8C660D]">
+                  {String(chapterScroll.activeIndex + 1).padStart(2, '0')} /{' '}
+                  {String(PROFILE_CHAPTERS.length).padStart(2, '0')}
+                </span>
+              </div>
+              <div className="relative h-[2px] w-full bg-[#E2DDD2] overflow-hidden rounded-full">
+                <div
+                  ref={chapterScroll.filamentRef}
+                  data-axis="x"
+                  className="h-full w-full bg-[#C69722] origin-left will-change-transform"
+                  style={{ transform: 'scaleX(0.33)' }}
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PROFILE_CHAPTERS.map((chapter, idx) => {
+                  const isActive = chapterScroll.activeIndex === idx;
+                  return (
+                    <button
+                      key={chapter.id}
+                      type="button"
+                      onClick={() => chapterScroll.scrollToStep(idx)}
+                      className={`py-1.5 px-2 rounded text-xs font-medium text-center transition-colors ${
+                        isActive
+                          ? 'bg-[#0B1220] text-[#E3B84F] font-semibold'
+                          : 'text-slate-600 hover:bg-[#F2EFE9] hover:text-[#0B1220]'
+                      }`}
+                    >
+                      {chapter.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-5 sm:p-6 space-y-4">
               <div className="space-y-1.5">
                 <h2 className="font-display text-xl font-bold text-[#0B1220]">
                   Write to {aspirant.fullName}&apos;s Desk

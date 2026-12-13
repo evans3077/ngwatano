@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, Megaphone, Menu, X } from 'lucide-react';
 import { NgwatanoLogo } from './NgwatanoLogo';
+import { useRootReadingProgress } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { CommunityAnnouncement } from '../types/ngwatano';
 
@@ -16,9 +17,13 @@ const NAV_LINKS = [
 export function Navbar() {
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showProgressBar, setShowProgressBar] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const [announcement, setAnnouncement] = useState<CommunityAnnouncement>(
     () => loadDatabase().announcement
   );
+
+  useRootReadingProgress(progressBarRef, setShowProgressBar);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -72,6 +77,18 @@ export function Navbar() {
 
       {/* Sticky Main Header — 3-Zone Architectural Contract */}
       <header className="sticky top-0 z-40 bg-[#0B1220]/98 backdrop-blur-sm border-b border-white/10 text-white">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] transition-opacity duration-200 ${
+            showProgressBar ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <div
+            ref={progressBarRef}
+            className="h-full w-full bg-[#C69722] origin-left will-change-transform"
+            style={{ transform: 'scaleX(0)' }}
+          />
+        </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Monochrome Crest + Single-Line Wordmark */}
           <Link

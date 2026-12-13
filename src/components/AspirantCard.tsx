@@ -46,6 +46,8 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
       <div>
         <Link
           to={`/aspirants/${aspirant.slug}`}
+          viewTransition
+          style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
           className="block relative aspect-[4/3] bg-[#F2EFE9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C69722]"
         >
           {!imageError && aspirant.portraitUrl ? (
@@ -91,6 +93,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
           <h3 className="font-display text-xl font-bold text-[#0B1220] leading-snug">
             <Link
               to={`/aspirants/${aspirant.slug}`}
+              viewTransition
               className="hover:text-[#1E3A5F] transition-colors"
             >
               {aspirant.fullName}
@@ -132,6 +135,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
       <div className="px-4 sm:px-6 pb-5 pt-3.5 border-t border-[#F2EFE9] flex flex-wrap items-center justify-between gap-2.5">
         <Link
           to={`/aspirants/${aspirant.slug}`}
+          viewTransition
           className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-colors"
         >
           <span>Read Profile</span>

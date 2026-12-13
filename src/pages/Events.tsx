@@ -680,95 +680,105 @@ function RoadStopItem({
           </span>
         </button>
 
-        {/* Expandable Stop Details */}
-        {isExpanded && (
-          <div className="ngwatano-stop-reveal px-3 sm:px-4 pb-4 pt-3 border-t border-[#F2EFE9] space-y-4">
-            <p className="text-sm text-slate-700 leading-relaxed max-w-2xl">
-              {evt.summary}
-            </p>
+        {/* Expandable Stop Details (smooth CSS grid-row unfold) */}
+        <div
+          className="ngwatano-accordion-body"
+          data-open={isExpanded}
+          aria-hidden={!isExpanded}
+        >
+          <div className="ngwatano-accordion-inner">
+            <div className="px-3 sm:px-4 pb-4 pt-3 border-t border-[#F2EFE9] space-y-4">
+              <p className="text-sm text-slate-700 leading-relaxed max-w-2xl">
+                {evt.summary}
+              </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs text-slate-700 pt-1">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
-                <span className="font-mono tabular-nums">
-                  {formatShortDateRange(evt.date, evt.endDate)}
-                </span>
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs text-slate-700 pt-1">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
+                  <span className="font-mono tabular-nums">
+                    {formatShortDateRange(evt.date, evt.endDate)}
+                  </span>
+                </div>
 
-              <div className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
-                <span className="font-mono tabular-nums">{evt.timeLabel}</span>
-              </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
+                  <span className="font-mono tabular-nums">{evt.timeLabel}</span>
+                </div>
 
-              <div className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0 mt-0.5" />
-                <span>{evt.venue}</span>
-              </div>
-
-              {evt.chairpersonOrHost && (
                 <div className="flex items-start gap-2">
-                  <Users className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0 mt-0.5" />
-                  <span>{evt.chairpersonOrHost}</span>
+                  <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0 mt-0.5" />
+                  <span>{evt.venue}</span>
+                </div>
+
+                {evt.chairpersonOrHost && (
+                  <div className="flex items-start gap-2">
+                    <Users className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0 mt-0.5" />
+                    <span>{evt.chairpersonOrHost}</span>
+                  </div>
+                )}
+              </div>
+
+              {evt.posterUrl && (
+                <div>
+                  <button
+                    type="button"
+                    tabIndex={isExpanded ? 0 : -1}
+                    onClick={() => onOpenPoster(evt)}
+                    className="inline-flex items-center gap-3 text-left p-2 min-h-[44px] rounded-md border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] ngwatano-gpu-glide"
+                  >
+                    <img
+                      src={evt.posterUrl}
+                      alt={evt.title}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-11 h-11 rounded object-cover object-top shrink-0"
+                    />
+                    <span className="text-xs font-semibold text-[#1E3A5F] pr-2">
+                      View Event Poster
+                    </span>
+                  </button>
                 </div>
               )}
-            </div>
 
-            {evt.posterUrl && (
-              <div>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
                 <button
                   type="button"
-                  onClick={() => onOpenPoster(evt)}
-                  className="inline-flex items-center gap-3 text-left p-2 min-h-[44px] rounded-md border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] ngwatano-gpu-glide"
+                  tabIndex={isExpanded ? 0 : -1}
+                  onClick={() => downloadEventIcs(evt)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold hover:bg-[#10192D] ngwatano-gpu-glide whitespace-nowrap"
                 >
-                  <img
-                    src={evt.posterUrl}
-                    alt={evt.title}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-11 h-11 rounded object-cover object-top shrink-0"
-                  />
-                  <span className="text-xs font-semibold text-[#1E3A5F] pr-2">
-                    View Event Poster
-                  </span>
+                  <CalendarPlus className="w-3.5 h-3.5" />
+                  <span>Add to Calendar (.ics)</span>
                 </button>
+
+                <a
+                  href={buildEventWhatsAppUrl(evt)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={isExpanded ? 0 : -1}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                  <span>Share on WhatsApp</span>
+                </a>
+
+                <Link
+                  to={
+                    evt.constituency !== 'Countywide'
+                      ? `/join?constituency=${encodeURIComponent(evt.constituency)}`
+                      : '/join'
+                  }
+                  tabIndex={isExpanded ? 0 : -1}
+                  className="inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] ngwatano-gpu-glide whitespace-nowrap"
+                >
+                  <span>Join Chapter</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => downloadEventIcs(evt)}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold hover:bg-[#10192D] ngwatano-gpu-glide whitespace-nowrap"
-              >
-                <CalendarPlus className="w-3.5 h-3.5" />
-                <span>Add to Calendar (.ics)</span>
-              </button>
-
-              <a
-                href={buildEventWhatsAppUrl(evt)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-[#1E3A5F]" />
-                <span>Share on WhatsApp</span>
-              </a>
-
-              <Link
-                to={
-                  evt.constituency !== 'Countywide'
-                    ? `/join?constituency=${encodeURIComponent(evt.constituency)}`
-                    : '/join'
-                }
-                className="inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] ngwatano-gpu-glide whitespace-nowrap"
-              >
-                <span>Join Chapter</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </article>
   );
