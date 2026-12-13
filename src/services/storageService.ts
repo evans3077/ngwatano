@@ -261,12 +261,25 @@ export function exportMembersCsv(members: MemberRegistration[]): void {
 }
 
 export function exportInquiriesCsv(inquiries: AspirantInquiry[]): void {
-  const header = ['ID', 'Aspirant', 'Sender Name', 'Phone', 'Ward', 'Question', 'Status', 'Submitted At'];
+  const header = [
+    'ID',
+    'Type',
+    'Aspirant',
+    'Sender Name',
+    'Phone',
+    'Email',
+    'Ward',
+    'Message',
+    'Status',
+    'Submitted At',
+  ];
   const rows = inquiries.map((inq) => [
     inq.id,
+    inq.inquiryType ?? 'Question',
     inq.aspirantName,
     inq.senderName,
     inq.senderPhone,
+    inq.senderEmail ?? '',
     inq.senderWard,
     inq.question,
     inq.status,

@@ -482,6 +482,7 @@ export function Admin() {
                       }
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm"
                     >
+                      <option value="Official Flagbearer">Official Flagbearer</option>
                       <option value="Endorsed">Endorsed</option>
                       <option value="Community Candidate">Community Candidate</option>
                       <option value="Archived">Archived</option>
@@ -1339,9 +1340,17 @@ export function Admin() {
                             <div className="text-xs text-slate-500 font-mono tabular-nums">
                               {inq.senderPhone} · {inq.senderWard}
                             </div>
+                            {inq.senderEmail && (
+                              <div className="text-xs text-slate-500">
+                                {inq.senderEmail}
+                              </div>
+                            )}
                           </td>
                           <td className="py-3.5 px-4 font-medium text-slate-800 whitespace-nowrap">
-                            {inq.aspirantName}
+                            <div>{inq.aspirantName}</div>
+                            <div className="text-xs text-amber-700 font-semibold">
+                              {inq.inquiryType ?? 'Question'}
+                            </div>
                           </td>
                           <td className="py-3.5 px-4 text-slate-700 max-w-md">
                             {inq.question}

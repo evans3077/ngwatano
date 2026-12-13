@@ -36,7 +36,11 @@ export interface Aspirant {
   constituency: string; // "Countywide" for Governor/Senator/Women Rep, or specific Kilifi constituency
   ward?: string; // Specific ward for MCA
   partyOrCoalition: string;
-  endorsedStatus: 'Endorsed' | 'Community Candidate' | 'Archived';
+  endorsedStatus:
+    | 'Official Flagbearer'
+    | 'Endorsed'
+    | 'Community Candidate'
+    | 'Archived';
   featured: boolean;
   tagline: string;
   bio: string;
@@ -80,8 +84,10 @@ export interface AspirantInquiry {
   id: string;
   aspirantId: string;
   aspirantName: string;
+  inquiryType?: 'Question' | 'Endorsement Note';
   senderName: string;
   senderPhone: string;
+  senderEmail?: string;
   senderWard: string;
   question: string;
   status: 'New' | 'Reviewed';

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { RotateCcw, Search } from 'lucide-react';
+import { LayoutGrid, ListTree, RotateCcw, Search } from 'lucide-react';
 import { AspirantCard } from '../components/AspirantCard';
 import {
   ALL_CONSTITUENCY_NAMES,
@@ -11,6 +11,20 @@ import { loadDatabase } from '../services/storageService';
 import { SEAT_TYPES, type Aspirant, type SeatType } from '../types/ngwatano';
 
 type SeatFilter = 'All' | SeatType;
+type EndorsementFilter =
+  | 'All'
+  | 'Official Flagbearer'
+  | 'Endorsed'
+  | 'Community Candidate';
+type ViewMode = 'grid' | 'grouped';
+
+const SEAT_LABELS: Record<SeatType, string> = {
+  Governor: 'Governor (Kilifi County)',
+  Senator: 'Senator (Kilifi County)',
+  'Women Representative': 'Women Representative (Kilifi County)',
+  MP: 'Member of National Assembly (MP)',
+  MCA: 'Member of County Assembly (MCA)',
+};
 
 export function Aspirants() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -31,11 +45,19 @@ export function Aspirants() {
       : 'All'
   );
   const [selectedWard, setSelectedWard] = useState<string>('All');
+  const [selectedEndorsement, setSelectedEndorsement] =
+    useState<EndorsementFilter>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
   useEffect(() => {
-    const db = loadDatabase();
-    setAspirants(db.aspirants.filter((a) => a.endorsedStatus !== 'Archived'));
+    const syncData = () => {
+      const db = loadDatabase();
+      setAspirants(db.aspirants.filter((a) => a.endorsedStatus !== 'Archived'));
+    };
+    syncData();
+    window.addEventListener('ngwatano-db-updated', syncData);
+    return () => window.removeEventListener('ngwatano-db-updated', syncData);
   }, []);
 
   useEffect(() => {
@@ -60,7 +82,10 @@ export function Aspirants() {
   }, [searchParams]);
 
   const availableWards = useMemo(() => {
-    if (selectedConstituency === 'All' || selectedConstituency === 'Countywide') {
+    if (selectedConstituency === 'Countywide') {
+      return [];
+    }
+    if (selectedConstituency === 'All') {
       return getAllWards();
     }
     return getWardsForConstituency(selectedConstituency);
@@ -93,6 +118,7 @@ export function Aspirants() {
     setSelectedSeat('All');
     setSelectedConstituency('All');
     setSelectedWard('All');
+    setSelectedEndorsement('All');
     setSearchQuery('');
     setSearchParams({}, { replace: true });
   };
@@ -106,8 +132,6 @@ export function Aspirants() {
         if (selectedConstituency === 'Countywide') {
           if (a.constituency !== 'Countywide') return false;
         } else {
-          // Include countywide seats when filtering by a constituency OR match constituency directly?
-          // Show exact constituency matches so geographic filtering is accurate.
           if (a.constituency !== selectedConstituency) return false;
         }
       }
@@ -116,14 +140,26 @@ export function Aspirants() {
         if (a.ward !== selectedWard) return false;
       }
 
+      if (
+        selectedEndorsement !== 'All' &&
+        a.endorsedStatus !== selectedEndorsement
+      ) {
+        return false;
+      }
+
       if (q) {
+        const pillarText = a.manifestoPillars
+          .map((p) => `${p.title} ${p.summary}`)
+          .join(' ');
         const haystack = [
           a.fullName,
           a.seat,
           a.constituency,
           a.ward ?? '',
+          a.partyOrCoalition,
           a.tagline,
           a.bio,
+          pillarText,
         ]
           .join(' ')
           .toLowerCase();
@@ -132,16 +168,32 @@ export function Aspirants() {
 
       return true;
     });
-  }, [aspirants, selectedSeat, selectedConstituency, selectedWard, searchQuery]);
+  }, [
+    aspirants,
+    selectedSeat,
+    selectedConstituency,
+    selectedWard,
+    selectedEndorsement,
+    searchQuery,
+  ]);
+
+  const groupedBySeat = useMemo(() => {
+    return SEAT_TYPES.map((seat) => ({
+      seat,
+      label: SEAT_LABELS[seat],
+      items: filteredAspirants.filter((a) => a.seat === seat),
+    })).filter((group) => group.items.length > 0);
+  }, [filteredAspirants]);
 
   const hasActiveFilter =
     selectedSeat !== 'All' ||
     selectedConstituency !== 'All' ||
     selectedWard !== 'All' ||
+    selectedEndorsement !== 'All' ||
     searchQuery.trim().length > 0;
 
   return (
-    <div>
+    <div className="bg-[#F8FAFC]">
       {/* Header */}
       <section className="bg-[#070B14] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-4">
@@ -154,14 +206,15 @@ export function Aspirants() {
                 Endorsed &amp; Community Aspirants
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Explore candidate manifestos, ward agendas, and campaign updates across
-                Governor, Senator, Women Representative, MP, and MCA seats in Kilifi
-                County.
+                Compare candidates, manifestos, and campaign addresses across all five
+                electoral seats and seven constituencies in Kilifi County.
               </p>
             </div>
-            <p className="text-sm text-slate-300 font-mono tabular-nums whitespace-nowrap">
-              {filteredAspirants.length} of {aspirants.length} profiles
-            </p>
+            <div className="flex items-center gap-3">
+              <p className="text-sm text-slate-300 font-mono tabular-nums whitespace-nowrap">
+                {filteredAspirants.length} of {aspirants.length} matching
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -169,38 +222,73 @@ export function Aspirants() {
       {/* Filter Controls */}
       <section className="bg-white border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
-          {/* Seat Segmented Tabs */}
-          <div
-            role="tablist"
-            aria-label="Filter aspirants by electoral seat"
-            className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-lg w-fit max-w-full"
-          >
-            {(['All', ...SEAT_TYPES] as SeatFilter[]).map((seat) => {
-              const active = selectedSeat === seat;
-              return (
-                <button
-                  key={seat}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSeatChange(seat)}
-                  className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                    active
-                      ? 'bg-[#070B14] text-[#FACC15]'
-                      : 'text-slate-700 hover:text-slate-950 hover:bg-white/60'
-                  }`}
-                >
-                  {seat}
-                </button>
-              );
-            })}
+          {/* Top Row: Seat Segmented Tabs + View Mode Toggle */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Filter aspirants by electoral seat"
+              className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-lg w-fit max-w-full"
+            >
+              {(['All', ...SEAT_TYPES] as SeatFilter[]).map((seat) => {
+                const active = selectedSeat === seat;
+                const label = seat === 'All' ? 'All Seats' : seat;
+                return (
+                  <button
+                    key={seat}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSeatChange(seat)}
+                    className={`px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                      active
+                        ? 'bg-[#070B14] text-[#FACC15]'
+                        : 'text-slate-700 hover:text-[#070B14] hover:bg-white/60'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* View Toggle */}
+            <div
+              role="group"
+              aria-label="Directory layout view"
+              className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                  viewMode === 'grid'
+                    ? 'bg-white text-[#070B14] shadow-sm'
+                    : 'text-slate-600 hover:text-[#070B14]'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>All Aspirants Grid</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grouped')}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
+                  viewMode === 'grouped'
+                    ? 'bg-white text-[#070B14] shadow-sm'
+                    : 'text-slate-600 hover:text-[#070B14]'
+                }`}
+              >
+                <ListTree className="w-3.5 h-3.5" />
+                <span>Grouped by Seat &amp; Area</span>
+              </button>
+            </div>
           </div>
 
-          {/* Search + Constituency + Ward */}
+          {/* Search + Cascading Constituency / Ward / Endorsement Filters */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-            <div className="lg:col-span-5 relative">
+            <div className="lg:col-span-4 relative">
               <label htmlFor="aspirant-search" className="sr-only">
-                Search aspirants
+                Search aspirants by name, slogan, or issue
               </label>
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -208,12 +296,12 @@ export function Aspirants() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name, manifesto focus, or location..."
-                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-slate-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                placeholder="Search name, slogan, or issue (e.g. bursaries, water)..."
+                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-[#070B14] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-[#070B14]"
               />
             </div>
 
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-2">
               <label htmlFor="constituency-filter" className="sr-only">
                 Filter by constituency
               </label>
@@ -221,7 +309,7 @@ export function Aspirants() {
                 id="constituency-filter"
                 value={selectedConstituency}
                 onChange={(e) => handleConstituencyChange(e.target.value)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-[#070B14] focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-[#070B14]"
               >
                 <option value="All">All Constituencies</option>
                 <option value="Countywide">Countywide Seats</option>
@@ -233,17 +321,24 @@ export function Aspirants() {
               </select>
             </div>
 
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-2">
               <label htmlFor="ward-filter" className="sr-only">
                 Filter by ward
               </label>
               <select
                 id="ward-filter"
                 value={selectedWard}
+                disabled={selectedConstituency === 'Countywide'}
                 onChange={(e) => setSelectedWard(e.target.value)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-slate-900"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-[#070B14] disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-[#070B14]"
               >
-                <option value="All">All Wards</option>
+                <option value="All">
+                  {selectedConstituency === 'Countywide'
+                    ? 'Countywide (No Ward)'
+                    : selectedConstituency === 'All'
+                    ? 'All 35 Wards'
+                    : `All ${selectedConstituency} Wards`}
+                </option>
                 {availableWards.map((ward) => (
                   <option key={ward} value={ward}>
                     {ward}
@@ -252,45 +347,84 @@ export function Aspirants() {
               </select>
             </div>
 
-            <div className="lg:col-span-1 flex items-center">
+            <div className="lg:col-span-2">
+              <label htmlFor="endorsement-filter" className="sr-only">
+                Filter by endorsement status
+              </label>
+              <select
+                id="endorsement-filter"
+                value={selectedEndorsement}
+                onChange={(e) =>
+                  setSelectedEndorsement(e.target.value as EndorsementFilter)
+                }
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-sm text-[#070B14] focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-[#070B14]"
+              >
+                <option value="All">All Endorsements</option>
+                <option value="Official Flagbearer">Official Flagbearer</option>
+                <option value="Endorsed">Endorsed</option>
+                <option value="Community Candidate">Community Candidate</option>
+              </select>
+            </div>
+
+            <div className="lg:col-span-2 flex items-center">
               <button
                 type="button"
                 onClick={handleResetFilters}
                 disabled={!hasActiveFilter}
-                title="Reset filters"
                 className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
               >
-                <RotateCcw className="w-4 h-4" />
-                <span className="lg:hidden">Reset</span>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Filters</span>
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Directory Grid */}
+      {/* Directory Content */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         {filteredAspirants.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-4 max-w-lg mx-auto">
-            <h2 className="font-display text-xl font-bold text-slate-950">
+            <h2 className="font-display text-xl font-bold text-[#070B14]">
               No Matching Aspirants Found
             </h2>
             <p className="text-sm text-slate-600">
-              No profiles match the current seat, constituency, or ward filter. Try
-              clearing your filters to view the full Kilifi County slate.
+              No profiles match the current seat, constituency, ward, or endorsement
+              filter. Reset filters to view all Kilifi County aspirants.
             </p>
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors"
+              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-bold hover:bg-[#EAB308] transition-colors"
             >
-              Reset All Filters
+              Reset Filters
             </button>
           </div>
-        ) : (
+        ) : viewMode === 'grid' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredAspirants.map((aspirant) => (
               <AspirantCard key={aspirant.id} aspirant={aspirant} />
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-12">
+            {groupedBySeat.map((group) => (
+              <div key={group.seat} className="space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-slate-200">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#070B14]">
+                    {group.label}
+                  </h2>
+                  <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
+                    {group.items.length}{' '}
+                    {group.items.length === 1 ? 'candidate' : 'candidates'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {group.items.map((aspirant) => (
+                    <AspirantCard key={aspirant.id} aspirant={aspirant} />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         )}
