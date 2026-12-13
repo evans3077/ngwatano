@@ -203,7 +203,7 @@ export function Aspirants() {
                 Kilifi County Aspirants
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Read candidate backgrounds, priorities, and video remarks across all
+                Explore candidate profiles, ward priorities, and video remarks across all
                 five electoral seats and seven constituencies in Kilifi.
               </p>
             </div>
@@ -224,11 +224,16 @@ export function Aspirants() {
             <div
               role="tablist"
               aria-label="Filter aspirants by electoral seat"
-              className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-full lg:w-fit"
+              className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-full lg:w-fit"
             >
               {(['All', ...SEAT_TYPES] as SeatFilter[]).map((seat) => {
                 const active = selectedSeat === seat;
-                const label = seat === 'All' ? 'All Seats' : seat;
+                const label =
+                  seat === 'All'
+                    ? 'All Seats'
+                    : seat === 'Women Representative'
+                    ? 'Women Rep'
+                    : seat;
                 return (
                   <button
                     key={seat}
@@ -236,7 +241,7 @@ export function Aspirants() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleSeatChange(seat)}
-                    className={`px-2.5 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
+                    className={`px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
                       active
                         ? 'bg-[#0B1220] text-[#E3B84F]'
                         : 'text-slate-700 hover:text-[#0B1220] hover:bg-white/70'
@@ -264,7 +269,7 @@ export function Aspirants() {
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-                <span>All Aspirants Grid</span>
+                <span>All Profiles</span>
               </button>
               <button
                 type="button"
@@ -276,7 +281,7 @@ export function Aspirants() {
                 }`}
               >
                 <ListTree className="w-3.5 h-3.5 shrink-0" />
-                <span>Grouped by Seat</span>
+                <span>By Seat</span>
               </button>
             </div>
           </div>

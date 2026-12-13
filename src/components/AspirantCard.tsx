@@ -13,7 +13,7 @@ export function buildWhatsAppShareUrl(aspirant: Aspirant): string {
   const locationLabel = aspirant.ward
     ? `${aspirant.ward} Ward, ${aspirant.constituency}`
     : aspirant.constituency;
-  const text = `Meet ${aspirant.fullName} — ${aspirant.seat} (${locationLabel}) [${aspirant.endorsedStatus}] on The Kilifi Kamba Community (Ngwatano): "${aspirant.tagline}". View dossier & remarks: ${profileUrl}`;
+  const text = `Meet ${aspirant.fullName} — ${aspirant.seat} (${locationLabel}) on The Kilifi Kamba Community (Ngwatano): "${aspirant.tagline}". Read profile & remarks: ${profileUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
@@ -37,6 +37,10 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
     ? `${aspirant.ward} Ward, ${aspirant.constituency}`
     : aspirant.constituency;
 
+  const showDecisionStatus =
+    aspirant.endorsedStatus === 'Official Flagbearer' ||
+    aspirant.endorsedStatus === 'Endorsed';
+
   return (
     <article className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-200 ease-out">
       <div>
@@ -50,6 +54,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
               alt={`${aspirant.fullName} — ${aspirant.seat}`}
               referrerPolicy="no-referrer"
               loading="lazy"
+              decoding="async"
               onError={() => setImageError(true)}
               className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
             />
@@ -61,33 +66,26 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
           )}
         </Link>
 
-        <div className="p-5 sm:p-6 space-y-3">
-          {/* Unboxed Editorial Status + Coalition Metadata */}
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className={getEndorsementTextClass(aspirant.endorsedStatus)}>
-              {aspirant.endorsedStatus}
+        <div className="p-5 sm:p-6 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+            <span className="font-semibold text-[#0B1220]">{aspirant.seat}</span>
+            <span aria-hidden="true" className="text-slate-300">
+              ·
             </span>
-            {aspirant.partyOrCoalition && (
+            <span className="inline-flex items-center gap-1 min-w-0">
+              <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
+              <span className="truncate">{locationLabel}</span>
+            </span>
+            {showDecisionStatus && (
               <>
                 <span aria-hidden="true" className="text-slate-300">
                   ·
                 </span>
-                <span className="text-slate-600 truncate max-w-[180px]">
-                  {aspirant.partyOrCoalition}
+                <span className={getEndorsementTextClass(aspirant.endorsedStatus)}>
+                  {aspirant.endorsedStatus}
                 </span>
               </>
             )}
-          </div>
-
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-            <span className="font-semibold text-[#0B1220]">{aspirant.seat}</span>
-            <span aria-hidden="true" className="text-slate-400">
-              ·
-            </span>
-            <span className="inline-flex items-center gap-1 truncate">
-              <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
-              <span className="truncate">{locationLabel}</span>
-            </span>
           </div>
 
           <h3 className="font-display text-xl font-bold text-[#0B1220] leading-snug">
@@ -103,22 +101,31 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
             {aspirant.tagline}
           </p>
 
-          <div className="flex items-center gap-3 pt-1 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <PlayCircle className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
-              <span className="font-mono tabular-nums">
-                {aspirant.videos.length}{' '}
-                {aspirant.videos.length === 1 ? 'video' : 'videos'}
-              </span>
-            </span>
-            <span aria-hidden="true" className="text-slate-300">
-              ·
-            </span>
-            <span className="font-mono tabular-nums">
-              {aspirant.manifestoPillars.length}{' '}
-              {aspirant.manifestoPillars.length === 1 ? 'pillar' : 'pillars'}
-            </span>
-          </div>
+          {(aspirant.videos.length > 0 || aspirant.partyOrCoalition) && (
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-500">
+              {aspirant.partyOrCoalition && (
+                <span className="truncate max-w-[200px]">
+                  {aspirant.partyOrCoalition}
+                </span>
+              )}
+              {aspirant.videos.length > 0 && (
+                <>
+                  {aspirant.partyOrCoalition && (
+                    <span aria-hidden="true" className="text-slate-300">
+                      ·
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                    <PlayCircle className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
+                    <span>
+                      {aspirant.videos.length}{' '}
+                      {aspirant.videos.length === 1 ? 'video' : 'videos'}
+                    </span>
+                  </span>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -127,7 +134,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
           to={`/aspirants/${aspirant.slug}`}
           className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-colors"
         >
-          <span>View Dossier</span>
+          <span>Read Profile</span>
           <ArrowRight className="w-3.5 h-3.5 text-[#E3B84F]" />
         </Link>
 

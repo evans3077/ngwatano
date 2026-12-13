@@ -265,15 +265,15 @@ export function Admin() {
             <div className="w-11 h-11 rounded-lg bg-[#C69722] text-[#0B1220] flex items-center justify-center">
               <Lock className="w-5 h-5" />
             </div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#C69722]">
-              Handover Admin Access Gate
+            <p className="text-xs font-semibold text-[#E3B84F]">
+              Community Admin Access
             </p>
             <h1 className="font-display text-2xl font-bold text-white">
-              Unlock Ngwatano CMS
+              Open Ngwatano Admin
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Protected to prevent accidental public edits. Enter the organization
-              handover passcode to manage aspirants, events, committee leads, and
+              Protected to prevent accidental public edits. Enter the committee
+              handover passcode to update aspirants, events, committee leads, and
               exports.
             </p>
           </div>
@@ -318,7 +318,7 @@ export function Admin() {
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors"
             >
               <Unlock className="w-4 h-4" />
-              <span>Unlock Admin Console</span>
+              <span>Open Admin</span>
             </button>
           </form>
         </div>
@@ -588,15 +588,15 @@ export function Admin() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#C69722]">
-                Handover Content Management System
+              <p className="text-xs font-semibold text-[#E3B84F]">
+                Official Records &amp; Updates
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                Ngwatano Admin Console
+                Ngwatano Admin
               </h1>
               <p className="text-sm text-slate-300 max-w-2xl">
-                Manage aspirants, videos, Kilifi barazas, and leadership committee
-                records without editing code.
+                Update aspirant profiles, campaign videos, Kilifi barazas, and
+                committee records without editing code.
               </p>
             </div>
 
@@ -2720,18 +2720,27 @@ export function Admin() {
                   </label>
 
                   {confirmReset ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const fresh = resetDatabaseToSeed();
-                        setDb(fresh);
-                        setConfirmReset(false);
-                        notify('Restored initial Ngwatano dataset');
-                      }}
-                      className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-600 text-white text-sm font-semibold"
-                    >
-                      Confirm Reset Data
-                    </button>
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const fresh = resetDatabaseToSeed();
+                          setDb(fresh);
+                          setConfirmReset(false);
+                          notify('Restored initial Ngwatano dataset');
+                        }}
+                        className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700"
+                      >
+                        Confirm Reset Data
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmReset(false)}
+                        className="px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   ) : (
                     <button
                       type="button"

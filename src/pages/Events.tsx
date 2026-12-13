@@ -530,6 +530,7 @@ export function Events() {
                 src={posterPreview.posterUrl}
                 alt={posterPreview.title}
                 referrerPolicy="no-referrer"
+                decoding="async"
                 className="max-h-[74dvh] w-auto object-contain rounded"
               />
             </div>
@@ -723,6 +724,8 @@ function RoadStopItem({
                     src={evt.posterUrl}
                     alt={evt.title}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-11 h-11 rounded object-cover object-top shrink-0"
                   />
                   <span className="text-xs font-semibold text-[#1E3A5F] pr-2">

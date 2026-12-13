@@ -46,7 +46,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/events" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
-                  Kilifi Events Timeline
+                  Kilifi Baraza Calendar
                 </Link>
               </li>
               <li>
@@ -61,7 +61,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/admin" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 text-slate-400 hover:text-white transition-colors">
-                  Handover Admin
+                  Community Admin
                 </Link>
               </li>
             </ul>

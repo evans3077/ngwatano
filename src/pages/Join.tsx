@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, UserPlus } from 'lucide-react';
+import { CheckCircle2, MessageCircle, UserPlus } from 'lucide-react';
 import {
   ALL_CONSTITUENCY_NAMES,
   getWardsForConstituency,
@@ -98,6 +98,33 @@ export function Join() {
     setNotes('');
   };
 
+  const buildJoinWhatsAppUrl = (entry?: {
+    fullName: string;
+    phone: string;
+    constituency: string;
+    ward: string;
+    interest: string;
+    notes?: string;
+  }) => {
+    const data = entry ?? {
+      fullName: fullName.trim() || 'Community Member',
+      phone: phone.trim() || 'Not provided',
+      constituency,
+      ward,
+      interest,
+      notes: notes.trim(),
+    };
+    const lines = [
+      '*NGWATANO — Ward Chapter Registration*',
+      `Name: ${data.fullName}`,
+      `Phone: ${data.phone}`,
+      `Area: ${data.ward} Ward, ${data.constituency}`,
+      `Role: ${data.interest}`,
+      data.notes ? `Group / Notes: ${data.notes}` : '',
+    ].filter(Boolean);
+    return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+  };
+
   return (
     <div className="bg-[#F8F6F1]">
       <section className="bg-[#0B1220] text-white border-b border-white/10">
@@ -118,7 +145,7 @@ export function Join() {
             {registeredMember && (
               <div
                 role="status"
-                className="ngwatano-panel-enter p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2"
+                className="ngwatano-panel-enter p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-3"
               >
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
@@ -134,7 +161,16 @@ export function Join() {
                   as <strong>{registeredMember.interest}</strong> has been saved to our
                   community directory.
                 </p>
-                <div className="pt-2 flex flex-wrap gap-4">
+                <div className="pt-1 flex flex-wrap items-center gap-4">
+                  <a
+                    href={buildJoinWhatsAppUrl(registeredMember)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-white border border-emerald-300 text-xs font-semibold text-emerald-950 hover:bg-emerald-100/70 transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4 text-emerald-800" />
+                    <span>Send Copy via WhatsApp</span>
+                  </a>
                   <Link
                     to="/events"
                     className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-semibold text-emerald-900 underline"
@@ -165,7 +201,7 @@ export function Join() {
               <div className="space-y-4">
                 <div className="border-b border-[#E2DDD2] pb-2.5">
                   <h2 className="font-display text-lg font-bold text-[#0B1220]">
-                    01. Contact &amp; Kilifi Ward Details
+                    Your Contact &amp; Ward Details
                   </h2>
                   <p className="text-xs text-slate-600 mt-0.5">
                     Used by your constituency and ward coordinators to share local notices.
@@ -278,7 +314,7 @@ export function Join() {
               <div className="space-y-4">
                 <div className="border-b border-[#E2DDD2] pb-2.5">
                   <h2 className="font-display text-lg font-bold text-[#0B1220]">
-                    02. How You Would Like to Participate
+                    How You Want to Take Part
                   </h2>
                   <p className="text-xs text-slate-600 mt-0.5">
                     Select the role that best fits how you want to stay connected.
@@ -346,13 +382,25 @@ export function Join() {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-200 ease-out"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>Complete Registration</span>
-              </button>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-200 ease-out"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Complete Registration</span>
+                </button>
+
+                <a
+                  href={buildJoinWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                >
+                  <MessageCircle className="w-4 h-4 text-emerald-800" />
+                  <span>Register via WhatsApp</span>
+                </a>
+              </div>
             </form>
           </div>
 

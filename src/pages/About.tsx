@@ -210,14 +210,9 @@ export function About() {
               >
                 <Icon className="w-5 h-5 text-[#1E3A5F] shrink-0 mt-1" />
                 <div className="space-y-1.5">
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D]">
-                      {item.index}
-                    </span>
-                    <h3 className="font-display text-lg font-bold text-[#0B1220]">
-                      {item.title}
-                    </h3>
-                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#0B1220]">
+                    {item.title}
+                  </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     {item.description}
                   </p>
@@ -247,9 +242,6 @@ export function About() {
                 key={stage.step}
                 className="border-t border-[#E2DDD2] pt-5 space-y-2.5"
               >
-                <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D] block">
-                  {stage.step}
-                </span>
                 <h3 className="font-display text-lg font-bold text-[#0B1220]">
                   {stage.title}
                 </h3>
@@ -506,6 +498,8 @@ export function About() {
                 src="/images/cap.jpeg"
                 alt="Official Ngwatano handshake emblem cap"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full aspect-[4/3] object-cover"
               />
               <figcaption className="p-4 text-xs text-slate-600">
@@ -518,6 +512,8 @@ export function About() {
                 src="/images/cap 2.jpeg"
                 alt="Close-up of Ngwatano embroidered cap"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full aspect-[4/3] object-cover"
               />
               <figcaption className="p-4 text-xs text-slate-600">
@@ -530,6 +526,8 @@ export function About() {
                 src="/images/installation.jpeg"
                 alt="Installation of the Kamba Spokesperson poster"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full aspect-[4/3] object-cover object-top"
               />
               <figcaption className="p-4 text-xs text-slate-600">

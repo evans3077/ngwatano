@@ -96,30 +96,36 @@ export function AspirantDetail() {
   >(null);
 
   useEffect(() => {
-    setLoading(true);
-    setImageError(false);
-    setSubmittedType(null);
-    setFormError('');
-    if (slug) {
-      const current = getAspirantBySlug(slug);
-      setAspirant(current);
-      if (current) {
-        const db = loadDatabase();
-        const others = db.aspirants.filter(
-          (a) =>
-            a.endorsedStatus !== 'Archived' &&
-            a.seat === current.seat &&
-            a.id !== current.id
-        );
-        setSameSeatContenders(others);
+    const loadProfile = () => {
+      setLoading(true);
+      setImageError(false);
+      if (slug) {
+        const current = getAspirantBySlug(slug);
+        setAspirant(current);
+        if (current) {
+          const db = loadDatabase();
+          const others = db.aspirants.filter(
+            (a) =>
+              a.endorsedStatus !== 'Archived' &&
+              a.seat === current.seat &&
+              a.id !== current.id
+          );
+          setSameSeatContenders(others);
+        } else {
+          setSameSeatContenders([]);
+        }
       } else {
+        setAspirant(undefined);
         setSameSeatContenders([]);
       }
-    } else {
-      setAspirant(undefined);
-      setSameSeatContenders([]);
-    }
-    setLoading(false);
+      setLoading(false);
+    };
+
+    setSubmittedType(null);
+    setFormError('');
+    loadProfile();
+    window.addEventListener('ngwatano-db-updated', loadProfile);
+    return () => window.removeEventListener('ngwatano-db-updated', loadProfile);
   }, [slug]);
 
   const handleCopyLink = async () => {
@@ -206,6 +212,9 @@ export function AspirantDetail() {
       : `/aspirants?seat=${encodeURIComponent(aspirant.seat)}`;
 
   const allWards = getAllWards();
+  const showDecisionStatus =
+    aspirant.endorsedStatus === 'Official Flagbearer' ||
+    aspirant.endorsedStatus === 'Endorsed';
 
   return (
     <div className="bg-[#F8F6F1]">
@@ -262,6 +271,7 @@ export function AspirantDetail() {
                     src={aspirant.portraitUrl}
                     alt={`${aspirant.fullName} portrait`}
                     referrerPolicy="no-referrer"
+                    decoding="async"
                     onError={() => setImageError(true)}
                     className="w-full h-full object-cover object-top"
                   />
@@ -278,17 +288,27 @@ export function AspirantDetail() {
 
             <div className="md:col-span-7 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                  <span className="font-semibold text-[#E3B84F]">
-                    {aspirant.endorsedStatus}
-                  </span>
-                  <span aria-hidden="true" className="text-slate-500">
-                    ·
-                  </span>
-                  <span className="font-medium text-slate-300">
-                    {aspirant.partyOrCoalition}
-                  </span>
-                </div>
+                {(showDecisionStatus || aspirant.partyOrCoalition) && (
+                  <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                    {showDecisionStatus && (
+                      <>
+                        <span className="font-semibold text-[#E3B84F]">
+                          {aspirant.endorsedStatus}
+                        </span>
+                        {aspirant.partyOrCoalition && (
+                          <span aria-hidden="true" className="text-slate-500">
+                            ·
+                          </span>
+                        )}
+                      </>
+                    )}
+                    {aspirant.partyOrCoalition && (
+                      <span className="font-medium text-slate-300">
+                        {aspirant.partyOrCoalition}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-200">
                   <span>{aspirant.seat}</span>
