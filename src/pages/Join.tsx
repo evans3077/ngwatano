@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, MessageCircle, UserPlus } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  MessageCircle,
+  UserPlus,
+} from 'lucide-react';
 import {
   ALL_CONSTITUENCY_NAMES,
   getWardsForConstituency,
@@ -128,20 +133,20 @@ export function Join() {
   return (
     <div className="bg-[#F8F6F1]">
       <section className="bg-[#0B1220] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-2.5">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-2">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold text-white">
             Join Your Kilifi Ward Chapter
           </h1>
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-base text-slate-300 max-w-2xl leading-relaxed">
             Add your name to your constituency and ward chapter so local coordinators
             can reach you with baraza dates, welfare appeals, and community updates.
           </p>
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-7 space-y-6">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+          <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-7 space-y-5 sm:space-y-6">
             {registeredMember && (
               <div
                 role="status"
@@ -324,7 +329,7 @@ export function Join() {
                 <div
                   role="radiogroup"
                   aria-label="Participation role"
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"
                 >
                   {PARTICIPATION_OPTIONS.map((option) => {
                     const selected = interest === option.role;
@@ -335,7 +340,7 @@ export function Join() {
                         role="radio"
                         aria-checked={selected}
                         onClick={() => setInterest(option.role)}
-                        className={`text-left p-4 rounded-lg border transition-[background-color,border-color,color] duration-200 ease-out space-y-1 min-h-[76px] ${
+                        className={`text-left p-3 sm:p-4 rounded-lg border transition-[background-color,border-color,color] duration-200 ease-out space-y-0.5 sm:space-y-1 min-h-[64px] sm:min-h-[76px] ${
                           selected
                             ? 'bg-[#0B1220] text-white border-[#0B1220]'
                             : 'bg-[#F8F6F1] text-[#0B1220] border-[#E2DDD2] hover:bg-[#F2EFE9] hover:border-[#C69722]/70'
@@ -382,7 +387,7 @@ export function Join() {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                 <button
                   type="submit"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-200 ease-out"
@@ -405,7 +410,39 @@ export function Join() {
           </div>
 
           <aside className="lg:col-span-5 lg:sticky lg:top-20">
-            <div className="bg-[#F2EFE9] text-[#0B1220] rounded-lg p-6 sm:p-7 border border-[#E2DDD2] space-y-4">
+            {/* Mobile Compact Disclosure */}
+            <details className="lg:hidden bg-[#F2EFE9] text-[#0B1220] rounded-lg border border-[#E2DDD2] group">
+              <summary className="list-none cursor-pointer px-4 py-3.5 min-h-[44px] flex items-center justify-between gap-3 font-display text-base font-bold text-[#0B1220]">
+                <span>What Ward Registration Helps Us Do</span>
+                <ChevronDown className="w-4 h-4 text-slate-600 transition-transform group-open:rotate-180 shrink-0" />
+              </summary>
+              <ul className="px-4 pb-4 divide-y divide-[#E2DDD2] border-t border-[#E2DDD2] text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li className="py-2.5">
+                  <span className="font-semibold text-[#0B1220] block mb-0.5">
+                    Share Local Baraza Notices
+                  </span>
+                  Keep households informed on meetings across Malindi, Kilifi North,
+                  Kilifi South, Magarini, Ganze, Kaloleni, and Rabai.
+                </li>
+                <li className="py-2.5">
+                  <span className="font-semibold text-[#0B1220] block mb-0.5">
+                    Coordinate Welfare &amp; Chamas
+                  </span>
+                  Link members with nearby women chamas, youth mentorship, bodaboda
+                  groups, and emergency benevolence support.
+                </li>
+                <li className="py-2.5 pb-0">
+                  <span className="font-semibold text-[#0B1220] block mb-0.5">
+                    Raise Ward Priorities
+                  </span>
+                  Help chapter coordinators bring neighborhood concerns to
+                  endorsed leaders and county forums.
+                </li>
+              </ul>
+            </details>
+
+            {/* Desktop Sticky Sidebar */}
+            <div className="hidden lg:block bg-[#F2EFE9] text-[#0B1220] rounded-lg p-7 border border-[#E2DDD2] space-y-4">
               <h2 className="font-display text-xl font-bold text-[#0B1220]">
                 What Ward Registration Helps Us Do
               </h2>

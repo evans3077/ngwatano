@@ -2,16 +2,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   LayoutGrid,
   ListTree,
   MapPin,
   MessageCircle,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Table2,
   User,
 } from 'lucide-react';
 import { AspirantCard, buildWhatsAppShareUrl } from '../components/AspirantCard';
+import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import {
   ALL_CONSTITUENCY_NAMES,
   getAllWards,
@@ -76,6 +80,8 @@ export function Aspirants() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [matrixDomain, setMatrixDomain] = useState<PolicyDomainId>('water');
   const [leadImageError, setLeadImageError] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [mobileSeatGroupIdx, setMobileSeatGroupIdx] = useState(0);
 
   useEffect(() => {
     const syncData = () => {
@@ -265,6 +271,22 @@ export function Aspirants() {
   const activeMatrixMeta =
     POLICY_DOMAINS.find((d) => d.id === matrixDomain) ?? POLICY_DOMAINS[0];
 
+  const hasSecondaryFilter =
+    selectedConstituency !== 'All' ||
+    selectedWard !== 'All' ||
+    selectedEndorsement !== 'All';
+
+  const secondaryFilterCount =
+    (selectedConstituency !== 'All' ? 1 : 0) +
+    (selectedWard !== 'All' ? 1 : 0) +
+    (selectedEndorsement !== 'All' ? 1 : 0);
+
+  const safeMobileSeatGroupIdx =
+    groupedBySeat.length > 0
+      ? Math.min(mobileSeatGroupIdx, groupedBySeat.length - 1)
+      : 0;
+  const activeMobileSeatGroup = groupedBySeat[safeMobileSeatGroupIdx];
+
   const seatCountLookup = useMemo(() => {
     const counts = new Map<SeatFilter, number>();
     counts.set('All', aspirants.length);
@@ -281,56 +303,62 @@ export function Aspirants() {
     <div className="bg-[#F8F6F1]">
       {/* Coastal Navy Institutional Header + Broadsheet Slate Ledger */}
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-5 sm:space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4">
+            <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
               <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
                 Kilifi County · Unity Slate &amp; Ward Contenders
               </p>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-white [text-wrap:balance]">
+              <h1 className="font-display text-2xl sm:text-4xl font-bold text-white [text-wrap:balance]">
                 Kilifi County Aspirants
               </h1>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-base text-slate-300 leading-relaxed">
                 Compare candidate track records, charter commitments, and ward
                 endorsements across all five Kilifi seats.
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <p className="text-sm text-slate-300 font-mono tabular-nums whitespace-nowrap">
+              <p className="text-xs sm:text-sm text-slate-300 font-mono tabular-nums whitespace-nowrap">
                 {filteredAspirants.length} of {aspirants.length} matching
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 pt-6 gap-x-6 gap-y-4 lg:gap-x-0">
-            <div className="lg:pr-4 lg:border-r lg:border-white/10">
-              <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
+          <div className="grid grid-cols-4 border-t border-white/15 pt-4 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
+            <div className="pr-2 sm:pr-4 border-r border-white/10">
+              <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#E3B84F]">
                 {aspirants.length}
               </p>
-              <p className="text-xs text-slate-300 mt-0.5">Active profiles</p>
+              <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-snug">
+                <span className="sm:hidden">Profiles</span>
+                <span className="hidden sm:inline">Active profiles</span>
+              </p>
             </div>
-            <div className="lg:px-6 lg:border-r lg:border-white/10">
-              <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
+            <div className="px-2 sm:px-6 border-r border-white/10">
+              <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#E3B84F]">
                 {officialBackedCount}
               </p>
-              <p className="text-xs text-slate-300 mt-0.5">
-                Flagbearers &amp; endorsed
+              <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-snug">
+                <span className="sm:hidden">Backed</span>
+                <span className="hidden sm:inline">Flagbearers &amp; endorsed</span>
               </p>
             </div>
-            <div className="lg:px-6 lg:border-r lg:border-white/10">
-              <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
+            <div className="px-2 sm:px-6 border-r border-white/10">
+              <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#E3B84F]">
                 5
               </p>
-              <p className="text-xs text-slate-300 mt-0.5">
-                Kilifi charter policy areas
+              <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-snug">
+                <span className="sm:hidden">Priorities</span>
+                <span className="hidden sm:inline">Kilifi charter policy areas</span>
               </p>
             </div>
-            <div className="lg:pl-6">
-              <p className="font-mono tabular-nums text-2xl font-semibold text-[#E3B84F]">
+            <div className="pl-2 sm:pl-6">
+              <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#E3B84F]">
                 {totalEndorsements}
               </p>
-              <p className="text-xs text-slate-300 mt-0.5">
-                Recorded ward endorsements
+              <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-snug">
+                <span className="sm:hidden">Voices</span>
+                <span className="hidden sm:inline">Recorded ward endorsements</span>
               </p>
             </div>
           </div>
@@ -339,19 +367,19 @@ export function Aspirants() {
 
       {/* Filter Controls */}
       <section className="bg-white border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
-          {/* Top Row: Seat Segmented Tabs + 3-Way View Mode Toggle */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 sm:py-5 space-y-2.5 sm:space-y-4">
+          {/* Top Row: Horizontal Scrollable Seat Tabs (Mobile) + 3-Way View Mode Toggle */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
             <div
               role="tablist"
               aria-label="Filter aspirants by electoral seat"
-              className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-full lg:w-fit"
+              className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-full lg:w-fit overflow-x-auto no-scrollbar"
             >
               {(['All', ...SEAT_TYPES] as SeatFilter[]).map((seat) => {
                 const active = selectedSeat === seat;
                 const label =
                   seat === 'All'
-                    ? 'All Seats'
+                    ? 'All'
                     : seat === 'Women Representative'
                     ? 'Women Rep'
                     : seat;
@@ -363,7 +391,7 @@ export function Aspirants() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleSeatChange(seat)}
-                    className={`px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center gap-1.5 ${
+                    className={`px-3 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center gap-1.5 ${
                       active
                         ? 'bg-[#0B1220] text-[#E3B84F]'
                         : 'text-slate-700 hover:text-[#0B1220] hover:bg-white/70'
@@ -391,7 +419,7 @@ export function Aspirants() {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                     : 'text-slate-600 hover:text-[#0B1220] hover:bg-white/60'
@@ -403,7 +431,7 @@ export function Aspirants() {
               <button
                 type="button"
                 onClick={() => setViewMode('grouped')}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grouped'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                     : 'text-slate-600 hover:text-[#0B1220] hover:bg-white/60'
@@ -416,7 +444,7 @@ export function Aspirants() {
               <button
                 type="button"
                 onClick={() => setViewMode('matrix')}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'matrix'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
                     : 'text-slate-600 hover:text-[#0B1220] hover:bg-white/60'
@@ -429,9 +457,61 @@ export function Aspirants() {
             </div>
           </div>
 
-          {/* Search + Cascading Constituency / Ward / Endorsement Filters */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-            <div className="sm:col-span-2 lg:col-span-4 relative">
+          {/* Mobile Search + Collapsible Secondary Filter Bar */}
+          <div className="flex sm:hidden items-center gap-2">
+            <div className="relative flex-1 min-w-0">
+              <label htmlFor="aspirant-search-mobile" className="sr-only">
+                Search aspirants by name, slogan, or issue
+              </label>
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="aspirant-search-mobile"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search name, ward, or issue..."
+                className="w-full pl-9 pr-3 py-2 min-h-[42px] rounded-lg border border-[#D5CFC2] bg-white text-base text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+              />
+            </div>
+
+            <button
+              type="button"
+              aria-expanded={mobileFiltersOpen}
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-lg border text-xs font-semibold whitespace-nowrap transition-colors ${
+                mobileFiltersOpen || hasSecondaryFilter
+                  ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
+                  : 'bg-white text-[#0B1220] border-[#D5CFC2]'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Area</span>
+              {secondaryFilterCount > 0 && (
+                <span className="font-mono tabular-nums text-[11px]">
+                  ({secondaryFilterCount})
+                </span>
+              )}
+            </button>
+
+            {hasActiveFilter && (
+              <button
+                type="button"
+                aria-label="Reset filters"
+                onClick={handleResetFilters}
+                className="w-[42px] h-[42px] rounded-lg border border-[#D5CFC2] bg-white inline-flex items-center justify-center text-[#0B1220] shrink-0"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Secondary Constituency / Ward / Endorsement Filters (Always visible >=sm, expandable on <sm) */}
+          <div
+            className={`${
+              mobileFiltersOpen || hasSecondaryFilter ? 'grid' : 'hidden'
+            } sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 pt-1 sm:pt-0`}
+          >
+            <div className="hidden sm:block sm:col-span-2 lg:col-span-4 relative">
               <label htmlFor="aspirant-search" className="sr-only">
                 Search aspirants by name, slogan, or issue
               </label>
@@ -442,7 +522,7 @@ export function Aspirants() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, slogan, or issue..."
-                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-sm text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               />
             </div>
 
@@ -454,7 +534,7 @@ export function Aspirants() {
                 id="constituency-filter"
                 value={selectedConstituency}
                 onChange={(e) => handleConstituencyChange(e.target.value)}
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                className="w-full px-3 py-2 min-h-[42px] sm:min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">All Constituencies</option>
                 <option value="Countywide">Countywide Seats</option>
@@ -475,7 +555,7 @@ export function Aspirants() {
                 value={selectedWard}
                 disabled={selectedConstituency === 'Countywide'}
                 onChange={(e) => setSelectedWard(e.target.value)}
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] disabled:bg-[#F2EFE9] disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                className="w-full px-3 py-2 min-h-[42px] sm:min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] disabled:bg-[#F2EFE9] disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">
                   {selectedConstituency === 'Countywide'
@@ -502,7 +582,7 @@ export function Aspirants() {
                 onChange={(e) =>
                   setSelectedEndorsement(e.target.value as EndorsementFilter)
                 }
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
+                className="w-full px-3 py-2 min-h-[42px] sm:min-h-[44px] rounded-lg border border-[#D5CFC2] bg-white text-base sm:text-sm text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722] focus:border-[#0B1220]"
               >
                 <option value="All">All Endorsements</option>
                 <option value="Official Flagbearer">Official Flagbearer</option>
@@ -511,7 +591,7 @@ export function Aspirants() {
               </select>
             </div>
 
-            <div className="lg:col-span-2 flex items-center">
+            <div className="hidden sm:flex lg:col-span-2 items-center">
               <button
                 type="button"
                 onClick={handleResetFilters}
@@ -527,7 +607,7 @@ export function Aspirants() {
       </section>
 
       {/* Directory Content */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
         <div
           key={`${selectedSeat}-${selectedConstituency}-${selectedWard}-${selectedEndorsement}-${viewMode}`}
           className="ngwatano-panel-enter"
@@ -550,7 +630,7 @@ export function Aspirants() {
               </button>
             </div>
           ) : viewMode === 'grid' ? (
-            <div className="space-y-10">
+            <div className="space-y-5 sm:space-y-10">
               {/* Broadsheet Lead Feature when browsing the full slate */}
               {leadAspirant && (
                 <article className="bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200">
@@ -560,7 +640,7 @@ export function Aspirants() {
                     style={{
                       viewTransitionName: `aspirant-portrait-${leadAspirant.id}`,
                     }}
-                    className="lg:col-span-4 relative h-52 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F2EFE9] overflow-hidden block"
+                    className="lg:col-span-4 relative h-44 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F2EFE9] overflow-hidden block"
                   >
                     {!leadImageError && leadAspirant.portraitUrl ? (
                       <img
@@ -572,7 +652,7 @@ export function Aspirants() {
                         className="w-full h-full object-cover object-top transition-transform duration-300 ease-out hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="w-full h-full min-h-[208px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
+                      <div className="w-full h-full min-h-[176px] bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
                         <User className="w-10 h-10 text-[#C69722] mb-2" />
                         <span className="text-sm font-medium text-white">
                           {leadAspirant.fullName}
@@ -581,9 +661,9 @@ export function Aspirants() {
                     )}
                   </Link>
 
-                  <div className="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
-                    <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <div className="lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4">
+                    <div className="space-y-2 sm:space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
                         <span className="font-semibold text-[#8C660D]">
                           {leadAspirant.endorsedStatus}
                         </span>
@@ -626,16 +706,16 @@ export function Aspirants() {
                         {leadAspirant.tagline}
                       </p>
 
-                      <blockquote className="pt-2.5 border-t border-[#E2DDD2] font-display italic text-sm sm:text-base text-slate-800 leading-relaxed max-w-prose">
+                      <blockquote className="pt-2 border-t border-[#E2DDD2] font-display italic text-sm sm:text-base text-slate-800 leading-relaxed max-w-prose line-clamp-2 sm:line-clamp-none">
                         &ldquo;{leadAspirant.messageToKilifi}&rdquo;
                       </blockquote>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-0.5">
                       <Link
                         to={`/aspirants/${leadAspirant.slug}`}
                         viewTransition
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] lg:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
                       >
                         <span>Read Profile</span>
                         <ArrowRight className="w-4 h-4 text-[#E3B84F]" />
@@ -644,17 +724,18 @@ export function Aspirants() {
                         href={buildWhatsAppShareUrl(leadAspirant)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] lg:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] lg:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                       >
                         <MessageCircle className="w-4 h-4 text-emerald-800" />
-                        <span>Share on WhatsApp</span>
+                        <span className="sm:hidden">Share</span>
+                        <span className="hidden sm:inline">Share on WhatsApp</span>
                       </a>
                     </div>
                   </div>
                 </article>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {gridAspirants.map((aspirant) => (
                   <AspirantCard
                     key={aspirant.id}
@@ -665,130 +746,54 @@ export function Aspirants() {
               </div>
             </div>
           ) : viewMode === 'grouped' ? (
-            /* Sticky Left Seat Index + Scrolling Right Seat Chapters */
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-              <div
-                ref={seatStickyRef}
-                className={`lg:col-span-3 space-y-4 ${
-                  canSeatStick ? 'lg:sticky lg:top-20' : ''
-                }`}
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
+            <>
+              {/* Mobile / Tablet: Eased Submenu Switching One Seat Group at a Time */}
+              {activeMobileSeatGroup && (
+                <div className="lg:hidden space-y-4">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-[#8C660D]">
-                      Seat Chapters
+                      Ballot Seat Chapters
                     </span>
                     <span className="font-mono tabular-nums text-slate-500">
-                      {String(seatScroll.activeIndex + 1).padStart(2, '0')} /{' '}
+                      {String(safeMobileSeatGroupIdx + 1).padStart(2, '0')} /{' '}
                       {String(groupedBySeat.length).padStart(2, '0')}
                     </span>
                   </div>
-                  <h2 className="font-display text-xl font-bold text-[#0B1220]">
-                    Jump by Ballot Seat
-                  </h2>
-                </div>
 
-                {/* Mobile & Tablet Seat Jump Strip */}
-                <nav
-                  aria-label="Mobile jump to seat chapter"
-                  className="lg:hidden flex flex-wrap gap-2"
-                >
-                  {groupedBySeat.map((group, idx) => (
-                    <button
-                      key={group.seat}
-                      type="button"
-                      onClick={() => seatScroll.scrollToStep(idx)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#E2DDD2] bg-white text-xs font-semibold text-[#0B1220] hover:border-[#C69722] transition-colors"
-                    >
-                      <span className="font-mono text-[#8C660D]">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span>
-                        {group.seat === 'Women Representative'
+                  <MobileSectionSubmenu
+                    surface="stone"
+                    ariaLabel="Select ballot seat chapter"
+                    items={groupedBySeat.map((group, idx) => ({
+                      id: group.seat,
+                      indexLabel: String(idx + 1).padStart(2, '0'),
+                      label: `${
+                        group.seat === 'Women Representative'
                           ? 'Women Rep'
-                          : group.seat}
-                      </span>
-                      <span className="font-mono text-slate-400">
-                        ({group.items.length})
-                      </span>
-                    </button>
-                  ))}
-                </nav>
-
-                <nav
-                  aria-label="Jump to seat chapter"
-                  className="hidden lg:block relative pl-5 py-1"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#E2DDD2]"
+                          : group.seat
+                      } (${group.items.length})`,
+                    }))}
+                    activeIndex={safeMobileSeatGroupIdx}
+                    onSelect={setMobileSeatGroupIdx}
                   />
-                  <div
-                    ref={seatScroll.filamentRef}
-                    data-axis="y"
-                    aria-hidden="true"
-                    className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#C69722] origin-top will-change-transform"
-                    style={{ transform: 'scaleY(0.2)' }}
-                  />
-                  <ol className="space-y-2.5">
-                    {groupedBySeat.map((group, idx) => {
-                      const isActive = seatScroll.activeIndex === idx;
-                      return (
-                        <li key={group.seat}>
-                          <button
-                            type="button"
-                            onClick={() => seatScroll.scrollToStep(idx)}
-                            aria-current={isActive ? 'step' : undefined}
-                            className={`w-full text-left flex items-baseline justify-between gap-2 text-xs py-1 transition-colors ${
-                              isActive
-                                ? 'text-[#0B1220] font-semibold'
-                                : 'text-slate-600 hover:text-[#1E3A5F]'
-                            }`}
-                          >
-                            <span className="flex items-baseline gap-2 min-w-0">
-                              <span
-                                className={`font-mono tabular-nums text-[11px] ${
-                                  isActive ? 'text-[#8C660D]' : 'text-slate-500'
-                                }`}
-                              >
-                                {String(idx + 1).padStart(2, '0')}
-                              </span>
-                              <span className="truncate">{group.seat}</span>
-                            </span>
-                            <span className="font-mono tabular-nums text-[11px] text-slate-500 shrink-0">
-                              {group.items.length}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </nav>
-              </div>
 
-              <div
-                ref={seatScroll.containerRef}
-                className="lg:col-span-9 space-y-12"
-              >
-                {groupedBySeat.map((group, idx) => (
                   <div
-                    key={group.seat}
-                    ref={(el) => {
-                      seatScroll.itemRefs.current[idx] = el;
-                    }}
-                    className="space-y-5"
+                    key={activeMobileSeatGroup.seat}
+                    className="ngwatano-mobile-ease space-y-3.5"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
-                        {group.label}
+                    <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-[#E2DDD2]">
+                      <h2 className="font-display text-xl font-bold text-[#0B1220]">
+                        {activeMobileSeatGroup.label}
                       </h2>
                       <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
-                        {group.items.length}{' '}
-                        {group.items.length === 1 ? 'candidate' : 'candidates'}
+                        {activeMobileSeatGroup.items.length}{' '}
+                        {activeMobileSeatGroup.items.length === 1
+                          ? 'candidate'
+                          : 'candidates'}
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {group.items.map((aspirant) => (
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5">
+                      {activeMobileSeatGroup.items.map((aspirant) => (
                         <AspirantCard
                           key={aspirant.id}
                           aspirant={aspirant}
@@ -798,14 +803,154 @@ export function Aspirants() {
                         />
                       ))}
                     </div>
+
+                    {groupedBySeat.length > 1 && (
+                      <div className="pt-2 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMobileSeatGroupIdx((prev) =>
+                              prev === 0 ? groupedBySeat.length - 1 : prev - 1
+                            )
+                          }
+                          className="inline-flex items-center gap-1 px-3 py-2 min-h-[40px] rounded-md border border-[#D5CFC2] bg-white text-xs font-semibold text-[#0B1220]"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                          <span>Previous Seat</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMobileSeatGroupIdx(
+                              (prev) => (prev + 1) % groupedBySeat.length
+                            )
+                          }
+                          className="inline-flex items-center gap-1 px-3 py-2 min-h-[40px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold"
+                        >
+                          <span>Next Seat</span>
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ))}
+                </div>
+              )}
+
+              {/* Desktop Sticky Left Seat Index + Scrolling Right Seat Chapters */}
+              <div className="hidden lg:grid lg:grid-cols-12 gap-10 items-start">
+                <div
+                  ref={seatStickyRef}
+                  className={`lg:col-span-3 space-y-4 ${
+                    canSeatStick ? 'lg:sticky lg:top-20' : ''
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#8C660D]">
+                        Seat Chapters
+                      </span>
+                      <span className="font-mono tabular-nums text-slate-500">
+                        {String(seatScroll.activeIndex + 1).padStart(2, '0')} /{' '}
+                        {String(groupedBySeat.length).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <h2 className="font-display text-xl font-bold text-[#0B1220]">
+                      Jump by Ballot Seat
+                    </h2>
+                  </div>
+
+                  <nav
+                    aria-label="Jump to seat chapter"
+                    className="relative pl-5 py-1"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#E2DDD2]"
+                    />
+                    <div
+                      ref={seatScroll.filamentRef}
+                      data-axis="y"
+                      aria-hidden="true"
+                      className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#C69722] origin-top will-change-transform"
+                      style={{ transform: 'scaleY(0.2)' }}
+                    />
+                    <ol className="space-y-2.5">
+                      {groupedBySeat.map((group, idx) => {
+                        const isActive = seatScroll.activeIndex === idx;
+                        return (
+                          <li key={group.seat}>
+                            <button
+                              type="button"
+                              onClick={() => seatScroll.scrollToStep(idx)}
+                              aria-current={isActive ? 'step' : undefined}
+                              className={`w-full text-left flex items-baseline justify-between gap-2 text-xs py-1 transition-colors ${
+                                isActive
+                                  ? 'text-[#0B1220] font-semibold'
+                                  : 'text-slate-600 hover:text-[#1E3A5F]'
+                              }`}
+                            >
+                              <span className="flex items-baseline gap-2 min-w-0">
+                                <span
+                                  className={`font-mono tabular-nums text-[11px] ${
+                                    isActive ? 'text-[#8C660D]' : 'text-slate-500'
+                                  }`}
+                                >
+                                  {String(idx + 1).padStart(2, '0')}
+                                </span>
+                                <span className="truncate">{group.seat}</span>
+                              </span>
+                              <span className="font-mono tabular-nums text-[11px] text-slate-500 shrink-0">
+                                {group.items.length}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </nav>
+                </div>
+
+                <div
+                  ref={seatScroll.containerRef}
+                  className="lg:col-span-9 space-y-12"
+                >
+                  {groupedBySeat.map((group, idx) => (
+                    <div
+                      key={group.seat}
+                      ref={(el) => {
+                        seatScroll.itemRefs.current[idx] = el;
+                      }}
+                      className="space-y-5"
+                    >
+                      <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-[#E2DDD2]">
+                        <h2 className="font-display text-2xl font-bold text-[#0B1220]">
+                          {group.label}
+                        </h2>
+                        <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
+                          {group.items.length}{' '}
+                          {group.items.length === 1 ? 'candidate' : 'candidates'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-6">
+                        {group.items.map((aspirant) => (
+                          <AspirantCard
+                            key={aspirant.id}
+                            aspirant={aspirant}
+                            endorsementCount={
+                              endorsementCounts.get(aspirant.id) ?? 0
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </>
           ) : (
             /* Cross-Candidate Kilifi Policy Alignment Matrix View */
-            <div className="bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-7 space-y-6">
-              <div className="space-y-4">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-4 sm:p-7 space-y-5 sm:space-y-6">
+              <div className="space-y-3 sm:space-y-4">
                 <div className="space-y-1.5">
                   <p className="text-xs font-semibold text-[#8C660D]">
                     Cross-Candidate Policy Comparison
@@ -821,7 +966,7 @@ export function Aspirants() {
                 <div
                   role="tablist"
                   aria-label="Select Kilifi policy priority to compare"
-                  className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1 border-b border-[#E2DDD2]"
+                  className="flex sm:flex-wrap items-center gap-x-2 sm:gap-x-3 border-b border-[#E2DDD2] overflow-x-auto no-scrollbar"
                 >
                   {POLICY_DOMAINS.map((domain) => {
                     const active = matrixDomain === domain.id;
@@ -832,7 +977,7 @@ export function Aspirants() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setMatrixDomain(domain.id)}
-                        className={`px-2.5 pb-2.5 pt-2 min-h-[44px] min-w-[44px] lg:min-h-[38px] text-xs font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap ${
+                        className={`px-2.5 pb-2.5 pt-2 min-h-[42px] lg:min-h-[38px] text-xs font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 ${
                           active
                             ? 'border-[#0B1220] text-[#0B1220]'
                             : 'border-transparent text-slate-500 hover:text-[#0B1220]'

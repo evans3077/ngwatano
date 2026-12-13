@@ -55,7 +55,7 @@ export function Navbar() {
       {/* Top Official Community Notice Strip (non-sticky so mobile chrome stays minimal) */}
       {announcement.enabled && announcement.text.trim() && (
         <div className="bg-[#10192D] text-slate-100 border-b border-white/10">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-4 text-xs">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2.5 sm:gap-4 text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <Megaphone className="w-3.5 h-3.5 text-[#C69722] shrink-0" />
               <p className="truncate font-medium text-slate-200">
@@ -65,9 +65,10 @@ export function Navbar() {
             {announcement.linkLabel && announcement.linkTo && (
               <Link
                 to={announcement.linkTo}
-                className="inline-flex items-center gap-1 py-2 px-2 -my-1.5 text-[#E3B84F] font-semibold hover:underline whitespace-nowrap shrink-0 min-h-[40px] lg:min-h-0"
+                className="inline-flex items-center gap-1 py-1 px-1.5 sm:px-2 text-[#E3B84F] font-semibold hover:underline whitespace-nowrap shrink-0"
               >
-                <span>{announcement.linkLabel}</span>
+                <span className="sm:hidden">Dates</span>
+                <span className="hidden sm:inline">{announcement.linkLabel}</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
             )}
@@ -89,7 +90,7 @@ export function Navbar() {
             style={{ transform: 'scaleX(0)' }}
           />
         </div>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Monochrome Crest + Single-Line Wordmark */}
           <Link
             to="/"

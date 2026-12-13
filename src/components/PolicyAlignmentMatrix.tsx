@@ -185,14 +185,14 @@ export function PolicyAlignmentMatrix({
       <div
         role="tablist"
         aria-label="Filter policy alignment matrix by Kilifi priority"
-        className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1 border-b border-[#E2DDD2]"
+        className="flex sm:flex-wrap items-center gap-x-2 sm:gap-x-3 border-b border-[#E2DDD2] overflow-x-auto no-scrollbar"
       >
         <button
           type="button"
           role="tab"
           aria-selected={selectedDomain === 'all'}
           onClick={() => setSelectedDomain('all')}
-          className={`px-2.5 py-2.5 lg:pb-2.5 lg:pt-1 min-h-[44px] min-w-[44px] lg:min-h-[36px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
+          className={`px-2.5 py-2.5 lg:pb-2.5 lg:pt-1 min-h-[42px] lg:min-h-[36px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 -mb-px ${
             selectedDomain === 'all'
               ? 'border-[#C69722] text-[#0B1220]'
               : 'border-transparent text-slate-500 hover:text-[#0B1220]'
@@ -209,7 +209,7 @@ export function PolicyAlignmentMatrix({
               role="tab"
               aria-selected={active}
               onClick={() => setSelectedDomain(domain.id)}
-              className={`px-2.5 py-2.5 lg:pb-2.5 lg:pt-1 min-h-[44px] min-w-[44px] lg:min-h-[36px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap -mb-px ${
+              className={`px-2.5 py-2.5 lg:pb-2.5 lg:pt-1 min-h-[42px] lg:min-h-[36px] text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 -mb-px ${
                 active
                   ? 'border-[#C69722] text-[#0B1220]'
                   : 'border-transparent text-slate-500 hover:text-[#0B1220]'

@@ -622,42 +622,42 @@ export function Admin() {
           </div>
 
           {/* Handover & Data Status Summary Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-5 gap-3">
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 sm:col-span-2 lg:col-span-1">
-              <p className="text-xs text-slate-400">Aspirants</p>
-              <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
+          <div className="flex overflow-x-auto no-scrollbar gap-2.5 sm:grid sm:grid-cols-6 lg:grid-cols-5 sm:gap-3">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[120px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-[11px] sm:text-xs text-slate-400">Aspirants</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
                 {db.aspirants.length}
               </p>
             </div>
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 sm:col-span-2 lg:col-span-1">
-              <p className="text-xs text-slate-400">Events &amp; Barazas</p>
-              <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-[11px] sm:text-xs text-slate-400">Events &amp; Barazas</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
                 {db.events.length}
               </p>
             </div>
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 sm:col-span-2 lg:col-span-1">
-              <p className="text-xs text-slate-400">Committee Leads</p>
-              <p className="font-mono tabular-nums text-xl font-bold text-white mt-0.5">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-[11px] sm:text-xs text-slate-400">Committee Leads</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
                 {db.committee.length}
               </p>
             </div>
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 sm:col-span-3 lg:col-span-1">
-              <p className="text-xs text-slate-400">Members</p>
-              <p className="font-mono tabular-nums text-xl font-bold text-[#C69722] mt-0.5">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[115px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
+              <p className="text-[11px] sm:text-xs text-slate-400">Members</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#C69722] mt-0.5">
                 {db.members.length}
               </p>
             </div>
-            <div className="bg-[#10192D] border border-white/10 rounded-lg px-4 py-3 col-span-2 sm:col-span-3 lg:col-span-1">
-              <p className="text-xs text-slate-400">Voter Inquiries</p>
-              <p className="font-mono tabular-nums text-xl font-bold text-[#C69722] mt-0.5">
+            <div className="bg-[#10192D] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
+              <p className="text-[11px] sm:text-xs text-slate-400">Voter Inquiries</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#C69722] mt-0.5">
                 {db.inquiries.length}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 text-xs text-slate-300 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5">
+          <div className="flex items-start gap-2.5 text-xs text-slate-300 bg-white/5 border border-white/10 rounded-lg px-3.5 sm:px-4 py-2">
             <ShieldCheck className="w-4 h-4 text-[#C69722] shrink-0 mt-0.5" />
-            <p>
+            <p className="text-[11px] sm:text-xs">
               <strong>Handover Storage Note:</strong> Changes save automatically to this
               browser&apos;s local storage. Always download a{' '}
               <strong>Full JSON Backup</strong> before switching computers or handing
@@ -669,8 +669,8 @@ export function Admin() {
 
       {/* Tabs Bar */}
       <section className="bg-white border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-lg w-full lg:w-auto">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex overflow-x-auto no-scrollbar lg:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-slate-100 rounded-lg w-full lg:w-auto">
             {(
               [
                 ['aspirants', 'Aspirants & Videos'],
@@ -685,7 +685,7 @@ export function Admin() {
                 key={key}
                 type="button"
                 onClick={() => setActiveTab(key)}
-                className={`px-2 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
+                className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === key
                     ? 'bg-[#0B1220] text-[#C69722]'
                     : 'text-slate-700 hover:text-[#0B1220] hover:bg-white/60'

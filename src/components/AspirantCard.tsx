@@ -51,18 +51,18 @@ export function AspirantCard({
 
   return (
     <article
-      className={`group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden transition-colors duration-200 ease-out ${
+      className={`group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden transition-colors duration-200 ease-out grid grid-cols-[96px_minmax(0,1fr)] items-stretch ${
         isHorizontal
-          ? 'grid grid-cols-1 sm:grid-cols-[164px_minmax(0,1fr)] items-stretch'
-          : 'flex flex-col justify-between'
+          ? 'sm:grid-cols-[164px_minmax(0,1fr)]'
+          : 'sm:flex sm:flex-col sm:justify-between'
       }`}
     >
       <Link
         to={`/aspirants/${aspirant.slug}`}
         viewTransition
         style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
-        className={`block relative bg-[#F2EFE9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C69722] ${
-          isHorizontal ? 'h-48 sm:h-full sm:min-h-[192px]' : 'h-48 sm:h-52'
+        className={`block relative bg-[#F2EFE9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#C69722] h-full min-h-[126px] ${
+          isHorizontal ? 'sm:h-full sm:min-h-[192px]' : 'sm:h-52 sm:min-h-0'
         }`}
       >
         {!imageError && aspirant.portraitUrl ? (
@@ -76,22 +76,30 @@ export function AspirantCard({
             className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
           />
         ) : (
-          <div className="w-full h-full bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-5 text-center">
-            <User className="w-9 h-9 text-[#C69722] mb-2" />
-            <span className="text-xs font-medium text-white">{aspirant.fullName}</span>
+          <div className="w-full h-full bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-3 sm:p-5 text-center">
+            <User className="w-7 h-7 sm:w-9 sm:h-9 text-[#C69722] mb-1.5 sm:mb-2" />
+            <span className="text-[11px] sm:text-xs font-medium text-white line-clamp-2">
+              {aspirant.fullName}
+            </span>
           </div>
         )}
       </Link>
 
       <div className="flex flex-col justify-between min-w-0">
-        <div className={isHorizontal ? 'p-4 sm:p-5 space-y-2' : 'p-4 sm:p-5 space-y-2.5'}>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
+        <div
+          className={
+            isHorizontal
+              ? 'p-3 sm:p-5 space-y-1.5 sm:space-y-2'
+              : 'p-3 sm:p-5 space-y-1.5 sm:space-y-2.5'
+          }
+        >
+          <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-600">
             <span className="font-semibold text-[#0B1220]">{aspirant.seat}</span>
             <span aria-hidden="true" className="text-slate-300">
               ·
             </span>
             <span className="inline-flex items-center gap-1 min-w-0">
-              <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
+              <MapPin className="hidden sm:inline w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
               <span className="truncate">{locationLabel}</span>
             </span>
             {showDecisionStatus && (
@@ -107,8 +115,8 @@ export function AspirantCard({
           </div>
 
           <h3
-            className={`font-display font-bold text-[#0B1220] leading-snug ${
-              isHorizontal ? 'text-lg sm:text-xl' : 'text-xl'
+            className={`font-display font-bold text-[#0B1220] leading-snug text-base ${
+              isHorizontal ? 'sm:text-xl' : 'sm:text-xl'
             }`}
           >
             <Link
@@ -120,12 +128,12 @@ export function AspirantCard({
             </Link>
           </h3>
 
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+          <p className="text-xs sm:text-sm text-slate-600 leading-snug sm:leading-relaxed line-clamp-2">
             {aspirant.tagline}
           </p>
 
           {(aspirant.videos.length > 0 || aspirant.partyOrCoalition || endorsementCount > 0) && (
-            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-500">
+            <div className="hidden sm:flex flex-wrap items-center gap-2 pt-0.5 text-xs text-slate-500">
               {aspirant.partyOrCoalition && (
                 <span className="truncate max-w-[180px]">
                   {aspirant.partyOrCoalition}
@@ -165,14 +173,16 @@ export function AspirantCard({
         </div>
 
         <div
-          className={`border-t border-[#F2EFE9] flex flex-wrap items-center justify-between gap-2 ${
-            isHorizontal ? 'px-4 sm:px-5 py-3' : 'px-4 sm:px-5 pb-4 pt-3'
+          className={`border-t border-[#F2EFE9] flex items-center justify-between gap-2 ${
+            isHorizontal
+              ? 'px-3 sm:px-5 py-2 sm:py-3'
+              : 'px-3 sm:px-5 py-2 sm:pb-4 sm:pt-3'
           }`}
         >
           <Link
             to={`/aspirants/${aspirant.slug}`}
             viewTransition
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] lg:min-h-[38px] rounded-md bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[0.98]"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 min-h-[38px] sm:min-h-[44px] lg:min-h-[38px] rounded-md bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[0.98]"
           >
             <span>Read Profile</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#E3B84F]" />
@@ -183,10 +193,10 @@ export function AspirantCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Share ${aspirant.fullName} on WhatsApp`}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#E2DDD2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[44px] lg:min-h-[38px] rounded-md border border-[#E2DDD2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
           >
             <MessageCircle className="w-3.5 h-3.5 text-emerald-800" />
-            <span>WhatsApp</span>
+            <span className="hidden sm:inline">WhatsApp</span>
           </a>
         </div>
       </div>

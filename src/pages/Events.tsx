@@ -275,15 +275,15 @@ export function Events() {
     <div className="bg-[#F8F6F1] min-h-[70vh]">
       {/* 1. Institutional Header aligned with site 6xl grid */}
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
+          <div className="space-y-1 sm:space-y-1.5 max-w-2xl">
             <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
               Kilifi County Barazas &amp; Chapter Notices
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight [text-wrap:balance]">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight [text-wrap:balance]">
               Events &amp; Baraza Schedule
             </h1>
-            <p className="text-sm text-slate-300 leading-relaxed max-w-prose">
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-prose">
               Upcoming ward barazas, chama forums, bursary drives, and archived
               recaps across Kilifi County.
             </p>
@@ -401,7 +401,7 @@ export function Events() {
       </section>
 
       {/* 3. Far-Left Timeline Rail (Left 7 Cols) + Sticky Dominant Spotlight Stage (Right 5 Cols) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-12">
         {monthGroups.length === 0 ? (
           <div className="bg-white border border-[#E2DDD2] rounded-lg p-8 sm:p-10 text-center space-y-3 max-w-2xl mx-auto">
             <p className="font-display text-lg font-bold text-[#0B1220]">
@@ -432,9 +432,30 @@ export function Events() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             {/* Far-Left Vertical Timeline Rail & Event Stops */}
             <div className="lg:col-span-7 lg:pb-56">
+              {monthGroups.length > 1 && (
+                <div className="lg:hidden mb-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                  {monthGroups.map((group) => (
+                    <button
+                      key={group.monthKey}
+                      type="button"
+                      onClick={() => {
+                        const first = group.items[0];
+                        if (first) scrollToStop(first.id);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-md border border-[#E2DDD2] bg-white text-xs font-semibold text-[#0B1220] whitespace-nowrap shrink-0 active:scale-95 transition-transform"
+                    >
+                      <span>{group.heading}</span>
+                      <span className="font-mono text-[11px] text-[#8C660D]">
+                        {group.items.length}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div
                 ref={roadContainerRef}
                 onMouseLeave={() => setHoveredId(null)}
@@ -443,22 +464,22 @@ export function Events() {
                     setHoveredId(null);
                   }
                 }}
-                className="relative pl-5 sm:pl-7"
+                className="relative pl-4 sm:pl-7"
               >
                 {/* Continuous Far-Left Base Road Track */}
                 <div
                   aria-hidden="true"
-                  className="absolute left-[4px] sm:left-[5px] top-3 bottom-3 w-[2px] bg-[#E2DDD2]"
+                  className="absolute left-[3px] sm:left-[5px] top-3 bottom-3 w-[2px] bg-[#E2DDD2]"
                 />
 
                 {/* GPU Scroll-Linked Gold Filament */}
                 <div
                   aria-hidden="true"
-                  className="absolute left-[4px] sm:left-[5px] top-3 bottom-3 w-[2px] bg-[#C69722] origin-top will-change-transform pointer-events-none"
+                  className="absolute left-[3px] sm:left-[5px] top-3 bottom-3 w-[2px] bg-[#C69722] origin-top will-change-transform pointer-events-none"
                   style={{ transform: `scaleY(${roadProgress})` }}
                 />
 
-                <div className="space-y-10">
+                <div className="space-y-7 sm:space-y-10">
                   {monthGroups.map((group) => {
                     const isTodayMonth =
                       horizon !== 'archive' && group.monthKey === todayMonthKey;
@@ -479,19 +500,19 @@ export function Events() {
                     );
 
                     return (
-                      <div key={group.monthKey} className="space-y-2.5">
+                      <div key={group.monthKey} className="space-y-2 sm:space-y-2.5">
                         {/* Month Chapter Milestone along the Far-Left Rail */}
-                        <div className="relative flex items-baseline justify-between border-b border-[#0B1220]/15 pb-2 pt-1">
+                        <div className="relative flex items-baseline justify-between border-b border-[#0B1220]/15 pb-1.5 sm:pb-2 pt-1">
                           <span
                             aria-hidden="true"
-                            className={`absolute -left-[19px] sm:-left-[26px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${
+                            className={`absolute -left-[16px] sm:-left-[26px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${
                               groupHasFocalStop
                                 ? 'bg-[#C69722] scale-125'
                                 : 'bg-[#0B1220]/40'
                             }`}
                           />
                           <h2
-                            className={`font-display text-xl sm:text-2xl font-bold ngwatano-gpu-glide ${
+                            className={`font-display text-lg sm:text-2xl font-bold ngwatano-gpu-glide ${
                               groupHasFocalStop ? 'text-[#0B1220]' : 'text-[#0B1220]/80'
                             }`}
                           >
@@ -776,7 +797,7 @@ function TodayRoadMarker({ todayIso }: { todayIso: string }) {
     <div className="relative py-2.5 flex items-center gap-3">
       <span
         aria-hidden="true"
-        className="absolute -left-[21px] sm:-left-[28px] w-3 h-3 rounded-full bg-[#F8F6F1] border-2 border-[#C69722] ring-4 ring-[#F8F6F1]"
+        className="absolute -left-[18px] sm:-left-[28px] w-3 h-3 rounded-full bg-[#F8F6F1] border-2 border-[#C69722] ring-4 ring-[#F8F6F1]"
       />
       <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D] whitespace-nowrap">
         Today · {formatLongDate(todayIso)}
@@ -846,7 +867,7 @@ function RoadStopItem({
       {/* Far-Left Road Stop Node */}
       <span
         aria-hidden="true"
-        className={`absolute -left-[21px] sm:-left-[28px] top-[24px] w-3 h-3 rounded-full border-2 ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${markerClasses}`}
+        className={`absolute -left-[18px] sm:-left-[28px] top-[22px] sm:top-[24px] w-3 h-3 rounded-full border-2 ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${markerClasses}`}
       />
 
       {/* Horizontal Brass Connector Spur extending from left rail to hovered/dominant card */}
@@ -872,7 +893,7 @@ function RoadStopItem({
           type="button"
           onClick={onToggle}
           aria-expanded={isExpanded}
-          className="w-full text-left px-3.5 sm:px-5 py-3.5 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg space-y-1.5"
+          className="w-full text-left px-3 sm:px-5 py-3 sm:py-3.5 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#C69722] rounded-lg space-y-1.5"
         >
           {/* Top Metadata Line: Date · Relative Time · Location · Notice Status */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
