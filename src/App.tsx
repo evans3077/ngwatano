@@ -1,0 +1,45 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Footer } from './components/Footer';
+import { Navbar } from './components/Navbar';
+import { About } from './pages/About';
+import { Admin } from './pages/Admin';
+import { AspirantDetail } from './pages/AspirantDetail';
+import { Aspirants } from './pages/Aspirants';
+import { Events } from './pages/Events';
+import { Home } from './pages/Home';
+import { Join } from './pages/Join';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-950">
+        <Navbar />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/aspirants" element={<Aspirants />} />
+            <Route path="/aspirants/:slug" element={<AspirantDetail />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/join" element={<Join />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+    </BrowserRouter>
+  );
+}
+
+export default App;

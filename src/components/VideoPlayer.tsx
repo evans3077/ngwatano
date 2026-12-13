@@ -1,0 +1,125 @@
+import { useState } from 'react';
+import { ExternalLink, Play } from 'lucide-react';
+import type { CampaignVideo } from '../types/ngwatano';
+
+interface VideoPlayerProps {
+  video: CampaignVideo;
+}
+
+export function extractEmbedUrl(rawUrl: string): string | null {
+  try {
+    const url = new URL(rawUrl.trim());
+    if (url.hostname.includes('youtube.com')) {
+      if (url.pathname.startsWith('/embed/')) {
+        return rawUrl;
+      }
+      const v = url.searchParams.get('v');
+      if (v) {
+        return `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`;
+      }
+      if (url.pathname.startsWith('/shorts/')) {
+        const id = url.pathname.split('/shorts/')[1]?.split('/')[0];
+        if (id) return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      }
+    }
+    if (url.hostname === 'youtu.be') {
+      const id = url.pathname.replace('/', '');
+      if (id) return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+    }
+    if (url.hostname.includes('vimeo.com')) {
+      const id = url.pathname.split('/').filter(Boolean)[0];
+      if (id && /^\d+$/.test(id)) {
+        return `https://player.vimeo.com/video/${id}?autoplay=1`;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function VideoPlayer({ video }: VideoPlayerProps) {
+  const [loaded, setLoaded] = useState(false);
+  const embedUrl = extractEmbedUrl(video.url);
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="relative aspect-video bg-[#070B14] text-white">
+        {loaded && embedUrl ? (
+          <iframe
+            src={embedUrl}
+            title={video.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="w-full h-full border-0"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#070B14] via-[#0A0F1C] to-[#131B2E]">
+            {embedUrl ? (
+              <button
+                type="button"
+                onClick={() => setLoaded(true)}
+                className="group flex flex-col items-center gap-3 focus-visible:outline-2 focus-visible:outline-[#FACC15] rounded-xl p-4"
+              >
+                <span className="w-16 h-16 rounded-full bg-[#FACC15] text-[#070B14] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
+                  <Play className="w-7 h-7 fill-current ml-0.5" />
+                </span>
+                <span className="text-sm font-semibold text-white">
+                  Tap to Load Video
+                </span>
+                <span className="text-xs text-slate-300 max-w-sm">
+                  Data-saver mode keeps mobile bandwidth low until you choose to play.
+                </span>
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm font-medium text-slate-200">
+                  External campaign video link
+                </p>
+                <a
+                  href={video.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg bg-[#FACC15] text-[#070B14] text-sm font-semibold hover:bg-[#EAB308] transition-colors"
+                >
+                  <span>Watch Video</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h4 className="font-display text-base font-semibold text-slate-950">
+            {video.title}
+          </h4>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span className="font-mono tabular-nums">{video.publishedAt}</span>
+            {video.duration && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">{video.duration}</span>
+              </>
+            )}
+          </div>
+          {video.description && (
+            <p className="text-sm text-slate-600 pt-1">{video.description}</p>
+          )}
+        </div>
+
+        <a
+          href={video.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-950 whitespace-nowrap shrink-0 min-h-[40px]"
+        >
+          <span>Open Source</span>
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+      </div>
+    </div>
+  );
+}
