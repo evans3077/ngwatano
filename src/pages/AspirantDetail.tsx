@@ -396,30 +396,28 @@ export function AspirantDetail() {
             {/* Manifesto Pillars */}
             <div className="space-y-4">
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
-                Core Manifesto Pillars
+                Key Priorities
               </h2>
               {aspirant.manifestoPillars.length === 0 ? (
                 <p className="text-sm text-slate-600 bg-white border border-[#E2DDD2] rounded-xl p-6">
-                  Manifesto pillars are being updated by the candidate&apos;s desk.
+                  Priorities are being updated by the candidate&apos;s desk.
                 </p>
               ) : (
-                <div className="space-y-4">
+                <div className="bg-white border border-[#E2DDD2] rounded-xl divide-y divide-[#F2EFE9]">
                   {aspirant.manifestoPillars.map((pillar, index) => {
                     const Icon = getPillarIcon(pillar.title, pillar.summary);
                     return (
                       <div
                         key={pillar.id}
-                        className="bg-white border border-[#E2DDD2] rounded-xl p-6 flex items-start gap-4"
+                        className="p-5 sm:p-6 flex items-start gap-4"
                       >
-                        <div className="w-10 h-10 rounded-lg bg-[#10192D] text-[#E3B84F] flex items-center justify-center shrink-0 mt-0.5">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <div className="space-y-1.5">
+                        <Icon className="w-5 h-5 text-[#1E3A5F] shrink-0 mt-1" />
+                        <div className="space-y-1">
                           <div className="flex items-baseline gap-2">
                             <span className="font-mono text-xs font-bold text-[#8C660D]">
                               {String(index + 1).padStart(2, '0')}.
                             </span>
-                            <h3 className="font-display text-lg font-bold text-[#0B1220]">
+                            <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1220]">
                               {pillar.title}
                             </h3>
                           </div>
@@ -448,8 +446,8 @@ export function AspirantDetail() {
 
               {aspirant.videos.length === 0 ? (
                 <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 text-sm text-slate-600">
-                  No campaign videos published for this profile yet. Check back after
-                  upcoming Kilifi town halls.
+                  No videos posted for this profile yet. Check back after upcoming
+                  Kilifi town halls.
                 </div>
               ) : (
                 <div className="space-y-5">
@@ -465,15 +463,12 @@ export function AspirantDetail() {
           <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
             <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 sm:p-7 space-y-5">
               <div className="space-y-1.5">
-                <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-                  Voter Engagement
-                </p>
                 <h2 className="font-display text-xl font-bold text-[#0B1220]">
-                  Ask or Endorse {aspirant.fullName}
+                  Write to {aspirant.fullName}&apos;s Desk
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Send a question or share a ward endorsement note with the Ngwatano
-                  committee desk.
+                  Ask a question about ward priorities or leave a short note of support
+                  from your area.
                 </p>
               </div>
 

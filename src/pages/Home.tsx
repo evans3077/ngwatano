@@ -28,53 +28,53 @@ const SEAT_SHOWCASE: SeatCardMeta[] = [
   {
     seat: 'Governor',
     displayName: 'Governor',
-    description: 'County administration, hospitals, trade, and water supply.',
+    description: 'County hospitals, water supply, roads, and trade.',
     icon: Landmark,
   },
   {
     seat: 'Senator',
     displayName: 'Senator',
-    description: 'County revenue oversight, land rights, and legislation.',
+    description: 'County budget oversight, land titles, and legislation.',
     icon: Scale,
   },
   {
     seat: 'Women Representative',
     displayName: 'Women Representative',
-    description: 'Bursaries, women chamas, and youth enterprise support.',
+    description: 'NGAAF bursaries, women chamas, and youth groups.',
     icon: Award,
   },
   {
     seat: 'MP',
     displayName: 'Member of National Assembly (MP)',
-    description: 'Constituency bursaries, schools, and local road networks.',
+    description: 'Constituency bursaries, public schools, and feeder roads.',
     icon: Building2,
   },
   {
     seat: 'MCA',
     displayName: 'Member of County Assembly (MCA)',
-    description: 'Ward markets, sanitation, street lighting, and local voice.',
+    description: 'Ward markets, clean water kiosks, and local lighting.',
     icon: Vote,
   },
 ];
 
 const CORE_PILLARS = [
   {
-    index: '01.',
-    title: 'Community Welfare & Solidarity',
+    index: '01',
+    title: 'Looking Out for Households',
     description:
-      'Supporting Akamba households, bodaboda associations, and market chamas across Kilifi during times of need and shared enterprise.',
+      'Standing together across Kilifi during bereavement, medical emergencies, and family milestones through local chapter support.',
   },
   {
-    index: '02.',
-    title: 'Informed Civic Participation',
+    index: '02',
+    title: 'Clear Information for Voters',
     description:
-      'Giving residents clear candidate profiles, Kilifi baraza notices, and direct question channels without noise or guesswork.',
+      'Putting candidate profiles, baraza schedules, and direct question channels in one straightforward place.',
   },
   {
-    index: '03.',
-    title: 'Fair Representation Across Wards',
+    index: '03',
+    title: 'Fair Priorities in Every Ward',
     description:
-      'Championing equitable bursaries, reliable water, and fair market conditions from Mariakani to Malindi and Magarini.',
+      'Speaking with one voice on water access, bursaries, and market fees from Mariakani to Malindi and Magarini.',
   },
 ];
 
@@ -111,7 +111,7 @@ export function Home() {
 
   return (
     <div className="bg-[#F8F6F1]">
-      {/* 1. Hero Section */}
+      {/* 1. Hero */}
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
@@ -126,9 +126,9 @@ export function Home() {
                 </h1>
 
                 <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-                  Uniting Akamba families, traders, elders, and youth across all seven
-                  Kilifi constituencies—from Kilifi North and Malindi to Kaloleni, Rabai,
-                  Ganze, Kilifi South, and Magarini.
+                  Bringing together Akamba families, traders, elders, and youth across
+                  Kilifi North, Kilifi South, Malindi, Magarini, Ganze, Kaloleni, and
+                  Rabai.
                 </p>
               </div>
 
@@ -137,7 +137,7 @@ export function Home() {
                   to="/aspirants"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors whitespace-nowrap"
                 >
-                  <span>Browse Aspirants</span>
+                  <span>Meet the Aspirants</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
@@ -145,7 +145,7 @@ export function Home() {
                   to="/join"
                   className="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-lg border border-white/25 text-white text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
                 >
-                  Join Ngwatano
+                  Join Your Ward Chapter
                 </Link>
               </div>
             </div>
@@ -173,18 +173,13 @@ export function Home() {
         </div>
       </section>
 
-      {/* 2. Kilifi County Footprint Strip (7 Constituencies) */}
+      {/* 2. Kilifi Constituencies Strip */}
       <section className="bg-white border-b border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-                Kilifi County Chapters
-              </p>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
-                Browse Aspirants by Constituency
-              </h2>
-            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
+              Find Aspirants in Your Constituency
+            </h2>
             <Link
               to="/aspirants"
               className="text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
@@ -218,17 +213,12 @@ export function Home() {
         </div>
       </section>
 
-      {/* 3. Seat Category Showcase (5-Card Grid) */}
+      {/* 3. Electoral Seats */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-              Electoral Seats
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-              Browse Candidates by Seat
-            </h2>
-          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
+            Browse Candidates by Seat
+          </h2>
           <Link
             to="/aspirants"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[40px]"
@@ -250,8 +240,8 @@ export function Home() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="w-10 h-10 rounded-lg bg-[#10192D] text-[#E3B84F] flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5" />
+                    <span className="w-9 h-9 rounded-lg bg-[#10192D] text-[#E3B84F] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
                     </span>
                     <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
                       {count} {count === 1 ? 'aspirant' : 'aspirants'}
@@ -275,21 +265,18 @@ export function Home() {
         </div>
       </section>
 
-      {/* 4. Featured Leadership Spotlight (Video + 3 Core Pillars) */}
+      {/* 4. Featured Remarks & Community Commitments (Editorial Flow) */}
       <section className="bg-white border-y border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-6 space-y-5">
               <div className="space-y-2">
-                <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-                  Leadership Address
-                </p>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
-                  Community Mandate &amp; Priorities
+                  Community Remarks &amp; Shared Commitments
                 </h2>
                 <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Watch campaign remarks from Kilifi leaders and review the three
-                  priorities guiding Ngwatano across every ward.
+                  Hear directly from Kilifi leaders and see the practical commitments
+                  guiding Ngwatano across our wards.
                 </p>
               </div>
 
@@ -314,37 +301,36 @@ export function Home() {
                 </div>
               ) : (
                 <div className="rounded-xl border border-[#E2DDD2] bg-[#F8F6F1] p-6 text-sm text-slate-600">
-                  Campaign address videos can be published from the Handover Admin page.
+                  Community address videos can be published from the Admin page.
                 </div>
               )}
             </div>
 
-            <div className="lg:col-span-6 space-y-4">
-              {CORE_PILLARS.map((pillar) => (
-                <div
-                  key={pillar.index}
-                  className="bg-[#F8F6F1] border border-[#E2DDD2] rounded-xl p-6 space-y-2"
-                >
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-sm font-bold text-[#8C660D]">
-                      {pillar.index}
-                    </span>
-                    <h3 className="font-display text-lg font-bold text-[#0B1220]">
-                      {pillar.title}
-                    </h3>
+            <div className="lg:col-span-6">
+              <div className="divide-y divide-[#E2DDD2] border-y border-[#E2DDD2]">
+                {CORE_PILLARS.map((pillar) => (
+                  <div key={pillar.index} className="py-6 first:pt-2 space-y-2">
+                    <div className="flex items-baseline gap-3">
+                      <span className="font-mono text-sm font-bold text-[#8C660D]">
+                        {pillar.index}
+                      </span>
+                      <h3 className="font-display text-lg font-bold text-[#0B1220]">
+                        {pillar.title}
+                      </h3>
+                    </div>
+                    <p className="text-sm text-slate-600 leading-relaxed pl-8">
+                      {pillar.description}
+                    </p>
                   </div>
-                  <p className="text-sm text-slate-600 leading-relaxed pl-7">
-                    {pillar.description}
-                  </p>
-                </div>
-              ))}
+                ))}
+              </div>
 
-              <div className="pt-2 flex items-center justify-between gap-4">
+              <div className="pt-5">
                 <Link
                   to="/about"
                   className="inline-flex items-center gap-2 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] min-h-[40px]"
                 >
-                  <span>Meet the Ngwatano Leadership Committee</span>
+                  <span>Meet the Ngwatano committee &amp; ward coordinators</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -356,19 +342,14 @@ export function Home() {
       {/* 5. Upcoming Kilifi Barazas & Town Halls (Next 3 Events) */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-              Kilifi Community Calendar
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-              Upcoming Barazas &amp; Meetings
-            </h2>
-          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
+            Upcoming Barazas &amp; Meetings
+          </h2>
           <Link
             to="/events"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[40px]"
           >
-            <span>View All Events</span>
+            <span>See All Events</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -388,7 +369,6 @@ export function Home() {
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-4">
-                      {/* Crisp Date Block */}
                       <div className="bg-[#0B1220] text-white rounded-lg px-3 py-2 text-center min-w-[60px] shrink-0">
                         <span className="block text-[11px] font-semibold tracking-wider text-[#E3B84F]">
                           {dateParts.month}
@@ -444,20 +424,16 @@ export function Home() {
         )}
       </section>
 
-      {/* 6. Community Membership Call-to-Action */}
+      {/* 6. Ward Membership Callout */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
         <div className="bg-[#0B1220] text-white rounded-2xl p-8 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
-              Ward Membership
-            </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-white [text-wrap:balance]">
               Register with Your Kilifi Ward Chapter
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Every Akamba household across Kilifi North, Kilifi South, Malindi,
-              Magarini, Ganze, Kaloleni, and Rabai strengthens our collective voice.
-              Sign up to receive ward notices and baraza dates.
+              Sign up under your constituency and ward to receive baraza dates,
+              welfare notices, and local coordination updates.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

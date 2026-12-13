@@ -24,9 +24,8 @@ export function Footer() {
               </div>
             </div>
             <p className="text-sm leading-relaxed text-slate-400 max-w-md">
-              Uniting Akamba families, traders, elders, and youth across all seven
-              constituencies of Kilifi County behind accountable leadership and
-              community welfare.
+              Connecting Akamba families, traders, elders, and youth across all seven
+              Kilifi constituencies through welfare and civic life.
             </p>
             <p className="text-xs text-[#E3B84F] font-medium">
               Unity · Leadership · Community Welfare

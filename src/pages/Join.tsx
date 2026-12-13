@@ -71,16 +71,13 @@ export function Join() {
   return (
     <div className="bg-[#F8F6F1]">
       <section className="bg-[#0B1220] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-3">
-          <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
-            Chapter Registration
-          </p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-2.5">
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
-            Join The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;)
+            Join Your Kilifi Ward Chapter
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-            Register with your constituency and ward chapter in Kilifi County to
-            receive town-hall updates, baraza dates, and community welfare notices.
+            Add your name to your constituency and ward chapter so local coordinators
+            can reach you with baraza dates, welfare appeals, and community updates.
           </p>
         </div>
       </section>
@@ -287,26 +284,32 @@ export function Join() {
             </form>
           </div>
 
-          <aside className="lg:col-span-5 space-y-6">
-            <div className="bg-[#0B1220] text-white rounded-xl p-6 sm:p-7 space-y-4 border border-white/10">
-              <h2 className="font-display text-xl font-bold text-white">
-                Why Register with Your Ward Chapter?
+          <aside className="lg:col-span-5">
+            <div className="bg-[#F2EFE9] text-[#0B1220] rounded-xl p-6 sm:p-7 border border-[#E2DDD2] space-y-4">
+              <h2 className="font-display text-xl font-bold text-[#0B1220]">
+                What Ward Registration Helps Us Do
               </h2>
-              <ul className="space-y-3 text-sm text-slate-300 leading-relaxed">
-                <li>
-                  <strong className="text-[#E3B84F]">01. Ward Notices:</strong> Receive
-                  timely alerts for Malindi, Kilifi North, Kilifi South, Magarini,
-                  Ganze, Kaloleni, and Rabai community barazas.
+              <ul className="divide-y divide-[#E2DDD2] text-sm text-slate-700 leading-relaxed">
+                <li className="py-3 first:pt-1">
+                  <span className="font-semibold text-[#0B1220] block mb-0.5">
+                    Share Local Baraza Notices
+                  </span>
+                  Keep households informed on meetings across Malindi, Kilifi North,
+                  Kilifi South, Magarini, Ganze, Kaloleni, and Rabai.
                 </li>
-                <li>
-                  <strong className="text-[#E3B84F]">02. Volunteer Coordination:</strong>{' '}
-                  Support voter education, youth mentorship, and women chama
-                  initiatives in your area.
+                <li className="py-3">
+                  <span className="font-semibold text-[#0B1220] block mb-0.5">
+                    Coordinate Welfare &amp; Chamas
+                  </span>
+                  Link members with nearby women chamas, youth mentorship, bodaboda
+                  groups, and emergency benevolence support.
                 </li>
-                <li>
-                  <strong className="text-[#E3B84F]">03. Direct Representation:</strong>{' '}
-                  Your chapter directory helps Ngwatano leaders elevate ward
-                  priorities directly to endorsed candidates.
+                <li className="py-3 last:pb-0">
+                  <span className="font-semibold text-[#0B1220] block mb-0.5">
+                    Elevate Ward Priorities
+                  </span>
+                  Help chapter coordinators bring real neighborhood concerns to
+                  endorsed leaders and county forums.
                 </li>
               </ul>
             </div>

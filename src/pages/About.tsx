@@ -19,74 +19,74 @@ type CommitteeFilter = 'All' | CommitteeMember['category'];
 
 const WELFARE_FOUNDATIONS = [
   {
-    index: '01.',
+    index: '01',
     icon: HeartHandshake,
-    title: 'Mutual Support & Emergency Solidarity',
+    title: 'Standing Together in Hard Times',
     description:
-      'Standing beside Akamba households across Kilifi during bereavement, hospital emergencies, and family crises through chapter benevolence.',
+      'Ward chapters organize quick benevolence collections and hospital or bereavement visits when a household in Kilifi faces an emergency.',
   },
   {
-    index: '02.',
+    index: '02',
     icon: Store,
-    title: 'Youth & Women Enterprise Chamas',
+    title: 'Traders, Youth & Women Chamas',
     description:
-      'Supporting table-banking cooperatives, market trader associations, and bodaboda welfare SACCOs from Mariakani to Malindi and Magarini.',
+      'Connecting market women groups, table-banking chamas, and bodaboda welfare SACCOs from Mariakani to Malindi and Magarini.',
   },
   {
-    index: '03.',
+    index: '03',
     icon: GraduationCap,
-    title: 'Education & Bursary Advocacy',
+    title: 'Bursaries & Student Support',
     description:
-      'Helping families track county and NG-CDF bursary dates while mentoring secondary school and vocational college students.',
+      'Sharing verified county and NG-CDF bursary deadlines early and mentoring secondary and college youth across the county.',
   },
   {
-    index: '04.',
+    index: '04',
     icon: Handshake,
-    title: 'Peaceful Civic Participation',
+    title: 'Good Neighbors in Kilifi',
     description:
-      'Maintaining non-partisan community cohesion with coastal neighbors while engaging leaders and aspirants on practical ward priorities.',
+      'Working peacefully alongside all coastal communities while bringing practical ward issues—water, roads, and market spaces—to county leaders.',
   },
 ];
 
 const HOW_IT_WORKS = [
   {
     step: '01',
-    title: 'Community Unity',
+    title: 'Meet at Ward Level',
     detail:
-      'Families, elders, traders, youth, and professionals organize within local ward chapters across all 7 constituencies and 35 wards of Kilifi County.',
+      'Families, traders, youth, and elders stay connected through local chapters across Kilifi’s 7 constituencies and 35 wards.',
   },
   {
     step: '02',
-    title: 'Issue & Ward Consultation',
+    title: 'Listen & Gather Priorities',
     detail:
-      'Sub-county barazas and chapter coordinators gather everyday priorities—water access, school bursaries, market fees, land security, and feeder roads.',
+      'Sub-county barazas and chapter coordinators note everyday concerns—from clean water and market levies to school bursaries and land titles.',
   },
   {
     step: '03',
-    title: 'Leadership Engagement & Accountability',
+    title: 'Put Leaders on Record',
     detail:
-      'Ngwatano publishes clear candidate profiles, hosts voter questions, and follows up on commitments made by endorsed leaders.',
+      'We publish clear profiles for every aspirant, pass resident questions to their desks, and track commitments made to voters.',
   },
 ];
 
 const CHARTER_GUIDELINES = [
   {
     id: 'conduct',
-    title: 'Member Conduct & Community Solidarity',
+    title: 'How Members Support Each Other',
     content:
-      'Ngwatano welcomes every Akamba resident and friend of the community living or working in Kilifi County. Members uphold mutual respect, peaceful coexistence across all communities in the Coast region, and fair support during welfare drives.',
+      'Ngwatano is open to every Akamba resident and friend of the community living or working in Kilifi County. Members commit to mutual respect, peaceful neighborliness across the Coast, and transparent welfare support.',
   },
   {
     id: 'endorsement',
-    title: 'Endorsement Transparency & Multi-Aspirant Fairness',
+    title: 'How Endorsements and Listings Work',
     content:
-      'Ngwatano is rooted in community welfare first. When community delegates endorse an Official Flagbearer or list multiple Community Candidates contesting the same seat or ward, every listed aspirant receives equal profile space, campaign video listings, and voter question channels.',
+      'Welfare comes before politics. Even when community delegates endorse an Official Flagbearer, multiple aspirants vying for the same seat or ward receive equal profile space, video listings, and direct voter question channels.',
   },
   {
     id: 'handover',
-    title: 'Handover Governance & Record Continuity',
+    title: 'Passing Records to New Officials',
     content:
-      'All aspirant records, committee rosters, Kilifi baraza schedules, member registrations, and voter inquiries are maintained in the Handover Admin console with CSV exports and full JSON backups so incoming officials can assume duties smoothly.',
+      'Aspirant profiles, committee contacts, baraza notices, member lists, and voter messages can all be updated and exported from the Admin page so incoming officials take over cleanly.',
   },
 ];
 
@@ -130,17 +130,13 @@ export function About() {
       <section className="bg-gradient-to-b from-[#0B1220] to-[#10192D] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
-              About &amp; Community Charter
-            </p>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.1] [text-wrap:balance]">
-              Rooted in Welfare. United Across All 7 Kilifi Constituencies.
+              Rooted in Welfare. Active in All 7 Kilifi Constituencies.
             </h1>
             <p className="text-base text-slate-300 leading-relaxed max-w-2xl">
               The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;) brings together Akamba
-              families, elders, youth, traders, bodaboda operators, and professionals
-              across all 7 constituencies and 35 wards of Kilifi County in social
-              solidarity and accountable civic participation.
+              families, traders, bodaboda riders, youth, and elders across 35 wards—looking
+              out for one another at home and speaking clearly on county leadership.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
@@ -194,33 +190,28 @@ export function About() {
 
       {/* 2. Kilifi Welfare Charter & Solidarity Foundations */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-        <div className="max-w-2xl space-y-2 mb-8">
-          <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-            Kilifi Welfare Charter
-          </p>
+        <div className="max-w-2xl space-y-2 mb-10">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-            Non-Partisan Welfare &amp; Solidarity Foundations
+            Our Welfare Roots
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Before politics, Ngwatano serves as a community welfare anchor—supporting
-            households, livelihoods, and neighborly unity across Kilifi.
+            Before any election cycle, Ngwatano is a neighborhood safety net for
+            families, small businesses, and students living across Kilifi County.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
           {WELFARE_FOUNDATIONS.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.index}
-                className="bg-white border border-[#E2DDD2] rounded-xl p-6 flex items-start gap-4"
+                className="border-t border-[#E2DDD2] pt-5 flex items-start gap-4"
               >
-                <div className="w-11 h-11 rounded-lg bg-[#10192D] text-[#E3B84F] flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5" />
-                </div>
+                <Icon className="w-5 h-5 text-[#1E3A5F] shrink-0 mt-1" />
                 <div className="space-y-1.5">
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-mono text-xs font-bold text-[#8C660D]">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D]">
                       {item.index}
                     </span>
                     <h3 className="font-display text-lg font-bold text-[#0B1220]">
@@ -240,37 +231,31 @@ export function About() {
       {/* 3. How Ngwatano Works */}
       <section className="bg-white border-y border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-          <div className="max-w-2xl space-y-2 mb-8">
-            <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-              Civic Process
-            </p>
+          <div className="max-w-2xl space-y-2 mb-10">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-              How Ngwatano Works
+              How Chapters Work
             </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Every ward chapter links everyday family concerns with organized civic
+              dialogue.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {HOW_IT_WORKS.map((stage, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {HOW_IT_WORKS.map((stage) => (
               <div
                 key={stage.step}
-                className="bg-[#F8F6F1] border border-[#E2DDD2] rounded-xl p-6 flex flex-col justify-between space-y-4"
+                className="border-t border-[#E2DDD2] pt-5 space-y-2.5"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#10192D] text-[#E3B84F] font-mono text-sm font-bold">
-                      {stage.step}
-                    </span>
-                    {idx < HOW_IT_WORKS.length - 1 && (
-                      <ArrowRight className="w-4 h-4 text-slate-400 hidden md:block" />
-                    )}
-                  </div>
-                  <h3 className="font-display text-lg font-bold text-[#0B1220]">
-                    {stage.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {stage.detail}
-                  </p>
-                </div>
+                <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D] block">
+                  {stage.step}
+                </span>
+                <h3 className="font-display text-lg font-bold text-[#0B1220]">
+                  {stage.title}
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  {stage.detail}
+                </p>
               </div>
             ))}
           </div>
@@ -281,22 +266,19 @@ export function About() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-              Governance &amp; Sub-County Coordination
-            </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-              Leadership Committee &amp; Ward Coordinators
+              Committee &amp; Ward Coordinators
             </h2>
             <p className="text-sm text-slate-600 max-w-2xl">
-              Executive officials and Kilifi constituency coordinators serving our
-              chapters. Committee roles and contacts can be updated from the Admin page.
+              Executive officials and constituency coordinators serving our Kilifi
+              chapters.
             </p>
           </div>
           <Link
             to="/admin"
             className="text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
           >
-            Update Committee in Admin &rarr;
+            Edit Committee in Admin &rarr;
           </Link>
         </div>
 
@@ -455,18 +437,15 @@ export function About() {
       <section className="bg-white border-y border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-3">
-            <div className="w-11 h-11 rounded-lg bg-[#10192D] text-[#E3B84F] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-[#F2EFE9] border border-[#E2DDD2] text-[#1E3A5F] flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-              Handover &amp; Governance
-            </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-              Community Charter &amp; Leadership Guidelines
+              Charter &amp; Handover Notes
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Clear rules keep Ngwatano trusted by members, fair with aspirants, and
-              straightforward for incoming committee officials to manage.
+              Practical guidelines that keep chapter funds, candidate listings, and
+              community records clear for members and incoming officials.
             </p>
           </div>
 
@@ -510,13 +489,13 @@ export function About() {
       {/* 6. Community Heritage & Mobilization Gallery + Action Bar */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-12">
         <div>
-          <div className="max-w-2xl space-y-2 mb-8">
-            <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
-              Community Records
-            </p>
+          <div className="max-w-2xl space-y-1.5 mb-8">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
-              Mobilization Gear &amp; Ceremony Records
+              Outreach &amp; Ceremonies
             </h2>
+            <p className="text-sm text-slate-600">
+              Snapshots from ward outreach and official Ngwatano gatherings in Kilifi.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -528,7 +507,7 @@ export function About() {
                 className="w-full aspect-[4/3] object-cover"
               />
               <figcaption className="p-4 text-xs text-slate-600">
-                Official Ngwatano community cap featuring the unity handshake crest.
+                Ngwatano cap featuring the monochrome handshake crest.
               </figcaption>
             </figure>
 
@@ -540,7 +519,7 @@ export function About() {
                 className="w-full aspect-[4/3] object-cover"
               />
               <figcaption className="p-4 text-xs text-slate-600">
-                Chapter outreach apparel worn during Kilifi ward meetings.
+                Outreach apparel worn during Kilifi ward barazas.
               </figcaption>
             </figure>
 
@@ -552,7 +531,7 @@ export function About() {
                 className="w-full aspect-[4/3] object-cover object-top"
               />
               <figcaption className="p-4 text-xs text-slate-600">
-                Barani Secondary School, Malindi — Installation Ceremony notice.
+                Barani Secondary School, Malindi — Spokesperson Installation notice.
               </figcaption>
             </figure>
           </div>
@@ -562,11 +541,11 @@ export function About() {
         <div className="bg-[#0B1220] text-white rounded-2xl p-8 sm:p-10 border border-[#C69722]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-              Connect with Your Kilifi Chapter
+              Get Involved with Ngwatano
             </h2>
             <p className="text-sm sm:text-base text-slate-300">
-              Register in your Kilifi ward chapter, review endorsed aspirants, or check
-              upcoming community barazas.
+              Sign up with your ward chapter, meet Kilifi County aspirants, or check
+              this month&rsquo;s baraza dates.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

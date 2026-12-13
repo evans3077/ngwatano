@@ -196,18 +196,15 @@ export function Aspirants() {
     <div className="bg-[#F8F6F1]">
       {/* Header */}
       <section className="bg-[#0B1220] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-4">
-          <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
-            Kilifi County Directory
-          </p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-3">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
               <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
-                Endorsed &amp; Community Aspirants
+                Kilifi County Aspirants
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Review candidate backgrounds, manifestos, and remarks across all five
-                electoral seats and seven constituencies in Kilifi County.
+                Read candidate backgrounds, priorities, and video remarks across all
+                five electoral seats and seven constituencies in Kilifi.
               </p>
             </div>
             <div className="flex items-center gap-3">

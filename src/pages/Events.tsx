@@ -32,16 +32,13 @@ export function Events() {
     <div className="bg-[#F8F6F1]">
       {/* Header */}
       <section className="bg-[#0B1220] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-3">
-          <p className="text-xs font-semibold tracking-wide text-[#E3B84F]">
-            Kilifi Community Schedule
-          </p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-2.5">
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
-            Community Events, Ceremonies &amp; Notices
+            Kilifi Barazas, Ceremonies &amp; Notices
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-            Stay informed on Ngwatano installations, sub-county town halls, and ward
-            meetings across Kilifi County.
+            Upcoming meetings, community installations, and county-wide notices across
+            all seven constituencies.
           </p>
         </div>
       </section>
