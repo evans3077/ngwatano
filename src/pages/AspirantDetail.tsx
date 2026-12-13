@@ -375,19 +375,19 @@ export function AspirantDetail() {
           {/* Left 7 Cols: Bio, Message, Manifesto, Videos */}
           <div className="lg:col-span-7 space-y-10">
             {/* Biography */}
-            <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 sm:p-8 space-y-4">
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6">
+              <h2 className="font-display text-2xl font-bold text-[#0B1220]">
                 Biography &amp; Track Record
               </h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-prose">
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-prose first-letter:font-display first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none first-letter:text-[#0B1220]">
                 {aspirant.bio}
               </p>
 
-              <div className="pt-4 border-t border-[#F2EFE9] space-y-2">
-                <p className="text-xs font-semibold tracking-wide text-[#1E3A5F]">
+              <div className="py-5 border-y border-[#E2DDD2] space-y-2">
+                <p className="text-xs font-semibold tracking-wide text-[#8C660D]">
                   Message to the People of Kilifi
                 </p>
-                <blockquote className="text-base sm:text-lg font-medium text-[#0B1220] leading-relaxed">
+                <blockquote className="font-display italic text-xl sm:text-2xl font-medium text-[#0B1220] leading-relaxed">
                   &ldquo;{aspirant.messageToKilifi}&rdquo;
                 </blockquote>
               </div>

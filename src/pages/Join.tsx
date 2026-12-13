@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, UserPlus } from 'lucide-react';
 import {
   ALL_CONSTITUENCY_NAMES,
@@ -40,11 +40,18 @@ const PARTICIPATION_OPTIONS: ParticipationOption[] = [
 ];
 
 export function Join() {
+  const [searchParams] = useSearchParams();
+  const paramConstituency = searchParams.get('constituency') || '';
+  const initialConstituency = ALL_CONSTITUENCY_NAMES.includes(paramConstituency)
+    ? paramConstituency
+    : 'Malindi';
+  const initialWard = getWardsForConstituency(initialConstituency)[0] ?? 'Malindi Town';
+
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [constituency, setConstituency] = useState('Malindi');
-  const [ward, setWard] = useState('Malindi Town');
+  const [constituency, setConstituency] = useState(initialConstituency);
+  const [ward, setWard] = useState(initialWard);
   const [interest, setInterest] =
     useState<MemberRegistration['interest']>('General Member');
   const [notes, setNotes] = useState('');

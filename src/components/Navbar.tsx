@@ -33,7 +33,7 @@ export function Navbar() {
 
   return (
     <>
-      {/* Subtle Top Community Notice Bar */}
+      {/* Top Official Community Notice Strip (non-sticky so mobile chrome stays minimal) */}
       {announcement.enabled && announcement.text.trim() && (
         <div className="bg-[#10192D] text-slate-100 border-b border-white/10">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4 text-xs">
@@ -56,35 +56,30 @@ export function Navbar() {
         </div>
       )}
 
-      {/* Sticky Main Header */}
-      <header className="sticky top-0 z-40 bg-[#0B1220] border-b border-white/10 text-white">
+      {/* Sticky Main Header — 3-Zone Architectural Contract */}
+      <header className="sticky top-0 z-40 bg-[#0B1220]/98 backdrop-blur-sm border-b border-white/10 text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand Framing */}
+          {/* Zone 1: Monochrome Crest + Single-Line Wordmark */}
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69722] rounded"
           >
-            <div className="h-10 px-2 py-1.5 rounded-md bg-white text-[#0B1220] flex items-center justify-center shrink-0">
+            <div className="h-9 px-2 py-1 rounded bg-white text-[#0B1220] flex items-center justify-center shrink-0">
               <NgwatanoLogo
                 variant="mark"
-                className="h-7 w-auto text-[#0B1220]"
+                className="h-6 w-auto text-[#0B1220]"
               />
             </div>
-            <div className="flex flex-col leading-tight">
-              <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white">
-                NGWATANO
-              </span>
-              <span className="hidden sm:block text-[11px] font-medium text-slate-300">
-                The Kilifi Kamba Community
-              </span>
-            </div>
+            <span className="font-display text-lg font-bold tracking-tight text-white">
+              NGWATANO
+            </span>
           </Link>
 
           {/* Zone 2: Primary Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium"
+            className="hidden md:flex items-center gap-7 text-sm font-medium"
           >
             {NAV_LINKS.map((item) => (
               <NavLink
@@ -92,7 +87,7 @@ export function Navbar() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69722] ${
+                  `whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69722] ${
                     isActive
                       ? 'text-[#E3B84F] border-[#C69722]'
                       : 'text-slate-300 border-transparent hover:text-white hover:border-white/30'
@@ -108,7 +103,7 @@ export function Navbar() {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/join"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-lg bg-[#C69722] text-[#0B1220] text-sm font-semibold hover:bg-[#AD8218] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69722]"
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-sm font-bold hover:bg-[#AD8218] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C69722]"
             >
               Join Ngwatano
             </Link>
@@ -118,7 +113,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-white/15 text-slate-200 hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-[#C69722]"
+              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-white/15 text-slate-200 hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-[#C69722]"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -138,7 +133,7 @@ export function Navbar() {
                 end={item.end}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `block px-3 py-3 rounded-lg text-base font-medium min-h-[44px] transition-colors ${
+                  `block px-3 py-3 rounded-md text-base font-medium min-h-[44px] transition-colors ${
                     isActive
                       ? 'bg-white/10 text-[#E3B84F]'
                       : 'text-slate-200 hover:bg-white/5 hover:text-white'
@@ -152,7 +147,7 @@ export function Navbar() {
               <Link
                 to="/join"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center w-full px-4 py-3 min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-base font-semibold hover:bg-[#AD8218] transition-colors"
+                className="flex items-center justify-center w-full px-4 py-3 min-h-[44px] rounded-md bg-[#C69722] text-[#0B1220] text-base font-bold hover:bg-[#AD8218] transition-colors"
               >
                 Join Ngwatano
               </Link>

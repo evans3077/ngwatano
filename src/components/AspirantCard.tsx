@@ -13,7 +13,7 @@ export function buildWhatsAppShareUrl(aspirant: Aspirant): string {
   const locationLabel = aspirant.ward
     ? `${aspirant.ward} Ward, ${aspirant.constituency}`
     : aspirant.constituency;
-  const text = `Meet ${aspirant.fullName} — ${aspirant.seat} (${locationLabel}) [${aspirant.endorsedStatus}] on The Kilifi Kamba Community (Ngwatano): "${aspirant.tagline}". View manifesto & videos: ${profileUrl}`;
+  const text = `Meet ${aspirant.fullName} — ${aspirant.seat} (${locationLabel}) [${aspirant.endorsedStatus}] on The Kilifi Kamba Community (Ngwatano): "${aspirant.tagline}". View dossier & remarks: ${profileUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
@@ -38,7 +38,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
     : aspirant.constituency;
 
   return (
-    <article className="bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-xl overflow-hidden flex flex-col justify-between transition-colors duration-150">
+    <article className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-200 ease-out">
       <div>
         <Link
           to={`/aspirants/${aspirant.slug}`}
@@ -51,7 +51,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
               referrerPolicy="no-referrer"
               loading="lazy"
               onError={() => setImageError(true)}
-              className="w-full h-full object-cover object-top transition-transform duration-300 hover:scale-[1.02]"
+              className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
             />
           ) : (
             <div className="w-full h-full bg-[#10192D] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
@@ -61,7 +61,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
           )}
         </Link>
 
-        <div className="p-5 space-y-3">
+        <div className="p-5 sm:p-6 space-y-3">
           {/* Unboxed Editorial Status + Coalition Metadata */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className={getEndorsementTextClass(aspirant.endorsedStatus)}>
@@ -90,7 +90,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
             </span>
           </div>
 
-          <h3 className="font-display text-lg font-bold text-[#0B1220] leading-snug">
+          <h3 className="font-display text-xl font-bold text-[#0B1220] leading-snug">
             <Link
               to={`/aspirants/${aspirant.slug}`}
               className="hover:text-[#1E3A5F] transition-colors"
@@ -122,12 +122,12 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
         </div>
       </div>
 
-      <div className="px-5 pb-5 pt-3 border-t border-[#F2EFE9] flex items-center justify-between gap-3">
+      <div className="px-5 sm:px-6 pb-5 pt-3.5 border-t border-[#F2EFE9] flex items-center justify-between gap-3">
         <Link
           to={`/aspirants/${aspirant.slug}`}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs font-semibold hover:bg-[#10192D] whitespace-nowrap transition-colors"
         >
-          <span>View Profile</span>
+          <span>View Dossier</span>
           <ArrowRight className="w-3.5 h-3.5 text-[#E3B84F]" />
         </Link>
 
@@ -136,7 +136,7 @@ export function AspirantCard({ aspirant }: AspirantCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Share ${aspirant.fullName} on WhatsApp`}
-          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg border border-[#E2DDD2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-md border border-[#E2DDD2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
         >
           <MessageCircle className="w-4 h-4 text-emerald-800" />
           <span>WhatsApp</span>

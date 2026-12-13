@@ -174,6 +174,107 @@ export function formatTimelineDayLabel(startIso: string, endIso?: string): strin
   return `${s} – ${e}`;
 }
 
+export interface TimelineDateParts {
+  dayDisplay: string;
+  monthShort: string;
+  weekdayShort: string;
+  isRange: boolean;
+}
+
+export function splitTimelineDateParts(
+  startIso: string,
+  endIso?: string
+): TimelineDateParts {
+  const startParts = parseIsoParts(startIso);
+  const startDate = new Date(
+    startParts.year,
+    startParts.monthIndex,
+    startParts.day,
+    12,
+    0,
+    0
+  );
+  const monthShort = startDate
+    .toLocaleDateString('en-KE', { month: 'short' })
+    .toUpperCase();
+  const weekdayShort = startDate.toLocaleDateString('en-KE', {
+    weekday: 'short',
+  });
+
+  if (endIso && endIso > startIso) {
+    const endParts = parseIsoParts(endIso);
+    if (
+      startParts.year === endParts.year &&
+      startParts.monthIndex === endParts.monthIndex
+    ) {
+      return {
+        dayDisplay: `${pad2(startParts.day)}–${pad2(endParts.day)}`,
+        monthShort,
+        weekdayShort: `${endParts.day - startParts.day + 1}-day window`,
+        isRange: true,
+      };
+    }
+    const endDate = new Date(
+      endParts.year,
+      endParts.monthIndex,
+      endParts.day,
+      12,
+      0,
+      0
+    );
+    const endMon = endDate
+      .toLocaleDateString('en-KE', { month: 'short' })
+      .toUpperCase();
+    return {
+      dayDisplay: `${pad2(startParts.day)} ${monthShort}`,
+      monthShort: `→ ${pad2(endParts.day)} ${endMon}`,
+      weekdayShort: 'Multi-day',
+      isRange: true,
+    };
+  }
+
+  return {
+    dayDisplay: pad2(startParts.day),
+    monthShort,
+    weekdayShort,
+    isRange: false,
+  };
+}
+
+export function getRelativeDayLabel(
+  startIso: string,
+  todayIso: string,
+  endIso?: string
+): string {
+  const effectiveEnd = endIso && endIso >= startIso ? endIso : startIso;
+  if (todayIso >= startIso && todayIso <= effectiveEnd) {
+    return 'Happening Today';
+  }
+
+  const startParts = parseIsoParts(startIso);
+  const todayParts = parseIsoParts(todayIso);
+  const startUtc = Date.UTC(
+    startParts.year,
+    startParts.monthIndex,
+    startParts.day
+  );
+  const todayUtc = Date.UTC(
+    todayParts.year,
+    todayParts.monthIndex,
+    todayParts.day
+  );
+  const diffDays = Math.round((startUtc - todayUtc) / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 1) return 'Tomorrow';
+  if (diffDays > 1 && diffDays <= 45) return `In ${diffDays} days`;
+  if (diffDays > 45) {
+    const months = Math.round(diffDays / 30);
+    return `In ~${months} months`;
+  }
+  if (diffDays === -1) return 'Yesterday';
+  return `${Math.abs(diffDays)} days ago`;
+}
+
 export function getMonthGridCells(year: number, monthIndex: number): CalendarCell[] {
   const firstDayOfMonth = new Date(year, monthIndex, 1, 12, 0, 0);
   const startWeekday = firstDayOfMonth.getDay(); // 0 = Sun
