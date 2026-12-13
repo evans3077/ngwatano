@@ -1,59 +1,49 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Award,
-  Building2,
-  Calendar,
-  Landmark,
-  MapPin,
-  Scale,
-  Users,
-  Vote,
-} from 'lucide-react';
+import { ArrowRight, Calendar, MapPin, Users } from 'lucide-react';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { KILIFI_CONSTITUENCIES } from '../data/kilifiGeography';
 import { HERO_COMMUNITY_IMAGE } from '../data/seedData';
 import { loadDatabase } from '../services/storageService';
 import type { Aspirant, CommunityEvent, SeatType } from '../types/ngwatano';
 
-interface SeatCardMeta {
+interface SeatLedgerMeta {
+  index: string;
   seat: SeatType;
   displayName: string;
-  description: string;
-  icon: typeof Landmark;
+  scope: string;
 }
 
-const SEAT_SHOWCASE: SeatCardMeta[] = [
+const SEAT_SHOWCASE: SeatLedgerMeta[] = [
   {
+    index: '01',
     seat: 'Governor',
     displayName: 'Governor',
-    description: 'County hospitals, water supply, roads, and trade.',
-    icon: Landmark,
+    scope: 'County hospitals, water supply, roads, and trade.',
   },
   {
+    index: '02',
     seat: 'Senator',
     displayName: 'Senator',
-    description: 'County budget oversight, land titles, and legislation.',
-    icon: Scale,
+    scope: 'County budget oversight, land titles, and legislation.',
   },
   {
+    index: '03',
     seat: 'Women Representative',
     displayName: 'Women Representative',
-    description: 'NGAAF bursaries, women chamas, and youth groups.',
-    icon: Award,
+    scope: 'NGAAF bursaries, women chamas, and youth groups.',
   },
   {
+    index: '04',
     seat: 'MP',
     displayName: 'Member of National Assembly (MP)',
-    description: 'Constituency bursaries, public schools, and feeder roads.',
-    icon: Building2,
+    scope: 'Constituency bursaries, public schools, and feeder roads.',
   },
   {
+    index: '05',
     seat: 'MCA',
     displayName: 'Member of County Assembly (MCA)',
-    description: 'Ward markets, clean water kiosks, and local lighting.',
-    icon: Vote,
+    scope: 'Ward markets, clean water kiosks, and local lighting.',
   },
 ];
 
@@ -215,91 +205,93 @@ export function Home() {
         </div>
       </section>
 
-      {/* 2. Kilifi Constituencies Strip */}
+      {/* 2. Kilifi Constituencies Index */}
       <section className="bg-white border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
               Find Aspirants in Your Constituency
             </h2>
             <Link
               to="/aspirants"
-              className="text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
+              className="text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors duration-200 ease-out whitespace-nowrap"
             >
               View countywide &amp; all constituencies &rarr;
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            {KILIFI_CONSTITUENCIES.map((c) => (
+          <nav
+            aria-label="Kilifi constituencies directory index"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 border-t border-[#E2DDD2]"
+          >
+            {KILIFI_CONSTITUENCIES.map((c, idx) => (
               <Link
                 key={c.name}
                 to={`/aspirants?constituency=${encodeURIComponent(c.name)}`}
-                className="group bg-[#F8F6F1] hover:bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-xl p-4 flex flex-col justify-between gap-2 transition-colors min-h-[84px]"
+                className="group border-b border-[#E2DDD2] lg:border-r lg:last:border-r-0 py-4 px-2 sm:px-3.5 hover:bg-[#F8F6F1] transition-colors duration-200 ease-out flex sm:flex-col items-baseline sm:items-start justify-between gap-2 min-h-[44px]"
               >
-                <div className="flex items-center justify-between gap-1">
-                  <MapPin className="w-4 h-4 text-[#1E3A5F] shrink-0" />
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0B1220] transition-colors shrink-0" />
-                </div>
-                <div>
-                  <p className="font-display text-sm font-bold text-[#0B1220] leading-snug">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D]">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-display text-sm sm:text-base font-bold text-[#0B1220] group-hover:text-[#1E3A5F] group-hover:underline underline-offset-4 decoration-[#C69722] transition-colors duration-200 ease-out">
                     {c.name}
-                  </p>
-                  <p className="font-mono tabular-nums text-xs text-slate-600 mt-0.5">
-                    {c.wards.length} wards
-                  </p>
+                  </span>
                 </div>
+                <span className="font-mono tabular-nums text-xs text-slate-600">
+                  {c.wards.length} wards
+                </span>
               </Link>
             ))}
-          </div>
+          </nav>
         </div>
       </section>
 
-      {/* 3. Electoral Seats */}
+      {/* 3. Electoral Seats Ledger */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
             Browse Candidates by Seat
           </h2>
           <Link
             to="/aspirants"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap min-h-[40px]"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3A5F] hover:text-[#0B1220] transition-colors duration-200 ease-out whitespace-nowrap min-h-[40px]"
           >
             <span>Open Full Directory</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="border-y border-[#E2DDD2] divide-y divide-[#E2DDD2]">
           {SEAT_SHOWCASE.map((item) => {
-            const Icon = item.icon;
             const count = aspirants.filter((a) => a.seat === item.seat).length;
             return (
               <Link
                 key={item.seat}
                 to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
-                className="group bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-xl p-5 flex flex-col justify-between gap-5 transition-colors"
+                className="group grid grid-cols-1 md:grid-cols-12 md:items-center gap-2 md:gap-6 py-5 px-2 sm:px-3 hover:bg-white transition-colors duration-200 ease-out"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="w-9 h-9 rounded-lg bg-[#10192D] text-[#E3B84F] flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4" />
-                    </span>
-                    <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
-                      {count} {count === 1 ? 'aspirant' : 'aspirants'}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-base font-bold text-[#0B1220] leading-snug">
+                <div className="md:col-span-5 flex items-baseline gap-3">
+                  <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D] shrink-0">
+                    {item.index}
+                  </span>
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B1220] group-hover:text-[#1E3A5F] transition-colors duration-200 ease-out">
                     {item.displayName}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {item.description}
-                  </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#F2EFE9] flex items-center justify-between text-xs font-semibold text-[#1E3A5F] group-hover:text-[#0B1220]">
-                  <span>View Candidates</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                <p className="md:col-span-4 text-sm text-slate-600 leading-relaxed pl-7 md:pl-0">
+                  {item.scope}
+                </p>
+
+                <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-5 pl-7 md:pl-0 pt-1 md:pt-0">
+                  <span className="font-mono tabular-nums text-xs sm:text-sm text-slate-600 whitespace-nowrap">
+                    {count} {count === 1 ? 'aspirant' : 'aspirants'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E3A5F] group-hover:text-[#0B1220] whitespace-nowrap">
+                    <span>Browse</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+                  </span>
                 </div>
               </Link>
             );
