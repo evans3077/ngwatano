@@ -587,8 +587,8 @@ export function Admin() {
                 Ngwatano Admin
               </h1>
               <p className="text-sm text-slate-300 max-w-2xl">
-                Update aspirant profiles, campaign videos, Kilifi barazas, and
-                committee records without editing code.
+                Manage aspirant profiles, campaign videos, Kilifi barazas, committee
+                leads, and handover backups from one workspace.
               </p>
             </div>
 
@@ -1421,7 +1421,7 @@ export function Admin() {
                 </h2>
                 <p className="text-sm text-slate-600">
                   Manage scheduled barazas, welfare forums, ceremonies, and pinned
-                  major announcements synced to /events and Home.
+                  major announcements synced to the Events and Home pages.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -1968,7 +1968,7 @@ export function Admin() {
                 </h2>
                 <p className="text-sm text-slate-600">
                   Add, edit, reorder, or remove executive officials and Kilifi
-                  coordinators displayed on /about.
+                  coordinators displayed on the About page.
                 </p>
               </div>
               <button
@@ -2658,9 +2658,9 @@ export function Admin() {
                   Download Full JSON Backup
                 </h2>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Export a complete JSON snapshot of all Ngwatano aspirants, videos,
-                  events, announcement settings, committee leaders, members, and voter
-                  inquiries for archival handover or device migration.
+                  Export a complete JSON snapshot of aspirants, videos, events,
+                  committee leads, members, and voter inquiries for handover or
+                  backup.
                 </p>
                 <button
                   type="button"
@@ -2685,9 +2685,8 @@ export function Admin() {
                   Restore from JSON File or Reset
                 </h2>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Upload a previously exported `.json` backup file to restore all
-                  records, or reset the workspace back to the initial Ngwatano seed
-                  dataset.
+                  Upload a previously exported JSON backup file to restore records, or
+                  reset to the initial Ngwatano dataset.
                 </p>
 
                 {backupError && (
@@ -2789,7 +2788,7 @@ export function Admin() {
                     onChange={(e) => setGateEnabled(e.target.checked)}
                     className="w-4 h-4 rounded border-slate-300"
                   />
-                  <span>Require passcode when opening /admin</span>
+                  <span>Require passcode when opening Admin</span>
                 </label>
               </div>
 

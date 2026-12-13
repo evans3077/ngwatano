@@ -129,7 +129,7 @@ export function Home() {
   const seatScroll = useSplitScrollProgress(SEAT_SHOWCASE.length);
 
   const videoStickyRef = useRef<HTMLDivElement | null>(null);
-  const canVideoStick = useStickySafe(videoStickyRef, 74);
+  const canVideoStick = useStickySafe(videoStickyRef, 88);
   const pillarScroll = useSplitScrollProgress(CORE_PILLARS.length);
 
   useEffect(() => {
@@ -375,9 +375,9 @@ export function Home() {
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220] [text-wrap:balance]">
                 Meet the people we are backing
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Read what each candidate stands for, hear from them directly, or share
-                their profile with family and neighbours in Kilifi.
+              <p className="text-sm text-slate-600 leading-relaxed max-w-prose">
+                Read candidate records, watch remarks, or share profiles with family
+                and neighbors in Kilifi.
               </p>
             </div>
 
@@ -455,11 +455,11 @@ export function Home() {
                   </Link>
                 </h3>
 
-                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-prose">
                   {leadAspirant.tagline}
                 </p>
 
-                <blockquote className="pt-2.5 border-t border-[#E2DDD2] font-display italic text-sm sm:text-base text-slate-700 leading-relaxed">
+                <blockquote className="pt-2.5 border-t border-[#E2DDD2] font-display italic text-sm sm:text-base text-slate-700 leading-relaxed max-w-prose">
                   &ldquo;{leadAspirant.messageToKilifi}&rdquo;
                 </blockquote>
               </div>
@@ -554,6 +554,7 @@ export function Home() {
                       <button
                         type="button"
                         onClick={() => seatScroll.scrollToStep(idx)}
+                        aria-current={isActive ? 'step' : undefined}
                         className={`w-full text-left flex items-baseline gap-2.5 text-xs py-1 transition-colors duration-200 ${
                           isActive
                             ? 'text-[#0B1220] font-semibold'
@@ -657,7 +658,7 @@ export function Home() {
             <div
               ref={videoStickyRef}
               className={`space-y-2.5 ${
-                canVideoStick ? 'lg:sticky lg:top-[70px]' : ''
+                canVideoStick ? 'lg:sticky lg:top-20' : ''
               }`}
             >
               <div className="space-y-1">
@@ -665,7 +666,7 @@ export function Home() {
                   Hear directly from Kilifi leaders
                 </h2>
                 <p className="text-xs text-slate-700 leading-snug">
-                  Watch town-hall remarks on demand to keep mobile data costs low.
+                  Remarks from Kilifi town halls and ward tours.
                 </p>
               </div>
 
@@ -752,9 +753,9 @@ export function Home() {
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
                   What Kilifi chapters focus on
                 </h2>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  Scroll through each priority to see how local chapters support families
-                  and traders across Kilifi County.
+                <p className="text-sm text-slate-700 leading-relaxed max-w-prose">
+                  How local chapters support households, traders, and students across
+                  Kilifi County.
                 </p>
               </div>
 
@@ -786,7 +787,7 @@ export function Home() {
                             }`}
                           />
                           <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D]">
-                            Focus {String(idx + 1).padStart(2, '0')}
+                            {String(idx + 1).padStart(2, '0')}
                           </span>
                         </div>
 
@@ -795,7 +796,7 @@ export function Home() {
                         </h3>
                       </div>
 
-                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-prose">
                         {pillar.summary}
                       </p>
 
@@ -920,8 +921,16 @@ export function Home() {
                     <div className="flex items-center gap-2">
                       <MapPin className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
                       <span className="truncate">
-                        {evt.venue} ·{' '}
-                        {evt.ward ? `${evt.ward}, ${evt.constituency}` : evt.constituency}
+                        {(() => {
+                          const wardIncluded =
+                            evt.ward &&
+                            evt.venue.toLowerCase().includes(evt.ward.toLowerCase());
+                          const area =
+                            evt.ward && !wardIncluded
+                              ? `${evt.ward}, ${evt.constituency}`
+                              : evt.constituency;
+                          return `${evt.venue} · ${area}`;
+                        })()}
                       </span>
                     </div>
                     {evt.chairpersonOrHost && (

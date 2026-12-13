@@ -291,9 +291,8 @@ export function Aspirants() {
                 Kilifi County Aspirants
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Explore candidate track records, compare Kilifi charter policy
-                commitments side-by-side, and read community endorsements across all
-                five electoral seats.
+                Compare candidate track records, charter commitments, and ward
+                endorsements across all five Kilifi seats.
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -395,7 +394,7 @@ export function Aspirants() {
                 className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
-                    : 'text-slate-600 hover:text-[#0B1220]'
+                    : 'text-slate-600 hover:text-[#0B1220] hover:bg-white/60'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
@@ -407,7 +406,7 @@ export function Aspirants() {
                 className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'grouped'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
-                    : 'text-slate-600 hover:text-[#0B1220]'
+                    : 'text-slate-600 hover:text-[#0B1220] hover:bg-white/60'
                 }`}
               >
                 <ListTree className="w-3.5 h-3.5 shrink-0" />
@@ -420,7 +419,7 @@ export function Aspirants() {
                 className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors ${
                   viewMode === 'matrix'
                     ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
-                    : 'text-slate-600 hover:text-[#0B1220]'
+                    : 'text-slate-600 hover:text-[#0B1220] hover:bg-white/60'
                 }`}
               >
                 <Table2 className="w-3.5 h-3.5 shrink-0" />
@@ -554,7 +553,7 @@ export function Aspirants() {
             <div className="space-y-10">
               {/* Broadsheet Lead Feature when browsing the full slate */}
               {leadAspirant && (
-                <article className="bg-white border border-[#E2DDD2] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                <article className="bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200">
                   <Link
                     to={`/aspirants/${leadAspirant.slug}`}
                     viewTransition
@@ -623,11 +622,11 @@ export function Aspirants() {
                         </Link>
                       </h2>
 
-                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-prose">
                         {leadAspirant.tagline}
                       </p>
 
-                      <blockquote className="pt-2.5 border-t border-[#E2DDD2] font-display italic text-sm sm:text-base text-slate-800 leading-relaxed">
+                      <blockquote className="pt-2.5 border-t border-[#E2DDD2] font-display italic text-sm sm:text-base text-slate-800 leading-relaxed max-w-prose">
                         &ldquo;{leadAspirant.messageToKilifi}&rdquo;
                       </blockquote>
                     </div>
@@ -638,7 +637,7 @@ export function Aspirants() {
                         viewTransition
                         className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#0B1220] text-white text-xs sm:text-sm font-semibold hover:bg-[#10192D] transition-colors whitespace-nowrap"
                       >
-                        <span>Read Profile &amp; Matrix</span>
+                        <span>Read Profile</span>
                         <ArrowRight className="w-4 h-4 text-[#E3B84F]" />
                       </Link>
                       <a
@@ -739,23 +738,24 @@ export function Aspirants() {
                           <button
                             type="button"
                             onClick={() => seatScroll.scrollToStep(idx)}
+                            aria-current={isActive ? 'step' : undefined}
                             className={`w-full text-left flex items-baseline justify-between gap-2 text-xs py-1 transition-colors ${
                               isActive
                                 ? 'text-[#0B1220] font-semibold'
-                                : 'text-slate-500 hover:text-[#1E3A5F]'
+                                : 'text-slate-600 hover:text-[#1E3A5F]'
                             }`}
                           >
                             <span className="flex items-baseline gap-2 min-w-0">
                               <span
                                 className={`font-mono tabular-nums text-[11px] ${
-                                  isActive ? 'text-[#8C660D]' : 'text-slate-400'
+                                  isActive ? 'text-[#8C660D]' : 'text-slate-500'
                                 }`}
                               >
                                 {String(idx + 1).padStart(2, '0')}
                               </span>
                               <span className="truncate">{group.seat}</span>
                             </span>
-                            <span className="font-mono tabular-nums text-[11px] text-slate-400 shrink-0">
+                            <span className="font-mono tabular-nums text-[11px] text-slate-500 shrink-0">
                               {group.items.length}
                             </span>
                           </button>
@@ -857,7 +857,7 @@ export function Aspirants() {
                   return (
                     <div
                       key={aspirant.id}
-                      className="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
+                      className="py-5 px-3 -mx-3 rounded-md hover:bg-[#F8F6F1]/75 transition-colors duration-150 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
                     >
                       <div className="lg:col-span-4 space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -902,8 +902,7 @@ export function Aspirants() {
                           {current.pledge}
                         </p>
                         <p className="text-xs text-slate-500">
-                          Mechanism: {current.deliveryMechanism} · Scope:{' '}
-                          {current.wardScope}
+                          {current.deliveryMechanism} · {current.wardScope}
                         </p>
                       </div>
 

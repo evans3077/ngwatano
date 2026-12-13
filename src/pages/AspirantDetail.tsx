@@ -599,7 +599,7 @@ export function AspirantDetail() {
                       </h2>
                     </div>
 
-                    <p className="text-[15px] sm:text-base text-slate-700 leading-[1.72] first-letter:font-display first-letter:text-[3.25rem] first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none first-letter:text-[#0B1220]">
+                    <p className="text-[15px] sm:text-base text-slate-700 leading-[1.72] max-w-prose first-letter:font-display first-letter:text-[3.25rem] first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none first-letter:text-[#0B1220]">
                       {aspirant.bio}
                     </p>
 
@@ -786,8 +786,7 @@ export function AspirantDetail() {
 
                     {aspirant.videos.length === 0 ? (
                       <p className="text-sm text-slate-600 py-4 border-t border-[#E2DDD2]">
-                        No videos posted for this profile yet. Check back after upcoming
-                        Kilifi town halls.
+                        No town-hall videos posted yet.
                       </p>
                     ) : (
                       <div className="space-y-3.5">
@@ -851,7 +850,7 @@ export function AspirantDetail() {
           </div>
 
           {/* Right 5 Cols: Always-Sticky Reading Tracker + Interactive Candidate Desk */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-[72px] lg:max-h-[calc(100dvh-84px)] lg:overflow-y-auto space-y-2">
+          <aside className="lg:col-span-5 lg:sticky lg:top-[76px] lg:max-h-[calc(100dvh-88px)] lg:overflow-y-auto space-y-2">
             <nav
               aria-label="Profile reading sections"
               className="hidden lg:block bg-white border border-[#E2DDD2] rounded-lg px-3.5 py-2 space-y-1.5"
@@ -881,6 +880,7 @@ export function AspirantDetail() {
                       key={chapter.id}
                       type="button"
                       onClick={() => chapterScroll.scrollToStep(idx)}
+                      aria-current={isActive ? 'step' : undefined}
                       className={`py-0.5 px-2 rounded text-[11px] font-medium transition-colors whitespace-nowrap ${
                         isActive
                           ? 'bg-[#0B1220] text-[#E3B84F] font-semibold'
@@ -964,7 +964,7 @@ export function AspirantDetail() {
                     <p className="text-emerald-800">
                       {submittedType === 'Endorsement Note'
                         ? `Asante! Your endorsement is now visible in ${aspirant.fullName}'s Community Endorsement Feed.`
-                        : `Asante! Your question for ${aspirant.fullName} has been saved to the Ngwatano Voter Inquiries inbox.`}
+                        : `Asante! Your question for ${aspirant.fullName} has been recorded for chapter review.`}
                     </p>
                   </div>
                 </div>

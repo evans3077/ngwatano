@@ -404,7 +404,7 @@ export function Join() {
             </form>
           </div>
 
-          <aside className="lg:col-span-5">
+          <aside className="lg:col-span-5 lg:sticky lg:top-20">
             <div className="bg-[#F2EFE9] text-[#0B1220] rounded-lg p-6 sm:p-7 border border-[#E2DDD2] space-y-4">
               <h2 className="font-display text-xl font-bold text-[#0B1220]">
                 What Ward Registration Helps Us Do
@@ -428,7 +428,7 @@ export function Join() {
                   <span className="font-semibold text-[#0B1220] block mb-0.5">
                     Raise Ward Priorities
                   </span>
-                  Help chapter coordinators bring real neighborhood concerns to
+                  Help chapter coordinators bring neighborhood concerns to
                   endorsed leaders and county forums.
                 </li>
               </ul>

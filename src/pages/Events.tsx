@@ -283,9 +283,9 @@ export function Events() {
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight [text-wrap:balance]">
               Events &amp; Baraza Schedule
             </h1>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Follow the Kilifi calendar rail on the left—scroll or hover any stop to
-              spotlight its venue, host, and calendar actions.
+            <p className="text-sm text-slate-300 leading-relaxed max-w-prose">
+              Upcoming ward barazas, chama forums, bursary drives, and archived
+              recaps across Kilifi County.
             </p>
           </div>
           <p className="font-mono tabular-nums text-xs text-slate-300 whitespace-nowrap">
@@ -434,7 +434,7 @@ export function Events() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Far-Left Vertical Timeline Rail & Event Stops */}
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 lg:pb-56">
               <div
                 ref={roadContainerRef}
                 onMouseLeave={() => setHoveredId(null)}
@@ -553,10 +553,10 @@ export function Events() {
 
             {/* Right Sticky Stage: Dominant Live Dispatch for Current On-Screen / Hovered Event */}
             {spotlightEvent && (
-              <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-[76px]">
-                <div className="bg-white border border-[#D5CFC2] rounded-lg overflow-hidden shadow-[0_14px_34px_-18px_rgba(11,18,32,0.18)] lg:max-h-[calc(100dvh-92px)] lg:overflow-y-auto">
+              <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-20">
+                <div className="bg-white border border-[#D5CFC2] rounded-lg overflow-hidden shadow-[0_14px_34px_-18px_rgba(11,18,32,0.18)] lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto">
                   {/* Top Index & Live Stage Header */}
-                  <div className="bg-[#0B1220] text-white px-5 py-3 flex items-center justify-between gap-3">
+                  <div className="bg-[#0B1220] text-white px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2 text-xs">
                         <span className="font-semibold text-[#E3B84F]">
                           {spotlightStatusLabel}
@@ -580,9 +580,9 @@ export function Events() {
 
                     <div
                       key={spotlightEvent.id}
-                      className="ngwatano-panel-enter p-5 space-y-4"
+                      className="ngwatano-panel-enter p-4 sm:p-5 space-y-3"
                     >
-                      <div className="space-y-1.5">
+                      <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
                           <span className="font-semibold text-[#8C660D]">
                             {spotlightEvent.isMajorAnnouncement &&
@@ -600,17 +600,17 @@ export function Events() {
                           </span>
                         </div>
 
-                        <h3 className="font-display text-2xl font-bold text-[#0B1220] leading-snug [text-wrap:balance]">
+                        <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220] leading-snug [text-wrap:balance]">
                           {spotlightEvent.title}
                         </h3>
                       </div>
 
-                      <p className="text-sm text-slate-700 leading-relaxed">
+                      <p className="text-sm text-slate-700 leading-relaxed max-w-prose">
                         {spotlightEvent.summary}
                       </p>
 
                       {/* Logistics Ledger */}
-                      <dl className="grid grid-cols-1 gap-2 py-3 border-y border-[#E2DDD2] text-xs text-slate-700">
+                      <dl className="grid grid-cols-1 gap-2 py-2.5 border-y border-[#E2DDD2] text-xs text-slate-700">
                         <div className="flex items-center justify-between gap-3">
                           <dt className="inline-flex items-center gap-1.5 text-slate-500">
                             <Calendar className="w-3.5 h-3.5 text-[#1E3A5F]" />
@@ -672,7 +672,7 @@ export function Events() {
                               View Official Event Poster
                             </p>
                             <p className="text-[11px] text-slate-500">
-                              Click to open full notice image
+                              Open full notice poster
                             </p>
                           </div>
                         </button>
@@ -718,7 +718,7 @@ export function Events() {
                           onClick={() => scrollToStop(spotlightEvent.id)}
                           className="text-slate-500 hover:text-[#0B1220] font-medium"
                         >
-                          Focus in rail
+                          Jump to stop
                         </button>
                       </div>
                   </div>

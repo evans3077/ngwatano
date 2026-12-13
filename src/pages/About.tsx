@@ -240,6 +240,7 @@ export function About() {
                       <button
                         type="button"
                         onClick={() => rootsScroll.scrollToStep(idx)}
+                        aria-current={isActive ? 'step' : undefined}
                         className={`w-full text-left flex items-baseline gap-2.5 text-xs py-1 transition-colors duration-200 ${
                           isActive
                             ? 'text-[#0B1220] font-semibold'
@@ -299,7 +300,7 @@ export function About() {
                     <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B1220]">
                       {item.title}
                     </h3>
-                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-prose">
                       {item.description}
                     </p>
                   </div>
@@ -327,8 +328,11 @@ export function About() {
             {HOW_IT_WORKS.map((stage) => (
               <div
                 key={stage.step}
-                className="border-t border-[#E2DDD2] pt-5 space-y-2.5"
+                className="border-t border-[#E2DDD2] pt-5 space-y-2"
               >
+                <span className="font-mono tabular-nums text-xs font-semibold text-[#8C660D] block">
+                  {stage.step}
+                </span>
                 <h3 className="font-display text-lg font-bold text-[#0B1220]">
                   {stage.title}
                 </h3>
@@ -427,8 +431,20 @@ export function About() {
 
         <div key={categoryFilter} className="ngwatano-panel-enter">
           {filteredCommittee.length === 0 ? (
-            <div className="bg-white border border-[#E2DDD2] rounded-lg p-8 text-center text-sm text-slate-600">
-              No committee members match your current filter.
+            <div className="bg-white border border-[#E2DDD2] rounded-lg p-8 text-center space-y-3 text-sm text-slate-600">
+              <p>No committee members match your current filter.</p>
+              {(categoryFilter !== 'All' || searchQuery.trim().length > 0) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCategoryFilter('All');
+                    setSearchQuery('');
+                  }}
+                  className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md border border-[#D5CFC2] bg-[#F8F6F1] text-xs font-semibold text-[#0B1220] hover:border-[#C69722] transition-colors"
+                >
+                  Reset filters
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-10">
@@ -538,13 +554,13 @@ export function About() {
                     onClick={() =>
                       setOpenGuidelineId(isOpen ? '' : item.id)
                     }
-                    className="w-full py-4 px-1 text-left flex items-center justify-between gap-4 hover:text-[#1E3A5F] transition-colors min-h-[52px]"
+                    className="group w-full py-4 px-1 text-left flex items-center justify-between gap-4 transition-colors min-h-[52px]"
                   >
-                    <span className="font-display text-base font-bold text-[#0B1220]">
+                    <span className="font-display text-base font-bold text-[#0B1220] group-hover:text-[#1E3A5F] transition-colors">
                       {item.title}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-600 shrink-0 transition-transform duration-200 ease-out ${
+                      className={`w-4 h-4 text-slate-600 group-hover:text-[#0B1220] shrink-0 transition-transform duration-200 ease-out ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />

@@ -198,7 +198,7 @@ export function CommunityEndorsementFeed({
           <p className="text-sm text-slate-600 max-w-md mx-auto">
             {wardFilter !== 'All'
               ? `No endorsements recorded from ${wardFilter} Ward yet.`
-              : `Be the first Kilifi resident or chapter representative to publish an endorsement note for ${aspirant.fullName}.`}
+              : `No endorsement notes recorded for ${aspirant.fullName} yet.`}
           </p>
           {wardFilter !== 'All' ? (
             <button
@@ -214,7 +214,7 @@ export function CommunityEndorsementFeed({
               onClick={onStartEndorsement}
               className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-xs font-bold hover:bg-[#AD8218] transition-colors"
             >
-              Write the First Endorsement
+              Add Endorsement Note
             </button>
           )}
         </div>

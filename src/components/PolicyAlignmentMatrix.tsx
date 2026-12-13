@@ -102,7 +102,7 @@ export function PolicyAlignmentMatrix({
       }`}
     >
       {/* Header & Quick Contender Compare */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="space-y-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs">
             <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
@@ -118,36 +118,35 @@ export function PolicyAlignmentMatrix({
           <h2 className="font-display text-2xl font-bold text-[#0B1220]">
             Policy Alignment Matrix
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            How {aspirant.fullName}&apos;s seat mandate and public commitments align
-            with Kilifi community priorities across five core areas.
+          <p className="text-sm text-slate-600 leading-relaxed max-w-prose">
+            Commitments across five Kilifi charter priorities.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
-          {firstSameSeat && (
-            <button
-              type="button"
-              onClick={() =>
-                setCompareId((prev) =>
-                  prev === firstSameSeat.id ? '' : firstSameSeat.id
-                )
-              }
-              className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-md text-xs font-semibold border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap ${
-                compareId === firstSameSeat.id
-                  ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
-                  : 'bg-[#F8F6F1] text-[#0B1220] border-[#D5CFC2] hover:border-[#C69722]'
-              }`}
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                vs {firstSameSeat.fullName.split(' ').slice(-1)[0]}
-              </span>
-            </button>
-          )}
+        {contenders.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {firstSameSeat && (
+              <button
+                type="button"
+                onClick={() =>
+                  setCompareId((prev) =>
+                    prev === firstSameSeat.id ? '' : firstSameSeat.id
+                  )
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-md text-xs font-semibold border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap ${
+                  compareId === firstSameSeat.id
+                    ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
+                    : 'bg-[#F8F6F1] text-[#0B1220] border-[#D5CFC2] hover:border-[#C69722]'
+                }`}
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  vs {firstSameSeat.fullName.split(' ').slice(-1)[0]}
+                </span>
+              </button>
+            )}
 
-          {contenders.length > 0 && (
-            <div className="flex-1 sm:flex-initial min-w-0 sm:min-w-[185px]">
+            <div className="flex-1 sm:flex-initial min-w-0 sm:min-w-[215px]">
               <label htmlFor="policy-matrix-compare" className="sr-only">
                 Compare policy matrix with another Kilifi aspirant
               </label>
@@ -178,8 +177,8 @@ export function PolicyAlignmentMatrix({
                 )}
               </select>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Broadsheet Domain Filter Tabs */}
@@ -232,29 +231,24 @@ export function PolicyAlignmentMatrix({
             <span className="font-mono tabular-nums text-[#8C660D] font-semibold">
               {primaryMandateCount} / 5
             </span>{' '}
-            Primary Mandate areas
+            Primary Mandate
           </span>
           {compareAspirant && (
-            <>
-              <span aria-hidden="true" className="text-slate-300">
-                ·
-              </span>
-              <span>
-                <strong className="text-[#0B1220] font-semibold">
-                  {compareAspirant.fullName}:
-                </strong>{' '}
-                <span className="font-mono tabular-nums text-[#1E3A5F] font-semibold">
-                  {comparePrimaryCount} / 5
-                </span>{' '}
-                Primary Mandate areas
-              </span>
-            </>
+            <span>
+              <strong className="text-[#0B1220] font-semibold">
+                {compareAspirant.fullName}:
+              </strong>{' '}
+              <span className="font-mono tabular-nums text-[#1E3A5F] font-semibold">
+                {comparePrimaryCount} / 5
+              </span>{' '}
+              Primary Mandate
+            </span>
           )}
         </div>
         <span className="text-slate-500">
           {compareAspirant
-            ? 'Side-by-side Kilifi charter alignment'
-            : 'Select any row to inspect ward benchmark'}
+            ? 'Side-by-side alignment'
+            : 'Select a row for charter benchmark'}
         </span>
       </div>
 
@@ -396,7 +390,7 @@ export function PolicyAlignmentMatrix({
                       {commitment.pledge}
                     </p>
                     <p className="text-xs text-slate-500">
-                      Scope: {commitment.wardScope} · {commitment.deliveryMechanism}
+                      {commitment.wardScope} · {commitment.deliveryMechanism}
                     </p>
                   </div>
 
