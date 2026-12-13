@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -43,7 +43,12 @@ export function Events() {
   const [selectedConstituency, setSelectedConstituency] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [activeScrollId, setActiveScrollId] = useState<string | null>(null);
+  const [roadProgress, setRoadProgress] = useState<number>(0);
   const [posterPreview, setPosterPreview] = useState<CommunityEvent | null>(null);
+
+  const roadContainerRef = useRef<HTMLDivElement | null>(null);
+  const stopRefs = useRef<Record<string, HTMLElement | null>>({});
 
   const todayIso = useMemo(() => getTodayIsoDate(), []);
   const todayMonthKey = useMemo(() => getMonthKey(todayIso), [todayIso]);
@@ -148,6 +153,78 @@ export function Events() {
       }));
   }, [filteredEvents, selectedMonth, horizon, todayMonthKey, todayIso]);
 
+  // Smooth rAF scroll choreography: fills the gold progress filament and highlights the stop in the focal reading band
+  useEffect(() => {
+    if (filteredEvents.length === 0) {
+      setRoadProgress(0);
+      setActiveScrollId(null);
+      return;
+    }
+
+    let rafId = 0;
+
+    const updateRoadFocus = () => {
+      rafId = 0;
+      const container = roadContainerRef.current;
+      if (!container) return;
+
+      const viewportH = window.innerHeight;
+      const focalY = viewportH * 0.38;
+      const rect = container.getBoundingClientRect();
+
+      if (rect.height > 0) {
+        const raw = (focalY - rect.top) / rect.height;
+        const clamped = Math.max(0.03, Math.min(1, raw));
+        setRoadProgress(clamped);
+      }
+
+      let closestId: string | null = null;
+      let closestDist = Infinity;
+
+      filteredEvents.forEach((evt) => {
+        const node = stopRefs.current[evt.id];
+        if (!node) return;
+        const r = node.getBoundingClientRect();
+        // Consider elements near or within the viewport
+        if (r.bottom < -40 || r.top > viewportH + 40) return;
+        const centerY = r.top + Math.min(r.height, 80) * 0.5;
+        const dist = Math.abs(centerY - focalY);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestId = evt.id;
+        }
+      });
+
+      if (!closestId && filteredEvents.length > 0) {
+        closestId = filteredEvents[0].id;
+      }
+      setActiveScrollId(closestId);
+    };
+
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateRoadFocus);
+    };
+
+    updateRoadFocus();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [filteredEvents]);
+
+  const activeScrollIndex = useMemo(
+    () =>
+      activeScrollId
+        ? filteredEvents.findIndex((e) => e.id === activeScrollId)
+        : -1,
+    [filteredEvents, activeScrollId]
+  );
+
   const hasActiveFilter =
     selectedMonth !== 'All' ||
     selectedConstituency !== 'All' ||
@@ -175,8 +252,8 @@ export function Events() {
               Events &amp; Baraza Schedule
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Click any stop along the Kilifi calendar road to view full venue, host,
-              and calendar details.
+              Follow the Kilifi calendar road and click any stop to inspect venue,
+              host, and share options.
             </p>
           </div>
           <p className="font-mono tabular-nums text-xs text-slate-300 whitespace-nowrap">
@@ -209,7 +286,7 @@ export function Events() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleHorizonChange(tab.id)}
-                  className={`px-3 py-1.5 min-h-[36px] rounded text-xs font-semibold font-mono tabular-nums whitespace-nowrap transition-colors duration-150 ${
+                  className={`px-3 py-1.5 min-h-[36px] rounded text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
                     active
                       ? 'bg-[#0B1220] text-[#E3B84F]'
                       : 'text-slate-700 hover:text-[#0B1220]'
@@ -281,7 +358,7 @@ export function Events() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] rounded-md border border-[#D5CFC2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] rounded-md border border-[#D5CFC2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -291,7 +368,7 @@ export function Events() {
         </div>
       </section>
 
-      {/* 3. Vertical Road / Line with Expandable Stops */}
+      {/* 3. Vertical Road / Line with Scroll-Linked Brass Progress & Expandable Stops */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
         {monthGroups.length === 0 ? (
           <div className="bg-white border border-[#E2DDD2] rounded-lg p-10 text-center space-y-3">
@@ -323,66 +400,101 @@ export function Events() {
             </div>
           </div>
         ) : (
-          <div className="space-y-10">
-            {monthGroups.map((group) => {
-              const isTodayMonth =
-                horizon !== 'archive' && group.monthKey === todayMonthKey;
-              const firstUpcomingIdx = isTodayMonth
-                ? group.items.findIndex((evt) => evt.date >= todayIso)
-                : -1;
-              const todayInsertIdx = !isTodayMonth
-                ? -1
-                : firstUpcomingIdx === -1
-                ? group.items.length
-                : firstUpcomingIdx;
+          <div ref={roadContainerRef} className="relative pl-7 sm:pl-9">
+            {/* Continuous Base Road Track */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[9px] sm:left-[11px] top-3 bottom-3 w-[2px] bg-[#E2DDD2]"
+            />
 
-              return (
-                <div key={group.monthKey} className="space-y-3">
-                  {/* Month Heading */}
-                  <div className="flex items-baseline justify-between border-b border-[#0B1220]/15 pb-2">
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
-                      {group.heading}
-                    </h2>
-                    <span className="font-mono tabular-nums text-xs text-slate-600">
-                      {group.items.length}{' '}
-                      {group.items.length === 1 ? 'stop' : 'stops'}
-                    </span>
-                  </div>
+            {/* GPU Scroll-Linked Gold Filament */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[9px] sm:left-[11px] top-3 bottom-3 w-[2px] bg-[#C69722] origin-top will-change-transform pointer-events-none"
+              style={{ transform: `scaleY(${roadProgress})` }}
+            />
 
-                  {/* Continuous Vertical Road Line */}
-                  <div className="relative pl-7 sm:pl-9">
-                    <div
-                      aria-hidden="true"
-                      className="absolute left-[9px] sm:left-[11px] top-2 bottom-2 w-[2px] bg-[#D5CFC2]"
-                    />
+            <div className="space-y-10">
+              {monthGroups.map((group) => {
+                const isTodayMonth =
+                  horizon !== 'archive' && group.monthKey === todayMonthKey;
+                const firstUpcomingIdx = isTodayMonth
+                  ? group.items.findIndex((evt) => evt.date >= todayIso)
+                  : -1;
+                const todayInsertIdx = !isTodayMonth
+                  ? -1
+                  : firstUpcomingIdx === -1
+                  ? group.items.length
+                  : firstUpcomingIdx;
+
+                const groupHasFocalStop = group.items.some(
+                  (e) => e.id === activeScrollId || e.id === expandedId
+                );
+
+                return (
+                  <div key={group.monthKey} className="space-y-2">
+                    {/* Month Chapter Milestone along the Road */}
+                    <div className="relative flex items-baseline justify-between border-b border-[#0B1220]/15 pb-2 pt-1">
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -left-[22px] sm:-left-[28px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${
+                          groupHasFocalStop ? 'bg-[#C69722] scale-125' : 'bg-[#0B1220]/40'
+                        }`}
+                      />
+                      <h2
+                        className={`font-display text-xl sm:text-2xl font-bold ngwatano-gpu-glide ${
+                          groupHasFocalStop ? 'text-[#0B1220]' : 'text-[#0B1220]/80'
+                        }`}
+                      >
+                        {group.heading}
+                      </h2>
+                      <span className="font-mono tabular-nums text-xs text-slate-600">
+                        {group.items.length}{' '}
+                        {group.items.length === 1 ? 'stop' : 'stops'}
+                      </span>
+                    </div>
 
                     <div className="divide-y divide-[#E2DDD2]/80">
-                      {group.items.map((evt, idx) => (
-                        <div key={evt.id}>
-                          {isTodayMonth && idx === todayInsertIdx && (
-                            <TodayRoadMarker todayIso={todayIso} />
-                          )}
-                          <RoadStopItem
-                            evt={evt}
-                            isExpanded={expandedId === evt.id}
-                            onToggle={() =>
-                              setExpandedId((prev) =>
-                                prev === evt.id ? null : evt.id
-                              )
-                            }
-                            onOpenPoster={setPosterPreview}
-                          />
-                        </div>
-                      ))}
+                      {group.items.map((evt, idx) => {
+                        const globalIdx = filteredEvents.findIndex(
+                          (item) => item.id === evt.id
+                        );
+                        const isTraversed =
+                          activeScrollIndex >= 0 && globalIdx <= activeScrollIndex;
+                        const isInFocusBand = activeScrollId === evt.id;
+
+                        return (
+                          <div key={evt.id}>
+                            {isTodayMonth && idx === todayInsertIdx && (
+                              <TodayRoadMarker todayIso={todayIso} />
+                            )}
+                            <RoadStopItem
+                              evt={evt}
+                              isExpanded={expandedId === evt.id}
+                              isInFocusBand={isInFocusBand}
+                              isTraversed={isTraversed}
+                              onToggle={() =>
+                                setExpandedId((prev) =>
+                                  prev === evt.id ? null : evt.id
+                                )
+                              }
+                              onOpenPoster={setPosterPreview}
+                              registerRef={(el) => {
+                                stopRefs.current[evt.id] = el;
+                              }}
+                            />
+                          </div>
+                        );
+                      })}
 
                       {isTodayMonth && todayInsertIdx === group.items.length && (
                         <TodayRoadMarker todayIso={todayIso} />
                       )}
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
@@ -433,7 +545,7 @@ function TodayRoadMarker({ todayIso }: { todayIso: string }) {
     <div className="relative py-2.5 flex items-center gap-3">
       <span
         aria-hidden="true"
-        className="absolute -left-[24px] sm:-left-[30px] w-3 h-3 rounded-full bg-[#F8F6F1] border-2 border-[#C69722]"
+        className="absolute -left-[24px] sm:-left-[30px] w-3 h-3 rounded-full bg-[#F8F6F1] border-2 border-[#C69722] ring-4 ring-[#F8F6F1]"
       />
       <span className="font-mono tabular-nums text-[11px] font-semibold text-[#8C660D] whitespace-nowrap">
         Today · {formatLongDate(todayIso)}
@@ -446,41 +558,56 @@ function TodayRoadMarker({ todayIso }: { todayIso: string }) {
 interface RoadStopItemProps {
   evt: CommunityEvent;
   isExpanded: boolean;
+  isInFocusBand: boolean;
+  isTraversed: boolean;
   onToggle: () => void;
   onOpenPoster: (evt: CommunityEvent) => void;
+  registerRef: (el: HTMLElement | null) => void;
 }
 
 function RoadStopItem({
   evt,
   isExpanded,
+  isInFocusBand,
+  isTraversed,
   onToggle,
   onOpenPoster,
+  registerRef,
 }: RoadStopItemProps) {
   const dateParts = splitTimelineDateParts(evt.date, evt.endDate);
   const isRecap = evt.status === 'Recap';
   const isMajor = evt.isMajorAnnouncement && !isRecap;
 
-  const markerStyle = isExpanded
-    ? 'bg-[#C69722] border-[#0B1220] scale-110'
+  // Dynamic road node state driven by expand, viewport focus, scroll traversal, and hover
+  const markerClasses = isExpanded
+    ? 'bg-[#C69722] border-[#0B1220] scale-125'
+    : isInFocusBand
+    ? isMajor
+      ? 'bg-[#C69722] border-[#0B1220] scale-125'
+      : 'bg-[#0B1220] border-[#C69722] scale-125'
     : isMajor
-    ? 'bg-[#C69722] border-[#C69722]'
+    ? 'bg-[#C69722] border-[#C69722] group-hover:scale-125 group-hover:border-[#0B1220]'
+    : isTraversed
+    ? 'bg-[#C69722] border-[#C69722] group-hover:scale-125'
     : isRecap
-    ? 'bg-[#F8F6F1] border-slate-400'
-    : 'bg-[#0B1220] border-[#0B1220]';
+    ? 'bg-[#F8F6F1] border-slate-400 group-hover:scale-125 group-hover:border-[#C69722]'
+    : 'bg-[#0B1220] border-[#0B1220] group-hover:scale-125 group-hover:bg-[#C69722] group-hover:border-[#C69722]';
 
   return (
-    <article className="relative py-1.5">
-      {/* Road Stop Node */}
+    <article ref={registerRef} className="group relative py-1.5">
+      {/* Road Stop Node (scales cleanly via GPU on scroll focus & pointer hover) */}
       <span
         aria-hidden="true"
-        className={`absolute -left-[24px] sm:-left-[30px] top-[22px] w-3 h-3 rounded-full border-2 ring-4 ring-[#F8F6F1] transition-transform duration-150 ease-out ${markerStyle}`}
+        className={`absolute -left-[24px] sm:-left-[30px] top-[22px] w-3 h-3 rounded-full border-2 ring-4 ring-[#F8F6F1] ngwatano-gpu-glide ${markerClasses}`}
       />
 
       <div
-        className={`rounded-lg transition-colors duration-150 ${
+        className={`rounded-lg border ngwatano-gpu-glide ${
           isExpanded
-            ? 'bg-white border border-[#E2DDD2] my-1.5'
-            : 'hover:bg-white/75'
+            ? 'bg-white border-[#C69722]/70 my-1.5 shadow-xs'
+            : isInFocusBand
+            ? 'bg-white/90 border-[#E2DDD2] group-hover:bg-white group-hover:border-[#C69722]/60'
+            : 'bg-transparent border-transparent group-hover:bg-white group-hover:border-[#E2DDD2]'
         }`}
       >
         {/* Compact Collapsed Row */}
@@ -492,8 +619,12 @@ function RoadStopItem({
         >
           {/* Date */}
           <span
-            className={`sm:col-span-2 font-mono tabular-nums text-xs sm:text-sm font-semibold whitespace-nowrap ${
-              isRecap ? 'text-slate-500' : 'text-[#0B1220]'
+            className={`sm:col-span-2 font-mono tabular-nums text-xs sm:text-sm font-semibold whitespace-nowrap ngwatano-gpu-glide ${
+              isExpanded || isInFocusBand
+                ? 'text-[#8C660D]'
+                : isRecap
+                ? 'text-slate-500 group-hover:text-[#0B1220]'
+                : 'text-[#0B1220] group-hover:text-[#8C660D]'
             }`}
           >
             {dateParts.dayDisplay} {dateParts.monthShort}
@@ -504,26 +635,30 @@ function RoadStopItem({
             {formatLocationLabel(evt)}
           </span>
 
-          {/* Event Title */}
+          {/* Event Title (micro GPU slide on hover) */}
           <span
-            className={`sm:col-span-5 font-display text-sm sm:text-base font-bold leading-snug ${
-              isExpanded ? '' : 'truncate'
-            } ${isRecap ? 'text-slate-700' : 'text-[#0B1220]'}`}
+            className={`sm:col-span-5 font-display text-sm sm:text-base font-bold leading-snug ngwatano-gpu-glide ${
+              isExpanded ? '' : 'truncate group-hover:translate-x-1'
+            } ${
+              isRecap
+                ? 'text-slate-700 group-hover:text-[#0B1220]'
+                : 'text-[#0B1220] group-hover:text-[#1E3A5F]'
+            }`}
           >
             {evt.title}
           </span>
 
-          {/* Category / Notice Indicator + Chevron */}
+          {/* Category / Notice Indicator + Interactive Chevron */}
           <span className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
             <span
-              className={`text-xs whitespace-nowrap ${
+              className={`text-xs whitespace-nowrap ngwatano-gpu-glide ${
                 isMajor
                   ? 'font-semibold text-[#8C660D]'
                   : evt.status === 'Postponed / Updated'
                   ? 'font-semibold text-[#8C660D]'
                   : isRecap
                   ? 'text-slate-500'
-                  : 'text-slate-600'
+                  : 'text-slate-600 group-hover:text-[#0B1220]'
               }`}
             >
               {isMajor
@@ -535,8 +670,10 @@ function RoadStopItem({
                 : evt.category}
             </span>
             <ChevronDown
-              className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ease-out ${
-                isExpanded ? 'rotate-180 text-[#0B1220]' : ''
+              className={`w-4 h-4 shrink-0 ngwatano-gpu-glide ${
+                isExpanded
+                  ? 'rotate-180 text-[#0B1220]'
+                  : 'text-slate-400 group-hover:text-[#C69722] group-hover:translate-y-0.5'
               }`}
             />
           </span>
@@ -544,7 +681,7 @@ function RoadStopItem({
 
         {/* Expandable Stop Details */}
         {isExpanded && (
-          <div className="ngwatano-panel-enter px-3 sm:px-4 pb-4 pt-3 border-t border-[#F2EFE9] space-y-4">
+          <div className="ngwatano-stop-reveal px-3 sm:px-4 pb-4 pt-3 border-t border-[#F2EFE9] space-y-4">
             <p className="text-sm text-slate-700 leading-relaxed max-w-2xl">
               {evt.summary}
             </p>
@@ -580,7 +717,7 @@ function RoadStopItem({
                 <button
                   type="button"
                   onClick={() => onOpenPoster(evt)}
-                  className="inline-flex items-center gap-3 text-left p-2 rounded-md border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] transition-colors duration-150"
+                  className="inline-flex items-center gap-3 text-left p-2 rounded-md border border-[#E2DDD2] bg-[#F8F6F1] hover:border-[#C69722] ngwatano-gpu-glide"
                 >
                   <img
                     src={evt.posterUrl}
@@ -599,7 +736,7 @@ function RoadStopItem({
               <button
                 type="button"
                 onClick={() => downloadEventIcs(evt)}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold hover:bg-[#10192D] transition-colors duration-150 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-md bg-[#0B1220] text-[#E3B84F] text-xs font-semibold hover:bg-[#10192D] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <CalendarPlus className="w-3.5 h-3.5" />
                 <span>Add to Calendar (.ics)</span>
@@ -609,7 +746,7 @@ function RoadStopItem({
                 href={buildEventWhatsAppUrl(evt)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] transition-colors duration-150 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <MessageCircle className="w-3.5 h-3.5 text-[#1E3A5F]" />
                 <span>Share on WhatsApp</span>
@@ -621,7 +758,7 @@ function RoadStopItem({
                     ? `/join?constituency=${encodeURIComponent(evt.constituency)}`
                     : '/join'
                 }
-                className="inline-flex items-center gap-1 px-2 py-2 min-h-[38px] text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2 py-2 min-h-[38px] text-xs font-semibold text-[#1E3A5F] hover:text-[#0B1220] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <span>Join Chapter</span>
                 <ArrowRight className="w-3.5 h-3.5" />
