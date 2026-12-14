@@ -565,9 +565,7 @@ export function Home() {
                 return (
                   <div
                     key={item.seat}
-                    ref={(el) => {
-                      seatMobileSpy.itemRefs.current[idx] = el;
-                    }}
+                    ref={seatMobileSpy.getItemRef(idx)}
                   >
                     <Link
                       to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}

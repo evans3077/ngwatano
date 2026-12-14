@@ -543,9 +543,7 @@ export function Events() {
                     return (
                       <div
                         key={group.monthKey}
-                        ref={(el) => {
-                          mobileMonthSpy.itemRefs.current[groupIdx] = el;
-                        }}
+                        ref={mobileMonthSpy.getItemRef(groupIdx)}
                         className="space-y-1.5 sm:space-y-2.5"
                       >
                         {/* Month Chapter Milestone along the Far-Left Rail */}

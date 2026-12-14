@@ -314,11 +314,7 @@ export function Aspirants() {
 
   const bindMobileSeatRef = (seat: SeatFilter) => {
     const idx = mobileSubmenuSeats.indexOf(seat);
-    return (el: HTMLElement | null) => {
-      if (idx >= 0) {
-        mobileDirSpy.itemRefs.current[idx] = el;
-      }
-    };
+    return idx >= 0 ? mobileDirSpy.getItemRef(idx) : undefined;
   };
 
   const activeMatrixMeta =

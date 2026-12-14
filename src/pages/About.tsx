@@ -235,9 +235,7 @@ export function About() {
               return (
                 <article
                   key={item.index}
-                  ref={(el) => {
-                    rootsMobileSpy.itemRefs.current[idx] = el;
-                  }}
+                  ref={rootsMobileSpy.getItemRef(idx)}
                   className={`p-3.5 space-y-1 transition-colors duration-150 ${
                     isActive ? 'bg-[#F8F6F1]' : 'bg-white hover:bg-[#F8F6F1]/75'
                   }`}

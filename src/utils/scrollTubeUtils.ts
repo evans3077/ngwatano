@@ -81,19 +81,26 @@ export function computeTabRangesFromRects(
   }));
 }
 
+export interface TubeBreakpointsResult {
+  startY: number;
+  endY: number;
+  minFill: number;
+  ranges: TabRange[];
+  breakpoints: number[];
+}
+
+const SAME_ROW_TOLERANCE_PX = 20;
+
 /**
- * Pure piecewise-linear scroll-to-fill mapper.
- * - Starts near-empty (minFill) at the top of the first section.
- * - Fills smoothly in lockstep with scrollY across each section's tab range.
- * - Reaches 1.0 (100% full) when scrolling through the section group ends
- *   (whether mid-page before the next section or at maxScrollY near page bottom).
- * - Symmetrically drains when scrolling back up.
+ * Computes piecewise scroll-Y breakpoints for each section tab.
+ * Handles tied/shared grid rows (such as 2-column tablet layouts) by distributing
+ * the shared row's vertical scroll span proportionally across those tabs instead
+ * of collapsing any tab to a 1px dead zone.
  */
-export function computeTubeProgress(
-  input: TubeProgressInput
-): TubeProgressResult {
+export function computeTubeBreakpoints(
+  input: Omit<TubeProgressInput, 'scrollY'>
+): TubeBreakpointsResult {
   const {
-    scrollY,
     maxScrollY,
     stickyOffsetPx,
     sectionTops,
@@ -101,12 +108,18 @@ export function computeTubeProgress(
     tabRanges,
   } = input;
 
+  const minFill = clamp(input.minFill ?? 0.045, 0.01, 0.25);
   const n = sectionTops.length;
   if (n === 0) {
-    return { progress: 0, activeIndex: 0 };
+    return {
+      startY: 0,
+      endY: 0,
+      minFill,
+      ranges: [],
+      breakpoints: [],
+    };
   }
 
-  const minFill = clamp(input.minFill ?? 0.045, 0.01, 0.25);
   const ranges =
     tabRanges && tabRanges.length === n
       ? tabRanges
@@ -128,30 +141,102 @@ export function computeTubeProgress(
   const rawEndY = safeGroupBottom - stickyEndPad;
   const endY = Math.max(startY + n, Math.min(safeMaxScroll, rawEndY));
 
-  if (scrollY <= startY) {
-    return { progress: minFill, activeIndex: 0 };
-  }
-  if (scrollY >= endY) {
-    return { progress: 1, activeIndex: n - 1 };
-  }
-
   const endAnchor = Math.max(startAnchor, safeGroupBottom - endY);
   const totalSpan = Math.max(1, safeGroupBottom - safeTops[0]);
 
-  const breakpoints: number[] = [startY];
+  const rawBreakpoints: number[] = [startY];
   for (let i = 1; i < n; i++) {
     const posRatio = clamp((safeTops[i] - safeTops[0]) / totalSpan, 0, 1);
     const blendedAnchor = startAnchor + (endAnchor - startAnchor) * posRatio;
-    const rawBp = safeTops[i] - blendedAnchor;
+    const rawBp = clamp(safeTops[i] - blendedAnchor, startY, endY);
+    rawBreakpoints.push(rawBp);
+  }
+  rawBreakpoints.push(endY);
+
+  // Distribute tied or near-tied rows (within SAME_ROW_TOLERANCE_PX) proportionally
+  const breakpoints = [...rawBreakpoints];
+  let idx = 0;
+  while (idx < n) {
+    let endCluster = idx;
+    while (
+      endCluster + 1 < n &&
+      safeTops[endCluster + 1] - safeTops[idx] <= SAME_ROW_TOLERANCE_PX
+    ) {
+      endCluster++;
+    }
+
+    if (endCluster > idx) {
+      const bandStart = idx === 0 ? startY : breakpoints[idx];
+      const bandEnd = endCluster + 1 < n ? rawBreakpoints[endCluster + 1] : endY;
+      const bandSpan = Math.max(0, bandEnd - bandStart);
+
+      const clusterWidths: number[] = [];
+      let totalWeight = 0;
+      for (let m = idx; m <= endCluster; m++) {
+        const w = Math.max(0.01, ranges[m].endFrac - ranges[m].startFrac);
+        clusterWidths.push(w);
+        totalWeight += w;
+      }
+
+      let accWeight = 0;
+      for (let m = idx; m <= endCluster; m++) {
+        if (m > idx) {
+          const frac = totalWeight > 0 ? accWeight / totalWeight : (m - idx) / (endCluster - idx + 1);
+          breakpoints[m] = bandStart + bandSpan * frac;
+        }
+        accWeight += clusterWidths[m - idx];
+      }
+    }
+
+    idx = endCluster + 1;
+  }
+
+  // Ensure strictly monotonic ordering inside [startY, endY]
+  for (let i = 1; i < n; i++) {
     const minBp = breakpoints[i - 1] + 1;
     const maxBp = endY - (n - i);
-    breakpoints.push(clamp(rawBp, minBp, Math.max(minBp, maxBp)));
+    breakpoints[i] = clamp(breakpoints[i], minBp, Math.max(minBp, maxBp));
   }
-  breakpoints.push(endY);
+  breakpoints[n] = Math.max(breakpoints[n - 1] + 1, endY);
+
+  return {
+    startY,
+    endY,
+    minFill,
+    ranges,
+    breakpoints,
+  };
+}
+
+/**
+ * Pure piecewise-linear scroll-to-fill mapper.
+ * - Starts near-empty (minFill) at the top of the first section.
+ * - Fills smoothly in lockstep with scrollY across each section's tab range.
+ * - Reaches 1.0 (100% full) when scrolling through the section group ends
+ *   (whether mid-page before the next section or at maxScrollY near page bottom).
+ * - Symmetrically drains when scrolling back up.
+ */
+export function computeTubeProgress(
+  input: TubeProgressInput
+): TubeProgressResult {
+  const n = input.sectionTops.length;
+  if (n === 0) {
+    return { progress: 0, activeIndex: 0 };
+  }
+
+  const { startY, endY, minFill, ranges, breakpoints } =
+    computeTubeBreakpoints(input);
+
+  if (input.scrollY <= startY) {
+    return { progress: minFill, activeIndex: 0 };
+  }
+  if (input.scrollY >= endY) {
+    return { progress: 1, activeIndex: n - 1 };
+  }
 
   let seg = n - 1;
   for (let i = 0; i < n; i++) {
-    if (scrollY <= breakpoints[i + 1]) {
+    if (input.scrollY <= breakpoints[i + 1]) {
       seg = i;
       break;
     }
@@ -159,7 +244,8 @@ export function computeTubeProgress(
 
   const segStart = breakpoints[seg];
   const segEnd = breakpoints[seg + 1];
-  const localT = segEnd > segStart ? clamp((scrollY - segStart) / (segEnd - segStart), 0, 1) : 1;
+  const localT =
+    segEnd > segStart ? clamp((input.scrollY - segStart) / (segEnd - segStart), 0, 1) : 1;
 
   const range = ranges[seg];
   const rawFrac = range.startFrac + (range.endFrac - range.startFrac) * localT;

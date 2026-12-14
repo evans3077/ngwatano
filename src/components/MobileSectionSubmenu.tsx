@@ -20,7 +20,8 @@ interface MobileSectionSubmenuProps {
   onMeasureTabs?: (ranges: TabRange[]) => void;
 }
 
-const PAN_DURATION_MS = 200;
+const PAN_DURATION_MS = 115;
+const EDGE_VISIBILITY_MARGIN = 28;
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
@@ -42,11 +43,13 @@ export function MobileSectionSubmenu({
   const fillMaskRef = useRef<HTMLDivElement | null>(null);
   const mirrorTrackRef = useRef<HTMLDivElement | null>(null);
 
-  const prevIndexRef = useRef<number>(activeIndex);
+  const prevItemsRef = useRef<MobileSubmenuItem[] | null>(null);
   const scrollAnimRafRef = useRef<number>(0);
   const measuredRangesRef = useRef<TabRange[]>([]);
+  const latestProgressRef = useRef<number>(0.045);
 
   const applyTubeFill = useCallback((progress: number) => {
+    latestProgressRef.current = progress;
     const mask = fillMaskRef.current;
     const mirror = mirrorTrackRef.current;
     if (!mask || !mirror) return;
@@ -56,6 +59,78 @@ export function MobileSectionSubmenu({
     mask.style.transform = `translate3d(-${offsetPct}%, 0, 0)`;
     mirror.style.transform = `translate3d(${offsetPct}%, 0, 0)`;
   }, []);
+
+  const alignActiveTab = useCallback(
+    (instant: boolean) => {
+      const wrap = scrollWrapRef.current;
+      const activeBtn = itemRefs.current[activeIndex];
+      if (!wrap || !activeBtn) return;
+
+      if (wrap.scrollWidth <= wrap.clientWidth + 2) {
+        if (wrap.scrollLeft !== 0) {
+          wrap.scrollLeft = 0;
+        }
+        return;
+      }
+
+      const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+      const viewLeft = wrap.scrollLeft;
+      const viewRight = viewLeft + wrap.clientWidth;
+      const btnLeft = activeBtn.offsetLeft;
+      const btnRight = btnLeft + activeBtn.offsetWidth;
+
+      let targetLeft: number | null = null;
+      if (activeIndex === 0) {
+        if (viewLeft > 1) targetLeft = 0;
+      } else if (activeIndex === items.length - 1) {
+        if (viewLeft < maxScroll - 1) targetLeft = maxScroll;
+      } else if (
+        btnLeft < viewLeft + EDGE_VISIBILITY_MARGIN ||
+        btnRight > viewRight - EDGE_VISIBILITY_MARGIN
+      ) {
+        targetLeft = Math.max(
+          0,
+          Math.min(
+            maxScroll,
+            btnLeft - wrap.clientWidth / 2 + activeBtn.offsetWidth / 2
+          )
+        );
+      }
+
+      if (targetLeft === null || Math.abs(targetLeft - viewLeft) < 2) return;
+
+      if (scrollAnimRafRef.current) {
+        window.cancelAnimationFrame(scrollAnimRafRef.current);
+        scrollAnimRafRef.current = 0;
+      }
+
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      if (instant || reduced) {
+        wrap.scrollLeft = targetLeft;
+        return;
+      }
+
+      const startLeft = viewLeft;
+      const delta = targetLeft - startLeft;
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const p = Math.min(1, (now - startTime) / PAN_DURATION_MS);
+        wrap.scrollLeft = startLeft + delta * easeOutCubic(p);
+        if (p < 1) {
+          scrollAnimRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          scrollAnimRafRef.current = 0;
+        }
+      };
+
+      scrollAnimRafRef.current = window.requestAnimationFrame(step);
+    },
+    [activeIndex, items.length]
+  );
 
   const measureAndReportRanges = useCallback(() => {
     const track = trackRef.current;
@@ -83,100 +158,62 @@ export function MobileSectionSubmenu({
   }, [items, onMeasureTabs]);
 
   useLayoutEffect(() => {
+    itemRefs.current.length = items.length;
     measureAndReportRanges();
-  }, [measureAndReportRanges]);
+  }, [items.length, measureAndReportRanges]);
 
-  useEffect(() => {
-    if (!subscribeProgress) return;
+  useLayoutEffect(() => {
+    if (!subscribeProgress) {
+      const rangeEnd = measuredRangesRef.current[activeIndex]?.endFrac;
+      const fallbackFill =
+        rangeEnd ?? (items.length > 0 ? (activeIndex + 1) / items.length : 0.045);
+      applyTubeFill(fallbackFill);
+      return;
+    }
+    applyTubeFill(latestProgressRef.current);
     return subscribeProgress(applyTubeFill);
-  }, [subscribeProgress, applyTubeFill]);
-
-  useEffect(() => {
-    if (subscribeProgress) return;
-    const rangeEnd = measuredRangesRef.current[activeIndex]?.endFrac;
-    const fallbackFill =
-      rangeEnd ?? (items.length > 0 ? (activeIndex + 1) / items.length : 0.045);
-    applyTubeFill(fallbackFill);
   }, [subscribeProgress, activeIndex, items.length, applyTubeFill]);
 
-  // Re-measure tab proportions whenever container geometry or font metrics settle
+  // Re-measure tab proportions & horizontal alignment whenever geometry or fonts settle
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
 
+    const handleGeometryChange = () => {
+      measureAndReportRanges();
+      alignActiveTab(true);
+    };
+
     const ro =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => measureAndReportRanges())
+        ? new ResizeObserver(handleGeometryChange)
         : null;
     ro?.observe(track);
+    if (scrollWrapRef.current) ro?.observe(scrollWrapRef.current);
 
     let cancelled = false;
     if (typeof document !== 'undefined' && document.fonts?.ready) {
       document.fonts.ready
         .then(() => {
-          if (!cancelled) measureAndReportRanges();
+          if (!cancelled) handleGeometryChange();
         })
         .catch(() => {});
     }
 
-    window.addEventListener('resize', measureAndReportRanges, { passive: true });
+    window.addEventListener('resize', handleGeometryChange, { passive: true });
     return () => {
       cancelled = true;
       ro?.disconnect();
-      window.removeEventListener('resize', measureAndReportRanges);
+      window.removeEventListener('resize', handleGeometryChange);
     };
-  }, [measureAndReportRanges]);
+  }, [measureAndReportRanges, alignActiveTab]);
 
-  // Edge-aware horizontal pan only when tabs actually overflow narrower screens
-  useEffect(() => {
-    if (prevIndexRef.current === activeIndex) return;
-    prevIndexRef.current = activeIndex;
-
-    const wrap = scrollWrapRef.current;
-    const activeBtn = itemRefs.current[activeIndex];
-    if (!wrap || !activeBtn) return;
-
-    if (wrap.scrollWidth <= wrap.clientWidth + 2) return;
-
-    const viewLeft = wrap.scrollLeft;
-    const viewRight = viewLeft + wrap.clientWidth;
-    const btnLeft = activeBtn.offsetLeft;
-    const btnRight = btnLeft + activeBtn.offsetWidth;
-
-    if (btnLeft >= viewLeft + 10 && btnRight <= viewRight - 10) return;
-
-    const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
-    const targetLeft = Math.max(
-      0,
-      Math.min(
-        maxScroll,
-        btnLeft - wrap.clientWidth / 2 + activeBtn.offsetWidth / 2
-      )
-    );
-
-    if (Math.abs(targetLeft - viewLeft) < 2) return;
-
-    if (scrollAnimRafRef.current) {
-      window.cancelAnimationFrame(scrollAnimRafRef.current);
-      scrollAnimRafRef.current = 0;
-    }
-
-    const startLeft = viewLeft;
-    const delta = targetLeft - startLeft;
-    const startTime = performance.now();
-
-    const step = (now: number) => {
-      const p = Math.min(1, (now - startTime) / PAN_DURATION_MS);
-      wrap.scrollLeft = startLeft + delta * easeOutCubic(p);
-      if (p < 1) {
-        scrollAnimRafRef.current = window.requestAnimationFrame(step);
-      } else {
-        scrollAnimRafRef.current = 0;
-      }
-    };
-
-    scrollAnimRafRef.current = window.requestAnimationFrame(step);
-  }, [activeIndex]);
+  // Keep active tab clearly visible on overflowing narrow viewports (instant on mount/filter change, smooth on scroll)
+  useLayoutEffect(() => {
+    const itemsChanged = prevItemsRef.current !== items;
+    prevItemsRef.current = items;
+    alignActiveTab(itemsChanged);
+  }, [items, activeIndex, alignActiveTab]);
 
   useEffect(() => {
     const wrap = scrollWrapRef.current;
@@ -246,7 +283,6 @@ export function MobileSectionSubmenu({
           <div
             ref={fillMaskRef}
             className="relative w-full h-full overflow-hidden bg-[#0B1220] will-change-transform"
-            style={{ transform: 'translate3d(-95.5%, 0, 0)' }}
           >
             {/* Gold meniscus line marking exact scroll fill position */}
             <span className="absolute right-0 top-0 bottom-0 w-[2.5px] bg-[#C69722] z-20" />
@@ -255,7 +291,6 @@ export function MobileSectionSubmenu({
             <div
               ref={mirrorTrackRef}
               className="w-full h-full flex items-center justify-between gap-0.5 will-change-transform"
-              style={{ transform: 'translate3d(95.5%, 0, 0)' }}
             >
               {items.map((item) => (
                 <span

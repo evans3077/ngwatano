@@ -120,11 +120,21 @@ export function AspirantDetail() {
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const questionInputRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const bindChapterRef = (idx: number) => (el: HTMLElement | null) => {
-    if (idx < PROFILE_CHAPTERS.length) {
-      chapterScroll.itemRefs.current[idx] = el;
+  const chapterRefCache = useRef<Map<number, (el: HTMLElement | null) => void>>(
+    new Map()
+  );
+  const bindChapterRef = (idx: number) => {
+    let cb = chapterRefCache.current.get(idx);
+    if (!cb) {
+      cb = (el: HTMLElement | null) => {
+        if (idx < PROFILE_CHAPTERS.length) {
+          chapterScroll.itemRefs.current[idx] = el;
+        }
+        mobileSpy.getItemRef(idx)(el);
+      };
+      chapterRefCache.current.set(idx, cb);
     }
-    mobileSpy.itemRefs.current[idx] = el;
+    return cb;
   };
 
   useEffect(() => {

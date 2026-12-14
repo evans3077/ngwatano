@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import {
+  computeTubeBreakpoints,
   computeTubeProgress,
   type TabRange,
 } from '../utils/scrollTubeUtils';
@@ -242,6 +243,11 @@ export function useStickySectionSpy(
   const groupElRef = useRef<HTMLElement | null>(null);
   const roRef = useRef<ResizeObserver | null>(null);
   const scheduleRef = useRef<() => void>(() => {});
+  const itemRefs = useRef<(HTMLElement | null)[]>([]);
+  const itemCallbackCacheRef = useRef<Map<number, (el: HTMLElement | null) => void>>(
+    new Map()
+  );
+
   const setGroupRef = useCallback((el: HTMLElement | null) => {
     const prev = groupElRef.current;
     if (prev && prev !== el) {
@@ -253,7 +259,26 @@ export function useStickySectionSpy(
       scheduleRef.current();
     }
   }, []);
-  const itemRefs = useRef<(HTMLElement | null)[]>([]);
+
+  const getItemRef = useCallback((index: number) => {
+    let cb = itemCallbackCacheRef.current.get(index);
+    if (!cb) {
+      cb = (el: HTMLElement | null) => {
+        const prev = itemRefs.current[index];
+        if (prev && prev !== el) {
+          roRef.current?.unobserve(prev);
+        }
+        itemRefs.current[index] = el;
+        if (el) {
+          roRef.current?.observe(el);
+          scheduleRef.current();
+        }
+      };
+      itemCallbackCacheRef.current.set(index, cb);
+    }
+    return cb;
+  }, []);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const tabRangesRef = useRef<TabRange[]>([]);
   const progressRef = useRef<number>(0.045);
@@ -282,10 +307,69 @@ export function useStickySectionSpy(
   }, []);
 
   useEffect(() => {
+    itemRefs.current.length = Math.max(0, itemCount);
     setActiveIndex((prev) =>
       itemCount <= 0 ? 0 : Math.min(prev, itemCount - 1)
     );
   }, [itemCount, recheckKey]);
+
+  const measureGeometry = useCallback(() => {
+    if (itemCount <= 0 || typeof window === 'undefined') return null;
+
+    const rawRects: (DOMRect | null)[] = Array.from(
+      { length: itemCount },
+      (_, i) => {
+        const node = itemRefs.current[i];
+        if (!node || node.offsetParent === null) return null;
+        return node.getBoundingClientRect();
+      }
+    );
+
+    if (rawRects.every((r) => r === null)) return null;
+
+    // Preserve exact 1:1 index mapping even if a slot hasn't mounted or is empty
+    const filledRects: DOMRect[] = new Array(itemCount);
+    let lastValid: DOMRect | null = null;
+    for (let i = itemCount - 1; i >= 0; i--) {
+      if (rawRects[i]) lastValid = rawRects[i];
+      if (lastValid) filledRects[i] = lastValid;
+    }
+    lastValid = null;
+    for (let i = 0; i < itemCount; i++) {
+      if (rawRects[i]) lastValid = rawRects[i];
+      if (!filledRects[i] && lastValid) filledRects[i] = lastValid;
+    }
+
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const sectionTops = filledRects.map((r) => r.top + y);
+    const lastBottom = filledRects[filledRects.length - 1].bottom + y;
+
+    const groupEl = groupElRef.current;
+    const groupBottom =
+      groupEl && groupEl.offsetParent !== null
+        ? Math.max(lastBottom, groupEl.getBoundingClientRect().bottom + y)
+        : lastBottom;
+
+    const doc = document.documentElement;
+    const maxScrollY = Math.max(0, doc.scrollHeight - window.innerHeight);
+    const effectiveOffset =
+      window.innerWidth >= 768
+        ? Math.max(stickyOffsetPx, 126)
+        : Math.max(stickyOffsetPx, 110);
+
+    return {
+      scrollY: y,
+      maxScrollY,
+      viewportHeight: window.innerHeight,
+      stickyOffsetPx: effectiveOffset,
+      sectionTops,
+      groupBottom,
+      tabRanges:
+        tabRangesRef.current.length === itemCount
+          ? tabRangesRef.current
+          : undefined,
+    };
+  }, [itemCount, stickyOffsetPx]);
 
   useEffect(() => {
     if (itemCount <= 0) {
@@ -297,47 +381,12 @@ export function useStickySectionSpy(
 
     let rafId = 0;
 
-    const getEffectiveOffset = () =>
-      window.innerWidth >= 768 ? Math.max(stickyOffsetPx, 124) : stickyOffsetPx;
-
     const computeAndEmit = () => {
       rafId = 0;
+      const geometry = measureGeometry();
+      if (!geometry) return;
 
-      const visibleRects: DOMRect[] = [];
-      for (let i = 0; i < itemCount; i++) {
-        const node = itemRefs.current[i];
-        if (!node || node.offsetParent === null) continue;
-        visibleRects.push(node.getBoundingClientRect());
-      }
-
-      if (visibleRects.length === 0) return;
-
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      const sectionTops = visibleRects.map((r) => r.top + y);
-      const lastBottom = visibleRects[visibleRects.length - 1].bottom + y;
-
-      const groupEl = groupElRef.current;
-      const groupBottom =
-        groupEl && groupEl.offsetParent !== null
-          ? Math.max(lastBottom, groupEl.getBoundingClientRect().bottom + y)
-          : lastBottom;
-
-      const doc = document.documentElement;
-      const maxScrollY = Math.max(0, doc.scrollHeight - window.innerHeight);
-
-      const res = computeTubeProgress({
-        scrollY: y,
-        maxScrollY,
-        viewportHeight: window.innerHeight,
-        stickyOffsetPx: getEffectiveOffset(),
-        sectionTops,
-        groupBottom,
-        tabRanges:
-          tabRangesRef.current.length === visibleRects.length
-            ? tabRangesRef.current
-            : undefined,
-      });
-
+      const res = computeTubeProgress(geometry);
       emitProgress(res.progress);
       setActiveIndex((prev) =>
         prev === res.activeIndex ? prev : res.activeIndex
@@ -361,34 +410,66 @@ export function useStickySectionSpy(
     if (ro) {
       if (groupElRef.current) ro.observe(groupElRef.current);
       if (document.body) ro.observe(document.body);
+      for (let i = 0; i < itemCount; i++) {
+        const node = itemRefs.current[i];
+        if (node) ro.observe(node);
+      }
     }
 
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready
+        .then(() => {
+          if (!cancelled) schedule();
+        })
+        .catch(() => {});
+    }
+
+    const groupEl = groupElRef.current;
+    groupEl?.addEventListener('transitionend', schedule, { passive: true });
+    groupEl?.addEventListener('load', schedule, true);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
 
     return () => {
+      cancelled = true;
       if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
       roRef.current = null;
       scheduleRef.current = () => {};
+      groupEl?.removeEventListener('transitionend', schedule);
+      groupEl?.removeEventListener('load', schedule, true);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [itemCount, stickyOffsetPx, recheckKey, emitProgress]);
+  }, [itemCount, recheckKey, measureGeometry, emitProgress]);
 
   const jumpToSection = (index: number) => {
     if (index < 0 || index >= itemCount) return;
+    const geometry = measureGeometry();
     const target = itemRefs.current[index];
     if (!target) return;
+
     const offset =
-      window.innerWidth >= 768 ? Math.max(stickyOffsetPx, 124) : stickyOffsetPx;
+      geometry?.stickyOffsetPx ??
+      (window.innerWidth >= 768
+        ? Math.max(stickyOffsetPx, 126)
+        : Math.max(stickyOffsetPx, 110));
     const doc = document.documentElement;
     const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
     const rawTop = target.getBoundingClientRect().top + window.scrollY - offset;
-    const clampedTop = Math.min(maxScroll, Math.max(0, rawTop));
+    let destination = Math.min(maxScroll, Math.max(0, rawTop));
+
+    if (geometry) {
+      const { breakpoints } = computeTubeBreakpoints(geometry);
+      const bpStart = breakpoints[index];
+      if (bpStart !== undefined && destination < bpStart) {
+        destination = Math.min(maxScroll, Math.ceil(bpStart + 6));
+      }
+    }
 
     window.scrollTo({
-      top: clampedTop,
+      top: destination,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
   };
@@ -396,6 +477,7 @@ export function useStickySectionSpy(
   return {
     groupRef: setGroupRef,
     itemRefs,
+    getItemRef,
     activeIndex,
     setActiveIndex,
     subscribeProgress,

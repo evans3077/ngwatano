@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   computeDefaultTabRanges,
   computeTabRangesFromRects,
+  computeTubeBreakpoints,
   computeTubeProgress,
 } from './scrollTubeUtils.ts';
 
@@ -157,4 +158,61 @@ test('computeTubeProgress fills to 1.0 before next band on mid-page sections lik
     groupBottom,
   });
   assert.ok(scrollUpImmediate.progress < 1 && scrollUpImmediate.progress > 0.85);
+});
+
+test('computeTubeProgress distributes tied 2-column grid rows cleanly so scroll-up never skips Senator on tablet', () => {
+  // Tablet 768x1024 layout on /aspirants: Senator (index 2) and Women Rep (index 3) share row 1 (top=1434)
+  const sectionTops = [486, 524, 1434, 1434, 1951, 2468];
+  const groupBottom = 3020;
+  const maxScrollY = 2320;
+  const stickyOffsetPx = 126;
+
+  const { breakpoints } = computeTubeBreakpoints({
+    maxScrollY,
+    viewportHeight: 1024,
+    stickyOffsetPx,
+    sectionTops,
+    groupBottom,
+  });
+
+  // Senator (breakpoints[2]..breakpoints[3]) must have a wide band (>= 120px), never 1px
+  const senatorSpan = breakpoints[3] - breakpoints[2];
+  const womenRepSpan = breakpoints[4] - breakpoints[3];
+  assert.ok(senatorSpan >= 120, `Expected wide Senator span, got ${senatorSpan}`);
+  assert.ok(womenRepSpan >= 120, `Expected wide Women Rep span, got ${womenRepSpan}`);
+
+  // Walking back up in 100px steps from maxScrollY hits every single tab 0..5
+  const visitedUp = new Set<number>();
+  let prevProgress = 1.01;
+  for (let y = maxScrollY; y >= 0; y -= 100) {
+    const res = computeTubeProgress({
+      scrollY: y,
+      maxScrollY,
+      viewportHeight: 1024,
+      stickyOffsetPx,
+      sectionTops,
+      groupBottom,
+    });
+    visitedUp.add(res.activeIndex);
+    assert.ok(
+      res.progress <= prevProgress,
+      `Expected monotonic decrease on scroll up at y=${y}: ${res.progress} <= ${prevProgress}`
+    );
+    prevProgress = res.progress;
+  }
+
+  for (let i = 0; i < sectionTops.length; i++) {
+    assert.ok(visitedUp.has(i), `Missing tab index ${i} when scrolling up at 100px steps`);
+  }
+
+  // Jumping directly to Women Rep breakpoint lands on activeIndex 3
+  const jumpWomenRep = computeTubeProgress({
+    scrollY: Math.ceil(breakpoints[3] + 6),
+    maxScrollY,
+    viewportHeight: 1024,
+    stickyOffsetPx,
+    sectionTops,
+    groupBottom,
+  });
+  assert.equal(jumpWomenRep.activeIndex, 3);
 });
