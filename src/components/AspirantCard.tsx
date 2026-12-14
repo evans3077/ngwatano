@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, MessageCircle, PlayCircle, User } from 'lucide-react';
+import { ArrowRight, MapPin, PlayCircle, User } from 'lucide-react';
 import type { Aspirant } from '../types/ngwatano';
+import { getVideoPlatform } from '../utils/videoUtils';
+import {
+  FacebookIcon,
+  InstagramIcon,
+  TikTokIcon,
+  WhatsAppIcon,
+  YouTubeIcon,
+} from './BrandIcons';
 
 interface AspirantCardProps {
   aspirant: Aspirant;
@@ -147,7 +155,14 @@ export function AspirantCard({
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                    <PlayCircle className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />
+                    {(() => {
+                      const platform = getVideoPlatform(aspirant.videos[0]?.url ?? '');
+                      if (platform === 'youtube') return <YouTubeIcon className="w-3.5 h-3.5" />;
+                      if (platform === 'tiktok') return <TikTokIcon className="w-3.5 h-3.5" />;
+                      if (platform === 'instagram') return <InstagramIcon className="w-3.5 h-3.5" />;
+                      if (platform === 'facebook') return <FacebookIcon className="w-3.5 h-3.5" />;
+                      return <PlayCircle className="w-3.5 h-3.5 text-[#1E3A5F] shrink-0" />;
+                    })()}
                     <span>
                       {aspirant.videos.length}{' '}
                       {aspirant.videos.length === 1 ? 'video' : 'videos'}
@@ -195,7 +210,7 @@ export function AspirantCard({
             aria-label={`Share ${aspirant.fullName} on WhatsApp`}
             className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[44px] lg:min-h-[38px] rounded-md border border-[#E2DDD2] text-xs font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
           >
-            <MessageCircle className="w-3.5 h-3.5 text-emerald-800" />
+            <WhatsAppIcon className="w-4 h-4" />
             <span className="hidden sm:inline">WhatsApp</span>
           </a>
         </div>

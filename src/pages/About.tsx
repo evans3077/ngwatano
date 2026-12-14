@@ -195,8 +195,8 @@ export function About() {
 
       {/* 2. Kilifi Welfare Charter & Solidarity Foundations (Continuous + Semi-Fixed Submenu on Mobile, Sticky Split on Desktop) */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
-        {/* Mobile Continuous Welfare Foundations + Semi-Fixed Sliding Submenu */}
-        <div className="lg:hidden">
+        {/* Mobile Continuous Welfare Foundations + Filling-Tube Submenu */}
+        <div ref={rootsMobileSpy.groupRef} className="lg:hidden">
           <div className="space-y-1 mb-2.5">
             <p className="text-xs font-semibold text-[#8C660D]">Community Pillars</p>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220] [text-wrap:balance]">
@@ -224,6 +224,8 @@ export function About() {
                   : 'Neighbors',
             }))}
             activeIndex={rootsMobileSpy.activeIndex}
+            subscribeProgress={rootsMobileSpy.subscribeProgress}
+            onMeasureTabs={rootsMobileSpy.setTabRanges}
             onSelect={rootsMobileSpy.jumpToSection}
           />
 
@@ -236,12 +238,6 @@ export function About() {
                   ref={(el) => {
                     rootsMobileSpy.itemRefs.current[idx] = el;
                   }}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType !== 'touch') {
-                      rootsMobileSpy.activateOnHover(idx);
-                    }
-                  }}
-                  onFocusCapture={() => rootsMobileSpy.activateOnHover(idx)}
                   className={`p-3.5 space-y-1 transition-colors duration-150 ${
                     isActive ? 'bg-[#F8F6F1]' : 'bg-white hover:bg-[#F8F6F1]/75'
                   }`}

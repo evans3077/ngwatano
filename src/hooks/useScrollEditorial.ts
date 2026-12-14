@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import {
+  computeTubeProgress,
+  type TabRange,
+} from '../utils/scrollTubeUtils';
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -225,232 +229,155 @@ export function useRevealOnce(
 }
 
 /**
- * Synchronizes a semi-fixed top submenu with vertical content sections that follow
- * each other down the page: tracks scroll position cleanly, activates immediately on
- * section pointer-hover/focus, and locks scroll-spy briefly when jumping via tab click.
+ * Synchronizes a sticky mobile/tablet submenu filling tube with vertical sections
+ * that follow each other down the page. Drives 60fps progress updates via subscription
+ * (zero per-pixel React re-renders) so the tube fills smoothly as the user scrolls down,
+ * reaches 100% at the end of the section group, and drains seamlessly when scrolling up.
  */
 export function useStickySectionSpy(
   itemCount: number,
-  stickyOffsetPx = 104,
+  stickyOffsetPx = 106,
   recheckKey?: unknown
 ) {
+  const groupElRef = useRef<HTMLElement | null>(null);
+  const roRef = useRef<ResizeObserver | null>(null);
+  const scheduleRef = useRef<() => void>(() => {});
+  const setGroupRef = useCallback((el: HTMLElement | null) => {
+    const prev = groupElRef.current;
+    if (prev && prev !== el) {
+      roRef.current?.unobserve(prev);
+    }
+    groupElRef.current = el;
+    if (el) {
+      roRef.current?.observe(el);
+      scheduleRef.current();
+    }
+  }, []);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const scrollLockUntilRef = useRef(0);
-  const scrollTargetYRef = useRef<number | null>(null);
-  const hoveredIndexRef = useRef<number | null>(null);
-  const lastHoverScrollYRef = useRef(0);
-  const lastScrollAtRef = useRef(0);
-  const lastRealMoveAtRef = useRef(0);
-  const lastMoveScrollYRef = useRef(0);
-  const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null);
-  const pendingHoverTimerRef = useRef<number | null>(null);
+  const tabRangesRef = useRef<TabRange[]>([]);
+  const progressRef = useRef<number>(0.045);
+  const progressListenersRef = useRef<Set<(progress: number) => void>>(new Set());
+  const updateRef = useRef<() => void>(() => {});
 
-  const clearPendingHover = () => {
-    if (pendingHoverTimerRef.current !== null) {
-      window.clearTimeout(pendingHoverTimerRef.current);
-      pendingHoverTimerRef.current = null;
-    }
-  };
+  const emitProgress = useCallback((value: number) => {
+    progressRef.current = value;
+    progressListenersRef.current.forEach((listener) => listener(value));
+  }, []);
+
+  const subscribeProgress = useCallback(
+    (listener: (progress: number) => void) => {
+      progressListenersRef.current.add(listener);
+      listener(progressRef.current);
+      return () => {
+        progressListenersRef.current.delete(listener);
+      };
+    },
+    []
+  );
+
+  const setTabRanges = useCallback((ranges: TabRange[]) => {
+    tabRangesRef.current = ranges;
+    updateRef.current();
+  }, []);
 
   useEffect(() => {
-    hoveredIndexRef.current = null;
-    scrollTargetYRef.current = null;
-    scrollLockUntilRef.current = 0;
-    clearPendingHover();
     setActiveIndex((prev) =>
       itemCount <= 0 ? 0 : Math.min(prev, itemCount - 1)
     );
   }, [itemCount, recheckKey]);
 
   useEffect(() => {
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const prev = lastPointerPosRef.current;
-      if (!prev || Math.hypot(e.clientX - prev.x, e.clientY - prev.y) >= 1) {
-        lastPointerPosRef.current = { x: e.clientX, y: e.clientY };
-        lastRealMoveAtRef.current = Date.now();
-        lastMoveScrollYRef.current = window.scrollY;
-      }
-    };
-    window.addEventListener('pointermove', onPointerMove, {
-      capture: true,
-      passive: true,
-    });
-    return () => {
-      clearPendingHover();
-      window.removeEventListener('pointermove', onPointerMove, { capture: true });
-    };
-  }, []);
+    if (itemCount <= 0) {
+      updateRef.current = () => {};
+      scheduleRef.current = () => {};
+      emitProgress(0);
+      return;
+    }
 
-  useEffect(() => {
-    if (itemCount <= 0) return;
     let rafId = 0;
 
     const getEffectiveOffset = () =>
       window.innerWidth >= 768 ? Math.max(stickyOffsetPx, 124) : stickyOffsetPx;
 
-    const isScrollLocked = () => {
-      if (Date.now() >= scrollLockUntilRef.current) {
-        scrollTargetYRef.current = null;
-        return false;
-      }
-      if (
-        scrollTargetYRef.current !== null &&
-        Math.abs(window.scrollY - scrollTargetYRef.current) <= 4
-      ) {
-        scrollTargetYRef.current = null;
-        scrollLockUntilRef.current = 0;
-        return false;
-      }
-      return true;
-    };
-
-    const update = () => {
+    const computeAndEmit = () => {
       rafId = 0;
-      if (isScrollLocked()) return;
 
-      if (hoveredIndexRef.current !== null) {
-        if (Math.abs(window.scrollY - lastHoverScrollYRef.current) <= 28) {
-          return;
-        }
-        hoveredIndexRef.current = null;
-      }
-
-      const offset = getEffectiveOffset();
-      const viewportH = window.innerHeight;
-      const focalY = Math.min(viewportH * 0.38, offset + 56);
-      const doc = document.documentElement;
-      const nearBottom =
-        window.scrollY + viewportH >= doc.scrollHeight - 28;
-
-      if (nearBottom) {
-        const lastEl = itemRefs.current[itemCount - 1];
-        if (lastEl) {
-          const lr = lastEl.getBoundingClientRect();
-          if (lr.top < viewportH && lr.bottom > offset) {
-            setActiveIndex((prev) =>
-              prev === itemCount - 1 ? prev : itemCount - 1
-            );
-            return;
-          }
-        }
-      }
-
-      let bestIdx = -1;
-      let lastPassedIdx = -1;
-      let firstVisibleIdx = -1;
-
+      const visibleRects: DOMRect[] = [];
       for (let i = 0; i < itemCount; i++) {
         const node = itemRefs.current[i];
         if (!node || node.offsetParent === null) continue;
-        if (firstVisibleIdx === -1) firstVisibleIdx = i;
-        const r = node.getBoundingClientRect();
-        if (r.top <= focalY) {
-          lastPassedIdx = i;
-          if (r.bottom >= focalY - 6) {
-            bestIdx = i;
-            break;
-          }
-        }
+        visibleRects.push(node.getBoundingClientRect());
       }
 
-      const resolvedIdx =
-        bestIdx >= 0
-          ? bestIdx
-          : lastPassedIdx >= 0
-          ? lastPassedIdx
-          : firstVisibleIdx;
+      if (visibleRects.length === 0) return;
 
-      if (resolvedIdx >= 0) {
-        setActiveIndex((prev) => (prev === resolvedIdx ? prev : resolvedIdx));
-      }
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const sectionTops = visibleRects.map((r) => r.top + y);
+      const lastBottom = visibleRects[visibleRects.length - 1].bottom + y;
+
+      const groupEl = groupElRef.current;
+      const groupBottom =
+        groupEl && groupEl.offsetParent !== null
+          ? Math.max(lastBottom, groupEl.getBoundingClientRect().bottom + y)
+          : lastBottom;
+
+      const doc = document.documentElement;
+      const maxScrollY = Math.max(0, doc.scrollHeight - window.innerHeight);
+
+      const res = computeTubeProgress({
+        scrollY: y,
+        maxScrollY,
+        viewportHeight: window.innerHeight,
+        stickyOffsetPx: getEffectiveOffset(),
+        sectionTops,
+        groupBottom,
+        tabRanges:
+          tabRangesRef.current.length === visibleRects.length
+            ? tabRangesRef.current
+            : undefined,
+      });
+
+      emitProgress(res.progress);
+      setActiveIndex((prev) =>
+        prev === res.activeIndex ? prev : res.activeIndex
+      );
     };
 
-    const onScroll = () => {
-      lastScrollAtRef.current = Date.now();
+    const schedule = () => {
       if (rafId) return;
-      rafId = window.requestAnimationFrame(update);
+      rafId = window.requestAnimationFrame(computeAndEmit);
     };
 
-    const onUserInterrupt = () => {
-      if (scrollLockUntilRef.current > Date.now()) {
-        scrollLockUntilRef.current = 0;
-        scrollTargetYRef.current = null;
-      }
-    };
+    updateRef.current = computeAndEmit;
+    scheduleRef.current = schedule;
 
-    const onResize = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(update);
-    };
+    computeAndEmit();
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(schedule)
+        : null;
+    roRef.current = ro;
+    if (ro) {
+      if (groupElRef.current) ro.observe(groupElRef.current);
+      if (document.body) ro.observe(document.body);
+    }
 
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('wheel', onUserInterrupt, { passive: true });
-    window.addEventListener('touchmove', onUserInterrupt, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('wheel', onUserInterrupt);
-      window.removeEventListener('touchmove', onUserInterrupt);
-      window.removeEventListener('resize', onResize);
+      ro?.disconnect();
+      roRef.current = null;
+      scheduleRef.current = () => {};
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
-  }, [itemCount, stickyOffsetPx, recheckKey]);
-
-  const commitHover = (index: number) => {
-    hoveredIndexRef.current = index;
-    lastHoverScrollYRef.current = window.scrollY;
-    setActiveIndex((prev) => (prev === index ? prev : index));
-  };
-
-  const isIntentionalPointerHover = () => {
-    const now = Date.now();
-    const scrolledRecently = now - lastScrollAtRef.current < 220;
-    const movedRecently = now - lastRealMoveAtRef.current < 220;
-    const scrolledSinceLastMove =
-      Math.abs(window.scrollY - lastMoveScrollYRef.current) > 6;
-    return !scrolledSinceLastMove && (!scrolledRecently || movedRecently);
-  };
-
-  const activateOnHover = (
-    index: number,
-    source: 'pointer' | 'focus' = 'pointer'
-  ) => {
-    if (index < 0 || index >= itemCount) return;
-    if (Date.now() < scrollLockUntilRef.current) return;
-    clearPendingHover();
-
-    if (source === 'focus') {
-      commitHover(index);
-      return;
-    }
-
-    if (isIntentionalPointerHover()) {
-      commitHover(index);
-      return;
-    }
-
-    // Chromium fires pointerenter immediately before pointermove in the same dispatch.
-    // Defer 16ms so an authentic move updates lastRealMoveAtRef/lastMoveScrollYRef first,
-    // while synthetic pointerenter fired by scrolling under a stationary cursor is dropped.
-    pendingHoverTimerRef.current = window.setTimeout(() => {
-      pendingHoverTimerRef.current = null;
-      if (Date.now() < scrollLockUntilRef.current) return;
-      if (isIntentionalPointerHover()) {
-        commitHover(index);
-      }
-    }, 16);
-  };
+  }, [itemCount, stickyOffsetPx, recheckKey, emitProgress]);
 
   const jumpToSection = (index: number) => {
     if (index < 0 || index >= itemCount) return;
-    clearPendingHover();
-    hoveredIndexRef.current = null;
-    setActiveIndex(index);
-
     const target = itemRefs.current[index];
     if (!target) return;
     const offset =
@@ -460,8 +387,6 @@ export function useStickySectionSpy(
     const rawTop = target.getBoundingClientRect().top + window.scrollY - offset;
     const clampedTop = Math.min(maxScroll, Math.max(0, rawTop));
 
-    scrollTargetYRef.current = clampedTop;
-    scrollLockUntilRef.current = Date.now() + 1000;
     window.scrollTo({
       top: clampedTop,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
@@ -469,10 +394,12 @@ export function useStickySectionSpy(
   };
 
   return {
+    groupRef: setGroupRef,
     itemRefs,
     activeIndex,
     setActiveIndex,
-    activateOnHover,
+    subscribeProgress,
+    setTabRanges,
     jumpToSection,
   };
 }

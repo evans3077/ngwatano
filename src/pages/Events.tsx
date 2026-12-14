@@ -4,15 +4,16 @@ import {
   ArrowRight,
   Calendar,
   CalendarPlus,
+  Check,
   ChevronDown,
   Clock,
   MapPin,
-  MessageCircle,
   RotateCcw,
   Search,
   Users,
   X,
 } from 'lucide-react';
+import { ShareIcon, WhatsAppIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { ALL_CONSTITUENCY_NAMES } from '../data/kilifiGeography';
 import { useStickySectionSpy } from '../hooks/useScrollEditorial';
@@ -50,6 +51,7 @@ export function Events() {
   const [activeScrollId, setActiveScrollId] = useState<string | null>(null);
   const [roadProgress, setRoadProgress] = useState<number>(0);
   const [posterPreview, setPosterPreview] = useState<CommunityEvent | null>(null);
+  const [copiedEventId, setCopiedEventId] = useState<string | null>(null);
 
   const roadContainerRef = useRef<HTMLDivElement | null>(null);
   const stopRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -280,6 +282,31 @@ export function Events() {
     window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   };
 
+  const handleShareEvent = async (evt: CommunityEvent) => {
+    const shareUrl = window.location.href;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: evt.title,
+          text: `${evt.title} — ${evt.venue} (${evt.timeLabel})`,
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(
+        `${evt.title} · ${evt.venue} (${formatShortDateRange(evt.date, evt.endDate)}, ${evt.timeLabel}) — ${shareUrl}`
+      );
+      setCopiedEventId(evt.id);
+      window.setTimeout(() => setCopiedEventId((cur) => (cur === evt.id ? null : cur)), 2000);
+    } catch {
+      setCopiedEventId(null);
+    }
+  };
+
   return (
     <div className="bg-[#F8F6F1] min-h-[70vh]">
       {/* 1. Institutional Header aligned with site 6xl grid */}
@@ -444,7 +471,7 @@ export function Events() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start">
             {/* Far-Left Vertical Timeline Rail & Event Stops */}
-            <div className="lg:col-span-7 lg:pb-56">
+            <div ref={mobileMonthSpy.groupRef} className="lg:col-span-7 lg:pb-56">
               {monthGroups.length > 1 && (
                 <MobileSectionSubmenu
                   sticky
@@ -462,6 +489,8 @@ export function Events() {
                     };
                   })}
                   activeIndex={mobileMonthSpy.activeIndex}
+                  subscribeProgress={mobileMonthSpy.subscribeProgress}
+                  onMeasureTabs={mobileMonthSpy.setTabRanges}
                   onSelect={mobileMonthSpy.jumpToSection}
                 />
               )}
@@ -517,12 +546,6 @@ export function Events() {
                         ref={(el) => {
                           mobileMonthSpy.itemRefs.current[groupIdx] = el;
                         }}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType !== 'touch') {
-                            mobileMonthSpy.activateOnHover(groupIdx);
-                          }
-                        }}
-                        onFocusCapture={() => mobileMonthSpy.activateOnHover(groupIdx)}
                         className="space-y-1.5 sm:space-y-2.5"
                       >
                         {/* Month Chapter Milestone along the Far-Left Rail */}
@@ -737,11 +760,30 @@ export function Events() {
                           href={buildEventWhatsAppUrl(spotlightEvent)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[40px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                         >
-                          <MessageCircle className="w-3.5 h-3.5 text-emerald-800" />
+                          <WhatsAppIcon className="w-4 h-4" />
                           <span>WhatsApp</span>
                         </a>
+
+                        <button
+                          type="button"
+                          onClick={() => handleShareEvent(spotlightEvent)}
+                          aria-label={`Share ${spotlightEvent.title}`}
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[40px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
+                        >
+                          {copiedEventId === spotlightEvent.id ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <ShareIcon className="w-3.5 h-3.5" />
+                              <span>Share</span>
+                            </>
+                          )}
+                        </button>
                       </div>
 
                       <div className="flex items-center justify-between pt-1 text-xs">
@@ -1089,7 +1131,7 @@ function RoadStopItem({
                   tabIndex={isExpanded ? 0 : -1}
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D5CFC2] bg-white text-[#0B1220] text-xs font-semibold hover:bg-[#F2EFE9] ngwatano-gpu-glide whitespace-nowrap"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span>Share on WhatsApp</span>
                 </a>
 

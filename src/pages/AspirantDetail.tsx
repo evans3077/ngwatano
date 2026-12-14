@@ -5,15 +5,19 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
-  Copy,
   MapPin,
-  MessageCircle,
   MessageSquarePlus,
   Send,
   User,
 } from 'lucide-react';
 import { buildWhatsAppShareUrl } from '../components/AspirantCard';
+import {
+  FacebookIcon,
+  ShareIcon,
+  WhatsAppIcon,
+} from '../components/BrandIcons';
 import { CommunityEndorsementFeed } from '../components/CommunityEndorsementFeed';
+import { buildFacebookShareUrl } from '../utils/videoUtils';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { PolicyAlignmentMatrix } from '../components/PolicyAlignmentMatrix';
 import { VideoPlayer } from '../components/VideoPlayer';
@@ -165,9 +169,22 @@ export function AspirantDetail() {
     return () => window.removeEventListener('ngwatano-db-updated', loadProfile);
   }, [slug]);
 
-  const handleCopyLink = async () => {
+  const handleShareProfile = async () => {
+    const shareUrl = window.location.href;
+    if (aspirant && typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: `${aspirant.fullName} — ${aspirant.seat}`,
+          text: aspirant.tagline,
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+    }
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -512,22 +529,35 @@ export function AspirantDetail() {
                 &ldquo;{aspirant.tagline}&rdquo;
               </p>
 
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-0.5">
                 <a
                   href={buildWhatsAppShareUrl(aspirant)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-xs sm:text-sm font-bold hover:bg-[#AD8218] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg bg-[#C69722] text-[#0B1220] text-xs sm:text-sm font-bold hover:bg-[#AD8218] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span className="sm:hidden">WhatsApp</span>
                   <span className="hidden sm:inline">Share on WhatsApp</span>
                 </a>
 
+                <a
+                  href={buildFacebookShareUrl(
+                    typeof window !== 'undefined' ? window.location.href : ''
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Share ${aspirant.fullName} on Facebook`}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/25 text-white text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                >
+                  <FacebookIcon className="w-4 h-4" />
+                  <span>Facebook</span>
+                </a>
+
                 <button
                   type="button"
-                  onClick={handleCopyLink}
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/25 text-white text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  onClick={handleShareProfile}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/25 text-white text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   {copied ? (
                     <>
@@ -536,8 +566,8 @@ export function AspirantDetail() {
                     </>
                   ) : (
                     <>
-                      <Copy className="w-4 h-4" />
-                      <span>Copy Link</span>
+                      <ShareIcon className="w-4 h-4" inverted />
+                      <span>Share</span>
                     </>
                   )}
                 </button>
@@ -629,8 +659,11 @@ export function AspirantDetail() {
       )}
 
       {/* Main Broadsheet Reading Spread */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-0 pb-6 sm:py-9">
-        {/* Mobile & Tablet Semi-Fixed Sliding Section Submenu */}
+      <section
+        ref={mobileSpy.groupRef}
+        className="max-w-6xl mx-auto px-4 sm:px-6 pt-0 pb-6 sm:py-9"
+      >
+        {/* Mobile & Tablet Filling-Tube Section Submenu */}
         <MobileSectionSubmenu
           sticky
           surface="cream"
@@ -640,6 +673,8 @@ export function AspirantDetail() {
             label: t.label,
           }))}
           activeIndex={mobileSpy.activeIndex}
+          subscribeProgress={mobileSpy.subscribeProgress}
+          onMeasureTabs={mobileSpy.setTabRanges}
           onSelect={mobileSpy.jumpToSection}
         />
 
@@ -650,13 +685,7 @@ export function AspirantDetail() {
             className="lg:col-span-7 space-y-3.5 sm:space-y-6"
           >
             {/* 01. Biography & Message */}
-            <div
-              ref={bindChapterRef(0)}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'touch') mobileSpy.activateOnHover(0);
-              }}
-              onFocusCapture={() => mobileSpy.activateOnHover(0)}
-            >
+            <div ref={bindChapterRef(0)}>
               <ChapterReveal>
                 {(visible) => (
                   <article
@@ -708,13 +737,7 @@ export function AspirantDetail() {
             </div>
 
             {/* 02. Key Priorities */}
-            <div
-              ref={bindChapterRef(1)}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'touch') mobileSpy.activateOnHover(1);
-              }}
-              onFocusCapture={() => mobileSpy.activateOnHover(1)}
-            >
+            <div ref={bindChapterRef(1)}>
               <ChapterReveal>
                 {() => (
                   <section
@@ -793,13 +816,7 @@ export function AspirantDetail() {
             </div>
 
             {/* 03. Interactive Policy Alignment Matrix */}
-            <div
-              ref={bindChapterRef(2)}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'touch') mobileSpy.activateOnHover(2);
-              }}
-              onFocusCapture={() => mobileSpy.activateOnHover(2)}
-            >
+            <div ref={bindChapterRef(2)}>
               <ChapterReveal>
                 {() => (
                   <PolicyAlignmentMatrix
@@ -816,13 +833,7 @@ export function AspirantDetail() {
             </div>
 
             {/* 04. Community Endorsement Feed */}
-            <div
-              ref={bindChapterRef(3)}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'touch') mobileSpy.activateOnHover(3);
-              }}
-              onFocusCapture={() => mobileSpy.activateOnHover(3)}
-            >
+            <div ref={bindChapterRef(3)}>
               <ChapterReveal>
                 {() => (
                   <CommunityEndorsementFeed
@@ -841,13 +852,7 @@ export function AspirantDetail() {
             </div>
 
             {/* 05. Campaign Video Hub */}
-            <div
-              ref={bindChapterRef(4)}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'touch') mobileSpy.activateOnHover(4);
-              }}
-              onFocusCapture={() => mobileSpy.activateOnHover(4)}
-            >
+            <div ref={bindChapterRef(4)}>
               <ChapterReveal>
                 {() => (
                   <section
@@ -948,10 +953,6 @@ export function AspirantDetail() {
           {/* Right 5 Cols: Always-Sticky Reading Tracker + Interactive Candidate Desk (06 on Mobile) */}
           <aside
             ref={bindChapterRef(5)}
-            onPointerEnter={(e) => {
-              if (e.pointerType !== 'touch') mobileSpy.activateOnHover(5);
-            }}
-            onFocusCapture={() => mobileSpy.activateOnHover(5)}
             className="lg:col-span-5 lg:sticky lg:top-[76px] lg:max-h-[calc(100dvh-88px)] lg:overflow-y-auto space-y-2"
           >
             <nav

@@ -5,7 +5,6 @@ import {
   LayoutGrid,
   ListTree,
   MapPin,
-  MessageCircle,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -13,6 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import { AspirantCard, buildWhatsAppShareUrl } from '../components/AspirantCard';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import {
   ALL_CONSTITUENCY_NAMES,
@@ -183,7 +183,7 @@ export function Aspirants() {
 
   const filteredAspirants = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return aspirants.filter((a) => {
+    const matched = aspirants.filter((a) => {
       if (selectedSeat !== 'All' && a.seat !== selectedSeat) return false;
 
       if (selectedConstituency !== 'All') {
@@ -226,6 +226,15 @@ export function Aspirants() {
 
       return true;
     });
+
+    return matched
+      .map((item, idx) => ({ item, idx }))
+      .sort((a, b) => {
+        const seatDiff =
+          SEAT_TYPES.indexOf(a.item.seat) - SEAT_TYPES.indexOf(b.item.seat);
+        return seatDiff !== 0 ? seatDiff : a.idx - b.idx;
+      })
+      .map((entry) => entry.item);
   }, [
     aspirants,
     selectedSeat,
@@ -243,14 +252,29 @@ export function Aspirants() {
     })).filter((group) => group.items.length > 0);
   }, [filteredAspirants]);
 
+  const mobileSubmenuSeats = useMemo<SeatFilter[]>(() => {
+    if (selectedSeat === 'All' && groupedBySeat.length > 0) {
+      return ['All', ...groupedBySeat.map((g) => g.seat)];
+    }
+    return [
+      'All',
+      ...SEAT_TYPES.filter((seat) =>
+        aspirants.some((a) => a.seat === seat)
+      ),
+    ];
+  }, [selectedSeat, groupedBySeat, aspirants]);
+
+  const isContinuousMobileTube =
+    selectedSeat === 'All' && filteredAspirants.length > 0;
+
   const seatStickyRef = useRef<HTMLDivElement | null>(null);
   const canSeatStick = useStickySafe(seatStickyRef, 92, viewMode);
   const seatScroll = useSplitScrollProgress(groupedBySeat.length, viewMode);
   const seatGroupKey = groupedBySeat.map((g) => g.seat).join(',');
-  const mobileSeatSpy = useStickySectionSpy(
-    viewMode === 'grouped' ? groupedBySeat.length : 0,
+  const mobileDirSpy = useStickySectionSpy(
+    isContinuousMobileTube ? mobileSubmenuSeats.length : 0,
     106,
-    `${viewMode}-${seatGroupKey}`
+    `${viewMode}-${selectedSeat}-${seatGroupKey}-${filteredAspirants.length}`
   );
 
   const hasActiveFilter =
@@ -260,17 +284,42 @@ export function Aspirants() {
     selectedEndorsement !== 'All' ||
     searchQuery.trim().length > 0;
 
-  // Editorial lead spotlight on unfiltered grid view
+  // Editorial lead spotlight on unfiltered grid view (kept in ballot order)
   const showEditorialLead =
     viewMode === 'grid' && !hasActiveFilter && filteredAspirants.length > 3;
   const leadAspirant = showEditorialLead
     ? filteredAspirants.find(
-        (a) => a.featured && a.endorsedStatus === 'Official Flagbearer'
+        (a) =>
+          a.featured &&
+          a.endorsedStatus === 'Official Flagbearer' &&
+          a.seat === groupedBySeat[0]?.seat
       ) ?? filteredAspirants[0]
     : undefined;
   const gridAspirants = leadAspirant
     ? filteredAspirants.filter((a) => a.id !== leadAspirant.id)
     : filteredAspirants;
+
+  const firstIdBySeat = useMemo(() => {
+    const map = new Map<SeatType, string>();
+    const ordered = leadAspirant
+      ? [leadAspirant, ...gridAspirants]
+      : filteredAspirants;
+    for (const a of ordered) {
+      if (!map.has(a.seat)) {
+        map.set(a.seat, a.id);
+      }
+    }
+    return map;
+  }, [leadAspirant, gridAspirants, filteredAspirants]);
+
+  const bindMobileSeatRef = (seat: SeatFilter) => {
+    const idx = mobileSubmenuSeats.indexOf(seat);
+    return (el: HTMLElement | null) => {
+      if (idx >= 0) {
+        mobileDirSpy.itemRefs.current[idx] = el;
+      }
+    };
+  };
 
   const activeMatrixMeta =
     POLICY_DOMAINS.find((d) => d.id === matrixDomain) ?? POLICY_DOMAINS[0];
@@ -296,6 +345,10 @@ export function Aspirants() {
     }
     return counts;
   }, [aspirants]);
+
+  const mobileSubmenuActiveIndex = isContinuousMobileTube
+    ? mobileDirSpy.activeIndex
+    : Math.max(0, mobileSubmenuSeats.indexOf(selectedSeat));
 
   return (
     <div className="bg-[#F8F6F1]">
@@ -366,12 +419,12 @@ export function Aspirants() {
       {/* Filter Controls */}
       <section className="bg-white border-b border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-5 space-y-2 sm:space-y-4">
-          {/* Top Row: Horizontal Scrollable Seat Tabs (Mobile) + 3-Way View Mode Toggle */}
+          {/* Top Row: Desktop Seat Filter Tabs + 3-Way View Mode Toggle */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
             <div
               role="tablist"
               aria-label="Filter aspirants by electoral seat"
-              className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-full lg:w-fit overflow-x-auto no-scrollbar"
+              className="hidden lg:flex lg:flex-wrap items-center gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-fit"
             >
               {(['All', ...SEAT_TYPES] as SeatFilter[]).map((seat) => {
                 const active = selectedSeat === seat;
@@ -389,7 +442,7 @@ export function Aspirants() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleSeatChange(seat)}
-                    className={`px-3 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center gap-1.5 ${
+                    className={`px-3 py-2 min-h-[40px] rounded-md text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors inline-flex items-center justify-center gap-1.5 ${
                       active
                         ? 'bg-[#0B1220] text-[#E3B84F]'
                         : 'text-slate-700 hover:text-[#0B1220] hover:bg-white/70'
@@ -397,7 +450,7 @@ export function Aspirants() {
                   >
                     <span>{label}</span>
                     <span
-                      className={`hidden sm:inline font-mono tabular-nums text-[11px] ${
+                      className={`font-mono tabular-nums text-[11px] ${
                         active ? 'text-[#E3B84F]/80' : 'text-slate-500'
                       }`}
                     >
@@ -605,10 +658,79 @@ export function Aspirants() {
       </section>
 
       {/* Directory Content */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-6 sm:py-12">
+      <section
+        ref={mobileDirSpy.groupRef}
+        className="max-w-6xl mx-auto px-4 sm:px-6 pt-0 pb-6 sm:py-12"
+      >
+        {mobileSubmenuSeats.length > 1 && (
+          <MobileSectionSubmenu
+            sticky
+            surface="cream"
+            ariaLabel="Browse aspirants by electoral seat"
+            items={mobileSubmenuSeats.map((seat) => ({
+              id: seat,
+              label:
+                seat === 'All'
+                  ? 'All'
+                  : seat === 'Women Representative'
+                  ? 'Women Rep'
+                  : seat,
+            }))}
+            activeIndex={mobileSubmenuActiveIndex}
+            subscribeProgress={
+              isContinuousMobileTube ? mobileDirSpy.subscribeProgress : undefined
+            }
+            onMeasureTabs={
+              isContinuousMobileTube ? mobileDirSpy.setTabRanges : undefined
+            }
+            onSelect={(idx) => {
+              const seat = mobileSubmenuSeats[idx];
+              if (!seat) return;
+              if (isContinuousMobileTube) {
+                mobileDirSpy.jumpToSection(idx);
+              } else {
+                handleSeatChange(seat);
+              }
+            }}
+          />
+        )}
+
+        {/* Mobile Slate Anchor / Single-Seat Filter Indicator */}
+        {selectedSeat === 'All' && filteredAspirants.length > 0 ? (
+          <div
+            ref={bindMobileSeatRef('All')}
+            className="lg:hidden pt-2.5 pb-1.5 flex items-center justify-between gap-2 text-xs text-slate-600"
+          >
+            <span className="font-semibold text-[#8C660D]">
+              {hasActiveFilter ? 'Matching Kilifi Slate' : 'All Kilifi Seats'}
+            </span>
+            <span className="font-mono tabular-nums text-slate-500">
+              {filteredAspirants.length}{' '}
+              {filteredAspirants.length === 1 ? 'profile' : 'profiles'}
+            </span>
+          </div>
+        ) : (
+          selectedSeat !== 'All' && (
+            <div className="lg:hidden pt-2.5 pb-1.5 flex items-center justify-between gap-2 text-xs text-slate-600">
+              <span>
+                Filtered to{' '}
+                <strong className="text-[#0B1220]">{selectedSeat}</strong> (
+                {filteredAspirants.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSeatChange('All')}
+                className="font-semibold text-[#1E3A5F] hover:text-[#0B1220] whitespace-nowrap"
+              >
+                Show all seats
+              </button>
+            </div>
+          )
+        )}
+
         <div
           key={`${selectedSeat}-${selectedConstituency}-${selectedWard}-${selectedEndorsement}-${viewMode}`}
-          className="ngwatano-panel-enter"
+          className="ngwatano-page-enter pt-1.5 lg:pt-0"
         >
           {filteredAspirants.length === 0 ? (
             <div className="bg-white border border-[#E2DDD2] rounded-lg p-10 text-center space-y-4 max-w-lg mx-auto">
@@ -631,7 +753,15 @@ export function Aspirants() {
             <div className="space-y-3.5 sm:space-y-10">
               {/* Broadsheet Lead Feature when browsing the full slate */}
               {leadAspirant && (
-                <article className="bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200">
+                <article
+                  ref={
+                    isContinuousMobileTube &&
+                    firstIdBySeat.get(leadAspirant.seat) === leadAspirant.id
+                      ? bindMobileSeatRef(leadAspirant.seat)
+                      : undefined
+                  }
+                  className="bg-white border border-[#E2DDD2] hover:border-[#C69722] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200"
+                >
                   <Link
                     to={`/aspirants/${leadAspirant.slug}`}
                     viewTransition
@@ -724,7 +854,7 @@ export function Aspirants() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] lg:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                       >
-                        <MessageCircle className="w-4 h-4 text-emerald-800" />
+                        <WhatsAppIcon className="w-4 h-4" />
                         <span className="sm:hidden">Share</span>
                         <span className="hidden sm:inline">Share on WhatsApp</span>
                       </a>
@@ -734,87 +864,75 @@ export function Aspirants() {
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
-                {gridAspirants.map((aspirant) => (
-                  <AspirantCard
-                    key={aspirant.id}
-                    aspirant={aspirant}
-                    endorsementCount={endorsementCounts.get(aspirant.id) ?? 0}
-                  />
-                ))}
+                {gridAspirants.map((aspirant) => {
+                  const isSeatStart =
+                    isContinuousMobileTube &&
+                    firstIdBySeat.get(aspirant.seat) === aspirant.id;
+                  return (
+                    <div
+                      key={aspirant.id}
+                      ref={
+                        isSeatStart ? bindMobileSeatRef(aspirant.seat) : undefined
+                      }
+                      className="h-full"
+                    >
+                      <AspirantCard
+                        aspirant={aspirant}
+                        endorsementCount={
+                          endorsementCounts.get(aspirant.id) ?? 0
+                        }
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ) : viewMode === 'grouped' ? (
             <>
-              {/* Mobile / Tablet: Semi-Fixed Hover/Scroll Sliding Submenu + Continuous Seat Chapters */}
+              {/* Mobile / Tablet: Continuous Seat Chapters synced with Top Filling-Tube Submenu */}
               {groupedBySeat.length > 0 && (
-                <div className="lg:hidden">
-                  <div className="mb-1.5">
-                    <span className="text-xs font-semibold text-[#8C660D]">
-                      Ballot Seat Chapters
-                    </span>
-                  </div>
-
-                  <MobileSectionSubmenu
-                    sticky
-                    surface="cream"
-                    ariaLabel="Select ballot seat chapter"
-                    items={groupedBySeat.map((group) => ({
-                      id: group.seat,
-                      label:
-                        group.seat === 'Women Representative'
-                          ? 'Women Rep'
-                          : group.seat,
-                    }))}
-                    activeIndex={mobileSeatSpy.activeIndex}
-                    onSelect={mobileSeatSpy.jumpToSection}
-                  />
-
-                  <div className="mt-3 space-y-5">
-                    {groupedBySeat.map((group, idx) => {
-                      const isActive = mobileSeatSpy.activeIndex === idx;
-                      return (
+                <div className="lg:hidden space-y-5">
+                  {groupedBySeat.map((group) => {
+                    const seatTabIdx = mobileSubmenuSeats.indexOf(group.seat);
+                    const isActive = mobileSubmenuActiveIndex === seatTabIdx;
+                    return (
+                      <div
+                        key={group.seat}
+                        ref={
+                          isContinuousMobileTube
+                            ? bindMobileSeatRef(group.seat)
+                            : undefined
+                        }
+                        className="space-y-2.5"
+                      >
                         <div
-                          key={group.seat}
-                          ref={(el) => {
-                            mobileSeatSpy.itemRefs.current[idx] = el;
-                          }}
-                          onPointerEnter={(e) => {
-                            if (e.pointerType !== 'touch') {
-                              mobileSeatSpy.activateOnHover(idx);
-                            }
-                          }}
-                          onFocusCapture={() => mobileSeatSpy.activateOnHover(idx)}
-                          className="space-y-2.5"
+                          className={`flex items-baseline justify-between gap-2 pb-1.5 border-b transition-colors duration-200 ${
+                            isActive ? 'border-[#C69722]' : 'border-[#E2DDD2]'
+                          }`}
                         >
-                          <div
-                            className={`flex items-baseline justify-between gap-2 pb-1.5 border-b transition-colors duration-200 ${
-                              isActive ? 'border-[#C69722]' : 'border-[#E2DDD2]'
-                            }`}
-                          >
-                            <h2 className="font-display text-lg font-bold text-[#0B1220]">
-                              {group.label}
-                            </h2>
-                            <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
-                              {group.items.length}{' '}
-                              {group.items.length === 1 ? 'candidate' : 'candidates'}
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5">
-                            {group.items.map((aspirant) => (
-                              <AspirantCard
-                                key={aspirant.id}
-                                aspirant={aspirant}
-                                endorsementCount={
-                                  endorsementCounts.get(aspirant.id) ?? 0
-                                }
-                              />
-                            ))}
-                          </div>
+                          <h2 className="font-display text-lg font-bold text-[#0B1220]">
+                            {group.label}
+                          </h2>
+                          <span className="font-mono tabular-nums text-xs font-semibold text-slate-600">
+                            {group.items.length}{' '}
+                            {group.items.length === 1 ? 'candidate' : 'candidates'}
+                          </span>
                         </div>
-                      );
-                    })}
-                  </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-5">
+                          {group.items.map((aspirant) => (
+                            <AspirantCard
+                              key={aspirant.id}
+                              aspirant={aspirant}
+                              endorsementCount={
+                                endorsementCounts.get(aspirant.id) ?? 0
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 
@@ -981,9 +1099,16 @@ export function Aspirants() {
                   if (!current) return null;
                   const count = endorsementCounts.get(aspirant.id) ?? 0;
 
+                  const isSeatStart =
+                    isContinuousMobileTube &&
+                    firstIdBySeat.get(aspirant.seat) === aspirant.id;
+
                   return (
                     <div
                       key={aspirant.id}
+                      ref={
+                        isSeatStart ? bindMobileSeatRef(aspirant.seat) : undefined
+                      }
                       className="py-3 sm:py-5 px-2.5 sm:px-3 -mx-2.5 sm:-mx-3 rounded-md hover:bg-[#F8F6F1]/75 transition-colors duration-150 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-4 items-start"
                     >
                       <div className="lg:col-span-4 space-y-1">

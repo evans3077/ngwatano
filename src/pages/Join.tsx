@@ -3,9 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
   ChevronDown,
-  MessageCircle,
   UserPlus,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import {
   ALL_CONSTITUENCY_NAMES,
   getWardsForConstituency,
@@ -173,7 +173,7 @@ export function Join() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-white border border-emerald-300 text-xs font-semibold text-emerald-950 hover:bg-emerald-100/70 transition-colors"
                   >
-                    <MessageCircle className="w-4 h-4 text-emerald-800" />
+                    <WhatsAppIcon className="w-4 h-4" />
                     <span>Send Copy via WhatsApp</span>
                   </a>
                   <Link
@@ -402,7 +402,7 @@ export function Join() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg border border-[#D5CFC2] text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                 >
-                  <MessageCircle className="w-4 h-4 text-emerald-800" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span>Register via WhatsApp</span>
                 </a>
               </div>

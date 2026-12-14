@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import {
+  computeTabRangesFromRects,
+  type TabRange,
+} from '../utils/scrollTubeUtils';
 
 export interface MobileSubmenuItem {
   id: string;
@@ -12,11 +16,11 @@ interface MobileSectionSubmenuProps {
   ariaLabel: string;
   surface?: 'cream' | 'white' | 'stone';
   sticky?: boolean;
+  subscribeProgress?: (listener: (progress: number) => void) => () => void;
+  onMeasureTabs?: (ranges: TabRange[]) => void;
 }
 
-const GLIDE_DURATION_MS = 200;
-const GLIDE_TRANSITION =
-  'transform 200ms cubic-bezier(0.2, 0.85, 0.3, 1)';
+const PAN_DURATION_MS = 200;
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
@@ -29,111 +33,80 @@ export function MobileSectionSubmenu({
   ariaLabel,
   surface = 'stone',
   sticky = false,
+  subscribeProgress,
+  onMeasureTabs,
 }: MobileSectionSubmenuProps) {
   const scrollWrapRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const leftCapRef = useRef<HTMLSpanElement | null>(null);
-  const centerBarRef = useRef<HTMLSpanElement | null>(null);
-  const rightCapRef = useRef<HTMLSpanElement | null>(null);
+  const fillMaskRef = useRef<HTMLDivElement | null>(null);
+  const mirrorTrackRef = useRef<HTMLDivElement | null>(null);
 
-  const activeIndexRef = useRef(activeIndex);
-  activeIndexRef.current = activeIndex;
-
-  const hasPositionedRef = useRef(false);
   const prevIndexRef = useRef<number>(activeIndex);
-  const lastTrackSizeRef = useRef<{ cw: number; sw: number } | null>(null);
   const scrollAnimRafRef = useRef<number>(0);
+  const measuredRangesRef = useRef<TabRange[]>([]);
 
-  const applyCapsuleTransforms = useCallback((animate: boolean) => {
-    const activeBtn = itemRefs.current[activeIndexRef.current];
-    const track = trackRef.current;
-    const leftCap = leftCapRef.current;
-    const centerBar = centerBarRef.current;
-    const rightCap = rightCapRef.current;
-    if (!leftCap || !centerBar || !rightCap || !track) return;
+  const applyTubeFill = useCallback((progress: number) => {
+    const mask = fillMaskRef.current;
+    const mirror = mirrorTrackRef.current;
+    if (!mask || !mirror) return;
 
-    if (!activeBtn) {
-      leftCap.style.opacity = '0';
-      centerBar.style.opacity = '0';
-      rightCap.style.opacity = '0';
-      return;
-    }
-
-    const trackRect = track.getBoundingClientRect();
-    const btnRect = activeBtn.getBoundingClientRect();
-    const x = btnRect.left - trackRect.left;
-    const w = btnRect.width;
-    if (w <= 0) return;
-
-    const capW = 6;
-    const centerWidth = Math.max(0, w - 10);
-    const transitionValue = animate ? GLIDE_TRANSITION : 'none';
-
-    leftCap.style.transition = transitionValue;
-    centerBar.style.transition = transitionValue;
-    rightCap.style.transition = transitionValue;
-
-    leftCap.style.transform = `translate3d(${x}px, 0, 0)`;
-    centerBar.style.transform = `translate3d(${x + 5}px, 0, 0) scaleX(${centerWidth})`;
-    rightCap.style.transform = `translate3d(${x + w - capW}px, 0, 0)`;
-
-    leftCap.style.opacity = '1';
-    centerBar.style.opacity = '1';
-    rightCap.style.opacity = '1';
+    const clamped = Math.min(1, Math.max(0.02, progress));
+    const offsetPct = (1 - clamped) * 100;
+    mask.style.transform = `translate3d(-${offsetPct}%, 0, 0)`;
+    mirror.style.transform = `translate3d(${offsetPct}%, 0, 0)`;
   }, []);
 
-  // Measure and glide smoothly whenever activeIndex or items change
+  const measureAndReportRanges = useCallback(() => {
+    const track = trackRef.current;
+    if (!track || items.length === 0) return;
+
+    const trackRect = track.getBoundingClientRect();
+    if (trackRect.width <= 0) return;
+
+    const style = window.getComputedStyle(track);
+    const padLeft = parseFloat(style.paddingLeft) || 4;
+    const padRight = parseFloat(style.paddingRight) || 4;
+    const innerLeft = trackRect.left + padLeft;
+    const innerWidth = Math.max(1, trackRect.width - padLeft - padRight);
+
+    const rects = items.map((_, idx) => {
+      const btn = itemRefs.current[idx];
+      if (!btn) return { left: 0, width: 0 };
+      const r = btn.getBoundingClientRect();
+      return { left: r.left, width: r.width };
+    });
+
+    const ranges = computeTabRangesFromRects(rects, innerLeft, innerWidth);
+    measuredRangesRef.current = ranges;
+    onMeasureTabs?.(ranges);
+  }, [items, onMeasureTabs]);
+
   useLayoutEffect(() => {
-    const animate = hasPositionedRef.current;
-    applyCapsuleTransforms(animate);
+    measureAndReportRanges();
+  }, [measureAndReportRanges]);
 
-    if (!animate) {
-      // Commit initial placement cleanly before enabling subsequent transitions
-      void trackRef.current?.offsetWidth;
-      hasPositionedRef.current = true;
-      const t = trackRef.current;
-      if (t) {
-        lastTrackSizeRef.current = { cw: t.clientWidth, sw: t.scrollWidth };
-      }
-      window.requestAnimationFrame(() => {
-        if (!leftCapRef.current || !centerBarRef.current || !rightCapRef.current) {
-          return;
-        }
-        leftCapRef.current.style.transition = GLIDE_TRANSITION;
-        centerBarRef.current.style.transition = GLIDE_TRANSITION;
-        rightCapRef.current.style.transition = GLIDE_TRANSITION;
-      });
-    }
-  }, [activeIndex, items, applyCapsuleTransforms]);
+  useEffect(() => {
+    if (!subscribeProgress) return;
+    return subscribeProgress(applyTubeFill);
+  }, [subscribeProgress, applyTubeFill]);
 
-  // Attach ResizeObserver & font listener ONCE so activeIndex updates never reset transitions
+  useEffect(() => {
+    if (subscribeProgress) return;
+    const rangeEnd = measuredRangesRef.current[activeIndex]?.endFrac;
+    const fallbackFill =
+      rangeEnd ?? (items.length > 0 ? (activeIndex + 1) / items.length : 0.045);
+    applyTubeFill(fallbackFill);
+  }, [subscribeProgress, activeIndex, items.length, applyTubeFill]);
+
+  // Re-measure tab proportions whenever container geometry or font metrics settle
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
 
-    const handleGeometryChange = () => {
-      const prev = lastTrackSizeRef.current;
-      const cw = track.clientWidth;
-      const sw = track.scrollWidth;
-      if (prev && prev.cw === cw && prev.sw === sw) return;
-
-      lastTrackSizeRef.current = { cw, sw };
-      applyCapsuleTransforms(false);
-      void track.offsetWidth;
-      window.requestAnimationFrame(() => {
-        if (!leftCapRef.current || !centerBarRef.current || !rightCapRef.current) {
-          return;
-        }
-        leftCapRef.current.style.transition = GLIDE_TRANSITION;
-        centerBarRef.current.style.transition = GLIDE_TRANSITION;
-        rightCapRef.current.style.transition = GLIDE_TRANSITION;
-      });
-    };
-
     const ro =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(handleGeometryChange)
+        ? new ResizeObserver(() => measureAndReportRanges())
         : null;
     ro?.observe(track);
 
@@ -141,30 +114,20 @@ export function MobileSectionSubmenu({
     if (typeof document !== 'undefined' && document.fonts?.ready) {
       document.fonts.ready
         .then(() => {
-          if (!cancelled) {
-            applyCapsuleTransforms(false);
-            window.requestAnimationFrame(() => {
-              if (!leftCapRef.current || !centerBarRef.current || !rightCapRef.current) {
-                return;
-              }
-              leftCapRef.current.style.transition = GLIDE_TRANSITION;
-              centerBarRef.current.style.transition = GLIDE_TRANSITION;
-              rightCapRef.current.style.transition = GLIDE_TRANSITION;
-            });
-          }
+          if (!cancelled) measureAndReportRanges();
         })
         .catch(() => {});
     }
 
-    window.addEventListener('resize', handleGeometryChange, { passive: true });
+    window.addEventListener('resize', measureAndReportRanges, { passive: true });
     return () => {
       cancelled = true;
       ro?.disconnect();
-      window.removeEventListener('resize', handleGeometryChange);
+      window.removeEventListener('resize', measureAndReportRanges);
     };
-  }, [applyCapsuleTransforms]);
+  }, [measureAndReportRanges]);
 
-  // Edge-aware, interruptible horizontal centering (only scrolls when tabs actually overflow)
+  // Edge-aware horizontal pan only when tabs actually overflow narrower screens
   useEffect(() => {
     if (prevIndexRef.current === activeIndex) return;
     prevIndexRef.current = activeIndex;
@@ -203,9 +166,9 @@ export function MobileSectionSubmenu({
     const startTime = performance.now();
 
     const step = (now: number) => {
-      const progress = Math.min(1, (now - startTime) / GLIDE_DURATION_MS);
-      wrap.scrollLeft = startLeft + delta * easeOutCubic(progress);
-      if (progress < 1) {
+      const p = Math.min(1, (now - startTime) / PAN_DURATION_MS);
+      wrap.scrollLeft = startLeft + delta * easeOutCubic(p);
+      if (p < 1) {
         scrollAnimRafRef.current = window.requestAnimationFrame(step);
       } else {
         scrollAnimRafRef.current = 0;
@@ -232,10 +195,10 @@ export function MobileSectionSubmenu({
 
   const trackBg =
     surface === 'white'
-      ? 'bg-[#F2EFE9]'
+      ? 'bg-[#F2EFE9] border-[#DFD9CC]'
       : surface === 'stone'
-      ? 'bg-white border border-[#E2DDD2]'
-      : 'bg-[#EFECE4]';
+      ? 'bg-white border-[#DDD7CB]'
+      : 'bg-[#ECE8DF] border-[#DCD6C9]';
 
   const stickyBg =
     surface === 'white'
@@ -249,29 +212,13 @@ export function MobileSectionSubmenu({
       ref={scrollWrapRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`relative overflow-x-auto no-scrollbar rounded-lg ${trackBg}`}
+      className={`relative overflow-x-auto no-scrollbar rounded-lg border shadow-[inset_0_1px_2px_rgba(11,18,32,0.06)] ${trackBg}`}
     >
       <div
         ref={trackRef}
         className="relative flex w-max min-w-full items-center justify-between gap-0.5 p-1"
       >
-        {/* 100% GPU-composited 3-part capsule (pure transform, zero layout/width reflow) */}
-        <span
-          ref={leftCapRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1 bottom-1 left-0 w-[6px] rounded-l-md bg-[#0B1220] will-change-transform opacity-0"
-        />
-        <span
-          ref={centerBarRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1 bottom-1 left-0 w-[1px] bg-[#0B1220] origin-left will-change-transform opacity-0"
-        />
-        <span
-          ref={rightCapRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1 bottom-1 left-0 w-[6px] rounded-r-md bg-[#0B1220] will-change-transform opacity-0"
-        />
-
+        {/* Base Layer: Empty glass/paper tube track with dark ink labels */}
         {items.map((item, idx) => {
           const isActive = idx === activeIndex;
           return (
@@ -284,16 +231,43 @@ export function MobileSectionSubmenu({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelect(idx)}
-              className={`relative z-10 inline-flex items-center justify-center px-2 sm:px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 ease-out ${
-                isActive
-                  ? 'text-[#E3B84F]'
-                  : 'text-slate-700 hover:text-[#0B1220]'
-              }`}
+              className="relative z-0 inline-flex items-center justify-center px-2 sm:px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold text-slate-700 hover:text-[#0B1220] whitespace-nowrap shrink-0 transition-colors duration-150"
             >
               <span>{item.label}</span>
             </button>
           );
         })}
+
+        {/* Filling Tube Overlay: 100% GPU-composited counter-translate liquid fill */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-1 overflow-hidden rounded-md z-10"
+        >
+          <div
+            ref={fillMaskRef}
+            className="relative w-full h-full overflow-hidden bg-[#0B1220] will-change-transform"
+            style={{ transform: 'translate3d(-95.5%, 0, 0)' }}
+          >
+            {/* Gold meniscus line marking exact scroll fill position */}
+            <span className="absolute right-0 top-0 bottom-0 w-[2.5px] bg-[#C69722] z-20" />
+
+            {/* Mirrored gold labels locked at 0px net displacement */}
+            <div
+              ref={mirrorTrackRef}
+              className="w-full h-full flex items-center justify-between gap-0.5 will-change-transform"
+              style={{ transform: 'translate3d(95.5%, 0, 0)' }}
+            >
+              {items.map((item) => (
+                <span
+                  key={item.id}
+                  className="inline-flex items-center justify-center px-2 sm:px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold text-[#E3B84F] whitespace-nowrap shrink-0"
+                >
+                  {item.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

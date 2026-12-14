@@ -4,11 +4,11 @@ import {
   ArrowRight,
   Calendar,
   MapPin,
-  MessageCircle,
   User,
   Users,
 } from 'lucide-react';
 import { AspirantCard, buildWhatsAppShareUrl } from '../components/AspirantCard';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { KILIFI_CONSTITUENCIES } from '../data/kilifiGeography';
@@ -506,7 +506,7 @@ export function Home() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] sm:min-h-[40px] rounded-md border border-[#E2DDD2] text-xs sm:text-sm font-semibold text-[#0B1220] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap"
                 >
-                  <MessageCircle className="w-4 h-4 text-emerald-800" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   <span className="sm:hidden">Share</span>
                   <span className="hidden sm:inline">Share on WhatsApp</span>
                 </a>
@@ -533,7 +533,7 @@ export function Home() {
       <section className="bg-white border-y border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-16">
           {/* Mobile / Tablet Continuous Downward Seat Flow + Semi-Fixed Sliding Submenu */}
-          <div className="lg:hidden">
+          <div ref={seatMobileSpy.groupRef} className="lg:hidden">
             <div className="space-y-1 mb-2.5">
               <p className="text-xs font-semibold text-[#8C660D]">Electoral Seats</p>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220] [text-wrap:balance]">
@@ -553,6 +553,8 @@ export function Home() {
                     : item.seat,
               }))}
               activeIndex={seatMobileSpy.activeIndex}
+              subscribeProgress={seatMobileSpy.subscribeProgress}
+              onMeasureTabs={seatMobileSpy.setTabRanges}
               onSelect={seatMobileSpy.jumpToSection}
             />
 
@@ -566,10 +568,6 @@ export function Home() {
                     ref={(el) => {
                       seatMobileSpy.itemRefs.current[idx] = el;
                     }}
-                    onPointerEnter={(e) => {
-                      if (e.pointerType !== 'touch') seatMobileSpy.activateOnHover(idx);
-                    }}
-                    onFocusCapture={() => seatMobileSpy.activateOnHover(idx)}
                   >
                     <Link
                       to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
@@ -873,8 +871,8 @@ export function Home() {
                 </p>
               </div>
 
-              {/* Mobile Continuous Downward Chapter Flow + Semi-Fixed Sliding Submenu */}
-              <div className="lg:hidden">
+              {/* Mobile Continuous Downward Chapter Flow + Filling-Tube Submenu */}
+              <div ref={pillarMobileSpy.groupRef} className="lg:hidden">
                 <MobileSectionSubmenu
                   sticky
                   surface="stone"
@@ -891,6 +889,8 @@ export function Home() {
                         : 'Charter',
                   }))}
                   activeIndex={pillarMobileSpy.activeIndex}
+                  subscribeProgress={pillarMobileSpy.subscribeProgress}
+                  onMeasureTabs={pillarMobileSpy.setTabRanges}
                   onSelect={pillarMobileSpy.jumpToSection}
                 />
 
@@ -903,10 +903,6 @@ export function Home() {
                         ref={(el) => {
                           pillarMobileSpy.itemRefs.current[idx] = el;
                         }}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType !== 'touch') pillarMobileSpy.activateOnHover(idx);
-                        }}
-                        onFocusCapture={() => pillarMobileSpy.activateOnHover(idx)}
                         className={`bg-white border rounded-lg p-3.5 space-y-2 transition-colors duration-200 ${
                           isActive ? 'border-[#C69722]/75' : 'border-[#E2DDD2]'
                         }`}
