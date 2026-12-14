@@ -509,7 +509,21 @@ export function Home() {
                   <span aria-hidden="true" className="text-[#6B6252]">
                     ·
                   </span>
-                  <span className="text-[#1F2735]">{leadAspirant.constituency}</span>
+                  <span className="text-[#1F2735]">
+                    {leadAspirant.homeRoots
+                      ? `${leadAspirant.constituency} (${leadAspirant.homeRoots})`
+                      : leadAspirant.constituency}
+                  </span>
+                  {leadAspirant.partyOrCoalition && (
+                    <>
+                      <span aria-hidden="true" className="text-[#6B6252]">
+                        ·
+                      </span>
+                      <span className="font-medium text-[#363F4F]">
+                        {leadAspirant.partyOrCoalition}
+                      </span>
+                    </>
+                  )}
                 </div>
 
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-tight">

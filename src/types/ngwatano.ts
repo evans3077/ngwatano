@@ -49,6 +49,11 @@ export interface PolicyCommitment {
   deliveryMechanism: string;
 }
 
+export interface AspirantCredential {
+  label: string;
+  value: string;
+}
+
 export interface Aspirant {
   id: string;
   slug: string;
@@ -56,6 +61,7 @@ export interface Aspirant {
   seat: SeatType;
   constituency: string; // "Countywide" for Governor/Senator/Women Rep, or specific Kilifi constituency
   ward?: string; // Specific ward for MCA
+  homeRoots?: string; // Sub-county or ward origin (especially for countywide candidates)
   partyOrCoalition: string;
   endorsedStatus:
     | 'Official Flagbearer'
@@ -67,6 +73,8 @@ export interface Aspirant {
   bio: string;
   messageToKilifi: string;
   portraitUrl: string;
+  galleryUrls?: string[];
+  credentials?: AspirantCredential[];
   phone?: string;
   whatsappNumber?: string;
   manifestoPillars: ManifestoPillar[];

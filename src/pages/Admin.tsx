@@ -415,6 +415,7 @@ export function Admin() {
       seat: aspSeat,
       constituency: isCountywide ? 'Countywide' : aspConstituency,
       ward: aspSeat === 'MCA' && aspWard ? aspWard : undefined,
+      homeRoots: existing?.homeRoots,
       partyOrCoalition: aspParty.trim() || 'Ngwatano Unity Slate',
       endorsedStatus: aspStatus,
       featured: aspFeatured,
@@ -423,8 +424,11 @@ export function Admin() {
       messageToKilifi:
         aspMessage.trim() || 'Working together for a united and prosperous Kilifi County.',
       portraitUrl: aspPortrait.trim(),
+      galleryUrls: existing?.galleryUrls,
+      credentials: existing?.credentials,
       whatsappNumber: aspWhatsapp.trim() || undefined,
       manifestoPillars: parsedPillars,
+      policyCommitments: existing?.policyCommitments,
       videos: existing?.videos ?? [],
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };

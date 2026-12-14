@@ -9,7 +9,7 @@ import type { NgwatanoDatabase } from '../types/ngwatano';
 export const HERO_COMMUNITY_IMAGE = communityGatheringImg;
 
 export const SEED_DATABASE: NgwatanoDatabase = {
-  version: 4,
+  version: 5,
   announcement: {
     enabled: true,
     text: 'Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall · Saturday, Dec 19, 2026',
@@ -17,6 +17,134 @@ export const SEED_DATABASE: NgwatanoDatabase = {
     linkTo: '/events',
   },
   aspirants: [
+    {
+      id: 'asp-sen-1',
+      slug: 'hon-joseph-munyoki-nzioka-senator',
+      fullName: 'Hon. Joseph Munyoki Nzioka',
+      seat: 'Senator',
+      constituency: 'Countywide',
+      homeRoots: 'Mariakani, Kaloleni Sub-County',
+      partyOrCoalition: 'Pamoja African Alliance (PAA)',
+      endorsedStatus: 'Official Flagbearer',
+      featured: true,
+      tagline:
+        'Shipping & Logistics Executive, Nominated MCA & 2027 Kilifi Senatorial Aspirant for Accountable Development',
+      bio: `Born and raised in Mariakani, Kaloleni Sub-County, Hon. Joseph Munyoki Nzioka is a seasoned shipping and logistics professional, entrepreneur with interests in mining, building, and construction, community advocate, and Nominated Member of the Kilifi County Assembly on the Pamoja African Alliance (PAA) party list representing a marginalized community.\n\nHe holds a Certificate from the Institute of Chartered Shipbrokers in London (2001–2005) and a Diploma in Clearing, Warehousing & Practical Freight Forwarding from Bandari College, Mombasa. Before entering elective public service, he served in managerial shipping, sales, and marketing roles with ZIM Kenya and Star East Africa Co., handling regional maritime operations across Kenya, Tanzania, Uganda, and Djibouti.\n\nIn the Kilifi County Assembly, Hon. Munyoki has stood out for direct, people-centred oversight—raising an official statement on the Kilifi County International Investment Conference 2024 before the Department of Trade, Tourism and Cooperative Development, championing stalled development projects, and challenging the county administration whenever essential services fall short. Through the Assembly's Gender Committee, he also leads advocacy against Gender-Based Violence (GBV) while championing boy child empowerment, equality, dignity, and social justice as he seeks the Kilifi Senate seat in 2027.`,
+      messageToKilifi:
+        'Kilifi residents deserve accountable leadership, completed development projects, and essential county services that reach every household. Drawing on regional shipping management discipline and hands-on County Assembly oversight, I am seeking the Senate seat in 2027 to defend Kilifi’s interests firmly at the national level.',
+      portraitUrl: '/assets/aistudio/joseph11_96a0adc7.jpeg',
+      galleryUrls: [
+        '/assets/aistudio/joseph11_96a0adc7.jpeg',
+        '/assets/aistudio/joseph111_feb3af32.jpeg',
+        '/assets/aistudio/joseph1_b778e2ce.jpeg',
+      ],
+      credentials: [
+        {
+          label: 'Home Roots',
+          value: 'Born & raised in Mariakani, Kaloleni Sub-County, Kilifi County',
+        },
+        {
+          label: 'Education & Maritime Training',
+          value:
+            'Certificate, Institute of Chartered Shipbrokers (London, 2001–2005); Diploma in Clearing, Warehousing & Practical Freight Forwarding (Bandari College, Mombasa)',
+        },
+        {
+          label: 'Corporate & Business Career',
+          value:
+            'Former managerial roles at ZIM Kenya & Star East Africa Co. covering Kenya, Tanzania, Uganda & Djibouti; private enterprise in mining, building & construction',
+        },
+        {
+          label: 'County Assembly & Party',
+          value:
+            'Nominated MCA, Kilifi County Assembly (Pamoja African Alliance — PAA), representing a marginalized community; Member, Gender Committee',
+        },
+        {
+          label: 'Notable Assembly Oversight',
+          value:
+            'Raised formal statement on the Kilifi County International Investment Conference 2024 before the Dept. of Trade, Tourism & Cooperative Development',
+        },
+        {
+          label: '2027 Candidacy',
+          value: 'Aspirant for Senator, Kilifi County — 2027 General Election',
+        },
+      ],
+      manifestoPillars: [
+        {
+          id: 'sp1',
+          title: 'Stalled Projects & County Service Oversight',
+          summary:
+            'Press county authorities to complete stalled development projects and ensure essential services and infrastructure reach ordinary Kilifi residents.',
+        },
+        {
+          id: 'sp2',
+          title: 'Trade, Investment & Maritime Logistics Accountability',
+          summary:
+            'Apply regional shipping and freight operations discipline from ZIM Kenya and Star East Africa Co.—building on official Assembly scrutiny of the Kilifi County International Investment Conference 2024.',
+        },
+        {
+          id: 'sp3',
+          title: 'Anti-GBV & Boy Child Empowerment',
+          summary:
+            'Through his Gender Committee work, protect women and girls against Gender-Based Violence while addressing overlooked social justice and empowerment needs facing the boy child.',
+        },
+        {
+          id: 'sp4',
+          title: 'Mining, Construction & Local Enterprise',
+          summary:
+            'Back transparent local contracting, mineral resource accountability, and sustainable job creation across Kilifi’s building, construction, and logistics corridors.',
+        },
+        {
+          id: 'sp5',
+          title: 'Stronger Kilifi Representation in the Senate',
+          summary:
+            'Transition proven County Assembly representation and marginalized-community advocacy to the Senate in 2027 to safeguard Kilifi’s national share and voice.',
+        },
+      ],
+      policyCommitments: [
+        {
+          domainId: 'water',
+          level: 'Oversight & Advocacy',
+          pledge:
+            'Enforce strict Senate accountability on stalled county water infrastructure and rural boreholes across Kaloleni, Mariakani, Ganze, and Magarini.',
+          wardScope: 'All 7 Kilifi Constituencies (incl. Mariakani & Kaloleni)',
+          deliveryMechanism: 'Senate County Oversight & Stalled Project Audits',
+        },
+        {
+          domainId: 'bursaries',
+          level: 'Active Backing',
+          pledge:
+            'Champion equitable schooling, vocational maritime/freight skills linkages, and targeted mentorship empowering both vulnerable girls and the boy child.',
+          wardScope: 'All 35 Kilifi County wards',
+          deliveryMechanism: 'Senate Education Advocacy & Gender Welfare Desk',
+        },
+        {
+          domainId: 'enterprise',
+          level: 'Primary Mandate',
+          pledge:
+            'Draw on regional logistics, mining, building, and construction experience alongside Assembly Trade inquiries to demand investment transparency and local jobs.',
+          wardScope: 'Mariakani trade corridor, port-linked logistics & mining belts',
+          deliveryMechanism: 'Senate Trade & County Investment Scrutiny',
+        },
+        {
+          domainId: 'health_land',
+          level: 'Primary Mandate',
+          pledge:
+            'Strengthen anti-GBV protection, Gender Committee initiatives, and frontline service delivery for marginalized and vulnerable families in Kilifi.',
+          wardScope: 'Marginalized settlements & countywide facilities',
+          deliveryMechanism: 'Senate Social Justice & GBV Protection Advocacy',
+        },
+        {
+          domainId: 'accountability',
+          level: 'Primary Mandate',
+          pledge:
+            'Carry his people-centred County Assembly record—questioning delayed service delivery and auditing investment conferences—straight to the Senate floor.',
+          wardScope: 'All 7 Kilifi Constituencies',
+          deliveryMechanism: 'Senate Public Accounts & Assembly Oversight Record',
+        },
+      ],
+      videos: [],
+      createdAt: '2026-10-03T09:00:00.000Z',
+    },
     {
       id: 'asp-gov-1',
       slug: 'dr-peter-mutua-kilifi-governor',
@@ -88,41 +216,6 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       ],
       videos: [],
       createdAt: '2026-10-01T08:00:00.000Z',
-    },
-    {
-      id: 'asp-sen-1',
-      slug: 'beatrice-mwende-ndungu-senator',
-      fullName: 'Adv. Beatrice Mwende Nzomo',
-      seat: 'Senator',
-      constituency: 'Countywide',
-      partyOrCoalition: 'Ngwatano Unity Slate',
-      endorsedStatus: 'Official Flagbearer',
-      featured: true,
-      tagline: 'Accountable County Budgets & Land Title Protection in the Senate',
-      bio: 'A constitutional and land rights advocate practicing across the Coast region for 16 years, Adv. Beatrice Mwende Nzomo has defended hundreds of community land claims and championed equitable national revenue allocation for Kilifi County.',
-      messageToKilifi:
-        'A Senator must guard every shilling meant for Kilifi citizens and speak plainly in Nairobi when coastal families face title disputes or stalled county projects.',
-      portraitUrl: senatorPortrait,
-      whatsappNumber: '254711223344',
-      manifestoPillars: [
-        {
-          id: 'sp1',
-          title: 'Strict County Audit Oversight',
-          summary: 'Quarterly public expenditure briefings across all seven Kilifi constituencies so residents track county funds.',
-        },
-        {
-          id: 'sp2',
-          title: 'Title Deeds & Settlement Security',
-          summary: 'Fast-track legislative backing for community land adjudication in Kilifi South, Malindi, and Rabai.',
-        },
-        {
-          id: 'sp3',
-          title: 'Equitable Share Advocacy',
-          summary: 'Push for increased Senate equalization funding for arid wards in Ganze and Magarini.',
-        },
-      ],
-      videos: [],
-      createdAt: '2026-10-03T09:00:00.000Z',
     },
     {
       id: 'asp-wrep-1',
@@ -890,14 +983,14 @@ export const SEED_DATABASE: NgwatanoDatabase = {
     {
       id: 'end-sen-1',
       aspirantId: 'asp-sen-1',
-      aspirantName: 'Adv. Beatrice Mwende Nzomo',
+      aspirantName: 'Hon. Joseph Munyoki Nzioka',
       inquiryType: 'Endorsement Note',
       senderName: 'Stephen Wambua Kyalo',
       senderRole: 'Kaloleni & Rabai Chapter Coordinator',
       senderPhone: '+254 721 774 305',
-      senderWard: 'Ruruma',
+      senderWard: 'Mariakani',
       question:
-        'Families in Rabai and Mazeras know Adv. Beatrice from her pro-bono land title clinics. We trust her voice in the Senate to guard county budgets and settlement deeds.',
+        'Raised right here in Mariakani, Hon. Munyoki has spoken fearlessly in the Kilifi County Assembly on stalled projects, investment conference accountability, GBV protection, and boy child empowerment. He carries that tested record into the 2027 Senate race.',
       coSignCount: 22,
       status: 'Reviewed',
       createdAt: '2026-12-05T15:10:00.000Z',

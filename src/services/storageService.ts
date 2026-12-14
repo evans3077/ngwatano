@@ -133,7 +133,15 @@ export function loadDatabase(): NgwatanoDatabase {
       const seedAspirantMap = new Map(
         SEED_DATABASE.aspirants.map((a) => [a.id, a])
       );
+      const realSenator = seedAspirantMap.get('asp-sen-1');
+
       finalAspirants = parsed.aspirants.map((asp) => {
+        if (parsedVersion < 5 && asp.id === 'asp-sen-1' && realSenator) {
+          return {
+            ...realSenator,
+            videos: asp.videos && asp.videos.length > 0 ? asp.videos : realSenator.videos,
+          };
+        }
         const seedMatch = seedAspirantMap.get(asp.id);
         const cleanedVideos =
           parsedVersion < 4 && Array.isArray(asp.videos)
@@ -154,6 +162,21 @@ export function loadDatabase(): NgwatanoDatabase {
           policyCommitments,
         };
       });
+
+      if (parsedVersion < 5) {
+        const senIndex = finalAspirants.findIndex((a) => a.id === 'asp-sen-1');
+        if (senIndex > 0) {
+          const [senRecord] = finalAspirants.splice(senIndex, 1);
+          finalAspirants.unshift(senRecord);
+        }
+      }
+
+      const seedEndSen = SEED_DATABASE.inquiries.find((i) => i.id === 'end-sen-1');
+      if (parsedVersion < 5 && seedEndSen) {
+        finalInquiries = finalInquiries.map((inq) =>
+          inq.id === 'end-sen-1' ? seedEndSen : inq
+        );
+      }
 
       const existingInquiryIds = new Set(finalInquiries.map((i) => i.id));
       const newSeedInquiries = SEED_DATABASE.inquiries.filter(

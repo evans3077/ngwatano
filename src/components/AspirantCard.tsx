@@ -50,6 +50,8 @@ export function AspirantCard({
 
   const locationLabel = aspirant.ward
     ? `${aspirant.ward} Ward, ${aspirant.constituency}`
+    : aspirant.homeRoots
+    ? `${aspirant.constituency} · ${aspirant.homeRoots}`
     : aspirant.constituency;
 
   const showDecisionStatus =

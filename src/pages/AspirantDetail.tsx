@@ -91,6 +91,7 @@ export function AspirantDetail() {
   );
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
+  const [activePortraitIdx, setActivePortraitIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
 
@@ -180,6 +181,7 @@ export function AspirantDetail() {
     setFormError('');
     setDeskTopicHint('');
     setActiveVideoIdx(0);
+    setActivePortraitIdx(0);
     mobileSpy.setActiveIndex(0);
     loadProfile();
     window.addEventListener('ngwatano-db-updated', loadProfile);
@@ -370,6 +372,23 @@ export function AspirantDetail() {
       : 0;
   const activeVideo = resolvedVideos[safeVideoIdx];
 
+  const portraitGallery =
+    aspirant.galleryUrls && aspirant.galleryUrls.length > 0
+      ? aspirant.galleryUrls
+      : aspirant.portraitUrl
+      ? [aspirant.portraitUrl]
+      : [];
+  const safePortraitIdx =
+    portraitGallery.length > 0
+      ? Math.min(activePortraitIdx, portraitGallery.length - 1)
+      : 0;
+  const activePortraitUrl =
+    portraitGallery[safePortraitIdx] ?? aspirant.portraitUrl;
+  const bioParagraphs = aspirant.bio
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
   return (
     <div className="bg-[#FBF8F1]">
       {/* Daylight Broadsheet Profile Hero */}
@@ -425,10 +444,10 @@ export function AspirantDetail() {
                 className="w-20 h-24 rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] shrink-0"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}-mobile` }}
               >
-                {!imageError && aspirant.portraitUrl ? (
+                {!imageError && activePortraitUrl ? (
                   <img
-                    src={aspirant.portraitUrl}
-                    alt={`${aspirant.fullName} portrait`}
+                    src={activePortraitUrl}
+                    alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
                     referrerPolicy="no-referrer"
                     decoding="async"
                     onError={() => setImageError(true)}
@@ -473,23 +492,61 @@ export function AspirantDetail() {
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-[#5B3D00] shrink-0" />
-                    <span>{locationLabel}</span>
+                    <span>
+                      {aspirant.homeRoots
+                        ? `${locationLabel} · ${aspirant.homeRoots}`
+                        : locationLabel}
+                    </span>
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Desktop Portrait */}
-            <div className="hidden md:block md:col-span-5">
+            {portraitGallery.length > 1 && (
+              <div className="flex md:hidden items-center gap-2">
+                {portraitGallery.map((imgUrl, idx) => {
+                  const selected = idx === safePortraitIdx;
+                  return (
+                    <button
+                      key={imgUrl}
+                      type="button"
+                      onClick={() => {
+                        setImageError(false);
+                        setActivePortraitIdx(idx);
+                      }}
+                      aria-label={`View portrait ${idx + 1} of ${portraitGallery.length}`}
+                      aria-pressed={selected}
+                      className={`h-14 w-14 rounded-md overflow-hidden shrink-0 transition-[border-color,opacity] ${
+                        selected
+                          ? 'border-2 border-[#8E6300] opacity-100'
+                          : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={imgUrl}
+                        alt=""
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </button>
+                  );
+                })}
+                <span className="font-mono tabular-nums text-xs text-[#363F4F] ml-1">
+                  {safePortraitIdx + 1} / {portraitGallery.length}
+                </span>
+              </div>
+            )}
+
+            {/* Desktop Portrait & Optional Gallery Switcher */}
+            <div className="hidden md:flex md:flex-col md:col-span-5 gap-2.5">
               <div
                 ref={heroPortraitRef}
-                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] min-h-[290px] h-full"
+                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] min-h-[320px] max-h-[410px] flex-1"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
               >
-                {!imageError && aspirant.portraitUrl ? (
+                {!imageError && activePortraitUrl ? (
                   <img
-                    src={aspirant.portraitUrl}
-                    alt={`${aspirant.fullName} portrait`}
+                    src={activePortraitUrl}
+                    alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
                     referrerPolicy="no-referrer"
                     decoding="async"
                     data-visible={heroPortraitVisible}
@@ -505,6 +562,40 @@ export function AspirantDetail() {
                   </div>
                 )}
               </div>
+
+              {portraitGallery.length > 1 && (
+                <div className="flex items-center gap-2.5">
+                  {portraitGallery.map((imgUrl, idx) => {
+                    const selected = idx === safePortraitIdx;
+                    return (
+                      <button
+                        key={imgUrl}
+                        type="button"
+                        onClick={() => {
+                          setImageError(false);
+                          setActivePortraitIdx(idx);
+                        }}
+                        aria-label={`View portrait ${idx + 1} of ${portraitGallery.length}`}
+                        aria-pressed={selected}
+                        className={`w-20 h-24 rounded-md overflow-hidden bg-[#F1EAD9] shrink-0 transition-[border-color,opacity] ${
+                          selected
+                            ? 'border-2 border-[#8E6300] opacity-100'
+                            : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={imgUrl}
+                          alt=""
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </button>
+                    );
+                  })}
+                  <span className="font-mono tabular-nums text-xs text-[#363F4F] ml-1">
+                    {safePortraitIdx + 1} / {portraitGallery.length}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="md:col-span-7 flex flex-col justify-between space-y-2.5 md:space-y-5">
@@ -610,6 +701,11 @@ export function AspirantDetail() {
               <dd className="font-display text-sm sm:text-lg font-semibold text-[#0B111C] mt-0.5">
                 {locationLabel}
               </dd>
+              {aspirant.homeRoots && (
+                <p className="text-xs text-[#5B3D00] font-medium mt-0.5">
+                  Roots: {aspirant.homeRoots}
+                </p>
+              )}
             </div>
             <div className="lg:px-6 lg:border-r lg:border-[#B5AA94]">
               <dt className="text-xs text-[#363F4F]">Charter Domains</dt>
@@ -734,9 +830,38 @@ export function AspirantDetail() {
                       </h2>
                     </div>
 
-                    <p className="text-sm sm:text-base text-[#1F2735] leading-[1.68] sm:leading-[1.72] max-w-prose first-letter:font-display first-letter:text-[2.75rem] sm:first-letter:text-[3.25rem] first-letter:font-bold first-letter:float-left first-letter:mr-2.5 sm:first-letter:mr-3 first-letter:mt-0.5 sm:first-letter:mt-1 first-letter:leading-none first-letter:text-[#0B111C]">
-                      {aspirant.bio}
-                    </p>
+                    <div className="space-y-3.5">
+                      {bioParagraphs.map((paragraph, pIdx) => (
+                        <p
+                          key={pIdx}
+                          className={`text-sm sm:text-base text-[#1F2735] leading-[1.68] sm:leading-[1.72] max-w-prose ${
+                            pIdx === 0
+                              ? 'first-letter:font-display first-letter:text-[2.75rem] sm:first-letter:text-[3.25rem] first-letter:font-bold first-letter:float-left first-letter:mr-1.5 sm:first-letter:mr-2.5 first-letter:mt-0.5 sm:first-letter:mt-1 first-letter:leading-none first-letter:text-[#0B111C]'
+                              : ''
+                          }`}
+                        >
+                          {paragraph}
+                        </p>
+                      ))}
+                    </div>
+
+                    {aspirant.credentials && aspirant.credentials.length > 0 && (
+                      <dl className="border-t border-[#B5AA94] divide-y divide-[#B5AA94] pt-1">
+                        {aspirant.credentials.map((cred) => (
+                          <div
+                            key={cred.label}
+                            className="py-2.5 sm:grid sm:grid-cols-12 sm:gap-4 items-baseline"
+                          >
+                            <dt className="sm:col-span-4 text-xs font-semibold text-[#5B3D00]">
+                              {cred.label}
+                            </dt>
+                            <dd className="sm:col-span-8 text-xs sm:text-sm text-[#0B111C] leading-relaxed mt-0.5 sm:mt-0">
+                              {cred.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
 
                     <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-md px-3.5 py-3 sm:px-5 sm:py-4 space-y-1.5 sm:space-y-2">
                       <div className="flex items-center gap-2.5 sm:gap-3">

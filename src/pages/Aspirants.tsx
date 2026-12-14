@@ -212,15 +212,20 @@ export function Aspirants() {
         const pillarText = a.manifestoPillars
           .map((p) => `${p.title} ${p.summary}`)
           .join(' ');
+        const credText = (a.credentials ?? [])
+          .map((c) => `${c.label} ${c.value}`)
+          .join(' ');
         const haystack = [
           a.fullName,
           a.seat,
           a.constituency,
           a.ward ?? '',
+          a.homeRoots ?? '',
           a.partyOrCoalition,
           a.tagline,
           a.bio,
           pillarText,
+          credText,
         ]
           .join(' ')
           .toLowerCase();
@@ -821,7 +826,11 @@ export function Aspirants() {
                         </span>
                         <span className="inline-flex items-center gap-1 text-[#1F2735]">
                           <MapPin className="w-3.5 h-3.5 text-[#0D3456]" />
-                          <span>{leadAspirant.constituency}</span>
+                          <span>
+                            {leadAspirant.homeRoots
+                              ? `${leadAspirant.constituency} (${leadAspirant.homeRoots})`
+                              : leadAspirant.constituency}
+                          </span>
                         </span>
                         {(endorsementCounts.get(leadAspirant.id) ?? 0) > 0 && (
                           <>

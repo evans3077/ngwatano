@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   COMMUNITY_LEADERSHIP,
   OFFICIAL_TAGLINE,
@@ -58,4 +60,38 @@ test('official tagline, leadership roles, and VMVO charter sections match stakeh
     VMVO_SECTIONS.map((s) => s.title),
     ['Vision', 'Mission', 'Values', 'Objectives']
   );
+});
+
+test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are complete', () => {
+  const portraitFiles = [
+    'public/assets/aistudio/joseph11_96a0adc7.jpeg',
+    'public/assets/aistudio/joseph111_feb3af32.jpeg',
+    'public/assets/aistudio/joseph1_b778e2ce.jpeg',
+  ];
+  for (const rel of portraitFiles) {
+    assert.equal(existsSync(resolve(process.cwd(), rel)), true, `Missing asset: ${rel}`);
+  }
+
+  const seedText = readFileSync(resolve(process.cwd(), 'src/data/seedData.ts'), 'utf8');
+  const requiredFacts = [
+    'Hon. Joseph Munyoki Nzioka',
+    'hon-joseph-munyoki-nzioka-senator',
+    'Mariakani, Kaloleni Sub-County',
+    'Pamoja African Alliance (PAA)',
+    'Institute of Chartered Shipbrokers',
+    'Bandari College, Mombasa',
+    'ZIM Kenya',
+    'Star East Africa Co.',
+    'Kilifi County International Investment Conference 2024',
+    'Gender Committee',
+    'Gender-Based Violence (GBV)',
+    'boy child',
+    '2027',
+    '/assets/aistudio/joseph11_96a0adc7.jpeg',
+    '/assets/aistudio/joseph111_feb3af32.jpeg',
+    '/assets/aistudio/joseph1_b778e2ce.jpeg',
+  ];
+  for (const fact of requiredFacts) {
+    assert.equal(seedText.includes(fact), true, `Missing required candidate detail: ${fact}`);
+  }
 });
