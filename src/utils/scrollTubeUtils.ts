@@ -256,3 +256,67 @@ export function computeTubeProgress(
     activeIndex: seg,
   };
 }
+
+export function computeEffectiveStickyOffset(
+  baseOffsetPx: number,
+  viewportWidth: number
+): number {
+  return viewportWidth >= 768
+    ? Math.max(baseOffsetPx, 126)
+    : Math.max(baseOffsetPx, 110);
+}
+
+/**
+ * Computes a bounded scroll-Y target for jumping directly to tab `index`,
+ * guaranteeing that clicking any tab always lands cleanly inside that tab's
+ * active segment [breakpoints[index], breakpoints[index + 1]] rather than
+ * overshooting or falling short on tied grid rows or compact sections.
+ */
+export function computeJumpDestination(
+  index: number,
+  rawTop: number,
+  maxScroll: number,
+  breakpoints: number[]
+): number {
+  const safeMax = Math.max(0, maxScroll);
+  const clampedRaw = clamp(rawTop, 0, safeMax);
+  const n = Math.max(0, breakpoints.length - 1);
+  if (n === 0 || index < 0 || index >= n) {
+    return clampedRaw;
+  }
+
+  const segStart = breakpoints[index];
+  const segEnd = breakpoints[index + 1];
+
+  if (index === 0) {
+    const minTarget = Math.min(safeMax, segStart + 2);
+    const maxTarget = Math.max(minTarget, segEnd - 4);
+    return Math.round(clamp(clampedRaw, minTarget, maxTarget));
+  }
+
+  if (index === n - 1) {
+    const minTarget = Math.min(safeMax, segStart + 6);
+    return Math.round(clamp(Math.max(clampedRaw, minTarget), 0, safeMax));
+  }
+
+  const minTarget = Math.min(safeMax, segStart + 6);
+  const maxTarget = Math.max(minTarget, segEnd - 4);
+  return Math.round(clamp(clampedRaw, minTarget, maxTarget));
+}
+
+/**
+ * Computes the horizontal scrollLeft needed to center an active tab inside an
+ * overflowing tablist on narrow screens.
+ */
+export function computeTabCenterScrollLeft(
+  containerScrollWidth: number,
+  containerClientWidth: number,
+  tabOffsetLeft: number,
+  tabOffsetWidth: number
+): number {
+  if (containerScrollWidth <= containerClientWidth + 2) return 0;
+  const maxScroll = Math.max(0, containerScrollWidth - containerClientWidth);
+  const centered = tabOffsetLeft - containerClientWidth / 2 + tabOffsetWidth / 2;
+  return Math.round(clamp(centered, 0, maxScroll));
+}
+

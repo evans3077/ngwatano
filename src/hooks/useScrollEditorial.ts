@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import {
+  computeEffectiveStickyOffset,
+  computeJumpDestination,
+  computeTabCenterScrollLeft,
   computeTubeBreakpoints,
   computeTubeProgress,
   type TabRange,
@@ -243,22 +246,32 @@ export function useStickySectionSpy(
   const groupElRef = useRef<HTMLElement | null>(null);
   const roRef = useRef<ResizeObserver | null>(null);
   const scheduleRef = useRef<() => void>(() => {});
+  const stableSchedule = useCallback(() => {
+    scheduleRef.current();
+  }, []);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const itemCallbackCacheRef = useRef<Map<number, (el: HTMLElement | null) => void>>(
     new Map()
   );
 
-  const setGroupRef = useCallback((el: HTMLElement | null) => {
-    const prev = groupElRef.current;
-    if (prev && prev !== el) {
-      roRef.current?.unobserve(prev);
-    }
-    groupElRef.current = el;
-    if (el) {
-      roRef.current?.observe(el);
-      scheduleRef.current();
-    }
-  }, []);
+  const setGroupRef = useCallback(
+    (el: HTMLElement | null) => {
+      const prev = groupElRef.current;
+      if (prev && prev !== el) {
+        roRef.current?.unobserve(prev);
+        prev.removeEventListener('transitionend', stableSchedule);
+        prev.removeEventListener('load', stableSchedule, true);
+      }
+      groupElRef.current = el;
+      if (el) {
+        roRef.current?.observe(el);
+        el.addEventListener('transitionend', stableSchedule, { passive: true });
+        el.addEventListener('load', stableSchedule, true);
+        scheduleRef.current();
+      }
+    },
+    [stableSchedule]
+  );
 
   const getItemRef = useCallback((index: number) => {
     let cb = itemCallbackCacheRef.current.get(index);
@@ -352,10 +365,10 @@ export function useStickySectionSpy(
 
     const doc = document.documentElement;
     const maxScrollY = Math.max(0, doc.scrollHeight - window.innerHeight);
-    const effectiveOffset =
-      window.innerWidth >= 768
-        ? Math.max(stickyOffsetPx, 126)
-        : Math.max(stickyOffsetPx, 110);
+    const effectiveOffset = computeEffectiveStickyOffset(
+      stickyOffsetPx,
+      window.innerWidth
+    );
 
     return {
       scrollY: y,
@@ -402,6 +415,9 @@ export function useStickySectionSpy(
     scheduleRef.current = schedule;
 
     computeAndEmit();
+    const postLayoutRaf1 = window.requestAnimationFrame(() => {
+      computeAndEmit();
+    });
     const ro =
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(schedule)
@@ -426,23 +442,28 @@ export function useStickySectionSpy(
     }
 
     const groupEl = groupElRef.current;
-    groupEl?.addEventListener('transitionend', schedule, { passive: true });
-    groupEl?.addEventListener('load', schedule, true);
+    groupEl?.addEventListener('transitionend', stableSchedule, { passive: true });
+    groupEl?.addEventListener('load', stableSchedule, true);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('load', schedule, { passive: true });
+    window.addEventListener('pageshow', schedule, { passive: true });
 
     return () => {
       cancelled = true;
+      window.cancelAnimationFrame(postLayoutRaf1);
       if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
       roRef.current = null;
       scheduleRef.current = () => {};
-      groupEl?.removeEventListener('transitionend', schedule);
-      groupEl?.removeEventListener('load', schedule, true);
+      groupEl?.removeEventListener('transitionend', stableSchedule);
+      groupEl?.removeEventListener('load', stableSchedule, true);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      window.removeEventListener('load', schedule);
+      window.removeEventListener('pageshow', schedule);
     };
-  }, [itemCount, recheckKey, measureGeometry, emitProgress]);
+  }, [itemCount, recheckKey, measureGeometry, emitProgress, stableSchedule]);
 
   const jumpToSection = (index: number) => {
     if (index < 0 || index >= itemCount) return;
@@ -452,9 +473,7 @@ export function useStickySectionSpy(
 
     const offset =
       geometry?.stickyOffsetPx ??
-      (window.innerWidth >= 768
-        ? Math.max(stickyOffsetPx, 126)
-        : Math.max(stickyOffsetPx, 110));
+      computeEffectiveStickyOffset(stickyOffsetPx, window.innerWidth);
     const doc = document.documentElement;
     const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
     const rawTop = target.getBoundingClientRect().top + window.scrollY - offset;
@@ -462,10 +481,7 @@ export function useStickySectionSpy(
 
     if (geometry) {
       const { breakpoints } = computeTubeBreakpoints(geometry);
-      const bpStart = breakpoints[index];
-      if (bpStart !== undefined && destination < bpStart) {
-        destination = Math.min(maxScroll, Math.ceil(bpStart + 6));
-      }
+      destination = computeJumpDestination(index, rawTop, maxScroll, breakpoints);
     }
 
     window.scrollTo({
@@ -485,4 +501,50 @@ export function useStickySectionSpy(
     jumpToSection,
   };
 }
+
+/**
+ * Keeps the active tab centered inside an overflowing horizontal tablist
+ * on narrow mobile screens so selected tabs never clip partially off-screen.
+ */
+export function useHorizontalTabCenter(
+  listRef: RefObject<HTMLElement | null>,
+  activeKey: unknown
+) {
+  const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    const syncScroll = (instant: boolean) => {
+      const wrap = listRef.current;
+      if (!wrap) return;
+      const activeEl = wrap.querySelector<HTMLElement>(
+        '[aria-selected="true"], [data-active-tab="true"]'
+      );
+      if (!activeEl) return;
+
+      const targetLeft = computeTabCenterScrollLeft(
+        wrap.scrollWidth,
+        wrap.clientWidth,
+        activeEl.offsetLeft,
+        activeEl.offsetWidth
+      );
+      if (Math.abs(targetLeft - wrap.scrollLeft) < 2) return;
+
+      wrap.scrollTo({
+        left: targetLeft,
+        behavior: instant || prefersReducedMotion() ? 'auto' : 'smooth',
+      });
+    };
+
+    const instant = !hasMountedRef.current;
+    hasMountedRef.current = true;
+    const rafId = window.requestAnimationFrame(() => syncScroll(instant));
+    const onResize = () => syncScroll(true);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [listRef, activeKey]);
+}
+
 

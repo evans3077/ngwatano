@@ -9,6 +9,7 @@ import {
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { NgwatanoLogo } from '../components/NgwatanoLogo';
 import {
+  useHorizontalTabCenter,
   useRevealOnce,
   useSplitScrollProgress,
   useStickySafe,
@@ -95,9 +96,19 @@ export function About() {
   const [openGuidelineId, setOpenGuidelineId] = useState<string>('conduct');
 
   const rootsStickyRef = useRef<HTMLDivElement | null>(null);
-  const canRootsStick = useStickySafe(rootsStickyRef, 108);
-  const rootsScroll = useSplitScrollProgress(WELFARE_FOUNDATIONS.length);
-  const rootsMobileSpy = useStickySectionSpy(WELFARE_FOUNDATIONS.length, 106);
+  const canRootsStick = useStickySafe(rootsStickyRef, 108, committee.length);
+  const rootsScroll = useSplitScrollProgress(
+    WELFARE_FOUNDATIONS.length,
+    committee.length
+  );
+  const rootsMobileSpy = useStickySectionSpy(
+    WELFARE_FOUNDATIONS.length,
+    106,
+    committee.length
+  );
+
+  const committeeTablistRef = useRef<HTMLDivElement | null>(null);
+  useHorizontalTabCenter(committeeTablistRef, categoryFilter);
 
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const galleryVisible = useRevealOnce(galleryRef, 0.12);
@@ -229,15 +240,17 @@ export function About() {
             onSelect={rootsMobileSpy.jumpToSection}
           />
 
-          <div className="mt-2.5 border border-[#E2DDD2] rounded-lg overflow-hidden divide-y divide-[#E2DDD2] bg-white">
+          <div className="mt-2.5 space-y-2.5">
             {WELFARE_FOUNDATIONS.map((item, idx) => {
               const isActive = rootsMobileSpy.activeIndex === idx;
               return (
                 <article
                   key={item.index}
                   ref={rootsMobileSpy.getItemRef(idx)}
-                  className={`p-3.5 space-y-1 transition-colors duration-150 ${
-                    isActive ? 'bg-[#F8F6F1]' : 'bg-white hover:bg-[#F8F6F1]/75'
+                  className={`rounded-lg border p-4 sm:p-5 min-h-[122px] sm:min-h-[132px] flex flex-col justify-between gap-1.5 transition-colors duration-150 ${
+                    isActive
+                      ? 'bg-[#F8F6F1] border-[#C69722]/75'
+                      : 'bg-white border-[#E2DDD2] hover:bg-[#F8F6F1]/75'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -251,10 +264,10 @@ export function About() {
                       {item.index}
                     </span>
                   </div>
-                  <h3 className="font-display text-base font-bold text-[#0B1220] leading-snug">
+                  <h3 className="font-display text-lg font-bold text-[#0B1220] leading-snug">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {item.description}
                   </p>
                 </article>
@@ -441,6 +454,7 @@ export function About() {
         {/* Filter & Search Bar */}
         <div className="mb-3.5 sm:mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
           <div
+            ref={committeeTablistRef}
             role="tablist"
             aria-label="Filter committee by leadership category"
             className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#F2EFE9] rounded-lg w-full lg:w-fit overflow-x-auto no-scrollbar"

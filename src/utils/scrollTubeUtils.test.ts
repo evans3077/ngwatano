@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   computeDefaultTabRanges,
+  computeEffectiveStickyOffset,
+  computeJumpDestination,
+  computeTabCenterScrollLeft,
   computeTabRangesFromRects,
   computeTubeBreakpoints,
   computeTubeProgress,
@@ -216,3 +219,37 @@ test('computeTubeProgress distributes tied 2-column grid rows cleanly so scroll-
   });
   assert.equal(jumpWomenRep.activeIndex, 3);
 });
+
+test('computeEffectiveStickyOffset and computeJumpDestination clamp targets safely into each tab segment', () => {
+  assert.equal(computeEffectiveStickyOffset(106, 390), 110);
+  assert.equal(computeEffectiveStickyOffset(106, 768), 126);
+
+  const breakpoints = [1800, 1950, 2100, 2250, 2400];
+  const maxScroll = 3500;
+
+  // Clicking first tab (index 0) even if rawTop is slightly before startY lands cleanly inside [1800, 1950]
+  const dest0 = computeJumpDestination(0, 1790, maxScroll, breakpoints);
+  assert.ok(dest0 >= 1802 && dest0 <= 1946, `dest0=${dest0}`);
+
+  // Clicking a tied middle tab whose rawTop undershoots is pulled cleanly into its segment
+  const dest2 = computeJumpDestination(2, 1920, maxScroll, breakpoints);
+  assert.ok(dest2 >= 2106 && dest2 <= 2246, `dest2=${dest2}`);
+
+  // Clicking the last tab guarantees passing breakpoints[n - 1] + 6
+  const destLast = computeJumpDestination(3, 2245, maxScroll, breakpoints);
+  assert.ok(destLast >= 2256 && destLast <= maxScroll, `destLast=${destLast}`);
+});
+
+test('computeTabCenterScrollLeft centers overflowing tabs within bounds', () => {
+  // No overflow returns 0
+  assert.equal(computeTabCenterScrollLeft(320, 326, 200, 80), 0);
+
+  // Middle overflowing tab centers horizontally inside 300px viewport over 540px strip
+  const mid = computeTabCenterScrollLeft(540, 300, 240, 80);
+  assert.equal(mid, 130);
+
+  // Far right tab clamps cleanly at maxScroll (240)
+  const right = computeTabCenterScrollLeft(540, 300, 460, 80);
+  assert.equal(right, 240);
+});
+

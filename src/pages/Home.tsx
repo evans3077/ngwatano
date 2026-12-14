@@ -133,15 +133,27 @@ export function Home() {
   const barazaSectionRef = useRef<HTMLElement | null>(null);
   const barazaVisible = useRevealOnce(barazaSectionRef, 0.12);
 
+  const homeLeadId = aspirants.find((a) => a.featured)?.id ?? '';
+  const homeVideoId = aspirants.find((a) => a.videos.length > 0)?.videos[0]?.id ?? '';
+  const homeLayoutKey = `${aspirants.length}-${events.length}-${homeLeadId}-${homeVideoId}`;
+
   const seatStickyRef = useRef<HTMLDivElement | null>(null);
-  const canSeatStick = useStickySafe(seatStickyRef, 92);
-  const seatScroll = useSplitScrollProgress(SEAT_SHOWCASE.length);
-  const seatMobileSpy = useStickySectionSpy(SEAT_SHOWCASE.length, 106);
+  const canSeatStick = useStickySafe(seatStickyRef, 92, homeLayoutKey);
+  const seatScroll = useSplitScrollProgress(SEAT_SHOWCASE.length, homeLayoutKey);
+  const seatMobileSpy = useStickySectionSpy(
+    SEAT_SHOWCASE.length,
+    106,
+    homeLayoutKey
+  );
 
   const videoStickyRef = useRef<HTMLDivElement | null>(null);
-  const canVideoStick = useStickySafe(videoStickyRef, 88);
-  const pillarScroll = useSplitScrollProgress(CORE_PILLARS.length);
-  const pillarMobileSpy = useStickySectionSpy(CORE_PILLARS.length, 106);
+  const canVideoStick = useStickySafe(videoStickyRef, 88, homeLayoutKey);
+  const pillarScroll = useSplitScrollProgress(CORE_PILLARS.length, homeLayoutKey);
+  const pillarMobileSpy = useStickySectionSpy(
+    CORE_PILLARS.length,
+    106,
+    homeLayoutKey
+  );
 
   useEffect(() => {
     const syncData = () => {
@@ -558,7 +570,7 @@ export function Home() {
               onSelect={seatMobileSpy.jumpToSection}
             />
 
-            <div className="mt-2.5 border border-[#E2DDD2] rounded-lg overflow-hidden divide-y divide-[#E2DDD2] bg-white">
+            <div className="mt-2.5 space-y-2.5">
               {SEAT_SHOWCASE.map((item, idx) => {
                 const count = aspirants.filter((a) => a.seat === item.seat).length;
                 const isActive = seatMobileSpy.activeIndex === idx;
@@ -569,42 +581,47 @@ export function Home() {
                   >
                     <Link
                       to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
-                      className={`group px-3.5 py-3 flex items-center justify-between gap-3 transition-colors duration-150 ${
-                        isActive ? 'bg-[#F8F6F1]' : 'bg-white hover:bg-[#F8F6F1]/75'
+                      className={`group rounded-lg border p-4 sm:p-5 min-h-[118px] sm:min-h-[128px] flex flex-col justify-between gap-2.5 transition-colors duration-150 ${
+                        isActive
+                          ? 'bg-[#F8F6F1] border-[#C69722]/75'
+                          : 'bg-white border-[#E2DDD2] hover:bg-[#F8F6F1]/75'
                       }`}
                     >
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center gap-2 text-[11px]">
-                          <span
-                            aria-hidden="true"
-                            className={`h-[2px] w-4 transition-colors duration-200 ${
-                              isActive ? 'bg-[#C69722]' : 'bg-[#D5CFC2]'
-                            }`}
-                          />
-                          <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <span aria-hidden="true" className="text-slate-300">
-                            ·
-                          </span>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className={`h-[2px] w-5 transition-colors duration-200 ${
+                                isActive ? 'bg-[#C69722]' : 'bg-[#D5CFC2]'
+                              }`}
+                            />
+                            <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                          </div>
                           <span className="font-mono tabular-nums text-slate-600">
                             {count} {count === 1 ? 'profile' : 'profiles'}
                           </span>
                         </div>
-                        <h3 className="font-display text-base font-bold text-[#0B1220] group-hover:text-[#1E3A5F] leading-snug">
+                        <h3 className="font-display text-lg font-bold text-[#0B1220] group-hover:text-[#1E3A5F] leading-snug">
                           {item.displayName}
                         </h3>
-                        <p className="text-xs text-slate-600 leading-snug">
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                           {item.scope}
                         </p>
                       </div>
-                      <ArrowRight
-                        className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
-                          isActive
-                            ? 'text-[#8C660D] translate-x-0.5'
-                            : 'text-slate-400 group-hover:text-[#0B1220]'
-                        }`}
-                      />
+
+                      <div className="pt-2 border-t border-[#E2DDD2]/80 flex items-center justify-between text-xs font-semibold text-[#1E3A5F] group-hover:text-[#0B1220]">
+                        <span>Browse {item.seat === 'Women Representative' ? 'Women Rep' : item.seat} slate</span>
+                        <ArrowRight
+                          className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                            isActive
+                              ? 'text-[#8C660D] translate-x-0.5'
+                              : 'text-slate-400 group-hover:text-[#0B1220]'
+                          }`}
+                        />
+                      </div>
                     </Link>
                   </div>
                 );
@@ -898,10 +915,8 @@ export function Home() {
                     return (
                       <article
                         key={pillar.id}
-                        ref={(el) => {
-                          pillarMobileSpy.itemRefs.current[idx] = el;
-                        }}
-                        className={`bg-white border rounded-lg p-3.5 space-y-2 transition-colors duration-200 ${
+                        ref={pillarMobileSpy.getItemRef(idx)}
+                        className={`bg-white border rounded-lg p-3.5 sm:p-5 space-y-2 transition-colors duration-200 ${
                           isActive ? 'border-[#C69722]/75' : 'border-[#E2DDD2]'
                         }`}
                       >

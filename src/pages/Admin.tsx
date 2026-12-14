@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
@@ -68,6 +68,7 @@ import {
   type NgwatanoDatabase,
   type SeatType,
 } from '../types/ngwatano';
+import { useHorizontalTabCenter } from '../hooks/useScrollEditorial';
 import { formatLocationLabel, formatShortDateRange } from '../utils/calendarUtils';
 
 type AdminTab =
@@ -85,6 +86,8 @@ export function Admin() {
 
   const [db, setDb] = useState<NgwatanoDatabase>(() => loadDatabase());
   const [activeTab, setActiveTab] = useState<AdminTab>('aspirants');
+  const adminTablistRef = useRef<HTMLDivElement | null>(null);
+  useHorizontalTabCenter(adminTablistRef, activeTab);
   const [toast, setToast] = useState<string>('');
 
   // Aspirant Editor State
@@ -670,7 +673,12 @@ export function Admin() {
       {/* Tabs Bar */}
       <section className="bg-white border-b border-[#E2DDD2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
-          <div className="flex overflow-x-auto no-scrollbar lg:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-slate-100 rounded-lg w-full lg:w-auto">
+          <div
+            ref={adminTablistRef}
+            role="tablist"
+            aria-label="Admin workspace sections"
+            className="flex overflow-x-auto no-scrollbar lg:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-slate-100 rounded-lg w-full lg:w-auto"
+          >
             {(
               [
                 ['aspirants', 'Aspirants & Videos'],
@@ -684,6 +692,8 @@ export function Admin() {
               <button
                 key={key}
                 type="button"
+                role="tab"
+                aria-selected={activeTab === key}
                 onClick={() => setActiveTab(key)}
                 className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === key

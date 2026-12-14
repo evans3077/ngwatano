@@ -24,6 +24,7 @@ import {
   POLICY_DOMAINS,
 } from '../data/policyAlignment';
 import {
+  useHorizontalTabCenter,
   useSplitScrollProgress,
   useStickySafe,
   useStickySectionSpy,
@@ -275,6 +276,11 @@ export function Aspirants() {
     isContinuousMobileTube ? mobileSubmenuSeats.length : 0,
     106,
     `${viewMode}-${selectedSeat}-${seatGroupKey}-${filteredAspirants.length}`
+  );
+  const matrixDomainTablistRef = useRef<HTMLDivElement | null>(null);
+  useHorizontalTabCenter(
+    matrixDomainTablistRef,
+    `${viewMode}-${matrixDomain}`
   );
 
   const hasActiveFilter =
@@ -1060,6 +1066,7 @@ export function Aspirants() {
                 </div>
 
                 <div
+                  ref={matrixDomainTablistRef}
                   role="tablist"
                   aria-label="Select Kilifi policy priority to compare"
                   className="flex sm:flex-wrap items-center gap-x-2 sm:gap-x-3 border-b border-[#E2DDD2] overflow-x-auto no-scrollbar"

@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, ChevronDown, MessageSquarePlus } from 'lucide-react';
 import {
   getAspirantPolicyCommitments,
   POLICY_DOMAINS,
 } from '../data/policyAlignment';
+import { useHorizontalTabCenter } from '../hooks/useScrollEditorial';
 import type { AlignmentLevel, Aspirant, PolicyDomainId } from '../types/ngwatano';
 
 interface PolicyAlignmentMatrixProps {
@@ -55,6 +56,8 @@ export function PolicyAlignmentMatrix({
   const [expandedDomainId, setExpandedDomainId] = useState<PolicyDomainId | null>(
     null
   );
+  const domainTablistRef = useRef<HTMLDivElement | null>(null);
+  useHorizontalTabCenter(domainTablistRef, selectedDomain);
 
   const primaryCommitments = useMemo(
     () => getAspirantPolicyCommitments(aspirant),
@@ -183,6 +186,7 @@ export function PolicyAlignmentMatrix({
 
       {/* Broadsheet Domain Filter Tabs */}
       <div
+        ref={domainTablistRef}
         role="tablist"
         aria-label="Filter policy alignment matrix by Kilifi priority"
         className="flex sm:flex-wrap items-center gap-x-2 sm:gap-x-3 border-b border-[#E2DDD2] overflow-x-auto no-scrollbar"
