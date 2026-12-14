@@ -311,17 +311,18 @@ export function Events() {
 
   return (
     <div className="bg-[#FBF8F1] min-h-[70vh]">
-      {/* 1. Institutional Header aligned with site 6xl grid */}
-      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
+      {/* 1. Daylight Broadsheet Header aligned with site 6xl grid */}
+      <section className="bg-[#FBF8F1] border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
           <div className="space-y-1 sm:space-y-1.5 max-w-2xl">
-            <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
-              Kilifi County Barazas &amp; Chapter Notices
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
+              <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
+              <span>Kilifi County Barazas &amp; Chapter Notices</span>
             </p>
-            <h1 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight [text-wrap:balance]">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
               Events &amp; Baraza Schedule
             </h1>
-            <p className="text-xs sm:text-sm text-[#F4EFE4] leading-relaxed max-w-prose">
+            <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed max-w-prose">
               Upcoming ward barazas, chama forums, bursary drives, and archived
               recaps across Kilifi County.
             </p>
@@ -331,13 +332,13 @@ export function Events() {
               href={NGWATANO_YOUTUBE_CHANNEL.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-md border border-white/45 bg-[#152033] text-xs font-semibold text-[#FBF8F1] hover:border-[#8E6300] hover:text-[#F7D154] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-md border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
             >
               <YouTubeIcon className="w-4 h-4 shrink-0" />
               <span>Watch on YouTube</span>
               <ExternalLink className="w-3 h-3 shrink-0" />
             </a>
-            <p className="font-mono tabular-nums text-xs text-[#F4EFE4] whitespace-nowrap">
+            <p className="font-mono tabular-nums text-xs text-[#363F4F] whitespace-nowrap">
               {upcomingCount} upcoming · {archiveCount} archive
             </p>
           </div>

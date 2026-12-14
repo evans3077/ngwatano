@@ -132,12 +132,16 @@ export function Join() {
 
   return (
     <div className="bg-[#FBF8F1]">
-      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
+      <section className="bg-white border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12 space-y-1.5 sm:space-y-2">
-          <h1 className="font-display text-2xl sm:text-4xl font-bold text-white">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
+            <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
+            <span>Kilifi County Chapters · 35 Wards</span>
+          </p>
+          <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0B111C]">
             Join Your Kilifi Ward Chapter
           </h1>
-          <p className="text-xs sm:text-base text-[#F4EFE4] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-base text-[#1F2735] max-w-2xl leading-relaxed">
             Add your name to your constituency and ward chapter so local coordinators
             can reach you with baraza dates, welfare appeals, and community updates.
           </p>

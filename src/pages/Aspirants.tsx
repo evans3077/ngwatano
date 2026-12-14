@@ -356,18 +356,19 @@ export function Aspirants() {
 
   return (
     <div className="bg-[#FBF8F1]">
-      {/* Warm Coastal Indigo Institutional Header + Broadsheet Slate Ledger */}
-      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
+      {/* Daylight Broadsheet Header + Slate Ledger */}
+      <section className="bg-[#FBF8F1] border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12 space-y-3 sm:space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4">
             <div className="space-y-1 sm:space-y-2 max-w-2xl">
-              <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
-                Kilifi County · Unity Slate &amp; Ward Contenders
+              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
+                <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
+                <span>Kilifi County · Unity Slate &amp; Ward Contenders</span>
               </p>
-              <h1 className="font-display text-2xl sm:text-4xl font-bold text-white [text-wrap:balance]">
+              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0B111C] [text-wrap:balance]">
                 Kilifi County Aspirants
               </h1>
-              <p className="text-xs sm:text-base text-[#F4EFE4] leading-relaxed">
+              <p className="text-xs sm:text-base text-[#1F2735] leading-relaxed">
                 Compare candidate track records, charter commitments, and ward
                 endorsements across all five Kilifi seats.
               </p>
@@ -377,51 +378,51 @@ export function Aspirants() {
                 href={NGWATANO_YOUTUBE_CHANNEL.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-md border border-white/45 bg-[#152033] text-xs font-semibold text-[#FBF8F1] hover:border-[#8E6300] hover:text-[#F7D154] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-md border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
               >
                 <YouTubeIcon className="w-4 h-4 shrink-0" />
                 <span>YouTube Channel</span>
                 <ExternalLink className="w-3 h-3 shrink-0" />
               </a>
-              <p className="text-xs sm:text-sm text-[#F4EFE4] font-mono tabular-nums whitespace-nowrap">
+              <p className="text-xs sm:text-sm text-[#363F4F] font-mono tabular-nums whitespace-nowrap">
                 {filteredAspirants.length} of {aspirants.length} matching
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-4 border-t border-white/45 pt-3 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
-            <div className="pr-2 sm:pr-4 border-r border-white/45">
-              <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#F7D154]">
+          <div className="grid grid-cols-4 border-t border-[#B5AA94] pt-3 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
+            <div className="pr-2 sm:pr-4 border-r border-[#B5AA94]">
+              <p className="font-mono tabular-nums text-lg sm:text-2xl font-bold text-[#0B111C]">
                 {aspirants.length}
               </p>
-              <p className="text-xs sm:text-xs text-[#F4EFE4] mt-0.5 leading-snug">
+              <p className="text-xs text-[#1F2735] mt-0.5 leading-snug">
                 <span className="sm:hidden">Profiles</span>
                 <span className="hidden sm:inline">Active profiles</span>
               </p>
             </div>
-            <div className="px-2 sm:px-6 border-r border-white/45">
-              <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#F7D154]">
+            <div className="px-2 sm:px-6 border-r border-[#B5AA94]">
+              <p className="font-mono tabular-nums text-lg sm:text-2xl font-bold text-[#0B111C]">
                 {officialBackedCount}
               </p>
-              <p className="text-xs sm:text-xs text-[#F4EFE4] mt-0.5 leading-snug">
+              <p className="text-xs text-[#1F2735] mt-0.5 leading-snug">
                 <span className="sm:hidden">Backed</span>
                 <span className="hidden sm:inline">Flagbearers &amp; endorsed</span>
               </p>
             </div>
-            <div className="px-2 sm:px-6 border-r border-white/45">
-              <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#F7D154]">
+            <div className="px-2 sm:px-6 border-r border-[#B5AA94]">
+              <p className="font-mono tabular-nums text-lg sm:text-2xl font-bold text-[#0B111C]">
                 5
               </p>
-              <p className="text-xs sm:text-xs text-[#F4EFE4] mt-0.5 leading-snug">
+              <p className="text-xs text-[#1F2735] mt-0.5 leading-snug">
                 <span className="sm:hidden">Priorities</span>
                 <span className="hidden sm:inline">Kilifi charter policy areas</span>
               </p>
             </div>
             <div className="pl-2 sm:pl-6">
-              <p className="font-mono tabular-nums text-lg sm:text-2xl font-semibold text-[#F7D154]">
+              <p className="font-mono tabular-nums text-lg sm:text-2xl font-bold text-[#0B111C]">
                 {totalEndorsements}
               </p>
-              <p className="text-xs sm:text-xs text-[#F4EFE4] mt-0.5 leading-snug">
+              <p className="text-xs text-[#1F2735] mt-0.5 leading-snug">
                 <span className="sm:hidden">Voices</span>
                 <span className="hidden sm:inline">Recorded ward endorsements</span>
               </p>

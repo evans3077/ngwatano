@@ -208,21 +208,22 @@ export function Home() {
 
   return (
     <div className="bg-[#FBF8F1]">
-      {/* 1. Institutional Hero + Civic Reach Ledger */}
-      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-4 lg:pt-16 lg:pb-12 space-y-4 lg:space-y-10">
+      {/* 1. Daylight Broadsheet Hero + Civic Reach Ledger */}
+      <section className="bg-white border-b border-[#B5AA94]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-4 lg:pt-14 lg:pb-12 space-y-4 lg:space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-8 lg:gap-10 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-between space-y-3 sm:space-y-6">
               <div className="space-y-2 sm:space-y-5">
-                <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
-                  The Kilifi Kamba Community · Kilifi County
+                <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
+                  <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300] shrink-0" />
+                  <span>The Kilifi Kamba Community · Kilifi County</span>
                 </p>
 
-                <h1 className="font-display text-[1.7rem] sm:text-5xl font-bold tracking-tight text-white leading-[1.08] sm:leading-[1.06] [text-wrap:balance]">
+                <h1 className="font-display text-[1.7rem] sm:text-5xl font-bold tracking-tight text-[#0B111C] leading-[1.08] sm:leading-[1.06] [text-wrap:balance]">
                   One Community. One Voice. Accountable Leadership in Kilifi.
                 </h1>
 
-                <p className="text-xs sm:text-lg text-[#F4EFE4] leading-relaxed max-w-xl">
+                <p className="text-[13px] sm:text-lg text-[#1F2735] leading-relaxed max-w-xl">
                   Bringing together Akamba families, traders, elders, and youth across
                   Kilifi North, Kilifi South, Malindi, Magarini, Ganze, Kaloleni, and
                   Rabai under one shared civic forum.
@@ -233,7 +234,7 @@ export function Home() {
                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3">
                   <Link
                     to="/aspirants"
-                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] border border-[#8E6300] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
                   >
                     <span className="sm:hidden">Unity Slate</span>
                     <span className="hidden sm:inline">Meet the Unity Slate</span>
@@ -242,7 +243,7 @@ export function Home() {
 
                   <Link
                     to="/join"
-                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                   >
                     <span className="sm:hidden">Join Chapter</span>
                     <span className="hidden sm:inline">Join Your Ward Chapter</span>
@@ -252,10 +253,10 @@ export function Home() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <Link
                     to="/about#leadership"
-                    className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#F4EFE4] hover:text-[#F7D154] transition-colors"
+                    className="inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors"
                   >
                     <span>Community Leadership &amp; Charter</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#F7D154]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#5B3D00]" />
                   </Link>
                 </div>
               </div>
@@ -264,7 +265,7 @@ export function Home() {
             <div className="lg:col-span-6 flex flex-col gap-1.5 sm:gap-3">
               <div
                 ref={heroMediaRef}
-                className="rounded-lg overflow-hidden border border-white/45 bg-[#152033] flex-1 h-36 sm:h-auto sm:min-h-[260px] lg:min-h-[340px]"
+                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] flex-1 h-36 sm:h-auto sm:min-h-[260px] lg:min-h-[340px]"
               >
                 <img
                   src={HERO_COMMUNITY_IMAGE}
@@ -274,9 +275,9 @@ export function Home() {
                   className="ngwatano-media-settle w-full h-full object-cover"
                 />
               </div>
-              <p className="text-xs sm:text-xs text-[#F4EFE4] flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-[#1F2735] flex flex-wrap items-center justify-between gap-2">
                 <span>Kilifi County Delegates &amp; Ward Chapters</span>
-                <span className="text-[#F7D154] font-semibold tracking-[0.04em]">
+                <span className="text-[#5B3D00] font-semibold tracking-[0.04em]">
                   {OFFICIAL_TAGLINE}
                 </span>
               </p>
@@ -284,39 +285,39 @@ export function Home() {
           </div>
 
           {/* Civic Reach Ledger */}
-          <div className="grid grid-cols-[1.45fr_0.8fr_0.95fr_0.8fr] sm:grid-cols-4 border-t border-white/45 pt-3 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
-            <div className="pr-2 sm:pr-4 border-r border-white/45">
-              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F7D154]">
+          <div className="grid grid-cols-[1.45fr_0.8fr_0.95fr_0.8fr] sm:grid-cols-4 border-t border-[#B5AA94] pt-3 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
+            <div className="pr-2 sm:pr-4 border-r border-[#B5AA94]">
+              <p className="font-mono tabular-nums text-lg sm:text-3xl font-bold text-[#0B111C]">
                 7
               </p>
-              <p className="text-xs sm:text-sm text-[#F4EFE4] mt-0.5 sm:mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#1F2735] mt-0.5 sm:mt-1 leading-snug">
                 <span className="sm:hidden">Constituencies</span>
                 <span className="hidden sm:inline">Kilifi constituencies organized</span>
               </p>
             </div>
-            <div className="px-2 sm:px-6 border-r border-white/45">
-              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F7D154]">
+            <div className="px-2 sm:px-6 border-r border-[#B5AA94]">
+              <p className="font-mono tabular-nums text-lg sm:text-3xl font-bold text-[#0B111C]">
                 35
               </p>
-              <p className="text-xs sm:text-sm text-[#F4EFE4] mt-0.5 sm:mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#1F2735] mt-0.5 sm:mt-1 leading-snug">
                 <span className="sm:hidden">Wards</span>
                 <span className="hidden sm:inline">County wards represented</span>
               </p>
             </div>
-            <div className="px-2 sm:px-6 border-r border-white/45">
-              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F7D154]">
+            <div className="px-2 sm:px-6 border-r border-[#B5AA94]">
+              <p className="font-mono tabular-nums text-lg sm:text-3xl font-bold text-[#0B111C]">
                 {aspirants.length}
               </p>
-              <p className="text-xs sm:text-sm text-[#F4EFE4] mt-0.5 sm:mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#1F2735] mt-0.5 sm:mt-1 leading-snug">
                 <span className="sm:hidden">Profiles</span>
                 <span className="hidden sm:inline">Candidate profiles</span>
               </p>
             </div>
             <div className="pl-2 sm:pl-6">
-              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F7D154]">
+              <p className="font-mono tabular-nums text-lg sm:text-3xl font-bold text-[#0B111C]">
                 5
               </p>
-              <p className="text-xs sm:text-sm text-[#F4EFE4] mt-0.5 sm:mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#1F2735] mt-0.5 sm:mt-1 leading-snug">
                 <span className="sm:hidden">Seats</span>
                 <span className="hidden sm:inline">Electoral seats covered</span>
               </p>

@@ -263,17 +263,17 @@ export function Admin() {
     return (
       <div className="bg-[#FBF8F1] py-10 sm:py-16 px-4 sm:px-6">
         <div className="max-w-md mx-auto bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
-          <div className="bg-[#0D1524] text-white p-5 sm:p-8 space-y-3">
-            <div className="w-11 h-11 rounded-lg bg-[#E2AD24] text-[#0B111C] flex items-center justify-center">
+          <div className="bg-[#F1EAD9] text-[#0B111C] border-b border-[#B5AA94] p-5 sm:p-8 space-y-3">
+            <div className="w-11 h-11 rounded-lg bg-[#0D1524] text-[#F7D154] flex items-center justify-center">
               <Lock className="w-5 h-5" />
             </div>
-            <p className="text-xs font-semibold text-[#F7D154]">
+            <p className="text-xs font-semibold text-[#5B3D00]">
               Community Admin Access
             </p>
-            <h1 className="font-display text-2xl font-bold text-white">
+            <h1 className="font-display text-2xl font-bold text-[#0B111C]">
               Open Ngwatano Admin
             </h1>
-            <p className="text-sm text-[#F4EFE4] leading-relaxed">
+            <p className="text-sm text-[#1F2735] leading-relaxed">
               Protected to prevent accidental public edits. Enter the committee
               handover passcode to update aspirants, events, committee leads, and
               exports.
@@ -578,18 +578,19 @@ export function Admin() {
 
   return (
     <div className="bg-[#FBF8F1]">
-      {/* Admin Header + Handover & Data Status Strip */}
-      <section className="bg-[#0D1524] text-white border-b border-white/45">
+      {/* Admin Daylight Header + Handover & Data Status Strip */}
+      <section className="bg-[#FBF8F1] border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#F7D154]">
-                Official Records &amp; Updates
+              <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#5B3D00]">
+                <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
+                <span>Official Records &amp; Updates</span>
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]">
                 Ngwatano Admin
               </h1>
-              <p className="text-sm text-[#F4EFE4] max-w-2xl">
+              <p className="text-sm text-[#1F2735] max-w-2xl">
                 Manage aspirant profiles, campaign videos, Kilifi barazas, committee
                 leads, and handover backups from one workspace.
               </p>
@@ -607,18 +608,18 @@ export function Admin() {
                   );
                   notify('Downloaded full JSON backup');
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-white/45 text-xs font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5 text-[#F7D154]" />
+                <Download className="w-3.5 h-3.5 text-[#5B3D00]" />
                 <span>Quick JSON Backup</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleLockAdmin}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg bg-white/10 border border-white/45 text-xs font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg bg-white border border-[#0D1524] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
               >
-                <Lock className="w-3.5 h-3.5 text-[#F7D154]" />
+                <Lock className="w-3.5 h-3.5 text-[#5B3D00]" />
                 <span>Lock Admin</span>
               </button>
             </div>
@@ -626,41 +627,41 @@ export function Admin() {
 
           {/* Handover & Data Status Summary Strip */}
           <div className="flex overflow-x-auto no-scrollbar gap-2.5 sm:grid sm:grid-cols-6 lg:grid-cols-5 sm:gap-3">
-            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[120px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
-              <p className="text-xs sm:text-xs text-[#F4EFE4]">Aspirants</p>
-              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
+            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[120px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-xs text-[#363F4F]">Aspirants</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B111C] mt-0.5">
                 {db.aspirants.length}
               </p>
             </div>
-            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
-              <p className="text-xs sm:text-xs text-[#F4EFE4]">Events &amp; Barazas</p>
-              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
+            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-xs text-[#363F4F]">Events &amp; Barazas</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B111C] mt-0.5">
                 {db.events.length}
               </p>
             </div>
-            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
-              <p className="text-xs sm:text-xs text-[#F4EFE4]">Committee Leads</p>
-              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
+            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-xs text-[#363F4F]">Committee Leads</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B111C] mt-0.5">
                 {db.committee.length}
               </p>
             </div>
-            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[115px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
-              <p className="text-xs sm:text-xs text-[#F4EFE4]">Members</p>
-              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#F7D154] mt-0.5">
+            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[115px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
+              <p className="text-xs text-[#363F4F]">Members</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#5B3D00] mt-0.5">
                 {db.members.length}
               </p>
             </div>
-            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
-              <p className="text-xs sm:text-xs text-[#F4EFE4]">Voter Inquiries</p>
-              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#F7D154] mt-0.5">
+            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
+              <p className="text-xs text-[#363F4F]">Voter Inquiries</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#5B3D00] mt-0.5">
                 {db.inquiries.length}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 text-xs text-[#F4EFE4] bg-white/10 border border-white/45 rounded-lg px-3.5 sm:px-4 py-2">
-            <ShieldCheck className="w-4 h-4 text-[#F7D154] shrink-0 mt-0.5" />
-            <p className="text-xs sm:text-xs">
+          <div className="flex items-start gap-2.5 text-xs text-[#1F2735] bg-[#F1EAD9] border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2">
+            <ShieldCheck className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
+            <p className="text-xs">
               <strong>Handover Storage Note:</strong> Changes save automatically to this
               browser&apos;s local storage. Always download a{' '}
               <strong>Full JSON Backup</strong> before switching computers or handing

@@ -151,17 +151,18 @@ export function About() {
 
   return (
     <div className="bg-[#FBF8F1]">
-      {/* 1. Institutional Identity Header */}
-      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
+      {/* 1. Daylight Institutional Identity Header */}
+      <section className="bg-[#FBF8F1] border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-center">
           <div className="lg:col-span-7 space-y-2.5 lg:space-y-5">
-            <p className="text-xs font-semibold tracking-[0.06em] text-[#F7D154]">
-              {OFFICIAL_TAGLINE}
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#5B3D00]">
+              <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300] shrink-0" />
+              <span>{OFFICIAL_TAGLINE}</span>
             </p>
-            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.1] [text-wrap:balance]">
+            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-[#0B111C] leading-[1.1] [text-wrap:balance]">
               Rooted in Welfare. Active in All 7 Kilifi Constituencies.
             </h1>
-            <p className="text-sm sm:text-base text-[#F4EFE4] leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-[#1F2735] leading-relaxed max-w-2xl">
               The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;) brings together Akamba
               families, traders, bodaboda riders, youth, and elders across 35 wards—looking
               out for one another at home and speaking clearly on county leadership.
@@ -170,14 +171,14 @@ export function About() {
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
                 <Link
                   to="/join"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] border border-[#8E6300] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
                 >
                   <span>Join Ngwatano</span>
                   <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 </Link>
                 <Link
                   to="/aspirants"
-                  className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-[#0D1524] bg-white text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                 >
                   Browse Aspirants
                 </Link>
@@ -188,7 +189,7 @@ export function About() {
                   href={NGWATANO_YOUTUBE_CHANNEL.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 py-1 text-xs font-medium text-[#F4EFE4] hover:text-[#F7D154] transition-colors"
+                  className="inline-flex items-center gap-2 py-1 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors"
                 >
                   <YouTubeIcon className="w-4 h-4 shrink-0" />
                   <span>{NGWATANO_YOUTUBE_CHANNEL.name} on YouTube</span>
@@ -206,24 +207,24 @@ export function About() {
               />
             </div>
 
-            <div className="pt-3 lg:pt-4 border-t border-white/45 grid grid-cols-3 gap-3 text-center">
+            <div className="pt-3 lg:pt-4 border-t border-[#B5AA94] grid grid-cols-3 gap-3 text-center">
               <div>
-                <p className="font-mono tabular-nums text-lg font-bold text-[#F7D154]">
+                <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
                   7
                 </p>
-                <p className="text-xs text-[#F4EFE4]">Constituencies</p>
+                <p className="text-xs text-[#1F2735]">Constituencies</p>
               </div>
               <div>
-                <p className="font-mono tabular-nums text-lg font-bold text-[#F7D154]">
+                <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
                   35
                 </p>
-                <p className="text-xs text-[#F4EFE4]">Kilifi Wards</p>
+                <p className="text-xs text-[#1F2735]">Kilifi Wards</p>
               </div>
               <div>
-                <p className="font-mono tabular-nums text-lg font-bold text-[#F7D154]">
+                <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
                   {committee.length}
                 </p>
-                <p className="text-xs text-[#F4EFE4]">Committee Leads</p>
+                <p className="text-xs text-[#1F2735]">Committee Leads</p>
               </div>
             </div>
           </div>

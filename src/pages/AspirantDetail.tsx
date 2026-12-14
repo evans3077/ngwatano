@@ -372,45 +372,45 @@ export function AspirantDetail() {
 
   return (
     <div className="bg-[#FBF8F1]">
-      {/* Warm Coastal Indigo Profile Hero */}
-      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
+      {/* Daylight Broadsheet Profile Hero */}
+      <section className="bg-white border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 lg:py-9 space-y-3 lg:space-y-6">
           {/* Breadcrumb & Back Navigation */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <nav
               aria-label="Breadcrumb"
-              className="hidden sm:flex flex-wrap items-center gap-1.5 text-xs text-[#F4EFE4]"
+              className="hidden sm:flex flex-wrap items-center gap-1.5 text-xs text-[#363F4F]"
             >
-              <Link to="/aspirants" className="hover:text-[#F7D154] transition-colors">
+              <Link to="/aspirants" className="hover:text-[#0D3456] transition-colors">
                 Aspirants
               </Link>
-              <ChevronRight className="w-3.5 h-3.5 text-[#D6CFC0]" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#6B6252]" />
               <Link
                 to={`/aspirants?seat=${encodeURIComponent(aspirant.seat)}`}
-                className="hover:text-[#F7D154] transition-colors"
+                className="hover:text-[#0D3456] transition-colors"
               >
                 {aspirant.seat}
               </Link>
               {aspirant.constituency !== 'Countywide' && (
                 <>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#D6CFC0]" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#6B6252]" />
                   <Link
                     to={`/aspirants?constituency=${encodeURIComponent(
                       aspirant.constituency
                     )}`}
-                    className="hover:text-[#F7D154] transition-colors"
+                    className="hover:text-[#0D3456] transition-colors"
                   >
                     {aspirant.constituency}
                   </Link>
                 </>
               )}
-              <ChevronRight className="w-3.5 h-3.5 text-[#D6CFC0]" />
-              <span className="text-[#FBF8F1] font-medium">{aspirant.fullName}</span>
+              <ChevronRight className="w-3.5 h-3.5 text-[#6B6252]" />
+              <span className="text-[#0B111C] font-semibold">{aspirant.fullName}</span>
             </nav>
 
             <Link
               to={backToDirectoryHref}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F7D154] hover:underline min-h-[34px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] hover:underline min-h-[34px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to {aspirant.seat} List</span>
@@ -422,7 +422,7 @@ export function AspirantDetail() {
             {/* Mobile Compact Top Lockup */}
             <div className="flex items-start gap-3 md:hidden">
               <div
-                className="w-20 h-24 rounded-lg overflow-hidden border border-white/45 bg-[#152033] shrink-0"
+                className="w-20 h-24 rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] shrink-0"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}-mobile` }}
               >
                 {!imageError && aspirant.portraitUrl ? (
@@ -436,7 +436,7 @@ export function AspirantDetail() {
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center">
-                    <User className="w-6 h-6 text-[#F7D154]" />
+                    <User className="w-6 h-6 text-[#5B3D00]" />
                   </div>
                 )}
               </div>
@@ -445,34 +445,34 @@ export function AspirantDetail() {
                 {(showDecisionStatus || aspirant.partyOrCoalition) && (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     {showDecisionStatus && (
-                      <span className="font-semibold text-[#F7D154]">
+                      <span className="font-semibold text-[#5B3D00]">
                         {aspirant.endorsedStatus}
                       </span>
                     )}
                     {showDecisionStatus && aspirant.partyOrCoalition && (
-                      <span aria-hidden="true" className="text-[#D6CFC0]">
+                      <span aria-hidden="true" className="text-[#6B6252]">
                         ·
                       </span>
                     )}
                     {aspirant.partyOrCoalition && (
-                      <span className="font-medium text-[#F4EFE4] truncate">
+                      <span className="font-medium text-[#1F2735] truncate">
                         {aspirant.partyOrCoalition}
                       </span>
                     )}
                   </div>
                 )}
 
-                <h1 className="font-display text-xl font-bold text-white leading-tight [text-wrap:balance]">
+                <h1 className="font-display text-xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
                   {aspirant.fullName}
                 </h1>
 
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-[#F4EFE4]">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-[#1F2735]">
                   <span>{aspirant.seat}</span>
-                  <span aria-hidden="true" className="text-[#D6CFC0]">
+                  <span aria-hidden="true" className="text-[#6B6252]">
                     ·
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#F7D154] shrink-0" />
+                    <MapPin className="w-3 h-3 text-[#5B3D00] shrink-0" />
                     <span>{locationLabel}</span>
                   </span>
                 </div>
@@ -483,7 +483,7 @@ export function AspirantDetail() {
             <div className="hidden md:block md:col-span-5">
               <div
                 ref={heroPortraitRef}
-                className="rounded-lg overflow-hidden border border-white/45 bg-[#152033] min-h-[290px] h-full"
+                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] min-h-[290px] h-full"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
               >
                 {!imageError && aspirant.portraitUrl ? (
@@ -498,8 +498,8 @@ export function AspirantDetail() {
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
-                    <User className="w-12 h-12 text-[#F7D154] mb-3" />
-                    <span className="text-base font-semibold text-white">
+                    <User className="w-12 h-12 text-[#5B3D00] mb-3" />
+                    <span className="text-base font-semibold text-[#0B111C]">
                       {aspirant.fullName}
                     </span>
                   </div>
@@ -513,41 +513,41 @@ export function AspirantDetail() {
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     {showDecisionStatus && (
                       <>
-                        <span className="font-semibold text-[#F7D154]">
+                        <span className="font-semibold text-[#5B3D00]">
                           {aspirant.endorsedStatus}
                         </span>
                         {aspirant.partyOrCoalition && (
-                          <span aria-hidden="true" className="text-[#D6CFC0]">
+                          <span aria-hidden="true" className="text-[#6B6252]">
                             ·
                           </span>
                         )}
                       </>
                     )}
                     {aspirant.partyOrCoalition && (
-                      <span className="font-medium text-[#F4EFE4]">
+                      <span className="font-medium text-[#1F2735]">
                         {aspirant.partyOrCoalition}
                       </span>
                     )}
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#F4EFE4]">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#1F2735]">
                   <span>{aspirant.seat}</span>
-                  <span aria-hidden="true" className="text-[#D6CFC0]">
+                  <span aria-hidden="true" className="text-[#6B6252]">
                     ·
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#F7D154] shrink-0" />
+                    <MapPin className="w-4 h-4 text-[#5B3D00] shrink-0" />
                     <span>{locationLabel}</span>
                   </span>
                 </div>
 
-                <h1 className="font-display text-4xl font-bold text-white [text-wrap:balance]">
+                <h1 className="font-display text-4xl font-bold text-[#0B111C] [text-wrap:balance]">
                   {aspirant.fullName}
                 </h1>
               </div>
 
-              <p className="text-xs sm:text-lg text-[#F4EFE4] leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-lg text-[#1F2735] leading-relaxed max-w-2xl">
                 &ldquo;{aspirant.tagline}&rdquo;
               </p>
 
@@ -556,7 +556,7 @@ export function AspirantDetail() {
                   href={buildWhatsAppShareUrl(aspirant)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] border border-[#8E6300] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
                   <span className="sm:hidden">WhatsApp</span>
@@ -570,7 +570,7 @@ export function AspirantDetail() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Share ${aspirant.fullName} on Facebook`}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <FacebookIcon className="w-4 h-4" />
                   <span>Facebook</span>
@@ -579,16 +579,16 @@ export function AspirantDetail() {
                 <button
                   type="button"
                   onClick={handleShareProfile}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-4 h-4 text-[#F7D154]" />
+                      <Check className="w-4 h-4 text-[#5B3D00]" />
                       <span>Link Copied</span>
                     </>
                   ) : (
                     <>
-                      <ShareIcon className="w-4 h-4" inverted />
+                      <ShareIcon className="w-4 h-4" />
                       <span>Share</span>
                     </>
                   )}
@@ -598,38 +598,38 @@ export function AspirantDetail() {
           </div>
 
           {/* Civic Record Strip */}
-          <dl className="grid grid-cols-2 sm:grid-cols-4 border-t border-white/45 pt-2.5 sm:pt-5 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 lg:gap-x-0">
-            <div className="lg:pr-4 lg:border-r lg:border-white/45">
-              <dt className="text-xs sm:text-xs text-[#F4EFE4]">Seat Contested</dt>
-              <dd className="font-display text-sm sm:text-lg font-semibold text-white mt-0.5">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 border-t border-[#B5AA94] pt-2.5 sm:pt-5 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 lg:gap-x-0">
+            <div className="lg:pr-4 lg:border-r lg:border-[#B5AA94]">
+              <dt className="text-xs text-[#363F4F]">Seat Contested</dt>
+              <dd className="font-display text-sm sm:text-lg font-semibold text-[#0B111C] mt-0.5">
                 {aspirant.seat}
               </dd>
             </div>
-            <div className="lg:px-6 lg:border-r lg:border-white/45">
-              <dt className="text-xs sm:text-xs text-[#F4EFE4]">Jurisdiction</dt>
-              <dd className="font-display text-sm sm:text-lg font-semibold text-white mt-0.5">
+            <div className="lg:px-6 lg:border-r lg:border-[#B5AA94]">
+              <dt className="text-xs text-[#363F4F]">Jurisdiction</dt>
+              <dd className="font-display text-sm sm:text-lg font-semibold text-[#0B111C] mt-0.5">
                 {locationLabel}
               </dd>
             </div>
-            <div className="lg:px-6 lg:border-r lg:border-white/45">
-              <dt className="text-xs sm:text-xs text-[#F4EFE4]">Charter Domains</dt>
+            <div className="lg:px-6 lg:border-r lg:border-[#B5AA94]">
+              <dt className="text-xs text-[#363F4F]">Charter Domains</dt>
               <dd className="mt-0.5">
                 <button
                   type="button"
                   onClick={() => handleHeroChapterJump(2)}
-                  className="inline-flex items-center min-h-[32px] lg:min-h-0 px-1.5 -ml-1.5 lg:px-0 lg:ml-0 font-mono tabular-nums text-sm sm:text-xl font-semibold text-[#F7D154] hover:text-white transition-colors  rounded"
+                  className="inline-flex items-center min-h-[32px] lg:min-h-0 px-1.5 -ml-1.5 lg:px-0 lg:ml-0 font-mono tabular-nums text-sm sm:text-xl font-bold text-[#0D3456] hover:text-[#0B111C] transition-colors rounded"
                 >
                   5 →
                 </button>
               </dd>
             </div>
             <div className="lg:pl-6">
-              <dt className="text-xs sm:text-xs text-[#F4EFE4]">Community Endorsements</dt>
+              <dt className="text-xs text-[#363F4F]">Community Endorsements</dt>
               <dd className="mt-0.5">
                 <button
                   type="button"
                   onClick={() => handleHeroChapterJump(3)}
-                  className="inline-flex items-center min-h-[32px] lg:min-h-0 px-1.5 -ml-1.5 lg:px-0 lg:ml-0 font-mono tabular-nums text-sm sm:text-xl font-semibold text-[#F7D154] hover:text-white transition-colors  rounded"
+                  className="inline-flex items-center min-h-[32px] lg:min-h-0 px-1.5 -ml-1.5 lg:px-0 lg:ml-0 font-mono tabular-nums text-sm sm:text-xl font-bold text-[#0D3456] hover:text-[#0B111C] transition-colors rounded"
                 >
                   {endorsementCount} →
                 </button>

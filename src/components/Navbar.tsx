@@ -64,11 +64,11 @@ export function Navbar() {
 
       {/* Top Official Community Notice Strip (non-sticky so mobile chrome stays minimal) */}
       {announcement.enabled && announcement.text.trim() && (
-        <div className="bg-[#152033] text-white border-b border-white/25">
+        <div className="bg-[#F1EAD9] text-[#0B111C] border-b border-[#B5AA94]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2.5 sm:gap-4 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <Megaphone className="w-3.5 h-3.5 text-[#F7D154] shrink-0" />
-              <p className="truncate font-medium text-[#F4EFE4]">
+              <Megaphone className="w-3.5 h-3.5 text-[#5B3D00] shrink-0" />
+              <p className="truncate font-medium text-[#0B111C]">
                 {announcement.text}
               </p>
             </div>
@@ -77,7 +77,7 @@ export function Navbar() {
               {announcement.linkLabel && announcement.linkTo && (
                 <Link
                   to={announcement.linkTo}
-                  className="inline-flex items-center gap-1 py-0.5 px-1.5 sm:px-2 text-[#F7D154] font-semibold underline decoration-[#F7D154]/60 underline-offset-2 hover:text-white whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 py-0.5 px-1.5 sm:px-2 text-[#0D3456] font-bold underline decoration-[#0D3456]/60 underline-offset-2 hover:text-[#0B111C] whitespace-nowrap shrink-0"
                 >
                   <span className="sm:hidden">Dates</span>
                   <span className="hidden sm:inline">{announcement.linkLabel}</span>
@@ -92,8 +92,8 @@ export function Navbar() {
                 title="Switch between standard high-contrast and extra-large text reading mode"
                 className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   isEnhanced
-                    ? 'bg-[#FFE066] text-[#0B111C] border-[#FFE066]'
-                    : 'bg-[#0D1524] text-[#F4EFE4] border-white/45 hover:border-[#F7D154] hover:text-[#F7D154]'
+                    ? 'bg-[#0D1524] text-[#FFE066] border-[#0D1524]'
+                    : 'bg-white text-[#0B111C] border-[#6B6252] hover:border-[#0B111C] hover:bg-[#FBF8F1]'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5 shrink-0" />
