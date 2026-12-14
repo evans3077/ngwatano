@@ -833,16 +833,16 @@ export function About() {
           <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-6 no-scrollbar">
             <figure
               data-visible={galleryVisible}
-              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
-              <div className="overflow-hidden">
+              <div className="overflow-hidden bg-[#F1EAD9]">
                 <img
                   src="/images/cap.jpeg"
                   alt="Official Ngwatano handshake emblem cap"
                   referrerPolicy="no-referrer"
                   decoding="async"
                   data-visible={galleryVisible}
-                  className="ngwatano-media-settle w-full aspect-[4/3] object-cover"
+                  className="ngwatano-media-settle w-full aspect-[4/5] object-cover object-center"
                 />
               </div>
               <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
@@ -853,16 +853,16 @@ export function About() {
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '70ms' }}
-              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
-              <div className="overflow-hidden">
+              <div className="overflow-hidden bg-[#F1EAD9]">
                 <img
                   src="/images/cap 2.jpeg"
                   alt="Close-up of Ngwatano embroidered cap"
                   referrerPolicy="no-referrer"
                   decoding="async"
                   data-visible={galleryVisible}
-                  className="ngwatano-media-settle w-full aspect-[4/3] object-cover"
+                  className="ngwatano-media-settle w-full aspect-[4/5] object-cover object-center"
                 />
               </div>
               <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
@@ -873,16 +873,16 @@ export function About() {
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '140ms' }}
-              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
-              <div className="overflow-hidden">
+              <div className="overflow-hidden bg-[#F1EAD9] p-2">
                 <img
                   src="/images/installation.jpeg"
                   alt="Installation of the Kamba Spokesperson poster"
                   referrerPolicy="no-referrer"
                   decoding="async"
                   data-visible={galleryVisible}
-                  className="ngwatano-media-settle w-full aspect-[4/3] object-cover object-top"
+                  className="ngwatano-media-settle w-full aspect-[4/5] object-contain"
                 />
               </div>
               <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">

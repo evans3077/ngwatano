@@ -4,12 +4,14 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   ExternalLink,
   MapPin,
   MessageSquarePlus,
   Send,
   User,
+  X,
 } from 'lucide-react';
 import { buildWhatsAppShareUrl } from '../components/AspirantCard';
 import {
@@ -92,6 +94,7 @@ export function AspirantDetail() {
   const [loading, setLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
   const [activePortraitIdx, setActivePortraitIdx] = useState(0);
+  const [portraitLightboxOpen, setPortraitLightboxOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
 
@@ -182,11 +185,21 @@ export function AspirantDetail() {
     setDeskTopicHint('');
     setActiveVideoIdx(0);
     setActivePortraitIdx(0);
+    setPortraitLightboxOpen(false);
     mobileSpy.setActiveIndex(0);
     loadProfile();
     window.addEventListener('ngwatano-db-updated', loadProfile);
     return () => window.removeEventListener('ngwatano-db-updated', loadProfile);
   }, [slug]);
+
+  useEffect(() => {
+    if (!portraitLightboxOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPortraitLightboxOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [portraitLightboxOpen]);
 
   const handleShareProfile = async () => {
     const shareUrl = window.location.href;
@@ -436,31 +449,72 @@ export function AspirantDetail() {
             </Link>
           </div>
 
-          {/* Mobile Compact Side-by-Side Lockup (<md) & Editorial Split (>=md) */}
-          <div className="flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-6 lg:gap-8 md:items-stretch">
-            {/* Mobile Compact Top Lockup */}
-            <div className="flex items-start gap-3 md:hidden">
+          {/* Mobile Full-Width Portrait + Header (<md) & Editorial Split (>=md) */}
+          <div className="flex flex-col md:grid md:grid-cols-12 gap-3.5 md:gap-6 lg:gap-8 md:items-stretch">
+            {/* Mobile Featured Portrait & Switcher */}
+            <div className="md:hidden space-y-2.5">
               <div
-                className="w-20 h-24 rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] shrink-0"
+                className="w-full aspect-[10/9] max-h-[320px] rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9]"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}-mobile` }}
               >
                 {!imageError && activePortraitUrl ? (
-                  <img
-                    src={activePortraitUrl}
-                    alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
-                    referrerPolicy="no-referrer"
-                    decoding="async"
-                    onError={() => setImageError(true)}
-                    className="w-full h-full object-cover object-top"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setPortraitLightboxOpen(true)}
+                    aria-label={`View full portrait of ${aspirant.fullName}`}
+                    className="w-full h-full block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#8E6300]"
+                  >
+                    <img
+                      src={activePortraitUrl}
+                      alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
+                      referrerPolicy="no-referrer"
+                      decoding="async"
+                      onError={() => setImageError(true)}
+                      className="w-full h-full object-cover object-[50%_14%]"
+                    />
+                  </button>
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center">
-                    <User className="w-6 h-6 text-[#5B3D00]" />
+                  <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                    <User className="w-10 h-10 text-[#5B3D00]" />
                   </div>
                 )}
               </div>
 
-              <div className="min-w-0 flex-1 space-y-1">
+              {portraitGallery.length > 1 && (
+                <div className="flex items-center gap-2">
+                  {portraitGallery.map((imgUrl, idx) => {
+                    const selected = idx === safePortraitIdx;
+                    return (
+                      <button
+                        key={imgUrl}
+                        type="button"
+                        onClick={() => {
+                          setImageError(false);
+                          setActivePortraitIdx(idx);
+                        }}
+                        aria-label={`View portrait ${idx + 1} of ${portraitGallery.length}`}
+                        aria-pressed={selected}
+                        className={`w-14 h-16 rounded-md overflow-hidden bg-[#F1EAD9] shrink-0 transition-[border-color,opacity] ${
+                          selected
+                            ? 'border-2 border-[#8E6300] opacity-100'
+                            : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={imgUrl}
+                          alt=""
+                          className="w-full h-full object-cover object-[50%_14%]"
+                        />
+                      </button>
+                    );
+                  })}
+                  <span className="font-mono tabular-nums text-xs text-[#363F4F] ml-1 whitespace-nowrap shrink-0">
+                    {safePortraitIdx + 1} / {portraitGallery.length}
+                  </span>
+                </div>
+              )}
+
+              <div className="min-w-0 space-y-1 pt-0.5">
                 {(showDecisionStatus || aspirant.partyOrCoalition) && (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     {showDecisionStatus && (
@@ -474,14 +528,14 @@ export function AspirantDetail() {
                       </span>
                     )}
                     {aspirant.partyOrCoalition && (
-                      <span className="font-medium text-[#1F2735] truncate">
+                      <span className="font-medium text-[#1F2735]">
                         {aspirant.partyOrCoalition}
                       </span>
                     )}
                   </div>
                 )}
 
-                <h1 className="font-display text-xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
+                <h1 className="font-display text-2xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
                   {aspirant.fullName}
                 </h1>
 
@@ -502,41 +556,7 @@ export function AspirantDetail() {
               </div>
             </div>
 
-            {portraitGallery.length > 1 && (
-              <div className="flex md:hidden items-center gap-2">
-                {portraitGallery.map((imgUrl, idx) => {
-                  const selected = idx === safePortraitIdx;
-                  return (
-                    <button
-                      key={imgUrl}
-                      type="button"
-                      onClick={() => {
-                        setImageError(false);
-                        setActivePortraitIdx(idx);
-                      }}
-                      aria-label={`View portrait ${idx + 1} of ${portraitGallery.length}`}
-                      aria-pressed={selected}
-                      className={`h-14 w-14 rounded-md overflow-hidden shrink-0 transition-[border-color,opacity] ${
-                        selected
-                          ? 'border-2 border-[#8E6300] opacity-100'
-                          : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      <img
-                        src={imgUrl}
-                        alt=""
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </button>
-                  );
-                })}
-                <span className="font-mono tabular-nums text-xs text-[#363F4F] ml-1">
-                  {safePortraitIdx + 1} / {portraitGallery.length}
-                </span>
-              </div>
-            )}
-
-            {/* Desktop Portrait & Optional Gallery Switcher */}
+            {/* Tablet & Desktop Portrait + Optional Gallery Switcher */}
             <div className="hidden md:flex md:flex-col md:col-span-5 gap-2.5">
               <div
                 ref={heroPortraitRef}
@@ -544,15 +564,22 @@ export function AspirantDetail() {
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
               >
                 {!imageError && activePortraitUrl ? (
-                  <img
-                    src={activePortraitUrl}
-                    alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
-                    referrerPolicy="no-referrer"
-                    decoding="async"
-                    data-visible={heroPortraitVisible}
-                    onError={() => setImageError(true)}
-                    className="ngwatano-media-settle w-full h-full object-cover object-top"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setPortraitLightboxOpen(true)}
+                    aria-label={`View full portrait of ${aspirant.fullName}`}
+                    className="w-full h-full block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#8E6300]"
+                  >
+                    <img
+                      src={activePortraitUrl}
+                      alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
+                      referrerPolicy="no-referrer"
+                      decoding="async"
+                      data-visible={heroPortraitVisible}
+                      onError={() => setImageError(true)}
+                      className="ngwatano-media-settle w-full h-full object-cover object-[50%_14%]"
+                    />
+                  </button>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
                     <User className="w-12 h-12 text-[#5B3D00] mb-3" />
@@ -564,7 +591,7 @@ export function AspirantDetail() {
               </div>
 
               {portraitGallery.length > 1 && (
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   {portraitGallery.map((imgUrl, idx) => {
                     const selected = idx === safePortraitIdx;
                     return (
@@ -577,7 +604,7 @@ export function AspirantDetail() {
                         }}
                         aria-label={`View portrait ${idx + 1} of ${portraitGallery.length}`}
                         aria-pressed={selected}
-                        className={`w-20 h-24 rounded-md overflow-hidden bg-[#F1EAD9] shrink-0 transition-[border-color,opacity] ${
+                        className={`w-[72px] h-[88px] lg:w-20 lg:h-24 rounded-md overflow-hidden bg-[#F1EAD9] shrink-0 transition-[border-color,opacity] ${
                           selected
                             ? 'border-2 border-[#8E6300] opacity-100'
                             : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
@@ -586,12 +613,12 @@ export function AspirantDetail() {
                         <img
                           src={imgUrl}
                           alt=""
-                          className="w-full h-full object-cover object-top"
+                          className="w-full h-full object-cover object-[50%_14%]"
                         />
                       </button>
                     );
                   })}
-                  <span className="font-mono tabular-nums text-xs text-[#363F4F] ml-1">
+                  <span className="font-mono tabular-nums text-xs text-[#363F4F] ml-1 whitespace-nowrap shrink-0">
                     {safePortraitIdx + 1} / {portraitGallery.length}
                   </span>
                 </div>
@@ -1418,6 +1445,83 @@ export function AspirantDetail() {
           </aside>
         </div>
       </section>
+
+      {/* Uncropped Full-Portrait Lightbox Viewer */}
+      {portraitLightboxOpen && activePortraitUrl && !imageError && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${aspirant.fullName} portrait viewer`}
+          onClick={() => setPortraitLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-[#0B111C]/90 flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-2xl w-full bg-white border border-[#B5AA94] rounded-lg p-3 sm:p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#5B3D00]">
+                  {aspirant.seat}
+                  {portraitGallery.length > 1
+                    ? ` · Portrait ${safePortraitIdx + 1} of ${portraitGallery.length}`
+                    : ''}
+                </p>
+                <p className="font-display text-sm sm:text-base font-bold text-[#0B111C] truncate">
+                  {aspirant.fullName}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close portrait viewer"
+                onClick={() => setPortraitLightboxOpen(false)}
+                className="w-10 h-10 rounded-md border border-[#B5AA94] inline-flex items-center justify-center text-[#0B111C] hover:bg-[#F1EAD9] shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="bg-[#FBF8F1] rounded-md p-2 flex items-center justify-center">
+              <img
+                src={activePortraitUrl}
+                alt={`${aspirant.fullName} full portrait ${safePortraitIdx + 1}`}
+                referrerPolicy="no-referrer"
+                className="max-h-[72dvh] w-auto max-w-full object-contain rounded"
+              />
+            </div>
+
+            {portraitGallery.length > 1 && (
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePortraitIdx(
+                      (prev) => (prev - 1 + portraitGallery.length) % portraitGallery.length
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#6B6252] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9]"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Previous</span>
+                </button>
+                <span className="font-mono tabular-nums text-xs text-[#363F4F]">
+                  {safePortraitIdx + 1} / {portraitGallery.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePortraitIdx((prev) => (prev + 1) % portraitGallery.length)
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#6B6252] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9]"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

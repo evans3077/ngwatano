@@ -780,7 +780,7 @@ export function Aspirants() {
                       ? bindMobileSeatRef(leadAspirant.seat)
                       : undefined
                   }
-                  className="bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200"
+                  className="bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch transition-colors duration-200"
                 >
                   <Link
                     to={`/aspirants/${leadAspirant.slug}`}
@@ -788,7 +788,7 @@ export function Aspirants() {
                     style={{
                       viewTransitionName: `aspirant-portrait-${leadAspirant.id}`,
                     }}
-                    className="lg:col-span-4 relative h-36 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F1EAD9] overflow-hidden block"
+                    className="md:col-span-5 lg:col-span-4 relative aspect-[10/9] max-h-[340px] md:aspect-auto md:max-h-none md:h-auto md:min-h-[280px] bg-[#F1EAD9] overflow-hidden block"
                   >
                     {!leadImageError && leadAspirant.portraitUrl ? (
                       <img
@@ -797,10 +797,10 @@ export function Aspirants() {
                         referrerPolicy="no-referrer"
                         decoding="async"
                         onError={() => setLeadImageError(true)}
-                        className="w-full h-full object-cover object-top transition-transform duration-300 ease-out hover:scale-[1.02]"
+                        className="w-full h-full object-cover object-[50%_14%] transition-transform duration-300 ease-out hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="w-full h-full min-h-[144px] bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-6 text-center">
+                      <div className="w-full h-full min-h-[220px] bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-6 text-center">
                         <User className="w-10 h-10 text-[#F7D154] mb-2" />
                         <span className="text-sm font-medium text-white">
                           {leadAspirant.fullName}
@@ -809,7 +809,7 @@ export function Aspirants() {
                     )}
                   </Link>
 
-                  <div className="lg:col-span-8 p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4">
+                  <div className="md:col-span-7 lg:col-span-8 p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4">
                     <div className="space-y-2 sm:space-y-2.5">
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
                         <span className="font-semibold text-[#5B3D00]">

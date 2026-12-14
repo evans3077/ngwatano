@@ -265,14 +265,14 @@ export function Home() {
             <div className="lg:col-span-6 flex flex-col gap-1.5 sm:gap-3">
               <div
                 ref={heroMediaRef}
-                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] flex-1 h-36 sm:h-auto sm:min-h-[260px] lg:min-h-[340px]"
+                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] aspect-[16/9] lg:aspect-auto lg:flex-1 lg:min-h-[340px]"
               >
                 <img
                   src={HERO_COMMUNITY_IMAGE}
                   alt="Kilifi County community baraza gathering"
                   referrerPolicy="no-referrer"
                   data-visible={heroMediaVisible}
-                  className="ngwatano-media-settle w-full h-full object-cover"
+                  className="ngwatano-media-settle w-full h-full object-cover object-center"
                 />
               </div>
               <p className="text-xs text-[#1F2735] flex flex-wrap items-center justify-between gap-2">
@@ -460,13 +460,13 @@ export function Home() {
           {/* Tier 1: Lead Flagbearer Broadsheet Feature */}
           <article
             data-visible={leadVisible}
-            className="ngwatano-reveal bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200"
+            className="ngwatano-reveal bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch transition-colors duration-200"
           >
             <Link
               to={`/aspirants/${leadAspirant.slug}`}
               viewTransition
               style={{ viewTransitionName: `aspirant-portrait-${leadAspirant.id}` }}
-              className="lg:col-span-4 relative h-36 sm:h-60 lg:h-auto lg:min-h-[240px] bg-[#F1EAD9] overflow-hidden block"
+              className="md:col-span-5 lg:col-span-4 relative aspect-[10/9] max-h-[340px] md:aspect-auto md:max-h-none md:h-auto md:min-h-[280px] bg-[#F1EAD9] overflow-hidden block"
             >
               {!leadImageError && leadAspirant.portraitUrl ? (
                 <img
@@ -477,10 +477,10 @@ export function Home() {
                   decoding="async"
                   data-visible={leadVisible}
                   onError={() => setLeadImageError(true)}
-                  className="ngwatano-media-settle w-full h-full object-cover object-top"
+                  className="ngwatano-media-settle w-full h-full object-cover object-[50%_14%]"
                 />
               ) : (
-                <div className="w-full h-full min-h-[144px] bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-6 text-center">
+                <div className="w-full h-full min-h-[220px] bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-6 text-center">
                   <User className="w-10 h-10 text-[#F7D154] mb-2" />
                   <span className="text-sm font-medium text-white">
                     {leadAspirant.fullName}
@@ -489,7 +489,7 @@ export function Home() {
               )}
             </Link>
 
-            <div className="lg:col-span-8 p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4">
+            <div className="md:col-span-7 lg:col-span-8 p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-4">
               <div className="space-y-2 sm:space-y-2.5">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
                   {(leadAspirant.endorsedStatus === 'Official Flagbearer' ||
