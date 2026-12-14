@@ -129,15 +129,30 @@ export function loadDatabase(): NgwatanoDatabase {
       const newSeedEvents = SEED_DATABASE.events.filter((e) => !existingEventIds.has(e.id));
       finalEvents = [...normalizedEvents, ...newSeedEvents];
 
+      const legacyDemoIds = new Set(['aqz-KE-bpKQ', 'LXb3EKWsInQ']);
       const seedAspirantMap = new Map(
         SEED_DATABASE.aspirants.map((a) => [a.id, a])
       );
       finalAspirants = parsed.aspirants.map((asp) => {
         const seedMatch = seedAspirantMap.get(asp.id);
-        if (seedMatch && (!asp.policyCommitments || asp.policyCommitments.length === 0)) {
-          return { ...asp, policyCommitments: seedMatch.policyCommitments };
-        }
-        return asp;
+        const cleanedVideos =
+          parsedVersion < 4 && Array.isArray(asp.videos)
+            ? asp.videos.filter(
+                (v) =>
+                  !Array.from(legacyDemoIds).some((demoId) =>
+                    v.url.includes(demoId)
+                  )
+              )
+            : asp.videos;
+        const policyCommitments =
+          seedMatch && (!asp.policyCommitments || asp.policyCommitments.length === 0)
+            ? seedMatch.policyCommitments
+            : asp.policyCommitments;
+        return {
+          ...asp,
+          videos: cleanedVideos ?? [],
+          policyCommitments,
+        };
       });
 
       const existingInquiryIds = new Set(finalInquiries.map((i) => i.id));

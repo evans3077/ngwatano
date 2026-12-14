@@ -20,6 +20,7 @@ export interface CampaignVideo {
   publishedAt: string;
   duration?: string;
   description?: string;
+  thumbnailUrl?: string;
 }
 
 export interface ManifestoPillar {

@@ -77,27 +77,27 @@ export function CommunityEndorsementFeed({
   return (
     <section
       className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
-        isActiveChapter ? 'border-[#C69722]/75' : 'border-[#E2DDD2]'
+        isActiveChapter ? 'border-[#D4A12A]/75' : 'border-[#E2D9C7]'
       }`}
     >
       {/* Header + Add Endorsement Trigger */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-mono tabular-nums font-semibold text-[#8C660D]">
+            <span className="font-mono tabular-nums font-semibold text-[#825B08]">
               {chapterNumber}
             </span>
-            <span aria-hidden="true" className="text-slate-300">
+            <span aria-hidden="true" className="text-[#C7BCA7]">
               ·
             </span>
-            <span className="font-semibold text-[#8C660D]">
+            <span className="font-semibold text-[#825B08]">
               Kilifi Ward Voices
             </span>
           </div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1220]">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B]">
             Community Endorsement Feed
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
             Public endorsements submitted by Kilifi elders, chama treasurers,
             bodaboda leaders, and ward residents.
           </p>
@@ -106,7 +106,7 @@ export function CommunityEndorsementFeed({
         <button
           type="button"
           onClick={onStartEndorsement}
-          className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] lg:min-h-[38px] rounded-lg bg-[#0B1220] text-[#E3B84F] text-xs font-bold hover:bg-[#10192D] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] lg:min-h-[38px] rounded-lg bg-[#141C2B] text-[#F0C75E] text-xs font-bold hover:bg-[#1C2638] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
         >
           <MessageSquarePlus className="w-4 h-4 shrink-0" />
           <span>Add Your Endorsement</span>
@@ -114,28 +114,28 @@ export function CommunityEndorsementFeed({
       </div>
 
       {/* Broadsheet Coverage Ledger */}
-      <div className="grid grid-cols-3 border-y border-[#E2DDD2] py-2 sm:py-3 gap-2.5 sm:gap-4">
+      <div className="grid grid-cols-3 border-y border-[#E2D9C7] py-2 sm:py-3 gap-2.5 sm:gap-4">
         <div>
-          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B1220]">
+          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#141C2B]">
             {endorsements.length}
           </p>
-          <p className="text-[11px] sm:text-xs text-slate-600 leading-snug">
+          <p className="text-[11px] sm:text-xs text-[#4A505C] leading-snug">
             {endorsements.length === 1 ? 'Endorsement note' : 'Endorsement notes'}
           </p>
         </div>
-        <div className="border-l border-[#E2DDD2] pl-2.5 sm:pl-4">
-          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B1220]">
+        <div className="border-l border-[#E2D9C7] pl-2.5 sm:pl-4">
+          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#141C2B]">
             {wardsRepresented.length}
           </p>
-          <p className="text-[11px] sm:text-xs text-slate-600 leading-snug">
+          <p className="text-[11px] sm:text-xs text-[#4A505C] leading-snug">
             {wardsRepresented.length === 1 ? 'Kilifi ward' : 'Kilifi wards'}
           </p>
         </div>
-        <div className="border-l border-[#E2DDD2] pl-2.5 sm:pl-4">
-          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#8C660D]">
+        <div className="border-l border-[#E2D9C7] pl-2.5 sm:pl-4">
+          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#825B08]">
             {totalCoSigns}
           </p>
-          <p className="text-[11px] sm:text-xs text-slate-600 leading-snug">Resident co-signs</p>
+          <p className="text-[11px] sm:text-xs text-[#4A505C] leading-snug">Resident co-signs</p>
         </div>
       </div>
 
@@ -150,7 +150,7 @@ export function CommunityEndorsementFeed({
               id="endorsement-ward-filter"
               value={wardFilter}
               onChange={(e) => setWardFilter(e.target.value)}
-              className="w-full sm:w-auto px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-lg border border-[#D5CFC2] bg-white text-base md:text-xs font-medium text-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#C69722]"
+              className="w-full sm:w-auto px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-lg border border-[#D4C9B4] bg-white text-base md:text-xs font-medium text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A]"
             >
               <option value="All">All Wards ({endorsements.length})</option>
               {wardsRepresented.map((ward) => (
@@ -164,15 +164,15 @@ export function CommunityEndorsementFeed({
           <div
             role="group"
             aria-label="Sort endorsement notes"
-            className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg w-full sm:w-fit"
+            className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-[#F1EAD9] rounded-lg w-full sm:w-fit"
           >
             <button
               type="button"
               onClick={() => setSortMode('cosigned')}
               className={`px-3 py-1.5 min-h-[42px] lg:min-h-[32px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                 sortMode === 'cosigned'
-                  ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
-                  : 'text-slate-600 hover:text-[#0B1220]'
+                  ? 'bg-white text-[#141C2B] border border-[#E2D9C7]'
+                  : 'text-[#4A505C] hover:text-[#141C2B]'
               }`}
             >
               Most Co-Signed
@@ -182,8 +182,8 @@ export function CommunityEndorsementFeed({
               onClick={() => setSortMode('newest')}
               className={`px-3 py-1.5 min-h-[42px] lg:min-h-[32px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                 sortMode === 'newest'
-                  ? 'bg-white text-[#0B1220] border border-[#E2DDD2]'
-                  : 'text-slate-600 hover:text-[#0B1220]'
+                  ? 'bg-white text-[#141C2B] border border-[#E2D9C7]'
+                  : 'text-[#4A505C] hover:text-[#141C2B]'
               }`}
             >
               Newest
@@ -194,8 +194,8 @@ export function CommunityEndorsementFeed({
 
       {/* Feed Entries */}
       {visibleEndorsements.length === 0 ? (
-        <div className="py-5 text-center space-y-2.5 border-b border-[#E2DDD2]">
-          <p className="text-sm text-slate-600 max-w-md mx-auto">
+        <div className="py-5 text-center space-y-2.5 border-b border-[#E2D9C7]">
+          <p className="text-sm text-[#4A505C] max-w-md mx-auto">
             {wardFilter !== 'All'
               ? `No endorsements recorded from ${wardFilter} Ward yet.`
               : `No endorsement notes recorded for ${aspirant.fullName} yet.`}
@@ -204,7 +204,7 @@ export function CommunityEndorsementFeed({
             <button
               type="button"
               onClick={() => setWardFilter('All')}
-              className="text-xs font-semibold text-[#1E3A5F] hover:underline"
+              className="text-xs font-semibold text-[#214866] hover:underline"
             >
               Show all Kilifi wards
             </button>
@@ -212,7 +212,7 @@ export function CommunityEndorsementFeed({
             <button
               type="button"
               onClick={onStartEndorsement}
-              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-md bg-[#C69722] text-[#0B1220] text-xs font-bold hover:bg-[#AD8218] transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-md bg-[#D4A12A] text-[#141C2B] text-xs font-bold hover:bg-[#B8881B] transition-colors"
             >
               Add Endorsement Note
             </button>
@@ -221,7 +221,7 @@ export function CommunityEndorsementFeed({
       ) : (
         <ul
           key={`${wardFilter}-${sortMode}`}
-          className="ngwatano-panel-enter divide-y divide-[#E2DDD2] border-b border-[#E2DDD2]"
+          className="ngwatano-panel-enter divide-y divide-[#E2D9C7] border-b border-[#E2D9C7]"
         >
           {visibleEndorsements.map((item) => {
             const isCoSigned = coSignedIds.includes(item.id);
@@ -230,38 +230,38 @@ export function CommunityEndorsementFeed({
             return (
               <li
                 key={item.id}
-                className="py-4 px-2 sm:px-3 -mx-2 sm:-mx-3 rounded-md hover:bg-[#F8F6F1]/75 transition-colors duration-150 space-y-2.5"
+                className="py-4 px-2 sm:px-3 -mx-2 sm:-mx-3 rounded-md hover:bg-[#FAF6EE]/80 transition-colors duration-150 space-y-2.5"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className="font-semibold text-sm text-[#0B1220]">
+                    <span className="font-semibold text-sm text-[#141C2B]">
                       {item.senderName}
                     </span>
                     {item.senderRole && (
                       <>
-                        <span aria-hidden="true" className="text-slate-300">
+                        <span aria-hidden="true" className="text-[#C7BCA7]">
                           ·
                         </span>
-                        <span className="text-[#1E3A5F] font-medium">
+                        <span className="text-[#214866] font-medium">
                           {item.senderRole}
                         </span>
                       </>
                     )}
-                    <span aria-hidden="true" className="text-slate-300">
+                    <span aria-hidden="true" className="text-[#C7BCA7]">
                       ·
                     </span>
-                    <span className="text-slate-600">{item.senderWard} Ward</span>
+                    <span className="text-[#4A505C]">{item.senderWard} Ward</span>
                   </div>
 
                   <time
                     dateTime={item.createdAt}
-                    className="font-mono tabular-nums text-[11px] text-slate-500"
+                    className="font-mono tabular-nums text-[11px] text-[#525866]"
                   >
                     {formatNoteDate(item.createdAt)}
                   </time>
                 </div>
 
-                <p className="text-sm sm:text-[15px] text-slate-800 leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-[#1E2533] leading-relaxed">
                   &ldquo;{item.question}&rdquo;
                 </p>
 
@@ -272,8 +272,8 @@ export function CommunityEndorsementFeed({
                     aria-pressed={isCoSigned}
                     className={`inline-flex items-center gap-1.5 px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border text-xs font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-95 whitespace-nowrap ${
                       isCoSigned
-                        ? 'bg-[#0B1220] text-[#E3B84F] border-[#0B1220]'
-                        : 'bg-[#F8F6F1] text-[#0B1220] border-[#D5CFC2] hover:border-[#C69722]'
+                        ? 'bg-[#141C2B] text-[#F0C75E] border-[#141C2B]'
+                        : 'bg-[#FAF6EE] text-[#141C2B] border-[#D4C9B4] hover:border-[#D4A12A]'
                     }`}
                   >
                     {isCoSigned ? (

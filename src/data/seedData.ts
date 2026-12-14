@@ -9,7 +9,7 @@ import type { NgwatanoDatabase } from '../types/ngwatano';
 export const HERO_COMMUNITY_IMAGE = communityGatheringImg;
 
 export const SEED_DATABASE: NgwatanoDatabase = {
-  version: 3,
+  version: 4,
   announcement: {
     enabled: true,
     text: 'Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall · Saturday, Dec 19, 2026',
@@ -86,24 +86,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
           deliveryMechanism: 'County Open Contracting & Delegates Baraza',
         },
       ],
-      videos: [
-        {
-          id: 'vid-gov-1',
-          title: 'Kilifi County Economic & Water Charter Address — Malindi Town Hall',
-          url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-          publishedAt: '2026-11-14',
-          duration: '6:40',
-          description: 'Keynote remarks presented to Kilifi Kamba community elders and coastal business associations.',
-        },
-        {
-          id: 'vid-gov-2',
-          title: 'Agribusiness & Mango Value-Chain Tour in Magarini',
-          url: 'https://www.youtube.com/watch?v=LXb3EKWsInQ',
-          publishedAt: '2026-10-22',
-          duration: '4:15',
-          description: 'Site inspection with local smallholder farmers and transport cooperatives.',
-        },
-      ],
+      videos: [],
       createdAt: '2026-10-01T08:00:00.000Z',
     },
     {
@@ -138,16 +121,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
           summary: 'Push for increased Senate equalization funding for arid wards in Ganze and Magarini.',
         },
       ],
-      videos: [
-        {
-          id: 'vid-sen-1',
-          title: 'Protecting Kilifi County Revenue & Land Rights',
-          url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-          publishedAt: '2026-11-18',
-          duration: '5:12',
-          description: 'Town hall Q&A on Senate oversight and ward budget transparency.',
-        },
-      ],
+      videos: [],
       createdAt: '2026-10-03T09:00:00.000Z',
     },
     {
@@ -182,16 +156,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
           summary: 'Safe, shaded stalls and clean sanitation facilities for women traders in Sokoni, Malindi, and Mariakani.',
         },
       ],
-      videos: [
-        {
-          id: 'vid-wrep-1',
-          title: 'Mtwapa & Kilifi Women Enterprise Summit Highlights',
-          url: 'https://www.youtube.com/watch?v=LXb3EKWsInQ',
-          publishedAt: '2026-11-20',
-          duration: '3:50',
-          description: 'Sharing our roadmap for transparent NGAAF allocations across all 35 Kilifi wards.',
-        },
-      ],
+      videos: [],
       createdAt: '2026-10-05T10:00:00.000Z',
     },
     {
@@ -263,16 +228,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
           deliveryMechanism: 'Quarterly Ward NG-CDF Scorecards',
         },
       ],
-      videos: [
-        {
-          id: 'vid-mp-1',
-          title: 'Barani & Shella Community Dialogue on Youth Jobs',
-          url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-          publishedAt: '2026-11-25',
-          duration: '5:45',
-          description: 'Engagement with Malindi Bodaboda leaders and small business owners.',
-        },
-      ],
+      videos: [],
       createdAt: '2026-10-08T11:00:00.000Z',
     },
     {
@@ -437,16 +393,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
           deliveryMechanism: 'Monthly Ward Public Participation Forum',
         },
       ],
-      videos: [
-        {
-          id: 'vid-mca-1',
-          title: 'Walkabout at Soko Kuu Malindi — Trader Priorities',
-          url: 'https://www.youtube.com/watch?v=LXb3EKWsInQ',
-          publishedAt: '2026-11-28',
-          duration: '3:20',
-          description: 'Listening to small-scale vegetable and textile vendors on county fee fairness.',
-        },
-      ],
+      videos: [],
       createdAt: '2026-10-14T13:00:00.000Z',
     },
     {

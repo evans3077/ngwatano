@@ -12,10 +12,18 @@ import { Home } from './pages/Home';
 import { Join } from './pages/Join';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
+    if (hash) {
+      const targetId = hash.replace(/^#/, '');
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
+        return;
+      }
+    }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [pathname]);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -41,7 +49,7 @@ export function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-[#F8F6F1] text-[#0B1220] overflow-x-clip">
+      <div className="min-h-screen flex flex-col bg-[#FAF6EE] text-[#141C2B] overflow-x-clip">
         <Navbar />
         <main className="flex-1">
           <RoutePageWrapper />

@@ -4,23 +4,23 @@
   --font-display: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-coastal-950: #0B1220;
-  --color-coastal-900: #10192D;
-  --color-coastal-slate: #1E3A5F;
-  --color-ivory-50: #F8F6F1;
-  --color-stone-100: #F2EFE9;
-  --color-stone-200: #E2DDD2;
-  --color-gold-500: #C69722;
-  --color-gold-600: #AD8218;
+  --color-coastal-950: #141C2B;
+  --color-coastal-900: #1C2638;
+  --color-coastal-slate: #214866;
+  --color-ivory-50: #FAF6EE;
+  --color-stone-100: #F1EAD9;
+  --color-stone-200: #E2D9C7;
+  --color-gold-500: #D4A12A;
+  --color-gold-600: #B8881B;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F8F6F1;
-    color: #0B1220;
-    -webkit-tap-highlight-color: rgba(198, 151, 34, 0.14);
+    background-color: #FAF6EE;
+    color: #141C2B;
+    -webkit-tap-highlight-color: rgba(212, 161, 42, 0.16);
   }
 
   h1, h2, h3, h4 {
@@ -39,7 +39,7 @@
   [role="tab"]:focus-visible,
   [role="radio"]:focus-visible,
   [tabindex]:not([tabindex="-1"]):focus-visible {
-    outline: 2px solid #C69722;
+    outline: 2px solid #D4A12A;
     outline-offset: 2px;
   }
 
