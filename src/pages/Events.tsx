@@ -310,18 +310,18 @@ export function Events() {
   };
 
   return (
-    <div className="bg-[#FAF6EE] min-h-[70vh]">
+    <div className="bg-[#FBF8F1] min-h-[70vh]">
       {/* 1. Institutional Header aligned with site 6xl grid */}
-      <section className="bg-gradient-to-b from-[#141C2B] to-[#1C2638] text-white border-b border-white/10">
+      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
           <div className="space-y-1 sm:space-y-1.5 max-w-2xl">
-            <p className="text-xs font-semibold tracking-wide text-[#F0C75E]">
+            <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
               Kilifi County Barazas &amp; Chapter Notices
             </p>
             <h1 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight [text-wrap:balance]">
               Events &amp; Baraza Schedule
             </h1>
-            <p className="text-xs sm:text-sm text-[#DFD8C8] leading-relaxed max-w-prose">
+            <p className="text-xs sm:text-sm text-[#F4EFE4] leading-relaxed max-w-prose">
               Upcoming ward barazas, chama forums, bursary drives, and archived
               recaps across Kilifi County.
             </p>
@@ -331,13 +331,13 @@ export function Events() {
               href={NGWATANO_YOUTUBE_CHANNEL.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-md border border-white/20 bg-[#1C2638] text-xs font-semibold text-[#FAF6EE] hover:border-[#D4A12A] hover:text-[#F0C75E] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-md border border-white/45 bg-[#152033] text-xs font-semibold text-[#FBF8F1] hover:border-[#8E6300] hover:text-[#F7D154] transition-colors whitespace-nowrap"
             >
               <YouTubeIcon className="w-4 h-4 shrink-0" />
               <span>Watch on YouTube</span>
-              <ExternalLink className="w-3 h-3 opacity-80 shrink-0" />
+              <ExternalLink className="w-3 h-3 shrink-0" />
             </a>
-            <p className="font-mono tabular-nums text-xs text-[#DFD8C8] whitespace-nowrap">
+            <p className="font-mono tabular-nums text-xs text-[#F4EFE4] whitespace-nowrap">
               {upcomingCount} upcoming · {archiveCount} archive
             </p>
           </div>
@@ -345,7 +345,7 @@ export function Events() {
       </section>
 
       {/* 2. Single Compact Filter Strip */}
-      <section className="bg-white border-b border-[#E2D9C7]">
+      <section className="bg-white border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
           {/* Upcoming vs Archive Toggle */}
           <div
@@ -368,10 +368,10 @@ export function Events() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleHorizonChange(tab.id)}
-                  className={`px-1.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded text-[11px] sm:text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
+                  className={`px-1.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded text-xs sm:text-xs font-semibold font-mono tabular-nums whitespace-nowrap ngwatano-gpu-glide ${
                     active
-                      ? 'bg-[#141C2B] text-[#F0C75E]'
-                      : 'text-[#3B4250] hover:text-[#141C2B]'
+                      ? 'bg-[#0D1524] text-[#F7D154]'
+                      : 'text-[#1F2735] hover:text-[#0B111C]'
                   }`}
                 >
                   <span className="sm:hidden">{tab.mobileLabel}</span>
@@ -391,7 +391,7 @@ export function Events() {
                 id="road-month-filter"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="w-full sm:w-auto px-2.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D4C9B4] bg-white text-base sm:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A]"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
               >
                 <option value="All">All Months</option>
                 {availableMonths.map((m) => (
@@ -410,7 +410,7 @@ export function Events() {
                 id="road-constituency-filter"
                 value={selectedConstituency}
                 onChange={(e) => setSelectedConstituency(e.target.value)}
-                className="w-full sm:w-auto px-2.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D4C9B4] bg-white text-base sm:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A]"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
               >
                 <option value="All">All Constituencies</option>
                 <option value="Countywide">Countywide</option>
@@ -426,14 +426,14 @@ export function Events() {
               <label htmlFor="road-search" className="sr-only">
                 Search events
               </label>
-              <Search className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#687080] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="road-search"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search venue, ward..."
-                className="w-full pl-9 lg:pl-8 pr-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D4C9B4] bg-white text-base sm:text-sm text-[#141C2B] placeholder:text-[#687080] focus:outline-none focus:ring-2 focus:ring-[#D4A12A]"
+                className="w-full pl-9 lg:pl-8 pr-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
               />
             </div>
 
@@ -441,7 +441,7 @@ export function Events() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D4C9B4] text-xs font-semibold text-[#141C2B] hover:bg-[#F1EAD9] ngwatano-gpu-glide whitespace-nowrap"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9] ngwatano-gpu-glide whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -454,11 +454,11 @@ export function Events() {
       {/* 3. Far-Left Timeline Rail (Left 7 Cols) + Sticky Dominant Spotlight Stage (Right 5 Cols) */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-2.5 pb-6 sm:py-12">
         {monthGroups.length === 0 ? (
-          <div className="bg-white border border-[#E2D9C7] rounded-lg p-8 sm:p-10 text-center space-y-3 max-w-2xl mx-auto">
-            <p className="font-display text-lg font-bold text-[#141C2B]">
+          <div className="bg-white border border-[#B5AA94] rounded-lg p-8 sm:p-10 text-center space-y-3 max-w-2xl mx-auto">
+            <p className="font-display text-lg font-bold text-[#0B111C]">
               No Events Found for This Filter
             </p>
-            <p className="text-sm text-[#4A505C]">
+            <p className="text-sm text-[#1F2735]">
               Try resetting your filters or switching between Upcoming and Archive.
             </p>
             <div className="pt-1 flex flex-wrap justify-center gap-2.5">
@@ -466,7 +466,7 @@ export function Events() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md bg-[#D4A12A] text-[#141C2B] text-xs font-bold hover:bg-[#B8881B]"
+                  className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs font-bold hover:bg-[#F0C042]"
                 >
                   Reset Filters
                 </button>
@@ -475,7 +475,7 @@ export function Events() {
                 <button
                   type="button"
                   onClick={() => handleHorizonChange('all')}
-                  className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md border border-[#D4C9B4] text-[#141C2B] text-xs font-semibold hover:bg-[#F1EAD9]"
+                  className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md border border-[#6B6252] text-[#0B111C] text-xs font-semibold hover:bg-[#F1EAD9]"
                 >
                   View All Events
                 </button>
@@ -524,13 +524,13 @@ export function Events() {
                 {/* Continuous Far-Left Base Road Track */}
                 <div
                   aria-hidden="true"
-                  className="absolute left-[3px] sm:left-[5px] top-3 bottom-3 w-[2px] bg-[#E2D9C7]"
+                  className="absolute left-[3px] sm:left-[5px] top-3 bottom-3 w-[3px] bg-[#C7BCA7]"
                 />
 
                 {/* GPU Scroll-Linked Gold Filament */}
                 <div
                   aria-hidden="true"
-                  className="absolute left-[3px] sm:left-[5px] top-3 bottom-3 w-[2px] bg-[#D4A12A] origin-top will-change-transform pointer-events-none"
+                  className="absolute left-[3px] sm:left-[5px] top-3 bottom-3 w-[3px] bg-[#8E6300] origin-top will-change-transform pointer-events-none"
                   style={{ transform: `scaleY(${roadProgress})` }}
                 />
 
@@ -561,23 +561,23 @@ export function Events() {
                         className="space-y-1.5 sm:space-y-2.5"
                       >
                         {/* Month Chapter Milestone along the Far-Left Rail */}
-                        <div className="relative flex items-baseline justify-between border-b border-[#141C2B]/15 pb-1.5 sm:pb-2 pt-0.5 sm:pt-1">
+                        <div className="relative flex items-baseline justify-between border-b border-[#B5AA94] pb-1.5 sm:pb-2 pt-0.5 sm:pt-1">
                           <span
                             aria-hidden="true"
-                            className={`absolute -left-[16px] sm:-left-[26px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#FAF6EE] ngwatano-gpu-glide ${
+                            className={`absolute -left-[16px] sm:-left-[26px] top-[14px] w-2 h-2 rounded-full ring-4 ring-[#FBF8F1] ngwatano-gpu-glide ${
                               groupHasFocalStop
-                                ? 'bg-[#D4A12A] scale-125'
-                                : 'bg-[#141C2B]/40'
+                                ? 'bg-[#8E6300] scale-125'
+                                : 'bg-[#6B6252]'
                             }`}
                           />
                           <h2
                             className={`font-display text-lg sm:text-2xl font-bold ngwatano-gpu-glide ${
-                              groupHasFocalStop ? 'text-[#141C2B]' : 'text-[#141C2B]/80'
+                              groupHasFocalStop ? 'text-[#0B111C]' : 'text-[#0B111C]'
                             }`}
                           >
                             {group.heading}
                           </h2>
-                          <span className="font-mono tabular-nums text-xs text-[#4A505C]">
+                          <span className="font-mono tabular-nums text-xs text-[#1F2735]">
                             {group.items.length}{' '}
                             {group.items.length === 1 ? 'stop' : 'stops'}
                           </span>
@@ -634,17 +634,17 @@ export function Events() {
             {/* Right Sticky Stage: Dominant Live Dispatch for Current On-Screen / Hovered Event */}
             {spotlightEvent && (
               <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-20">
-                <div className="bg-white border border-[#D4C9B4] rounded-lg overflow-hidden shadow-[0_14px_34px_-18px_rgba(20,28,43,0.18)] lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto">
+                <div className="bg-white border border-[#6B6252] rounded-lg overflow-hidden shadow-[0_14px_34px_-18px_rgba(20,28,43,0.18)] lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto">
                   {/* Top Index & Live Stage Header */}
-                  <div className="bg-[#141C2B] text-white px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+                  <div className="bg-[#0D1524] text-white px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="font-semibold text-[#F0C75E]">
+                      <span className="font-semibold text-[#F7D154]">
                         {spotlightStatusLabel}
                       </span>
-                      <span aria-hidden="true" className="text-[#B8B0A0]">
+                      <span aria-hidden="true" className="text-[#D6CFC0]">
                         ·
                       </span>
-                      <span className="text-[#DFD8C8]">
+                      <span className="text-[#F4EFE4]">
                         {getRelativeDayLabel(
                           spotlightEvent.date,
                           todayIso,
@@ -652,7 +652,7 @@ export function Events() {
                         )}
                       </span>
                     </div>
-                    <span className="font-mono tabular-nums text-xs text-[#F0C75E]">
+                    <span className="font-mono tabular-nums text-xs text-[#F7D154]">
                       {String(spotlightIndex + 1).padStart(2, '0')} /{' '}
                       {String(filteredEvents.length).padStart(2, '0')}
                     </span>
@@ -663,8 +663,8 @@ export function Events() {
                     className="ngwatano-panel-enter p-4 sm:p-5 space-y-3"
                   >
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#4A505C]">
-                        <span className="font-semibold text-[#825B08]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#1F2735]">
+                        <span className="font-semibold text-[#5B3D00]">
                           {spotlightEvent.isMajorAnnouncement &&
                           spotlightEvent.status !== 'Recap'
                             ? 'Major Notice'
@@ -672,31 +672,31 @@ export function Events() {
                             ? 'Archive Recap'
                             : spotlightEvent.category}
                         </span>
-                        <span aria-hidden="true" className="text-[#CFC6B4]">
+                        <span aria-hidden="true" className="text-[#6B6252]">
                           ·
                         </span>
-                        <span className="font-medium text-[#214866]">
+                        <span className="font-medium text-[#0D3456]">
                           {formatLocationLabel(spotlightEvent)}
                         </span>
                       </div>
 
-                      <h3 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B] leading-snug [text-wrap:balance]">
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-snug [text-wrap:balance]">
                         {spotlightEvent.title}
                       </h3>
                     </div>
 
-                    <p className="text-sm text-[#3B4250] leading-relaxed max-w-prose">
+                    <p className="text-sm text-[#1F2735] leading-relaxed max-w-prose">
                       {spotlightEvent.summary}
                     </p>
 
                     {/* Logistics Ledger */}
-                    <dl className="grid grid-cols-1 gap-2 py-2.5 border-y border-[#E2D9C7] text-xs text-[#3B4250]">
+                    <dl className="grid grid-cols-1 gap-2 py-2.5 border-y border-[#B5AA94] text-xs text-[#1F2735]">
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="inline-flex items-center gap-1.5 text-[#525866]">
-                          <Calendar className="w-3.5 h-3.5 text-[#214866]" />
+                        <dt className="inline-flex items-center gap-1.5 text-[#363F4F]">
+                          <Calendar className="w-3.5 h-3.5 text-[#0D3456]" />
                           <span>Date</span>
                         </dt>
-                        <dd className="font-mono tabular-nums font-semibold text-[#141C2B] text-right">
+                        <dd className="font-mono tabular-nums font-semibold text-[#0B111C] text-right">
                           {formatShortDateRange(
                             spotlightEvent.date,
                             spotlightEvent.endDate
@@ -704,30 +704,30 @@ export function Events() {
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="inline-flex items-center gap-1.5 text-[#525866]">
-                          <Clock className="w-3.5 h-3.5 text-[#214866]" />
+                        <dt className="inline-flex items-center gap-1.5 text-[#363F4F]">
+                          <Clock className="w-3.5 h-3.5 text-[#0D3456]" />
                           <span>Time</span>
                         </dt>
-                        <dd className="font-mono tabular-nums font-medium text-[#141C2B] text-right">
+                        <dd className="font-mono tabular-nums font-medium text-[#0B111C] text-right">
                           {spotlightEvent.timeLabel}
                         </dd>
                       </div>
                       <div className="flex items-start justify-between gap-3">
-                        <dt className="inline-flex items-center gap-1.5 text-[#525866] shrink-0">
-                          <MapPin className="w-3.5 h-3.5 text-[#214866]" />
+                        <dt className="inline-flex items-center gap-1.5 text-[#363F4F] shrink-0">
+                          <MapPin className="w-3.5 h-3.5 text-[#0D3456]" />
                           <span>Venue</span>
                         </dt>
-                        <dd className="font-medium text-[#141C2B] text-right">
+                        <dd className="font-medium text-[#0B111C] text-right">
                           {spotlightEvent.venue}
                         </dd>
                       </div>
                       {spotlightEvent.chairpersonOrHost && (
                         <div className="flex items-start justify-between gap-3">
-                          <dt className="inline-flex items-center gap-1.5 text-[#525866] shrink-0">
-                            <Users className="w-3.5 h-3.5 text-[#214866]" />
+                          <dt className="inline-flex items-center gap-1.5 text-[#363F4F] shrink-0">
+                            <Users className="w-3.5 h-3.5 text-[#0D3456]" />
                             <span>Host</span>
                           </dt>
-                          <dd className="text-[#3B4250] text-right">
+                          <dd className="text-[#1F2735] text-right">
                             {spotlightEvent.chairpersonOrHost}
                           </dd>
                         </div>
@@ -738,7 +738,7 @@ export function Events() {
                       <button
                         type="button"
                         onClick={() => setPosterPreview(spotlightEvent)}
-                        className="w-full flex items-center gap-3 text-left p-2 rounded-md border border-[#E2D9C7] bg-[#FAF6EE] hover:border-[#D4A12A] transition-colors"
+                        className="w-full flex items-center gap-3 text-left p-2 rounded-md border border-[#6B6252] bg-[#FBF8F1] hover:border-[#8E6300] transition-colors"
                       >
                         <img
                           src={spotlightEvent.posterUrl}
@@ -748,10 +748,10 @@ export function Events() {
                           className="w-11 h-11 rounded object-cover object-top shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#141C2B]">
+                          <p className="text-xs font-semibold text-[#0B111C]">
                             View Official Event Poster
                           </p>
-                          <p className="text-[11px] text-[#525866]">
+                          <p className="text-xs text-[#363F4F]">
                             Open full notice poster
                           </p>
                         </div>
@@ -762,7 +762,7 @@ export function Events() {
                       <button
                         type="button"
                         onClick={() => downloadEventIcs(spotlightEvent)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-md bg-[#D4A12A] text-[#141C2B] text-xs font-bold hover:bg-[#B8881B] transition-colors whitespace-nowrap"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
                       >
                         <CalendarPlus className="w-3.5 h-3.5" />
                         <span>Add to Calendar</span>
@@ -772,7 +772,7 @@ export function Events() {
                         href={buildEventWhatsAppUrl(spotlightEvent)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[40px] rounded-md border border-[#D4C9B4] bg-white text-[#141C2B] text-xs font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[40px] rounded-md border border-[#6B6252] bg-white text-[#0B111C] text-xs font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                       >
                         <WhatsAppIcon className="w-4 h-4" />
                         <span>WhatsApp</span>
@@ -782,7 +782,7 @@ export function Events() {
                         type="button"
                         onClick={() => handleShareEvent(spotlightEvent)}
                         aria-label={`Share ${spotlightEvent.title}`}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[40px] rounded-md border border-[#D4C9B4] bg-white text-[#141C2B] text-xs font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[40px] rounded-md border border-[#6B6252] bg-white text-[#0B111C] text-xs font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                       >
                         {copiedEventId === spotlightEvent.id ? (
                           <>
@@ -807,7 +807,7 @@ export function Events() {
                               )}`
                             : '/join'
                         }
-                        className="inline-flex items-center gap-1 font-semibold text-[#214866] hover:text-[#141C2B]"
+                        className="inline-flex items-center gap-1 font-semibold text-[#0D3456] hover:text-[#0B111C]"
                       >
                         <span>Join local chapter</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -815,7 +815,7 @@ export function Events() {
                       <button
                         type="button"
                         onClick={() => scrollToStop(spotlightEvent.id)}
-                        className="text-[#525866] hover:text-[#141C2B] font-medium"
+                        className="text-[#363F4F] hover:text-[#0B111C] font-medium"
                       >
                         Jump to stop
                       </button>
@@ -834,14 +834,14 @@ export function Events() {
           role="dialog"
           aria-modal="true"
           aria-label={posterPreview.title}
-          className="fixed inset-0 z-50 bg-[#141C2B]/85 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0D1524]/85 flex items-center justify-center p-4"
           onClick={() => setPosterPreview(null)}
         >
           <div
-            className="ngwatano-panel-enter relative max-w-2xl w-full bg-[#141C2B] rounded-lg overflow-hidden border border-white/15"
+            className="ngwatano-panel-enter relative max-w-2xl w-full bg-[#0D1524] rounded-lg overflow-hidden border border-white/45"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-4 px-4 sm:px-5 py-3 border-b border-white/10 text-white">
+            <div className="flex items-center justify-between gap-4 px-4 sm:px-5 py-3 border-b border-white/45 text-white">
               <h3 className="font-display text-base font-bold truncate">
                 {posterPreview.title}
               </h3>
@@ -849,12 +849,12 @@ export function Events() {
                 type="button"
                 onClick={() => setPosterPreview(null)}
                 aria-label="Close poster preview"
-                className="w-11 h-11 inline-flex items-center justify-center rounded-md hover:bg-white/10 text-[#EDE6D8] shrink-0"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-md hover:bg-white/10 text-[#F4EFE4] shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="max-h-[80dvh] overflow-auto flex justify-center bg-[#1C2638] p-3 sm:p-4">
+            <div className="max-h-[80dvh] overflow-auto flex justify-center bg-[#152033] p-3 sm:p-4">
               <img
                 src={posterPreview.posterUrl}
                 alt={posterPreview.title}
@@ -875,12 +875,12 @@ function TodayRoadMarker({ todayIso }: { todayIso: string }) {
     <div className="relative py-2.5 flex items-center gap-3">
       <span
         aria-hidden="true"
-        className="absolute -left-[18px] sm:-left-[28px] w-3 h-3 rounded-full bg-[#FAF6EE] border-2 border-[#D4A12A] ring-4 ring-[#FAF6EE]"
+        className="absolute -left-[18px] sm:-left-[28px] w-3 h-3 rounded-full bg-[#FBF8F1] border-2 border-[#8E6300] ring-4 ring-[#FBF8F1]"
       />
-      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#825B08] whitespace-nowrap">
+      <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] whitespace-nowrap">
         Today · {formatLongDate(todayIso)}
       </span>
-      <span aria-hidden="true" className="h-px flex-1 bg-[#D4A12A]/45" />
+      <span aria-hidden="true" className="h-px flex-1 bg-[#8E6300]/75" />
     </div>
   );
 }
@@ -920,18 +920,18 @@ function RoadStopItem({
   // Node marker styling driven by dominant / hover / expanded / scroll traversal
   const markerClasses =
     isExpanded || isHovered
-      ? 'bg-[#D4A12A] border-[#141C2B] scale-125'
+      ? 'bg-[#8E6300] border-[#0D1524] scale-125'
       : isDominant
       ? isMajor
-        ? 'bg-[#D4A12A] border-[#141C2B] scale-125'
-        : 'bg-[#141C2B] border-[#D4A12A] scale-125'
+        ? 'bg-[#8E6300] border-[#0D1524] scale-125'
+        : 'bg-[#0D1524] border-[#8E6300] scale-125'
       : isMajor
-      ? 'bg-[#D4A12A] border-[#D4A12A] group-hover:scale-125 group-hover:border-[#141C2B]'
+      ? 'bg-[#8E6300] border-[#0D1524] group-hover:scale-125 group-hover:border-[#0D1524]'
       : isTraversed
-      ? 'bg-[#D4A12A] border-[#D4A12A] group-hover:scale-125'
+      ? 'bg-[#8E6300] border-[#0D1524] group-hover:scale-125'
       : isRecap
-      ? 'bg-[#FAF6EE] border-[#687080] group-hover:scale-125 group-hover:border-[#D4A12A]'
-      : 'bg-[#141C2B] border-[#141C2B] group-hover:scale-125 group-hover:bg-[#D4A12A] group-hover:border-[#D4A12A]';
+      ? 'bg-[#FBF8F1] border-[#363F4F] group-hover:scale-125 group-hover:border-[#8E6300]'
+      : 'bg-[#0D1524] border-[#0D1524] group-hover:scale-125 group-hover:bg-[#8E6300] group-hover:border-[#8E6300]';
 
   const isHighlighted = isExpanded || isDominant || isHovered;
 
@@ -945,13 +945,13 @@ function RoadStopItem({
       {/* Far-Left Road Stop Node */}
       <span
         aria-hidden="true"
-        className={`absolute -left-[18px] sm:-left-[28px] top-[22px] sm:top-[24px] w-3 h-3 rounded-full border-2 ring-4 ring-[#FAF6EE] ngwatano-gpu-glide ${markerClasses}`}
+        className={`absolute -left-[18px] sm:-left-[28px] top-[22px] sm:top-[24px] w-3 h-3 rounded-full border-2 ring-4 ring-[#FBF8F1] ngwatano-gpu-glide ${markerClasses}`}
       />
 
       {/* Horizontal Brass Connector Spur extending from left rail to hovered/dominant card */}
       <span
         aria-hidden="true"
-        className={`hidden sm:block absolute -left-[16px] top-[29px] w-4 h-[1.5px] bg-[#D4A12A] origin-left transition-transform duration-200 ease-out ${
+        className={`hidden sm:block absolute -left-[16px] top-[29px] w-4 h-[2px] bg-[#8E6300] origin-left transition-transform duration-200 ease-out ${
           isHighlighted ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
         }`}
       />
@@ -959,19 +959,19 @@ function RoadStopItem({
       <div
         className={`rounded-lg border transition-[transform,opacity,background-color,border-color,box-shadow] duration-200 ease-out ${
           isExpanded
-            ? 'bg-white border-[#D4A12A]/80 shadow-[0_10px_28px_-14px_rgba(20,28,43,0.16)] sm:translate-x-1.5 opacity-100'
+            ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300] shadow-[0_10px_28px_-14px_rgba(20,28,43,0.16)] sm:translate-x-1.5 opacity-100'
             : isHighlighted
-            ? 'bg-white border-[#D4A12A]/70 shadow-[0_10px_28px_-14px_rgba(20,28,43,0.14)] sm:translate-x-1.5 opacity-100'
+            ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300] shadow-[0_10px_28px_-14px_rgba(20,28,43,0.14)] sm:translate-x-1.5 opacity-100'
             : hasAnyFocus
-            ? 'bg-white lg:bg-white/65 border-[#E2D9C7] lg:border-[#E2D9C7]/80 opacity-100 lg:opacity-75 hover:opacity-100 hover:bg-white hover:border-[#D4A12A]/65 sm:hover:translate-x-1.5'
-            : 'bg-white lg:bg-white/80 border-[#E2D9C7] hover:bg-white hover:border-[#D4A12A]/65 sm:hover:translate-x-1.5'
+            ? 'bg-white border-[#B5AA94] border-[#B5AA94] opacity-100 hover:bg-white hover:border-[#8E6300] sm:hover:translate-x-1.5'
+            : 'bg-white border-[#B5AA94] hover:bg-white hover:border-[#8E6300] sm:hover:translate-x-1.5'
         }`}
       >
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={isExpanded}
-          className="w-full text-left px-3 sm:px-5 py-3 sm:py-3.5 min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#D4A12A] rounded-lg space-y-1.5"
+          className="w-full text-left px-3 sm:px-5 py-3 sm:py-3.5 min-h-[44px]  rounded-lg space-y-1.5"
         >
           {/* Top Metadata Line: Date · Relative Time · Location · Notice Status */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -979,24 +979,24 @@ function RoadStopItem({
               <span
                 className={`font-mono tabular-nums font-semibold whitespace-nowrap ngwatano-gpu-glide ${
                   isHighlighted
-                    ? 'text-[#825B08]'
+                    ? 'text-[#5B3D00]'
                     : isRecap
-                    ? 'text-[#525866] group-hover:text-[#141C2B]'
-                    : 'text-[#141C2B] group-hover:text-[#825B08]'
+                    ? 'text-[#363F4F] group-hover:text-[#0B111C]'
+                    : 'text-[#0B111C] group-hover:text-[#F7D154]'
                 }`}
               >
                 {dateParts.dayDisplay} {dateParts.monthShort}
               </span>
-              <span aria-hidden="true" className="text-[#CFC6B4]">
+              <span aria-hidden="true" className="text-[#6B6252]">
                 ·
               </span>
-              <span className="font-mono tabular-nums text-[#525866] whitespace-nowrap">
+              <span className="font-mono tabular-nums text-[#363F4F] whitespace-nowrap">
                 {relativeLabel}
               </span>
-              <span aria-hidden="true" className="text-[#CFC6B4]">
+              <span aria-hidden="true" className="text-[#6B6252]">
                 ·
               </span>
-              <span className="font-medium text-[#214866] truncate">
+              <span className="font-medium text-[#0D3456] truncate">
                 {formatLocationLabel(evt)}
               </span>
             </div>
@@ -1005,10 +1005,10 @@ function RoadStopItem({
               <span
                 className={`text-xs whitespace-nowrap ngwatano-gpu-glide ${
                   isMajor || evt.status === 'Postponed / Updated'
-                    ? 'font-semibold text-[#825B08]'
+                    ? 'font-semibold text-[#5B3D00]'
                     : isRecap
-                    ? 'text-[#525866]'
-                    : 'text-[#4A505C] group-hover:text-[#141C2B]'
+                    ? 'text-[#363F4F]'
+                    : 'text-[#1F2735] group-hover:text-[#0B111C]'
                 }`}
               >
                 {isMajor
@@ -1022,10 +1022,10 @@ function RoadStopItem({
               <ChevronDown
                 className={`w-4 h-4 shrink-0 ngwatano-gpu-glide ${
                   isExpanded
-                    ? 'rotate-180 text-[#141C2B]'
+                    ? 'rotate-180 text-[#0B111C]'
                     : isHighlighted
-                    ? 'text-[#D4A12A]'
-                    : 'text-[#687080] group-hover:text-[#D4A12A] sm:group-hover:translate-y-0.5'
+                    ? 'text-[#5B3D00]'
+                    : 'text-[#363F4F] group-hover:text-[#F7D154] sm:group-hover:translate-y-0.5'
                 }`}
               />
             </span>
@@ -1035,10 +1035,10 @@ function RoadStopItem({
           <h3
             className={`font-display text-base sm:text-lg font-bold leading-snug ngwatano-gpu-glide ${
               isHighlighted
-                ? 'text-[#141C2B]'
+                ? 'text-[#0B111C]'
                 : isRecap
-                ? 'text-[#3B4250] group-hover:text-[#141C2B]'
-                : 'text-[#141C2B] group-hover:text-[#214866]'
+                ? 'text-[#1F2735] group-hover:text-[#0B111C]'
+                : 'text-[#0B111C] group-hover:text-[#0D3456]'
             }`}
           >
             {evt.title}
@@ -1047,17 +1047,17 @@ function RoadStopItem({
           {/* Consistent-height Venue & Time line (zero layout shift on hover/scroll) */}
           <p
             className={`text-xs flex flex-wrap items-center gap-x-2 gap-y-0.5 ngwatano-gpu-glide ${
-              isHighlighted ? 'text-[#3B4250]' : 'text-[#525866]'
+              isHighlighted ? 'text-[#1F2735]' : 'text-[#363F4F]'
             }`}
           >
             <span
               className={`font-mono tabular-nums ${
-                isHighlighted ? 'text-[#141C2B] font-semibold' : 'font-medium'
+                isHighlighted ? 'text-[#0B111C] font-semibold' : 'font-medium'
               }`}
             >
               {evt.timeLabel}
             </span>
-            <span aria-hidden="true" className="text-[#CFC6B4]">
+            <span aria-hidden="true" className="text-[#6B6252]">
               ·
             </span>
             <span className="truncate">{evt.venue}</span>
@@ -1072,31 +1072,31 @@ function RoadStopItem({
         >
           <div className="ngwatano-accordion-inner">
             <div className="px-3.5 sm:px-5 pb-4 pt-3 border-t border-[#F1EAD9] space-y-4">
-              <p className="text-sm text-[#3B4250] leading-relaxed max-w-2xl">
+              <p className="text-sm text-[#1F2735] leading-relaxed max-w-2xl">
                 {evt.summary}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs text-[#3B4250] pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs text-[#1F2735] pt-1">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-3.5 h-3.5 text-[#214866] shrink-0" />
+                  <Calendar className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                   <span className="font-mono tabular-nums">
                     {formatShortDateRange(evt.date, evt.endDate)}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Clock className="w-3.5 h-3.5 text-[#214866] shrink-0" />
+                  <Clock className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                   <span className="font-mono tabular-nums">{evt.timeLabel}</span>
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-[#214866] shrink-0 mt-0.5" />
+                  <MapPin className="w-3.5 h-3.5 text-[#0D3456] shrink-0 mt-0.5" />
                   <span>{evt.venue}</span>
                 </div>
 
                 {evt.chairpersonOrHost && (
                   <div className="flex items-start gap-2">
-                    <Users className="w-3.5 h-3.5 text-[#214866] shrink-0 mt-0.5" />
+                    <Users className="w-3.5 h-3.5 text-[#0D3456] shrink-0 mt-0.5" />
                     <span>{evt.chairpersonOrHost}</span>
                   </div>
                 )}
@@ -1108,7 +1108,7 @@ function RoadStopItem({
                     type="button"
                     tabIndex={isExpanded ? 0 : -1}
                     onClick={() => onOpenPoster(evt)}
-                    className="inline-flex items-center gap-3 text-left p-2 min-h-[44px] rounded-md border border-[#E2D9C7] bg-[#FAF6EE] hover:border-[#D4A12A] ngwatano-gpu-glide"
+                    className="inline-flex items-center gap-3 text-left p-2 min-h-[44px] rounded-md border border-[#6B6252] bg-[#FBF8F1] hover:border-[#8E6300] ngwatano-gpu-glide"
                   >
                     <img
                       src={evt.posterUrl}
@@ -1118,7 +1118,7 @@ function RoadStopItem({
                       decoding="async"
                       className="w-11 h-11 rounded object-cover object-top shrink-0"
                     />
-                    <span className="text-xs font-semibold text-[#214866] pr-2">
+                    <span className="text-xs font-semibold text-[#0D3456] pr-2">
                       View Event Poster
                     </span>
                   </button>
@@ -1130,7 +1130,7 @@ function RoadStopItem({
                   type="button"
                   tabIndex={isExpanded ? 0 : -1}
                   onClick={() => downloadEventIcs(evt)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] rounded-md bg-[#141C2B] text-[#F0C75E] text-xs font-semibold hover:bg-[#1C2638] ngwatano-gpu-glide whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] rounded-md bg-[#0D1524] text-[#F7D154] text-xs font-semibold hover:bg-[#152033] ngwatano-gpu-glide whitespace-nowrap"
                 >
                   <CalendarPlus className="w-3.5 h-3.5" />
                   <span>Add to Calendar (.ics)</span>
@@ -1141,7 +1141,7 @@ function RoadStopItem({
                   target="_blank"
                   rel="noopener noreferrer"
                   tabIndex={isExpanded ? 0 : -1}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#D4C9B4] bg-white text-[#141C2B] text-xs font-semibold hover:bg-[#F1EAD9] ngwatano-gpu-glide whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] bg-white text-[#0B111C] text-xs font-semibold hover:bg-[#F1EAD9] ngwatano-gpu-glide whitespace-nowrap"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
                   <span>Share on WhatsApp</span>
@@ -1154,7 +1154,7 @@ function RoadStopItem({
                       : '/join'
                   }
                   tabIndex={isExpanded ? 0 : -1}
-                  className="inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] text-xs font-semibold text-[#214866] hover:text-[#141C2B] ngwatano-gpu-glide whitespace-nowrap"
+                  className="inline-flex items-center justify-center sm:justify-start gap-1 px-2 py-2.5 lg:py-2 min-h-[44px] lg:min-h-[38px] text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] ngwatano-gpu-glide whitespace-nowrap"
                 >
                   <span>Join Chapter</span>
                   <ArrowRight className="w-3.5 h-3.5" />

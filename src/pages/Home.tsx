@@ -207,14 +207,14 @@ export function Home() {
   };
 
   return (
-    <div className="bg-[#FAF6EE]">
+    <div className="bg-[#FBF8F1]">
       {/* 1. Institutional Hero + Civic Reach Ledger */}
-      <section className="bg-gradient-to-b from-[#141C2B] to-[#1C2638] text-white border-b border-white/10">
+      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-4 lg:pt-16 lg:pb-12 space-y-4 lg:space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-8 lg:gap-10 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-between space-y-3 sm:space-y-6">
               <div className="space-y-2 sm:space-y-5">
-                <p className="text-xs font-semibold tracking-wide text-[#F0C75E]">
+                <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
                   The Kilifi Kamba Community · Kilifi County
                 </p>
 
@@ -222,7 +222,7 @@ export function Home() {
                   One Community. One Voice. Accountable Leadership in Kilifi.
                 </h1>
 
-                <p className="text-xs sm:text-lg text-[#DFD8C8] leading-relaxed max-w-xl">
+                <p className="text-xs sm:text-lg text-[#F4EFE4] leading-relaxed max-w-xl">
                   Bringing together Akamba families, traders, elders, and youth across
                   Kilifi North, Kilifi South, Malindi, Magarini, Ganze, Kaloleni, and
                   Rabai under one shared civic forum.
@@ -233,7 +233,7 @@ export function Home() {
                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3">
                   <Link
                     to="/aspirants"
-                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md bg-[#D4A12A] text-[#141C2B] text-xs sm:text-sm font-bold hover:bg-[#B8881B] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
                   >
                     <span className="sm:hidden">Unity Slate</span>
                     <span className="hidden sm:inline">Meet the Unity Slate</span>
@@ -242,7 +242,7 @@ export function Home() {
 
                   <Link
                     to="/join"
-                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md border border-white/30 text-[#FAF6EE] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2 sm:py-3 min-h-[42px] sm:min-h-[44px] rounded-md border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
                   >
                     <span className="sm:hidden">Join Chapter</span>
                     <span className="hidden sm:inline">Join Your Ward Chapter</span>
@@ -252,10 +252,10 @@ export function Home() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <Link
                     to="/about#leadership"
-                    className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#DFD8C8] hover:text-[#F0C75E] transition-colors"
+                    className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#F4EFE4] hover:text-[#F7D154] transition-colors"
                   >
                     <span>Community Leadership &amp; Charter</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#F0C75E]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#F7D154]" />
                   </Link>
                 </div>
               </div>
@@ -264,7 +264,7 @@ export function Home() {
             <div className="lg:col-span-6 flex flex-col gap-1.5 sm:gap-3">
               <div
                 ref={heroMediaRef}
-                className="rounded-lg overflow-hidden border border-white/15 bg-[#1C2638] flex-1 h-36 sm:h-auto sm:min-h-[260px] lg:min-h-[340px]"
+                className="rounded-lg overflow-hidden border border-white/45 bg-[#152033] flex-1 h-36 sm:h-auto sm:min-h-[260px] lg:min-h-[340px]"
               >
                 <img
                   src={HERO_COMMUNITY_IMAGE}
@@ -274,9 +274,9 @@ export function Home() {
                   className="ngwatano-media-settle w-full h-full object-cover"
                 />
               </div>
-              <p className="text-[11px] sm:text-xs text-[#DFD8C8] flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs sm:text-xs text-[#F4EFE4] flex flex-wrap items-center justify-between gap-2">
                 <span>Kilifi County Delegates &amp; Ward Chapters</span>
-                <span className="text-[#F0C75E] font-semibold tracking-[0.04em]">
+                <span className="text-[#F7D154] font-semibold tracking-[0.04em]">
                   {OFFICIAL_TAGLINE}
                 </span>
               </p>
@@ -284,39 +284,39 @@ export function Home() {
           </div>
 
           {/* Civic Reach Ledger */}
-          <div className="grid grid-cols-4 border-t border-white/15 pt-3 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
-            <div className="pr-2 sm:pr-4 border-r border-white/10">
-              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F0C75E]">
+          <div className="grid grid-cols-[1.45fr_0.8fr_0.95fr_0.8fr] sm:grid-cols-4 border-t border-white/45 pt-3 sm:pt-6 gap-x-2 sm:gap-x-6 lg:gap-x-0">
+            <div className="pr-2 sm:pr-4 border-r border-white/45">
+              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F7D154]">
                 7
               </p>
-              <p className="text-[11px] sm:text-sm text-[#DFD8C8] mt-0.5 sm:mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#F4EFE4] mt-0.5 sm:mt-1 leading-snug">
                 <span className="sm:hidden">Constituencies</span>
                 <span className="hidden sm:inline">Kilifi constituencies organized</span>
               </p>
             </div>
-            <div className="px-2 sm:px-6 border-r border-white/10">
-              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F0C75E]">
+            <div className="px-2 sm:px-6 border-r border-white/45">
+              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F7D154]">
                 35
               </p>
-              <p className="text-[11px] sm:text-sm text-[#DFD8C8] mt-0.5 sm:mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#F4EFE4] mt-0.5 sm:mt-1 leading-snug">
                 <span className="sm:hidden">Wards</span>
                 <span className="hidden sm:inline">County wards represented</span>
               </p>
             </div>
-            <div className="px-2 sm:px-6 border-r border-white/10">
-              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F0C75E]">
+            <div className="px-2 sm:px-6 border-r border-white/45">
+              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F7D154]">
                 {aspirants.length}
               </p>
-              <p className="text-[11px] sm:text-sm text-[#DFD8C8] mt-0.5 sm:mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#F4EFE4] mt-0.5 sm:mt-1 leading-snug">
                 <span className="sm:hidden">Profiles</span>
                 <span className="hidden sm:inline">Candidate profiles</span>
               </p>
             </div>
             <div className="pl-2 sm:pl-6">
-              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F0C75E]">
+              <p className="font-mono tabular-nums text-lg sm:text-3xl font-semibold text-[#F7D154]">
                 5
               </p>
-              <p className="text-[11px] sm:text-sm text-[#DFD8C8] mt-0.5 sm:mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#F4EFE4] mt-0.5 sm:mt-1 leading-snug">
                 <span className="sm:hidden">Seats</span>
                 <span className="hidden sm:inline">Electoral seats covered</span>
               </p>
@@ -326,25 +326,25 @@ export function Home() {
       </section>
 
       {/* 2. Constituency & Ward Quick Finder (Asymmetric Warm Sandstone Surface) */}
-      <section className="bg-[#F1EAD9] border-b border-[#E2D9C7]">
+      <section className="bg-[#F1EAD9] border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-start">
           <div className="lg:col-span-4 space-y-1.5 sm:space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-semibold text-[#825B08]">
+              <p className="text-xs font-semibold text-[#5B3D00]">
                 All 7 Kilifi Constituencies
               </p>
               <Link
                 to="/aspirants"
-                className="sm:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#214866]"
+                className="sm:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#0D3456]"
               >
                 <span>All profiles</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B] [text-wrap:balance]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
               Find aspirants where you live
             </h2>
-            <p className="text-xs sm:text-sm text-[#3B4250] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
               Choose your constituency to see MPs, MCAs, and countywide candidates
               standing in your area.
             </p>
@@ -353,7 +353,7 @@ export function Home() {
             <div className="hidden sm:block pt-1">
               <label
                 htmlFor="home-quick-constituency"
-                className="block text-xs font-semibold text-[#141C2B] mb-1.5"
+                className="block text-xs font-semibold text-[#0B111C] mb-1.5"
               >
                 Quick jump by constituency
               </label>
@@ -361,7 +361,7 @@ export function Home() {
                 id="home-quick-constituency"
                 value={quickConstituency}
                 onChange={(e) => handleQuickConstituencySelect(e.target.value)}
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-md border border-[#D4C9B4] bg-white text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A]"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-md border border-[#6B6252] bg-white text-sm text-[#0B111C] focus:border-[#0B111C]"
               >
                 <option value="">Select a Kilifi constituency...</option>
                 <option value="Countywide">Countywide seats (Governor, Senator, Women Rep)</option>
@@ -376,7 +376,7 @@ export function Home() {
             <div className="hidden sm:block pt-1">
               <Link
                 to="/aspirants"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#214866] hover:text-[#141C2B] transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors"
               >
                 <span>Open full candidate directory</span>
                 <ArrowRight className="w-4 h-4" />
@@ -392,33 +392,33 @@ export function Home() {
               <Link
                 key={c.name}
                 to={`/aspirants?constituency=${encodeURIComponent(c.name)}`}
-                className="group bg-white border border-[#E2D9C7] hover:border-[#D4A12A] rounded-md px-2.5 sm:px-4 py-2 sm:py-3.5 min-h-[46px] sm:min-h-[56px] flex items-center justify-between gap-2 transition-colors duration-200 ease-out"
+                className="group bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-md px-2.5 sm:px-4 py-2 sm:py-3.5 min-h-[46px] sm:min-h-[56px] flex items-center justify-between gap-2 transition-colors duration-200 ease-out"
               >
                 <div className="min-w-0">
-                  <span className="font-display text-sm sm:text-base font-bold text-[#141C2B] group-hover:text-[#214866] block truncate">
+                  <span className="font-display text-sm sm:text-base font-bold text-[#0B111C] group-hover:text-[#0D3456] block truncate">
                     {c.name}
                   </span>
-                  <span className="font-mono tabular-nums text-[11px] sm:text-xs text-[#4A505C]">
+                  <span className="font-mono tabular-nums text-xs sm:text-xs text-[#1F2735]">
                     {c.wards.length} wards
                   </span>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#687080] group-hover:text-[#825B08] group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#363F4F] group-hover:text-[#5B3D00] group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
               </Link>
             ))}
 
             <Link
               to="/aspirants?constituency=Countywide"
-              className="group bg-white border border-[#E2D9C7] hover:border-[#D4A12A] rounded-md px-2.5 sm:px-4 py-2 sm:py-3.5 min-h-[46px] sm:min-h-[56px] flex items-center justify-between gap-2 transition-colors duration-200 ease-out col-span-2 lg:col-span-2"
+              className="group bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-md px-2.5 sm:px-4 py-2 sm:py-3.5 min-h-[46px] sm:min-h-[56px] flex items-center justify-between gap-2 transition-colors duration-200 ease-out col-span-2 lg:col-span-2"
             >
               <div className="min-w-0">
-                <span className="font-display text-sm sm:text-base font-bold text-[#141C2B] group-hover:text-[#214866] block truncate">
+                <span className="font-display text-sm sm:text-base font-bold text-[#0B111C] group-hover:text-[#0D3456] block truncate">
                   Countywide Slate
                 </span>
-                <span className="text-[11px] sm:text-xs text-[#4A505C] block truncate">
+                <span className="text-xs sm:text-xs text-[#1F2735] block truncate">
                   Governor, Senator &amp; Women Representative
                 </span>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#687080] group-hover:text-[#825B08] group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#363F4F] group-hover:text-[#5B3D00] group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
             </Link>
           </nav>
         </div>
@@ -435,13 +435,13 @@ export function Home() {
             className="ngwatano-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-3"
           >
             <div className="max-w-2xl space-y-0.5 sm:space-y-1">
-              <p className="text-xs font-semibold text-[#825B08]">
+              <p className="text-xs font-semibold text-[#5B3D00]">
                 Ngwatano Unity Slate
               </p>
-              <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B] [text-wrap:balance]">
+              <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
                 Meet the people we are backing
               </h2>
-              <p className="hidden sm:block text-sm text-[#4A505C] leading-relaxed max-w-prose">
+              <p className="hidden sm:block text-sm text-[#1F2735] leading-relaxed max-w-prose">
                 Read candidate records, watch remarks, or share profiles with family
                 and neighbors in Kilifi.
               </p>
@@ -449,7 +449,7 @@ export function Home() {
 
             <Link
               to="/aspirants"
-              className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 text-xs sm:text-sm font-semibold text-[#214866] hover:text-[#141C2B] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors whitespace-nowrap shrink-0"
             >
               <span>See all {aspirants.length} profiles</span>
               <ArrowRight className="w-4 h-4" />
@@ -459,7 +459,7 @@ export function Home() {
           {/* Tier 1: Lead Flagbearer Broadsheet Feature */}
           <article
             data-visible={leadVisible}
-            className="ngwatano-reveal bg-white border border-[#E2D9C7] hover:border-[#D4A12A] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200"
+            className="ngwatano-reveal bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch transition-colors duration-200"
           >
             <Link
               to={`/aspirants/${leadAspirant.slug}`}
@@ -479,8 +479,8 @@ export function Home() {
                   className="ngwatano-media-settle w-full h-full object-cover object-top"
                 />
               ) : (
-                <div className="w-full h-full min-h-[144px] bg-[#1C2638] flex flex-col items-center justify-center text-[#DFD8C8] p-6 text-center">
-                  <User className="w-10 h-10 text-[#D4A12A] mb-2" />
+                <div className="w-full h-full min-h-[144px] bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-6 text-center">
+                  <User className="w-10 h-10 text-[#F7D154] mb-2" />
                   <span className="text-sm font-medium text-white">
                     {leadAspirant.fullName}
                   </span>
@@ -494,38 +494,38 @@ export function Home() {
                   {(leadAspirant.endorsedStatus === 'Official Flagbearer' ||
                     leadAspirant.endorsedStatus === 'Endorsed') && (
                     <>
-                      <span className="font-semibold text-[#825B08]">
+                      <span className="font-semibold text-[#5B3D00]">
                         {leadAspirant.endorsedStatus}
                       </span>
-                      <span aria-hidden="true" className="text-[#CFC6B4]">
+                      <span aria-hidden="true" className="text-[#6B6252]">
                         ·
                       </span>
                     </>
                   )}
-                  <span className="font-semibold text-[#141C2B]">
+                  <span className="font-semibold text-[#0B111C]">
                     {leadAspirant.seat}
                   </span>
-                  <span aria-hidden="true" className="text-[#CFC6B4]">
+                  <span aria-hidden="true" className="text-[#6B6252]">
                     ·
                   </span>
-                  <span className="text-[#4A505C]">{leadAspirant.constituency}</span>
+                  <span className="text-[#1F2735]">{leadAspirant.constituency}</span>
                 </div>
 
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B] leading-tight">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-tight">
                   <Link
                     to={`/aspirants/${leadAspirant.slug}`}
                     viewTransition
-                    className="hover:text-[#214866] transition-colors"
+                    className="hover:text-[#0D3456] transition-colors"
                   >
                     {leadAspirant.fullName}
                   </Link>
                 </h3>
 
-                <p className="text-sm sm:text-base text-[#3B4250] leading-relaxed max-w-prose">
+                <p className="text-sm sm:text-base text-[#1F2735] leading-relaxed max-w-prose">
                   {leadAspirant.tagline}
                 </p>
 
-                <blockquote className="pt-2 border-t border-[#E2D9C7] font-display italic text-sm sm:text-base text-[#3B4250] leading-relaxed max-w-prose line-clamp-3 sm:line-clamp-none">
+                <blockquote className="pt-2 border-t border-[#B5AA94] font-display italic text-sm sm:text-base text-[#1F2735] leading-relaxed max-w-prose line-clamp-3 sm:line-clamp-none">
                   &ldquo;{leadAspirant.messageToKilifi}&rdquo;
                 </blockquote>
               </div>
@@ -534,17 +534,17 @@ export function Home() {
                 <Link
                   to={`/aspirants/${leadAspirant.slug}`}
                   viewTransition
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] sm:min-h-[40px] rounded-md bg-[#141C2B] text-white text-xs sm:text-sm font-semibold hover:bg-[#1C2638] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] sm:min-h-[40px] rounded-md bg-[#0D1524] text-white text-xs sm:text-sm font-semibold hover:bg-[#152033] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <span>Read Profile</span>
-                  <ArrowRight className="w-4 h-4 text-[#F0C75E]" />
+                  <ArrowRight className="w-4 h-4 text-[#F7D154]" />
                 </Link>
 
                 <a
                   href={buildWhatsAppShareUrl(leadAspirant)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] sm:min-h-[40px] rounded-md border border-[#E2D9C7] text-xs sm:text-sm font-semibold text-[#141C2B] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] sm:min-h-[40px] rounded-md border border-[#6B6252] text-xs sm:text-sm font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
                   <span className="sm:hidden">Share</span>
@@ -570,13 +570,13 @@ export function Home() {
       )}
 
       {/* 4. Electoral Seats Split Ledger (Semi-Fixed Hover/Scroll Submenu on Mobile, Sticky Split on Desktop) */}
-      <section className="bg-white border-y border-[#E2D9C7]">
+      <section className="bg-white border-y border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-16">
           {/* Mobile / Tablet Continuous Downward Seat Flow + Semi-Fixed Sliding Submenu */}
           <div ref={seatMobileSpy.groupRef} className="lg:hidden">
             <div className="space-y-1 mb-2.5">
-              <p className="text-xs font-semibold text-[#825B08]">Electoral Seats</p>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B] [text-wrap:balance]">
+              <p className="text-xs font-semibold text-[#5B3D00]">Electoral Seats</p>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] [text-wrap:balance]">
                 From County Hall to your ward
               </h2>
             </div>
@@ -611,42 +611,42 @@ export function Home() {
                       to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
                       className={`group rounded-lg border p-4 sm:p-5 min-h-[118px] sm:min-h-[128px] flex flex-col justify-between gap-2.5 transition-colors duration-150 ${
                         isActive
-                          ? 'bg-[#FAF6EE] border-[#D4A12A]/80'
-                          : 'bg-white border-[#E2D9C7] hover:bg-[#FAF6EE]/75'
+                          ? 'bg-[#FBF8F1] border-[#8E6300] ring-1 ring-[#8E6300]'
+                          : 'bg-white border-[#B5AA94] hover:bg-[#F1EAD9]'
                       }`}
                     >
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <div className="flex items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2">
                             <span
                               aria-hidden="true"
                               className={`h-[2px] w-5 transition-colors duration-200 ${
-                                isActive ? 'bg-[#D4A12A]' : 'bg-[#D4C9B4]'
+                                isActive ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
                               }`}
                             />
-                            <span className="font-mono tabular-nums font-semibold text-[#825B08]">
+                            <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                           </div>
-                          <span className="font-mono tabular-nums text-[#4A505C]">
+                          <span className="font-mono tabular-nums text-[#1F2735]">
                             {count} {count === 1 ? 'profile' : 'profiles'}
                           </span>
                         </div>
-                        <h3 className="font-display text-lg font-bold text-[#141C2B] group-hover:text-[#214866] leading-snug">
+                        <h3 className="font-display text-lg font-bold text-[#0B111C] group-hover:text-[#0D3456] leading-snug">
                           {item.displayName}
                         </h3>
-                        <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                           {item.scope}
                         </p>
                       </div>
 
-                      <div className="pt-2 border-t border-[#E2D9C7]/80 flex items-center justify-between text-xs font-semibold text-[#214866] group-hover:text-[#141C2B]">
+                      <div className="pt-2 border-t border-[#B5AA94] flex items-center justify-between text-xs font-semibold text-[#0D3456] group-hover:text-[#0B111C]">
                         <span>Browse {item.seat === 'Women Representative' ? 'Women Rep' : item.seat} slate</span>
                         <ArrowRight
                           className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
                             isActive
-                              ? 'text-[#825B08] translate-x-0.5'
-                              : 'text-[#687080] group-hover:text-[#141C2B]'
+                              ? 'text-[#5B3D00] translate-x-0.5'
+                              : 'text-[#363F4F] group-hover:text-[#0B111C]'
                           }`}
                         />
                       </div>
@@ -667,18 +667,18 @@ export function Home() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[#825B08]">
+                  <span className="font-semibold text-[#5B3D00]">
                     Electoral Seats
                   </span>
-                  <span className="font-mono tabular-nums text-[#525866]">
+                  <span className="font-mono tabular-nums text-[#363F4F]">
                     {String(seatScroll.activeIndex + 1).padStart(2, '0')} /{' '}
                     {String(SEAT_SHOWCASE.length).padStart(2, '0')}
                   </span>
                 </div>
-                <h2 className="font-display text-3xl font-bold text-[#141C2B] [text-wrap:balance]">
+                <h2 className="font-display text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
                   From County Hall to your ward
                 </h2>
-                <p className="text-sm text-[#4A505C] leading-relaxed">
+                <p className="text-sm text-[#1F2735] leading-relaxed">
                   Pick a seat to compare candidates, read their priorities, and send a
                   direct question from your ward.
                 </p>
@@ -691,13 +691,13 @@ export function Home() {
               >
                 <span
                   aria-hidden="true"
-                  className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#E2D9C7]"
+                  className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#C7BCA7]"
                 />
                 <div
                   ref={seatScroll.filamentRef}
                   data-axis="y"
                   aria-hidden="true"
-                  className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#D4A12A] origin-top will-change-transform"
+                  className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#8E6300] origin-top will-change-transform"
                   style={{ transform: 'scaleY(0.2)' }}
                 />
                 <ol className="space-y-2.5">
@@ -711,13 +711,13 @@ export function Home() {
                           aria-current={isActive ? 'step' : undefined}
                           className={`w-full text-left flex items-baseline gap-2.5 text-xs py-1 transition-colors duration-200 ${
                             isActive
-                              ? 'text-[#141C2B] font-semibold'
-                              : 'text-[#525866] hover:text-[#214866]'
+                              ? 'text-[#0B111C] font-semibold'
+                              : 'text-[#363F4F] hover:text-[#0D3456]'
                           }`}
                         >
                           <span
-                            className={`font-mono tabular-nums text-[11px] ${
-                              isActive ? 'text-[#825B08]' : 'text-[#687080]'
+                            className={`font-mono tabular-nums text-xs ${
+                              isActive ? 'text-[#5B3D00]' : 'text-[#363F4F]'
                             }`}
                           >
                             {String(idx + 1).padStart(2, '0')}
@@ -733,17 +733,17 @@ export function Home() {
               <div className="pt-1">
                 <Link
                   to="/aspirants"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#D4C9B4] text-sm font-semibold text-[#141C2B] hover:bg-[#FAF6EE] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#6B6252] text-sm font-semibold text-[#0B111C] hover:bg-[#FBF8F1] transition-colors"
                 >
                   <span>Open full directory</span>
-                  <ArrowRight className="w-4 h-4 text-[#214866]" />
+                  <ArrowRight className="w-4 h-4 text-[#0D3456]" />
                 </Link>
               </div>
             </div>
 
             <div
               ref={seatScroll.containerRef}
-              className="lg:col-span-8 border-t border-[#E2D9C7] divide-y divide-[#E2D9C7]"
+              className="lg:col-span-8 border-t border-[#B5AA94] divide-y divide-[#B5AA94]"
             >
               {SEAT_SHOWCASE.map((item, idx) => {
                 const count = aspirants.filter((a) => a.seat === item.seat).length;
@@ -759,8 +759,8 @@ export function Home() {
                       to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
                       className={`group py-6 px-4 transition-[opacity,background-color] duration-200 ease-out flex items-center justify-between gap-3 ${
                         isFocal
-                          ? 'bg-[#FAF6EE] opacity-100'
-                          : 'bg-transparent opacity-80 hover:opacity-100 hover:bg-[#FAF6EE]/70'
+                          ? 'bg-[#FBF8F1] opacity-100'
+                          : 'bg-transparent opacity-100 hover:bg-[#F1EAD9]'
                       }`}
                     >
                       <div
@@ -772,26 +772,26 @@ export function Home() {
                           <span
                             aria-hidden="true"
                             className={`h-[2px] w-5 transition-colors duration-200 ${
-                              isFocal ? 'bg-[#D4A12A]' : 'bg-[#D4C9B4]'
+                              isFocal ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
                             }`}
                           />
-                          <span className="font-mono tabular-nums text-[11px] font-semibold text-[#825B08]">
+                          <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
                             {String(idx + 1).padStart(2, '0')}
                           </span>
                         </div>
-                        <h3 className="font-display text-xl font-bold text-[#141C2B] group-hover:text-[#214866] transition-colors">
+                        <h3 className="font-display text-xl font-bold text-[#0B111C] group-hover:text-[#0D3456] transition-colors">
                           {item.displayName}
                         </h3>
-                        <p className="text-sm text-[#4A505C] leading-relaxed">
+                        <p className="text-sm text-[#1F2735] leading-relaxed">
                           {item.scope}
                         </p>
                       </div>
 
                       <div className="flex items-center justify-end gap-4 shrink-0">
-                        <span className="font-mono tabular-nums text-sm text-[#4A505C] whitespace-nowrap">
+                        <span className="font-mono tabular-nums text-sm text-[#1F2735] whitespace-nowrap">
                           {count} {count === 1 ? 'profile' : 'profiles'}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#214866] group-hover:text-[#141C2B] whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D3456] group-hover:text-[#0B111C] whitespace-nowrap">
                           <span>View</span>
                           <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
                         </span>
@@ -806,7 +806,7 @@ export function Home() {
       </section>
 
       {/* 5. Community Remarks (Sticky Static Left) & Chapter Focus (Scrolling Right on Desktop / Continuous Flow + Submenu on Mobile) */}
-      <section className="bg-[#F1EAD9] border-b border-[#E2D9C7]">
+      <section className="bg-[#F1EAD9] border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-4 lg:gap-12 items-start">
             {/* Static Left Column: Low-data YouTube Card & Desktop Progress */}
@@ -817,10 +817,10 @@ export function Home() {
               }`}
             >
               <div className="space-y-1">
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B] leading-tight [text-wrap:balance]">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
                   Hear directly from Kilifi leaders
                 </h2>
-                <p className="text-xs text-[#3B4250] leading-snug">
+                <p className="text-xs text-[#1F2735] leading-snug">
                   Official Kilifi Kamba Unity recordings and town-hall addresses.
                 </p>
               </div>
@@ -828,19 +828,19 @@ export function Home() {
               <div className="space-y-2 max-w-md lg:max-w-none">
                 <VideoPlayer video={featuredVideo} compact />
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#3B4250]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#1F2735]">
                   {featuredVideoAspirant ? (
                     <>
                       <span>
                         Speaker:{' '}
-                        <strong className="text-[#141C2B]">
+                        <strong className="text-[#0B111C]">
                           {featuredVideoAspirant.fullName}
                         </strong>{' '}
                         · {featuredVideoAspirant.seat}
                       </span>
                       <Link
                         to={`/aspirants/${featuredVideoAspirant.slug}`}
-                        className="inline-flex items-center min-h-[36px] sm:min-h-0 font-semibold text-[#214866] hover:text-[#141C2B] whitespace-nowrap"
+                        className="inline-flex items-center min-h-[36px] sm:min-h-0 font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap"
                       >
                         Read full profile &rarr;
                       </Link>
@@ -849,13 +849,13 @@ export function Home() {
                     <>
                       <span>
                         Channel:{' '}
-                        <strong className="text-[#141C2B]">
+                        <strong className="text-[#0B111C]">
                           {NGWATANO_YOUTUBE_CHANNEL.name}
                         </strong>
                       </span>
                       <Link
                         to="/aspirants"
-                        className="inline-flex items-center min-h-[36px] sm:min-h-0 font-semibold text-[#214866] hover:text-[#141C2B] whitespace-nowrap"
+                        className="inline-flex items-center min-h-[36px] sm:min-h-0 font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap"
                       >
                         Browse aspirants &rarr;
                       </Link>
@@ -867,31 +867,31 @@ export function Home() {
                   href={NGWATANO_YOUTUBE_CHANNEL.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-md bg-white border border-[#E2D9C7] hover:border-[#D4A12A] text-xs font-semibold text-[#141C2B] transition-colors w-full sm:w-auto justify-center sm:justify-start"
+                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-md bg-white border border-[#B5AA94] hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-colors w-full sm:w-auto justify-center sm:justify-start"
                 >
                   <YouTubeIcon className="w-4 h-4 shrink-0" />
                   <span>Open {NGWATANO_YOUTUBE_CHANNEL.name} on YouTube</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#525866] shrink-0" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#363F4F] shrink-0" />
                 </a>
               </div>
 
               {/* Live Chapter Reading Progress synced with scrolling right column (Desktop) */}
-              <div className="hidden lg:block pt-2 border-t border-[#D4C9B4] space-y-2">
+              <div className="hidden lg:block pt-2 border-t border-[#6B6252] space-y-2">
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="font-medium text-[#141C2B] truncate">
+                  <span className="font-medium text-[#0B111C] truncate">
                     {CORE_PILLARS[pillarScroll.activeIndex]?.title}
                   </span>
-                  <span className="font-mono tabular-nums font-semibold text-[#825B08] shrink-0">
+                  <span className="font-mono tabular-nums font-semibold text-[#5B3D00] shrink-0">
                     {String(pillarScroll.activeIndex + 1).padStart(2, '0')} /{' '}
                     {String(CORE_PILLARS.length).padStart(2, '0')}
                   </span>
                 </div>
 
-                <div className="relative h-[2px] w-full bg-[#D4C9B4] overflow-hidden rounded-full">
+                <div className="relative h-[3px] w-full bg-[#C7BCA7] overflow-hidden rounded-full">
                   <div
                     ref={pillarScroll.filamentRef}
                     data-axis="x"
-                    className="h-full w-full bg-[#D4A12A] origin-left will-change-transform"
+                    className="h-full w-full bg-[#8E6300] origin-left will-change-transform"
                     style={{ transform: 'scaleX(0.25)' }}
                   />
                 </div>
@@ -911,12 +911,12 @@ export function Home() {
                         onClick={() => pillarScroll.scrollToStep(idx)}
                         aria-label={`Jump to ${pillar.title}`}
                         aria-current={isCurrent ? 'step' : undefined}
-                        className={`text-left py-1 px-2 min-h-[30px] rounded text-[11px] font-mono tabular-nums transition-colors duration-200 ${
+                        className={`text-left py-1 px-2 min-h-[30px] rounded text-xs font-mono tabular-nums transition-colors duration-200 ${
                           isCurrent
-                            ? 'bg-[#141C2B] text-[#F0C75E] font-semibold'
+                            ? 'bg-[#0D1524] text-[#F7D154] font-semibold'
                             : isVisited
-                            ? 'bg-white/85 text-[#141C2B] hover:bg-white'
-                            : 'text-[#525866] hover:bg-white/60'
+                            ? 'bg-white text-[#0B111C] hover:bg-white'
+                            : 'text-[#363F4F] hover:bg-white'
                         }`}
                       >
                         {String(idx + 1).padStart(2, '0')}
@@ -930,10 +930,10 @@ export function Home() {
             {/* Right Column: Continuous Mobile Chapter Flow + Semi-Fixed Sliding Submenu on <lg, Full Open Sequence on lg+ */}
             <div className="min-w-0 space-y-2.5 lg:space-y-6">
               <div className="space-y-0.5 sm:space-y-1">
-                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B]">
+                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
                   What Kilifi chapters focus on
                 </h2>
-                <p className="text-xs sm:text-sm text-[#3B4250] leading-relaxed max-w-prose">
+                <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed max-w-prose">
                   How local chapters support households, traders, and students across
                   Kilifi County.
                 </p>
@@ -970,7 +970,7 @@ export function Home() {
                         key={pillar.id}
                         ref={pillarMobileSpy.getItemRef(idx)}
                         className={`bg-white border rounded-lg p-3.5 sm:p-5 space-y-2 transition-colors duration-200 ${
-                          isActive ? 'border-[#D4A12A]/80' : 'border-[#E2D9C7]'
+                          isActive ? 'border-[#8E6300] ring-1 ring-[#8E6300]' : 'border-[#B5AA94]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -978,31 +978,31 @@ export function Home() {
                             <span
                               aria-hidden="true"
                               className={`h-[2px] w-5 transition-colors duration-200 ${
-                                isActive ? 'bg-[#D4A12A]' : 'bg-[#D4C9B4]'
+                                isActive ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
                               }`}
                             />
-                            <span className="font-mono tabular-nums text-[11px] font-semibold text-[#825B08]">
+                            <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                           </div>
                           <Link
                             to={pillar.linkTo}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#214866] hover:text-[#141C2B]"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C]"
                           >
                             <span>{pillar.linkLabel}</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                           </Link>
                         </div>
 
-                        <h3 className="font-display text-lg font-bold text-[#141C2B] leading-snug">
+                        <h3 className="font-display text-lg font-bold text-[#0B111C] leading-snug">
                           {pillar.title}
                         </h3>
 
-                        <p className="text-xs text-[#3B4250] leading-relaxed">
+                        <p className="text-xs text-[#1F2735] leading-relaxed">
                           {pillar.summary}
                         </p>
 
-                        <ul className="divide-y divide-[#E2D9C7] border-t border-[#E2D9C7] text-xs text-[#4A505C]">
+                        <ul className="divide-y divide-[#B5AA94] border-t border-[#B5AA94] text-xs text-[#1F2735]">
                           {pillar.residentFocus.map((point) => (
                             <li key={point} className="py-1.5 leading-snug">
                               {point}
@@ -1027,8 +1027,8 @@ export function Home() {
                       }}
                       className={`rounded-lg border p-7 space-y-4 transition-[background-color,border-color,opacity] duration-300 ease-out ${
                         isFocal
-                          ? 'bg-white border-[#D4A12A]/75 opacity-100'
-                          : 'bg-white/65 border-[#E2D9C7] opacity-80 hover:opacity-100'
+                          ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300] opacity-100'
+                          : 'bg-white border-[#B5AA94] opacity-100'
                       }`}
                     >
                       <div
@@ -1040,24 +1040,24 @@ export function Home() {
                           <span
                             aria-hidden="true"
                             className={`h-[2px] w-7 transition-colors duration-300 ${
-                              isFocal ? 'bg-[#D4A12A]' : 'bg-[#D4C9B4]'
+                              isFocal ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
                             }`}
                           />
-                          <span className="font-mono tabular-nums text-xs font-semibold text-[#825B08]">
+                          <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
                             {String(idx + 1).padStart(2, '0')}
                           </span>
                         </div>
 
-                        <h3 className="font-display text-2xl font-bold text-[#141C2B]">
+                        <h3 className="font-display text-2xl font-bold text-[#0B111C]">
                           {pillar.title}
                         </h3>
                       </div>
 
-                      <p className="text-base text-[#3B4250] leading-relaxed max-w-prose">
+                      <p className="text-base text-[#1F2735] leading-relaxed max-w-prose">
                         {pillar.summary}
                       </p>
 
-                      <ul className="divide-y divide-[#E2D9C7] border-t border-[#E2D9C7] text-sm text-[#3B4250]">
+                      <ul className="divide-y divide-[#B5AA94] border-t border-[#B5AA94] text-sm text-[#1F2735]">
                         {pillar.residentFocus.map((point) => (
                           <li key={point} className="py-2.5 leading-relaxed">
                             {point}
@@ -1068,7 +1068,7 @@ export function Home() {
                       <div className="pt-1">
                         <Link
                           to={pillar.linkTo}
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#214866] hover:text-[#141C2B] transition-colors duration-200 ease-out"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors duration-200 ease-out"
                         >
                           <span>{pillar.linkLabel}</span>
                           <ArrowRight className="w-4 h-4" />
@@ -1093,16 +1093,16 @@ export function Home() {
           className="ngwatano-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-4 mb-3 sm:mb-8"
         >
           <div className="space-y-0.5 sm:space-y-1">
-            <p className="text-xs font-semibold text-[#825B08]">
+            <p className="text-xs font-semibold text-[#5B3D00]">
               From the Kilifi calendar
             </p>
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
               Upcoming Barazas &amp; Notices
             </h2>
           </div>
           <Link
             to="/events"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#214866] hover:text-[#141C2B] whitespace-nowrap min-h-[36px] sm:min-h-0"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap min-h-[36px] sm:min-h-0"
           >
             <span>Full baraza calendar</span>
             <ArrowRight className="w-4 h-4" />
@@ -1110,13 +1110,13 @@ export function Home() {
         </div>
 
         {upcomingEvents.length === 0 ? (
-          <div className="bg-white border border-[#E2D9C7] rounded-lg p-6 sm:p-8 text-center text-sm text-[#4A505C]">
+          <div className="bg-white border border-[#B5AA94] rounded-lg p-6 sm:p-8 text-center text-sm text-[#1F2735]">
             No upcoming meetings scheduled yet. Check back soon for Kilifi ward updates.
           </div>
         ) : (
           <>
             {/* Mobile Compact Agenda List */}
-            <div className="md:hidden border-y border-[#E2D9C7] divide-y divide-[#E2D9C7] bg-white rounded-lg border-x px-3">
+            <div className="md:hidden border-y border-[#B5AA94] divide-y divide-[#B5AA94] bg-white rounded-lg border-x px-3">
               {upcomingEvents.map((evt) => {
                 const dateParts = splitTimelineDateParts(evt.date, evt.endDate);
                 const area =
@@ -1129,30 +1129,30 @@ export function Home() {
                     to="/events"
                     className="py-2.5 flex items-start gap-3 group"
                   >
-                    <div className="w-11 shrink-0 pt-0.5 text-center border-r border-[#E2D9C7] pr-3">
-                      <span className="font-display text-xl font-bold tabular-nums text-[#141C2B] block leading-none">
+                    <div className="w-11 shrink-0 pt-0.5 text-center border-r border-[#B5AA94] pr-3">
+                      <span className="font-display text-xl font-bold tabular-nums text-[#0B111C] block leading-none">
                         {dateParts.dayDisplay}
                       </span>
-                      <span className="font-mono text-[10px] font-semibold text-[#825B08] uppercase mt-1 block">
+                      <span className="font-mono text-xs font-semibold text-[#5B3D00] uppercase mt-1 block">
                         {dateParts.monthShort}
                       </span>
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="font-semibold text-[#214866] truncate">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#0D3456] truncate">
                           {evt.isMajorAnnouncement && evt.status !== 'Recap'
                             ? 'Major Notice'
                             : evt.category}
                         </span>
-                        <span className="font-mono tabular-nums text-[#525866] shrink-0">
+                        <span className="font-mono tabular-nums text-[#363F4F] shrink-0">
                           {evt.timeLabel}
                         </span>
                       </div>
-                      <h3 className="font-display text-base font-bold text-[#141C2B] leading-snug group-hover:text-[#214866] line-clamp-2">
+                      <h3 className="font-display text-base font-bold text-[#0B111C] leading-snug group-hover:text-[#0D3456] line-clamp-2">
                         {evt.title}
                       </h3>
-                      <p className="text-xs text-[#4A505C] truncate">
+                      <p className="text-xs text-[#1F2735] truncate">
                         {evt.venue} · {area}
                       </p>
                     </div>
@@ -1170,61 +1170,61 @@ export function Home() {
                     key={evt.id}
                     data-visible={barazaVisible}
                     style={{ transitionDelay: `${idx * 70}ms` }}
-                    className="ngwatano-reveal border-t-2 border-[#141C2B] pt-5 flex flex-col justify-between gap-5"
+                    className="ngwatano-reveal border-t-2 border-[#0D1524] pt-5 flex flex-col justify-between gap-5"
                   >
                     <div className="space-y-3.5">
                       <div className="flex items-baseline justify-between gap-4">
                         <div className="flex items-baseline gap-2">
-                          <span className="font-display text-3xl font-bold tabular-nums text-[#141C2B] leading-none">
+                          <span className="font-display text-3xl font-bold tabular-nums text-[#0B111C] leading-none">
                             {dateParts.dayDisplay}
                           </span>
-                          <span className="font-mono text-xs font-semibold text-[#825B08]">
+                          <span className="font-mono text-xs font-semibold text-[#5B3D00]">
                             {dateParts.monthShort}
                           </span>
                         </div>
 
-                        <span className="font-mono tabular-nums text-xs text-[#4A505C]">
+                        <span className="font-mono tabular-nums text-xs text-[#1F2735]">
                           {evt.timeLabel}
                         </span>
                       </div>
 
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-semibold text-[#214866]">
+                          <span className="font-semibold text-[#0D3456]">
                             {evt.isMajorAnnouncement && evt.status !== 'Recap'
                               ? 'Major Notice'
                               : evt.category}
                           </span>
                           {evt.status !== 'Upcoming' && (
                             <>
-                              <span aria-hidden="true" className="text-[#CFC6B4]">
+                              <span aria-hidden="true" className="text-[#6B6252]">
                                 ·
                               </span>
-                              <span className="font-semibold text-[#825B08]">
+                              <span className="font-semibold text-[#5B3D00]">
                                 {evt.status}
                               </span>
                             </>
                           )}
                         </div>
 
-                        <h3 className="font-display text-xl font-bold text-[#141C2B] leading-snug">
+                        <h3 className="font-display text-xl font-bold text-[#0B111C] leading-snug">
                           <Link
                             to="/events"
-                            className="hover:text-[#214866] transition-colors"
+                            className="hover:text-[#0D3456] transition-colors"
                           >
                             {evt.title}
                           </Link>
                         </h3>
 
-                        <p className="text-sm text-[#4A505C] leading-relaxed">
+                        <p className="text-sm text-[#1F2735] leading-relaxed">
                           {evt.summary}
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-3.5 border-t border-[#E2D9C7] space-y-1.5 text-xs text-[#3B4250]">
+                    <div className="pt-3.5 border-t border-[#B5AA94] space-y-1.5 text-xs text-[#1F2735]">
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-3.5 h-3.5 text-[#214866] shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                         <span className="truncate">
                           {(() => {
                             const wardIncluded =
@@ -1240,12 +1240,12 @@ export function Home() {
                       </div>
                       {evt.chairpersonOrHost && (
                         <div className="flex items-center gap-2">
-                          <Users className="w-3.5 h-3.5 text-[#214866] shrink-0" />
+                          <Users className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                           <span className="truncate">{evt.chairpersonOrHost}</span>
                         </div>
                       )}
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-[#214866] shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                         <span className="font-mono tabular-nums">
                           {formatShortDateRange(evt.date, evt.endDate)}
                         </span>
@@ -1261,12 +1261,12 @@ export function Home() {
 
       {/* 7. Ward Membership Callout */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-6 sm:pb-16">
-        <div className="bg-[#141C2B] text-white rounded-lg p-4 sm:p-10 border border-[#D4A12A]/45 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6">
+        <div className="bg-[#0D1524] text-white rounded-lg p-4 sm:p-10 border border-[#F7D154]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6">
           <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-white [text-wrap:balance]">
               Register with your Kilifi ward chapter
             </h2>
-            <p className="text-xs sm:text-base text-[#DFD8C8] leading-relaxed">
+            <p className="text-xs sm:text-base text-[#F4EFE4] leading-relaxed">
               Sign up under your constituency and ward to receive baraza dates,
               welfare notices, and local coordination updates.
             </p>
@@ -1274,7 +1274,7 @@ export function Home() {
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               to="/join"
-              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md bg-[#D4A12A] text-[#141C2B] text-xs sm:text-sm font-bold hover:bg-[#B8881B] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
             >
               <span className="sm:hidden">Register</span>
               <span className="hidden sm:inline">Register as a Member</span>
@@ -1282,7 +1282,7 @@ export function Home() {
             </Link>
             <Link
               to="/events"
-              className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-white/30 text-[#FAF6EE] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
             >
               Baraza dates
             </Link>

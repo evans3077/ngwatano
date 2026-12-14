@@ -232,24 +232,24 @@ export function MobileSectionSubmenu({
 
   const trackBg =
     surface === 'white'
-      ? 'bg-[#F1EAD9] border-[#DFD5C3]'
+      ? 'bg-[#F1EAD9] border-[#6B6252]'
       : surface === 'stone'
-      ? 'bg-white border-[#DDD3C1]'
-      : 'bg-[#EDE6D6] border-[#DDD3C1]';
+      ? 'bg-white border-[#6B6252]'
+      : 'bg-[#EDE6D6] border-[#6B6252]';
 
   const stickyBg =
     surface === 'white'
-      ? 'bg-white/95'
+      ? 'bg-white/98'
       : surface === 'stone'
-      ? 'bg-[#F1EAD9]/95'
-      : 'bg-[#FAF6EE]/95';
+      ? 'bg-[#F1EAD9]/98'
+      : 'bg-[#FBF8F1]/98';
 
   const tabStrip = (
     <div
       ref={scrollWrapRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`relative overflow-x-auto no-scrollbar rounded-lg border shadow-[inset_0_1px_2px_rgba(20,28,43,0.06)] ${trackBg}`}
+      className={`relative overflow-x-auto no-scrollbar rounded-lg border shadow-[inset_0_1px_2px_rgba(13,21,36,0.08)] ${trackBg}`}
     >
       <div
         ref={trackRef}
@@ -268,7 +268,7 @@ export function MobileSectionSubmenu({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelect(idx)}
-              className="relative z-0 inline-flex items-center justify-center px-2 sm:px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold text-[#3C434F] hover:text-[#141C2B] whitespace-nowrap shrink-0 transition-colors duration-150"
+              className="relative z-0 inline-flex items-center justify-center px-2.5 sm:px-3 py-1.5 min-h-[40px] rounded-md text-xs font-semibold text-[#1F2735] hover:text-[#0B111C] whitespace-nowrap shrink-0 transition-colors duration-150"
             >
               <span>{item.label}</span>
             </button>
@@ -282,10 +282,10 @@ export function MobileSectionSubmenu({
         >
           <div
             ref={fillMaskRef}
-            className="relative w-full h-full overflow-hidden bg-[#141C2B] will-change-transform"
+            className="relative w-full h-full overflow-hidden bg-[#0D1524] will-change-transform"
           >
             {/* Gold meniscus line marking exact scroll fill position */}
-            <span className="absolute right-0 top-0 bottom-0 w-[2.5px] bg-[#D4A12A] z-20" />
+            <span className="absolute right-0 top-0 bottom-0 w-[3px] bg-[#F7D154] z-20" />
 
             {/* Mirrored gold labels locked at 0px net displacement */}
             <div
@@ -295,7 +295,7 @@ export function MobileSectionSubmenu({
               {items.map((item) => (
                 <span
                   key={item.id}
-                  className="inline-flex items-center justify-center px-2 sm:px-3 py-1.5 min-h-[38px] rounded-md text-xs font-semibold text-[#F0C75E] whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center px-2.5 sm:px-3 py-1.5 min-h-[40px] rounded-md text-xs font-semibold text-[#F7D154] whitespace-nowrap shrink-0"
                 >
                   {item.label}
                 </span>
@@ -313,7 +313,7 @@ export function MobileSectionSubmenu({
 
   return (
     <div
-      className={`lg:hidden sticky top-12 md:top-16 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-1.5 backdrop-blur-md border-b border-[#E2D9C7]/90 shadow-[0_6px_14px_-10px_rgba(20,28,43,0.18)] ${stickyBg}`}
+      className={`lg:hidden sticky top-12 md:top-16 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-1.5 backdrop-blur-md border-b border-[#B5AA94] shadow-[0_6px_14px_-10px_rgba(13,21,36,0.22)] ${stickyBg}`}
     >
       {tabStrip}
     </div>

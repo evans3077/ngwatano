@@ -49,9 +49,9 @@ export function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-[#FAF6EE] text-[#141C2B] overflow-x-clip">
+      <div className="min-h-screen flex flex-col bg-[#FBF8F1] text-[#0B111C] overflow-x-clip">
         <Navbar />
-        <main className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
           <RoutePageWrapper />
         </main>
         <Footer />

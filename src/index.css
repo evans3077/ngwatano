@@ -4,23 +4,29 @@
   --font-display: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-coastal-950: #141C2B;
-  --color-coastal-900: #1C2638;
-  --color-coastal-slate: #214866;
-  --color-ivory-50: #FAF6EE;
+  --color-coastal-950: #0D1524;
+  --color-coastal-900: #152033;
+  --color-coastal-slate: #0D3456;
+  --color-ivory-50: #FBF8F1;
   --color-stone-100: #F1EAD9;
-  --color-stone-200: #E2D9C7;
-  --color-gold-500: #D4A12A;
-  --color-gold-600: #B8881B;
+  --color-stone-200: #C7BCA7;
+  --color-gold-500: #E2AD24;
+  --color-gold-600: #F0C042;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #FAF6EE;
-    color: #141C2B;
-    -webkit-tap-highlight-color: rgba(212, 161, 42, 0.16);
+    background-color: #FBF8F1;
+    color: #0B111C;
+    -webkit-tap-highlight-color: rgba(226, 173, 36, 0.2);
+  }
+
+  html[data-reading-comfort="enhanced"] {
+    font-size: 112.5%;
+    background-color: #FFFFFF;
+    color: #000000;
   }
 
   h1, h2, h3, h4 {
@@ -33,14 +39,65 @@
     font-optical-sizing: auto;
   }
 
+  /* Readable placeholders by default for older adults and low-vision users */
+  input::placeholder,
+  textarea::placeholder {
+    color: #454E5E;
+    opacity: 1;
+  }
+
+  /* High-visibility dual-ring keyboard focus across both light and dark surfaces */
   a:focus-visible,
   button:focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
   [role="button"]:focus-visible,
   [role="tab"]:focus-visible,
   [role="radio"]:focus-visible,
   [tabindex]:not([tabindex="-1"]):focus-visible {
-    outline: 2px solid #D4A12A;
+    outline: 3px solid #0B111C;
     outline-offset: 2px;
+    box-shadow: 0 0 0 3px #FFE066;
+  }
+
+  html[data-reading-comfort="enhanced"] a:focus-visible,
+  html[data-reading-comfort="enhanced"] button:focus-visible,
+  html[data-reading-comfort="enhanced"] input:focus-visible,
+  html[data-reading-comfort="enhanced"] select:focus-visible,
+  html[data-reading-comfort="enhanced"] textarea:focus-visible {
+    outline: 3px solid #000000;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px #FFE066;
+  }
+
+  /* Enhanced Reading Comfort overrides (pure max-contrast ink + clearer borders + underlined text links) */
+  html[data-reading-comfort="enhanced"] body {
+    background-color: #FFFFFF;
+    color: #000000;
+  }
+
+  html[data-reading-comfort="enhanced"] main p,
+  html[data-reading-comfort="enhanced"] main li,
+  html[data-reading-comfort="enhanced"] main dd,
+  html[data-reading-comfort="enhanced"] main dt {
+    color: #000000;
+  }
+
+  html[data-reading-comfort="enhanced"] input,
+  html[data-reading-comfort="enhanced"] select,
+  html[data-reading-comfort="enhanced"] textarea {
+    border-width: 2px;
+    border-color: #0B111C;
+    color: #000000;
+    background-color: #FFFFFF;
+  }
+
+  html[data-reading-comfort="enhanced"] main a:not([class*="bg-"]):not([class*="border-"]) {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
   }
 
   @keyframes ngwatanoFadeSlide {

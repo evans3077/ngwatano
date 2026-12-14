@@ -313,7 +313,7 @@ export function AspirantDetail() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center text-[#4A505C]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center text-[#1F2735]">
         Loading aspirant profile...
       </div>
     );
@@ -322,15 +322,15 @@ export function AspirantDetail() {
   if (!aspirant) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 text-center space-y-4">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#141C2B]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]">
           Aspirant Profile Not Found
         </h1>
-        <p className="text-sm text-[#4A505C]">
+        <p className="text-sm text-[#1F2735]">
           This profile may have been updated or removed from the directory.
         </p>
         <Link
           to="/aspirants"
-          className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#F0C75E] text-sm font-semibold hover:bg-[#1C2638] transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Aspirants Directory</span>
@@ -371,46 +371,46 @@ export function AspirantDetail() {
   const activeVideo = resolvedVideos[safeVideoIdx];
 
   return (
-    <div className="bg-[#FAF6EE]">
+    <div className="bg-[#FBF8F1]">
       {/* Warm Coastal Indigo Profile Hero */}
-      <section className="bg-gradient-to-b from-[#141C2B] to-[#1C2638] text-white border-b border-white/10">
+      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 lg:py-9 space-y-3 lg:space-y-6">
           {/* Breadcrumb & Back Navigation */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <nav
               aria-label="Breadcrumb"
-              className="hidden sm:flex flex-wrap items-center gap-1.5 text-xs text-[#CFC7B7]"
+              className="hidden sm:flex flex-wrap items-center gap-1.5 text-xs text-[#F4EFE4]"
             >
-              <Link to="/aspirants" className="hover:text-[#F0C75E] transition-colors">
+              <Link to="/aspirants" className="hover:text-[#F7D154] transition-colors">
                 Aspirants
               </Link>
-              <ChevronRight className="w-3.5 h-3.5 text-[#8E897C]" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#D6CFC0]" />
               <Link
                 to={`/aspirants?seat=${encodeURIComponent(aspirant.seat)}`}
-                className="hover:text-[#F0C75E] transition-colors"
+                className="hover:text-[#F7D154] transition-colors"
               >
                 {aspirant.seat}
               </Link>
               {aspirant.constituency !== 'Countywide' && (
                 <>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#8E897C]" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#D6CFC0]" />
                   <Link
                     to={`/aspirants?constituency=${encodeURIComponent(
                       aspirant.constituency
                     )}`}
-                    className="hover:text-[#F0C75E] transition-colors"
+                    className="hover:text-[#F7D154] transition-colors"
                   >
                     {aspirant.constituency}
                   </Link>
                 </>
               )}
-              <ChevronRight className="w-3.5 h-3.5 text-[#8E897C]" />
-              <span className="text-[#FAF6EE] font-medium">{aspirant.fullName}</span>
+              <ChevronRight className="w-3.5 h-3.5 text-[#D6CFC0]" />
+              <span className="text-[#FBF8F1] font-medium">{aspirant.fullName}</span>
             </nav>
 
             <Link
               to={backToDirectoryHref}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F0C75E] hover:underline min-h-[34px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F7D154] hover:underline min-h-[34px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to {aspirant.seat} List</span>
@@ -422,7 +422,7 @@ export function AspirantDetail() {
             {/* Mobile Compact Top Lockup */}
             <div className="flex items-start gap-3 md:hidden">
               <div
-                className="w-20 h-24 rounded-lg overflow-hidden border border-white/15 bg-[#1C2638] shrink-0"
+                className="w-20 h-24 rounded-lg overflow-hidden border border-white/45 bg-[#152033] shrink-0"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}-mobile` }}
               >
                 {!imageError && aspirant.portraitUrl ? (
@@ -436,26 +436,26 @@ export function AspirantDetail() {
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center">
-                    <User className="w-6 h-6 text-[#D4A12A]" />
+                    <User className="w-6 h-6 text-[#F7D154]" />
                   </div>
                 )}
               </div>
 
               <div className="min-w-0 flex-1 space-y-1">
                 {(showDecisionStatus || aspirant.partyOrCoalition) && (
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     {showDecisionStatus && (
-                      <span className="font-semibold text-[#F0C75E]">
+                      <span className="font-semibold text-[#F7D154]">
                         {aspirant.endorsedStatus}
                       </span>
                     )}
                     {showDecisionStatus && aspirant.partyOrCoalition && (
-                      <span aria-hidden="true" className="text-[#B8B0A0]">
+                      <span aria-hidden="true" className="text-[#D6CFC0]">
                         ·
                       </span>
                     )}
                     {aspirant.partyOrCoalition && (
-                      <span className="font-medium text-[#DFD8C8] truncate">
+                      <span className="font-medium text-[#F4EFE4] truncate">
                         {aspirant.partyOrCoalition}
                       </span>
                     )}
@@ -466,13 +466,13 @@ export function AspirantDetail() {
                   {aspirant.fullName}
                 </h1>
 
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-[#EDE6D8]">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-[#F4EFE4]">
                   <span>{aspirant.seat}</span>
-                  <span aria-hidden="true" className="text-[#B8B0A0]">
+                  <span aria-hidden="true" className="text-[#D6CFC0]">
                     ·
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#D4A12A] shrink-0" />
+                    <MapPin className="w-3 h-3 text-[#F7D154] shrink-0" />
                     <span>{locationLabel}</span>
                   </span>
                 </div>
@@ -483,7 +483,7 @@ export function AspirantDetail() {
             <div className="hidden md:block md:col-span-5">
               <div
                 ref={heroPortraitRef}
-                className="rounded-lg overflow-hidden border border-white/15 bg-[#1C2638] min-h-[290px] h-full"
+                className="rounded-lg overflow-hidden border border-white/45 bg-[#152033] min-h-[290px] h-full"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
               >
                 {!imageError && aspirant.portraitUrl ? (
@@ -498,7 +498,7 @@ export function AspirantDetail() {
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
-                    <User className="w-12 h-12 text-[#D4A12A] mb-3" />
+                    <User className="w-12 h-12 text-[#F7D154] mb-3" />
                     <span className="text-base font-semibold text-white">
                       {aspirant.fullName}
                     </span>
@@ -513,31 +513,31 @@ export function AspirantDetail() {
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     {showDecisionStatus && (
                       <>
-                        <span className="font-semibold text-[#F0C75E]">
+                        <span className="font-semibold text-[#F7D154]">
                           {aspirant.endorsedStatus}
                         </span>
                         {aspirant.partyOrCoalition && (
-                          <span aria-hidden="true" className="text-[#B8B0A0]">
+                          <span aria-hidden="true" className="text-[#D6CFC0]">
                             ·
                           </span>
                         )}
                       </>
                     )}
                     {aspirant.partyOrCoalition && (
-                      <span className="font-medium text-[#DFD8C8]">
+                      <span className="font-medium text-[#F4EFE4]">
                         {aspirant.partyOrCoalition}
                       </span>
                     )}
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#EDE6D8]">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#F4EFE4]">
                   <span>{aspirant.seat}</span>
-                  <span aria-hidden="true" className="text-[#B8B0A0]">
+                  <span aria-hidden="true" className="text-[#D6CFC0]">
                     ·
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#D4A12A] shrink-0" />
+                    <MapPin className="w-4 h-4 text-[#F7D154] shrink-0" />
                     <span>{locationLabel}</span>
                   </span>
                 </div>
@@ -547,7 +547,7 @@ export function AspirantDetail() {
                 </h1>
               </div>
 
-              <p className="text-xs sm:text-lg text-[#EDE6D8] leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-lg text-[#F4EFE4] leading-relaxed max-w-2xl">
                 &ldquo;{aspirant.tagline}&rdquo;
               </p>
 
@@ -556,7 +556,7 @@ export function AspirantDetail() {
                   href={buildWhatsAppShareUrl(aspirant)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-xs sm:text-sm font-bold hover:bg-[#B8881B] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
                   <span className="sm:hidden">WhatsApp</span>
@@ -570,7 +570,7 @@ export function AspirantDetail() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Share ${aspirant.fullName} on Facebook`}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/30 text-[#FAF6EE] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <FacebookIcon className="w-4 h-4" />
                   <span>Facebook</span>
@@ -579,11 +579,11 @@ export function AspirantDetail() {
                 <button
                   type="button"
                   onClick={handleShareProfile}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/30 text-[#FAF6EE] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-4 h-4 text-[#F0C75E]" />
+                      <Check className="w-4 h-4 text-[#F7D154]" />
                       <span>Link Copied</span>
                     </>
                   ) : (
@@ -598,38 +598,38 @@ export function AspirantDetail() {
           </div>
 
           {/* Civic Record Strip */}
-          <dl className="grid grid-cols-2 sm:grid-cols-4 border-t border-white/15 pt-2.5 sm:pt-5 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 lg:gap-x-0">
-            <div className="lg:pr-4 lg:border-r lg:border-white/10">
-              <dt className="text-[11px] sm:text-xs text-[#CFC7B7]">Seat Contested</dt>
+          <dl className="grid grid-cols-2 sm:grid-cols-4 border-t border-white/45 pt-2.5 sm:pt-5 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 lg:gap-x-0">
+            <div className="lg:pr-4 lg:border-r lg:border-white/45">
+              <dt className="text-xs sm:text-xs text-[#F4EFE4]">Seat Contested</dt>
               <dd className="font-display text-sm sm:text-lg font-semibold text-white mt-0.5">
                 {aspirant.seat}
               </dd>
             </div>
-            <div className="lg:px-6 lg:border-r lg:border-white/10">
-              <dt className="text-[11px] sm:text-xs text-[#CFC7B7]">Jurisdiction</dt>
+            <div className="lg:px-6 lg:border-r lg:border-white/45">
+              <dt className="text-xs sm:text-xs text-[#F4EFE4]">Jurisdiction</dt>
               <dd className="font-display text-sm sm:text-lg font-semibold text-white mt-0.5">
                 {locationLabel}
               </dd>
             </div>
-            <div className="lg:px-6 lg:border-r lg:border-white/10">
-              <dt className="text-[11px] sm:text-xs text-[#CFC7B7]">Charter Domains</dt>
+            <div className="lg:px-6 lg:border-r lg:border-white/45">
+              <dt className="text-xs sm:text-xs text-[#F4EFE4]">Charter Domains</dt>
               <dd className="mt-0.5">
                 <button
                   type="button"
                   onClick={() => handleHeroChapterJump(2)}
-                  className="inline-flex items-center min-h-[32px] lg:min-h-0 px-1.5 -ml-1.5 lg:px-0 lg:ml-0 font-mono tabular-nums text-sm sm:text-xl font-semibold text-[#F0C75E] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#D4A12A] rounded"
+                  className="inline-flex items-center min-h-[32px] lg:min-h-0 px-1.5 -ml-1.5 lg:px-0 lg:ml-0 font-mono tabular-nums text-sm sm:text-xl font-semibold text-[#F7D154] hover:text-white transition-colors  rounded"
                 >
                   5 →
                 </button>
               </dd>
             </div>
             <div className="lg:pl-6">
-              <dt className="text-[11px] sm:text-xs text-[#CFC7B7]">Community Endorsements</dt>
+              <dt className="text-xs sm:text-xs text-[#F4EFE4]">Community Endorsements</dt>
               <dd className="mt-0.5">
                 <button
                   type="button"
                   onClick={() => handleHeroChapterJump(3)}
-                  className="inline-flex items-center min-h-[32px] lg:min-h-0 px-1.5 -ml-1.5 lg:px-0 lg:ml-0 font-mono tabular-nums text-sm sm:text-xl font-semibold text-[#F0C75E] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#D4A12A] rounded"
+                  className="inline-flex items-center min-h-[32px] lg:min-h-0 px-1.5 -ml-1.5 lg:px-0 lg:ml-0 font-mono tabular-nums text-sm sm:text-xl font-semibold text-[#F7D154] hover:text-white transition-colors  rounded"
                 >
                   {endorsementCount} →
                 </button>
@@ -641,9 +641,9 @@ export function AspirantDetail() {
 
       {/* Quick Switcher for Contenders in the Same Seat */}
       {sameSeatContenders.length > 0 && (
-        <section className="bg-[#F1EAD9] border-b border-[#E2D9C7]">
+        <section className="bg-[#F1EAD9] border-b border-[#B5AA94]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
-            <p className="text-[11px] sm:text-xs font-semibold tracking-wide text-[#214866] shrink-0">
+            <p className="text-xs sm:text-xs font-semibold tracking-wide text-[#0D3456] shrink-0">
               Other {aspirant.seat} Contenders:
             </p>
             <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
@@ -652,27 +652,27 @@ export function AspirantDetail() {
                   key={other.id}
                   to={`/aspirants/${other.slug}`}
                   viewTransition
-                  className="group inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 min-h-[38px] shrink-0 rounded-lg border border-[#E2D9C7] bg-white hover:border-[#D4A12A] text-xs font-semibold text-[#141C2B] transition-[border-color,transform] duration-150 active:scale-[0.98]"
+                  className="group inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 min-h-[38px] shrink-0 rounded-lg border border-[#B5AA94] bg-white hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-[border-color,transform] duration-150 active:scale-[0.98]"
                 >
                   {other.portraitUrl ? (
                     <img
                       src={other.portraitUrl}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover object-top shrink-0 border border-[#E2D9C7]"
+                      className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover object-top shrink-0 border border-[#B5AA94]"
                     />
                   ) : (
                     <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#F1EAD9] flex items-center justify-center shrink-0">
-                      <User className="w-3.5 h-3.5 text-[#214866]" />
+                      <User className="w-3.5 h-3.5 text-[#0D3456]" />
                     </span>
                   )}
                   <span className="whitespace-nowrap">
                     {other.fullName}{' '}
-                    <span className="text-[#525866] font-normal">
+                    <span className="text-[#363F4F] font-normal">
                       ({other.ward ? `${other.ward}, ${other.constituency}` : other.constituency})
                     </span>
                   </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#687080] group-hover:text-[#825B08] group-hover:translate-x-0.5 transition-[transform,color] duration-150 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#363F4F] group-hover:text-[#5B3D00] group-hover:translate-x-0.5 transition-[transform,color] duration-150 shrink-0" />
                 </Link>
               ))}
             </div>
@@ -713,43 +713,43 @@ export function AspirantDetail() {
                   <article
                     className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
                       chapterScroll.activeIndex === 0 || mobileSpy.activeIndex === 0
-                        ? 'border-[#D4A12A]/80'
-                        : 'border-[#E2D9C7]'
+                        ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
+                        : 'border-[#B5AA94]'
                     }`}
                   >
                     <div className="space-y-0.5 sm:space-y-1">
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="font-mono tabular-nums font-semibold text-[#825B08]">
+                        <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                           01
                         </span>
-                        <span aria-hidden="true" className="text-[#CFC6B4]">
+                        <span aria-hidden="true" className="text-[#6B6252]">
                           ·
                         </span>
-                        <span className="font-semibold text-[#825B08]">
+                        <span className="font-semibold text-[#5B3D00]">
                           Background &amp; Public Service
                         </span>
                       </div>
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B]">
+                      <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C]">
                         Biography &amp; Track Record
                       </h2>
                     </div>
 
-                    <p className="text-sm sm:text-base text-[#3B4250] leading-[1.68] sm:leading-[1.72] max-w-prose first-letter:font-display first-letter:text-[2.75rem] sm:first-letter:text-[3.25rem] first-letter:font-bold first-letter:float-left first-letter:mr-2.5 sm:first-letter:mr-3 first-letter:mt-0.5 sm:first-letter:mt-1 first-letter:leading-none first-letter:text-[#141C2B]">
+                    <p className="text-sm sm:text-base text-[#1F2735] leading-[1.68] sm:leading-[1.72] max-w-prose first-letter:font-display first-letter:text-[2.75rem] sm:first-letter:text-[3.25rem] first-letter:font-bold first-letter:float-left first-letter:mr-2.5 sm:first-letter:mr-3 first-letter:mt-0.5 sm:first-letter:mt-1 first-letter:leading-none first-letter:text-[#0B111C]">
                       {aspirant.bio}
                     </p>
 
-                    <div className="bg-[#FAF6EE] border border-[#E2D9C7] rounded-md px-3.5 py-3 sm:px-5 sm:py-4 space-y-1.5 sm:space-y-2">
+                    <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-md px-3.5 py-3 sm:px-5 sm:py-4 space-y-1.5 sm:space-y-2">
                       <div className="flex items-center gap-2.5 sm:gap-3">
                         <span
                           aria-hidden="true"
                           data-visible={visible}
-                          className="ngwatano-rule-draw h-[2px] w-8 sm:w-10 bg-[#D4A12A] shrink-0"
+                          className="ngwatano-rule-draw h-[2px] w-8 sm:w-10 bg-[#8E6300] shrink-0"
                         />
-                        <p className="text-xs font-semibold tracking-wide text-[#825B08]">
+                        <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
                           Message to the People of Kilifi
                         </p>
                       </div>
-                      <blockquote className="font-display italic text-base sm:text-xl font-medium text-[#141C2B] leading-relaxed">
+                      <blockquote className="font-display italic text-base sm:text-xl font-medium text-[#0B111C] leading-relaxed">
                         &ldquo;{aspirant.messageToKilifi}&rdquo;
                       </blockquote>
                     </div>
@@ -765,54 +765,54 @@ export function AspirantDetail() {
                   <section
                     className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3 sm:space-y-4 transition-colors duration-200 ${
                       chapterScroll.activeIndex === 1 || mobileSpy.activeIndex === 1
-                        ? 'border-[#D4A12A]/80'
-                        : 'border-[#E2D9C7]'
+                        ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
+                        : 'border-[#B5AA94]'
                     }`}
                   >
                     <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-3">
                       <div className="space-y-0.5 sm:space-y-1">
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="font-mono tabular-nums font-semibold text-[#825B08]">
+                          <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                             02
                           </span>
-                          <span aria-hidden="true" className="text-[#CFC6B4]">
+                          <span aria-hidden="true" className="text-[#6B6252]">
                             ·
                           </span>
-                          <span className="font-semibold text-[#825B08]">
+                          <span className="font-semibold text-[#5B3D00]">
                             Ward Agenda
                           </span>
                         </div>
-                        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B]">
+                        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C]">
                           Key Priorities
                         </h2>
                       </div>
-                      <span className="font-mono tabular-nums text-xs text-[#525866]">
+                      <span className="font-mono tabular-nums text-xs text-[#363F4F]">
                         {aspirant.manifestoPillars.length}{' '}
                         {aspirant.manifestoPillars.length === 1 ? 'priority' : 'priorities'}
                       </span>
                     </div>
 
                     {aspirant.manifestoPillars.length === 0 ? (
-                      <p className="text-sm text-[#4A505C] py-3 border-t border-[#E2D9C7]">
+                      <p className="text-sm text-[#1F2735] py-3 border-t border-[#B5AA94]">
                         Priorities are being updated by the candidate&apos;s desk.
                       </p>
                     ) : (
-                      <ol className="divide-y divide-[#E2D9C7] border-y border-[#E2D9C7]">
+                      <ol className="divide-y divide-[#B5AA94] border-y border-[#B5AA94]">
                         {aspirant.manifestoPillars.map((pillar, idx) => (
                           <li
                             key={pillar.id}
-                            className="py-3 sm:py-4 px-2 sm:px-3 -mx-2 sm:-mx-3 rounded-md hover:bg-[#FAF6EE]/75 transition-colors duration-150 group"
+                            className="py-3 sm:py-4 px-2 sm:px-3 -mx-2 sm:-mx-3 rounded-md hover:bg-[#F1EAD9] transition-colors duration-150 group"
                           >
                             <div className="flex items-start justify-between gap-2.5 sm:gap-4">
                               <div className="flex items-start gap-2.5 sm:gap-3.5 min-w-0">
-                                <span className="font-mono tabular-nums text-xs font-semibold text-[#825B08] pt-0.5 sm:pt-1 shrink-0">
+                                <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] pt-0.5 sm:pt-1 shrink-0">
                                   {String(idx + 1).padStart(2, '0')}
                                 </span>
                                 <div className="space-y-0.5 sm:space-y-1 min-w-0">
-                                  <h3 className="font-display text-base sm:text-lg font-bold text-[#141C2B]">
+                                  <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
                                     {pillar.title}
                                   </h3>
-                                  <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+                                  <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                                     {pillar.summary}
                                   </p>
                                 </div>
@@ -822,7 +822,7 @@ export function AspirantDetail() {
                                 type="button"
                                 onClick={() => handleAskAboutTopic(pillar.title)}
                                 title={`Ask ${aspirant.fullName} about ${pillar.title}`}
-                                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] lg:min-h-[36px] rounded-md border border-[#E2D9C7] bg-[#FAF6EE] text-xs lg:text-[11px] font-semibold text-[#214866] hover:border-[#D4A12A] hover:bg-white hover:text-[#141C2B] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
+                                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] lg:min-h-[36px] rounded-md border border-[#B5AA94] bg-[#FBF8F1] text-xs lg:text-xs font-semibold text-[#0D3456] hover:border-[#8E6300] hover:bg-white hover:text-[#0B111C] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
                               >
                                 <MessageSquarePlus className="w-3.5 h-3.5 shrink-0" />
                                 <span>Ask</span>
@@ -880,29 +880,29 @@ export function AspirantDetail() {
                   <section
                     className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3 sm:space-y-4 transition-colors duration-200 ${
                       chapterScroll.activeIndex === 4 || mobileSpy.activeIndex === 4
-                        ? 'border-[#D4A12A]/80'
-                        : 'border-[#E2D9C7]'
+                        ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
+                        : 'border-[#B5AA94]'
                     }`}
                   >
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div className="space-y-0.5 sm:space-y-1">
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="font-mono tabular-nums font-semibold text-[#825B08]">
+                          <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                             05
                           </span>
-                          <span aria-hidden="true" className="text-[#CFC6B4]">
+                          <span aria-hidden="true" className="text-[#6B6252]">
                             ·
                           </span>
-                          <span className="font-semibold text-[#825B08]">
+                          <span className="font-semibold text-[#5B3D00]">
                             Kilifi Town Hall Addresses
                           </span>
                         </div>
-                        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B]">
+                        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C]">
                           Campaign Videos
                         </h2>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-mono tabular-nums text-[#525866]">
+                        <span className="text-xs font-mono tabular-nums text-[#363F4F]">
                           {resolvedVideos.length}{' '}
                           {resolvedVideos.length === 1 ? 'video' : 'videos'}
                         </span>
@@ -910,7 +910,7 @@ export function AspirantDetail() {
                           href={NGWATANO_YOUTUBE_CHANNEL.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#214866] hover:text-[#141C2B] whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap"
                         >
                           <YouTubeIcon className="w-3.5 h-3.5 shrink-0" />
                           <span>YouTube Channel</span>
@@ -920,15 +920,15 @@ export function AspirantDetail() {
                     </div>
 
                     {resolvedVideos.length === 0 ? (
-                      <div className="space-y-3 pt-2 border-t border-[#E2D9C7]">
-                        <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+                      <div className="space-y-3 pt-2 border-t border-[#B5AA94]">
+                        <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                           No individual video clip has been linked for {aspirant.fullName}{' '}
                           yet. Watch official community addresses on the{' '}
                           <a
                             href={NGWATANO_YOUTUBE_CHANNEL.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-semibold text-[#214866] underline hover:text-[#141C2B]"
+                            className="font-semibold text-[#0D3456] underline hover:text-[#0B111C]"
                           >
                             {NGWATANO_YOUTUBE_CHANNEL.name}
                           </a>{' '}
@@ -959,21 +959,21 @@ export function AspirantDetail() {
                                   onClick={() => setActiveVideoIdx(idx)}
                                   className={`text-left px-3 py-2 min-h-[40px] rounded-md border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.99] space-y-0.5 ${
                                     selected
-                                      ? 'bg-[#141C2B] text-white border-[#141C2B]'
-                                      : 'bg-[#FAF6EE] text-[#141C2B] border-[#E2D9C7] hover:border-[#D4A12A]'
+                                      ? 'bg-[#0D1524] text-white border-[#0D1524]'
+                                      : 'bg-[#FBF8F1] text-[#0B111C] border-[#B5AA94] hover:border-[#8E6300]'
                                   }`}
                                 >
-                                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+                                  <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums">
                                     <span
                                       className={
-                                        selected ? 'text-[#F0C75E]' : 'text-[#825B08]'
+                                        selected ? 'text-[#F7D154]' : 'text-[#5B3D00]'
                                       }
                                     >
                                       Video {String(idx + 1).padStart(2, '0')}
                                     </span>
                                     <span
                                       className={
-                                        selected ? 'text-[#DFD8C8]' : 'text-[#525866]'
+                                        selected ? 'text-[#F4EFE4]' : 'text-[#363F4F]'
                                       }
                                     >
                                       {vid.duration || vid.publishedAt}
@@ -1008,22 +1008,22 @@ export function AspirantDetail() {
           >
             <nav
               aria-label="Profile reading sections"
-              className="hidden lg:block bg-white border border-[#E2D9C7] rounded-lg px-3.5 py-2 space-y-1.5"
+              className="hidden lg:block bg-white border border-[#B5AA94] rounded-lg px-3.5 py-2 space-y-1.5"
             >
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#141C2B]">
+                <span className="font-semibold text-[#0B111C]">
                   {PROFILE_CHAPTERS[chapterScroll.activeIndex]?.label ?? 'Profile Sections'}
                 </span>
-                <span className="font-mono tabular-nums text-[#825B08]">
+                <span className="font-mono tabular-nums text-[#5B3D00]">
                   {String(chapterScroll.activeIndex + 1).padStart(2, '0')} /{' '}
                   {String(PROFILE_CHAPTERS.length).padStart(2, '0')}
                 </span>
               </div>
-              <div className="relative h-[2px] w-full bg-[#E2D9C7] overflow-hidden rounded-full">
+              <div className="relative h-[3px] w-full bg-[#C7BCA7] overflow-hidden rounded-full">
                 <div
                   ref={chapterScroll.filamentRef}
                   data-axis="x"
-                  className="h-full w-full bg-[#D4A12A] origin-left will-change-transform"
+                  className="h-full w-full bg-[#8E6300] origin-left will-change-transform"
                   style={{ transform: 'scaleX(0.2)' }}
                 />
               </div>
@@ -1036,10 +1036,10 @@ export function AspirantDetail() {
                       type="button"
                       onClick={() => chapterScroll.scrollToStep(idx)}
                       aria-current={isActive ? 'step' : undefined}
-                      className={`py-0.5 px-2 rounded text-[11px] font-medium transition-colors whitespace-nowrap ${
+                      className={`py-0.5 px-2 rounded text-xs font-medium transition-colors whitespace-nowrap ${
                         isActive
-                          ? 'bg-[#141C2B] text-[#F0C75E] font-semibold'
-                          : 'text-[#4A505C] hover:bg-[#F1EAD9] hover:text-[#141C2B]'
+                          ? 'bg-[#0D1524] text-[#F7D154] font-semibold'
+                          : 'text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]'
                       }`}
                     >
                       {chapter.label}
@@ -1052,25 +1052,25 @@ export function AspirantDetail() {
             <div
               ref={deskCardRef}
               className={`bg-white border rounded-lg p-3.5 sm:p-4 space-y-2.5 transition-colors duration-200 ${
-                mobileSpy.activeIndex === 5 ? 'border-[#D4A12A]/80' : 'border-[#E2D9C7]'
+                mobileSpy.activeIndex === 5 ? 'border-[#8E6300] ring-1 ring-[#8E6300]' : 'border-[#B5AA94]'
               } ${deskHighlight ? 'ngwatano-desk-ring' : ''}`}
             >
               <div className="space-y-0.5">
                 <div className="lg:hidden flex items-center gap-2 text-xs mb-0.5">
-                  <span className="font-mono tabular-nums font-semibold text-[#825B08]">
+                  <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                     06
                   </span>
-                  <span aria-hidden="true" className="text-[#CFC6B4]">
+                  <span aria-hidden="true" className="text-[#6B6252]">
                     ·
                   </span>
-                  <span className="font-semibold text-[#825B08]">
+                  <span className="font-semibold text-[#5B3D00]">
                     Direct Ward Channel
                   </span>
                 </div>
-                <h2 className="font-display text-lg font-bold text-[#141C2B] leading-snug">
+                <h2 className="font-display text-lg font-bold text-[#0B111C] leading-snug">
                   Write to {aspirant.fullName}&apos;s Desk
                 </h2>
-                <p className="text-xs text-[#4A505C] leading-snug">
+                <p className="text-xs text-[#1F2735] leading-snug">
                   Ask about ward priorities or publish an endorsement note from your
                   Kilifi chapter.
                 </p>
@@ -1088,8 +1088,8 @@ export function AspirantDetail() {
                     }}
                     className={`px-2.5 sm:px-3 py-1.5 min-h-[44px] lg:min-h-[34px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                       inquiryType === mode
-                        ? 'bg-[#141C2B] text-[#F0C75E]'
-                        : 'text-[#3B4250] hover:text-[#141C2B]'
+                        ? 'bg-[#0D1524] text-[#F7D154]'
+                        : 'text-[#1F2735] hover:text-[#0B111C]'
                     }`}
                   >
                     {mode}
@@ -1098,9 +1098,9 @@ export function AspirantDetail() {
               </div>
 
               {deskTopicHint && inquiryType === 'Question' && (
-                <div className="ngwatano-panel-enter flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-[#FAF6EE] border border-[#E2D9C7] text-xs">
-                  <span className="text-[#3B4250] truncate">
-                    Topic: <strong className="text-[#141C2B]">{deskTopicHint}</strong>
+                <div className="ngwatano-panel-enter flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-[#FBF8F1] border border-[#B5AA94] text-xs">
+                  <span className="text-[#1F2735] truncate">
+                    Topic: <strong className="text-[#0B111C]">{deskTopicHint}</strong>
                   </span>
                   <button
                     type="button"
@@ -1108,7 +1108,7 @@ export function AspirantDetail() {
                       setDeskTopicHint('');
                       setQuestion('');
                     }}
-                    className="text-[11px] font-semibold text-[#214866] hover:underline shrink-0"
+                    className="text-xs font-semibold text-[#0D3456] hover:underline shrink-0"
                   >
                     Clear
                   </button>
@@ -1118,7 +1118,7 @@ export function AspirantDetail() {
               {submittedType && (
                 <div
                   role="status"
-                  className="ngwatano-panel-enter p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-2"
+                  className="ngwatano-panel-enter p-2.5 rounded-lg bg-emerald-50 border border-emerald-700 text-emerald-950 flex items-start gap-2"
                 >
                   <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                   <div className="text-xs space-y-0.5">
@@ -1127,7 +1127,7 @@ export function AspirantDetail() {
                         ? 'Endorsement Note Published'
                         : 'Question Recorded'}
                     </p>
-                    <p className="text-emerald-800">
+                    <p className="text-emerald-950">
                       {submittedType === 'Endorsement Note'
                         ? `Asante! Your endorsement is now visible in ${aspirant.fullName}'s Community Endorsement Feed.`
                         : `Asante! Your question for ${aspirant.fullName} has been recorded for chapter review.`}
@@ -1139,7 +1139,7 @@ export function AspirantDetail() {
               {formError && (
                 <div
                   role="alert"
-                  className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900"
+                  className="p-2.5 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
                 >
                   {formError}
                 </div>
@@ -1150,7 +1150,7 @@ export function AspirantDetail() {
                   <div>
                     <label
                       htmlFor="inq-name"
-                      className="block text-[11px] font-semibold text-[#141C2B] mb-0.5"
+                      className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                     >
                       Your Full Name
                     </label>
@@ -1162,14 +1162,14 @@ export function AspirantDetail() {
                       onChange={(e) => setSenderName(e.target.value)}
                       placeholder="e.g. Samuel Nzau"
                       required
-                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#D4C9B4] bg-white text-base lg:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A] focus:border-[#141C2B]"
+                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="inq-ward"
-                      className="block text-[11px] font-semibold text-[#141C2B] mb-0.5"
+                      className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                     >
                       Your Kilifi Ward / Area
                     </label>
@@ -1178,7 +1178,7 @@ export function AspirantDetail() {
                       value={senderWard}
                       onChange={(e) => setSenderWard(e.target.value)}
                       required
-                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#D4C9B4] bg-white text-base lg:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A] focus:border-[#141C2B]"
+                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     >
                       <option value="">Select Kilifi Ward</option>
                       {allWards.map((w) => (
@@ -1199,7 +1199,7 @@ export function AspirantDetail() {
                     <div className="pt-0.5">
                       <label
                         htmlFor="inq-role"
-                        className="block text-[11px] font-semibold text-[#141C2B] mb-0.5"
+                        className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                       >
                         Chama / Role (Optional)
                       </label>
@@ -1210,7 +1210,7 @@ export function AspirantDetail() {
                         value={senderRole}
                         onChange={(e) => setSenderRole(e.target.value)}
                         placeholder="e.g. Trader, Elder, Youth Representative"
-                        className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#D4C9B4] bg-white text-base lg:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A] focus:border-[#141C2B]"
+                        className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                       />
                     </div>
                   </div>
@@ -1220,7 +1220,7 @@ export function AspirantDetail() {
                   <div>
                     <label
                       htmlFor="inq-phone"
-                      className="block text-[11px] font-semibold text-[#141C2B] mb-0.5"
+                      className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                     >
                       Phone / WhatsApp
                     </label>
@@ -1230,14 +1230,14 @@ export function AspirantDetail() {
                       value={senderPhone}
                       onChange={(e) => setSenderPhone(e.target.value)}
                       placeholder="07XX XXX XXX"
-                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#D4C9B4] bg-white text-base lg:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A] focus:border-[#141C2B]"
+                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="inq-email"
-                      className="block text-[11px] font-semibold text-[#141C2B] mb-0.5"
+                      className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                     >
                       Email (Optional)
                     </label>
@@ -1247,7 +1247,7 @@ export function AspirantDetail() {
                       value={senderEmail}
                       onChange={(e) => setSenderEmail(e.target.value)}
                       placeholder="Optional email"
-                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#D4C9B4] bg-white text-base lg:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A] focus:border-[#141C2B]"
+                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     />
                   </div>
                 </div>
@@ -1255,7 +1255,7 @@ export function AspirantDetail() {
                 <div>
                   <label
                     htmlFor="inq-question"
-                    className="block text-[11px] font-semibold text-[#141C2B] mb-0.5"
+                    className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                   >
                     {inquiryType === 'Endorsement Note'
                       ? 'Your Endorsement Message'
@@ -1273,13 +1273,13 @@ export function AspirantDetail() {
                         : 'Ask about bursaries, water projects, market licensing, or ward priorities...'
                     }
                     required
-                    className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-md border border-[#D4C9B4] bg-white text-base lg:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A] focus:border-[#141C2B]"
+                    className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#D4A12A] text-[#141C2B] text-sm font-bold hover:bg-[#B8881B] transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-[background-color,transform] duration-150 active:scale-[0.98]"
                 >
                   <Send className="w-4 h-4" />
                   <span>

@@ -150,18 +150,18 @@ export function About() {
   ).length;
 
   return (
-    <div className="bg-[#FAF6EE]">
+    <div className="bg-[#FBF8F1]">
       {/* 1. Institutional Identity Header */}
-      <section className="bg-gradient-to-b from-[#141C2B] to-[#1C2638] text-white border-b border-white/10">
+      <section className="bg-gradient-to-b from-[#0D1524] to-[#152033] text-white border-b border-white/45">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-center">
           <div className="lg:col-span-7 space-y-2.5 lg:space-y-5">
-            <p className="text-xs font-semibold tracking-[0.06em] text-[#F0C75E]">
+            <p className="text-xs font-semibold tracking-[0.06em] text-[#F7D154]">
               {OFFICIAL_TAGLINE}
             </p>
             <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.1] [text-wrap:balance]">
               Rooted in Welfare. Active in All 7 Kilifi Constituencies.
             </h1>
-            <p className="text-sm sm:text-base text-[#DFD8C8] leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-[#F4EFE4] leading-relaxed max-w-2xl">
               The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;) brings together Akamba
               families, traders, bodaboda riders, youth, and elders across 35 wards—looking
               out for one another at home and speaking clearly on county leadership.
@@ -170,14 +170,14 @@ export function About() {
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
                 <Link
                   to="/join"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-xs sm:text-sm font-bold hover:bg-[#B8881B] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
                 >
                   <span>Join Ngwatano</span>
                   <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 </Link>
                 <Link
                   to="/aspirants"
-                  className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/30 text-[#FAF6EE] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
                 >
                   Browse Aspirants
                 </Link>
@@ -188,42 +188,42 @@ export function About() {
                   href={NGWATANO_YOUTUBE_CHANNEL.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 py-1 text-xs font-medium text-[#DFD8C8] hover:text-[#F0C75E] transition-colors"
+                  className="inline-flex items-center gap-2 py-1 text-xs font-medium text-[#F4EFE4] hover:text-[#F7D154] transition-colors"
                 >
                   <YouTubeIcon className="w-4 h-4 shrink-0" />
                   <span>{NGWATANO_YOUTUBE_CHANNEL.name} on YouTube</span>
-                  <ExternalLink className="w-3 h-3 opacity-80 shrink-0" />
+                  <ExternalLink className="w-3 h-3 shrink-0" />
                 </a>
               </div>
             </div>
           </div>
 
           <div className="lg:col-span-5 space-y-4 lg:space-y-5">
-            <div className="hidden lg:flex bg-white text-[#141C2B] rounded-lg p-7 items-center justify-center border border-[#E2D9C7]">
+            <div className="hidden lg:flex bg-white text-[#0B111C] rounded-lg p-7 items-center justify-center border border-[#B5AA94]">
               <NgwatanoLogo
                 variant="full"
-                className="w-full max-w-[260px] h-auto text-[#141C2B]"
+                className="w-full max-w-[260px] h-auto text-[#0B111C]"
               />
             </div>
 
-            <div className="pt-3 lg:pt-4 border-t border-white/15 grid grid-cols-3 gap-3 text-center">
+            <div className="pt-3 lg:pt-4 border-t border-white/45 grid grid-cols-3 gap-3 text-center">
               <div>
-                <p className="font-mono tabular-nums text-lg font-bold text-[#F0C75E]">
+                <p className="font-mono tabular-nums text-lg font-bold text-[#F7D154]">
                   7
                 </p>
-                <p className="text-[11px] text-[#DFD8C8]">Constituencies</p>
+                <p className="text-xs text-[#F4EFE4]">Constituencies</p>
               </div>
               <div>
-                <p className="font-mono tabular-nums text-lg font-bold text-[#F0C75E]">
+                <p className="font-mono tabular-nums text-lg font-bold text-[#F7D154]">
                   35
                 </p>
-                <p className="text-[11px] text-[#DFD8C8]">Kilifi Wards</p>
+                <p className="text-xs text-[#F4EFE4]">Kilifi Wards</p>
               </div>
               <div>
-                <p className="font-mono tabular-nums text-lg font-bold text-[#F0C75E]">
+                <p className="font-mono tabular-nums text-lg font-bold text-[#F7D154]">
                   {committee.length}
                 </p>
-                <p className="text-[11px] text-[#DFD8C8]">Committee Leads</p>
+                <p className="text-xs text-[#F4EFE4]">Committee Leads</p>
               </div>
             </div>
           </div>
@@ -233,18 +233,18 @@ export function About() {
       {/* 2. Community Leadership (Patron, Spokesperson, Chairman) */}
       <section
         id="leadership"
-        className="bg-white border-b border-[#E2D9C7] scroll-mt-20"
+        className="bg-white border-b border-[#B5AA94] scroll-mt-20"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-4 sm:space-y-7">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1 max-w-2xl">
-              <p className="text-xs font-semibold text-[#825B08]">
+              <p className="text-xs font-semibold text-[#5B3D00]">
                 Office Bearers
               </p>
-              <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B]">
+              <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
                 Community Leadership
               </h2>
-              <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                 Key stewardship roles guiding Ngwatano across Kilifi County.
               </p>
             </div>
@@ -252,7 +252,7 @@ export function About() {
               href={NGWATANO_YOUTUBE_CHANNEL.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#214866] hover:text-[#141C2B] transition-colors whitespace-nowrap min-h-[36px] sm:min-h-0"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors whitespace-nowrap min-h-[36px] sm:min-h-0"
             >
               <YouTubeIcon className="w-4 h-4 shrink-0" />
               <span>Leadership Remarks on YouTube</span>
@@ -264,7 +264,7 @@ export function About() {
             {COMMUNITY_LEADERSHIP.map((leader, idx) => (
               <article
                 key={leader.id}
-                className="bg-[#FAF6EE] border border-[#E2D9C7] rounded-lg p-4 sm:p-6 flex items-center gap-4"
+                className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-4 sm:p-6 flex items-center gap-4"
               >
                 {leader.photoUrl ? (
                   <img
@@ -273,27 +273,27 @@ export function About() {
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     decoding="async"
-                    className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-lg object-cover object-top border border-[#D4C9B4] shrink-0"
+                    className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-lg object-cover object-top border border-[#6B6252] shrink-0"
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-lg bg-[#141C2B] border border-[#D4A12A]/45 flex flex-col items-center justify-center shrink-0"
+                    className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-lg bg-[#0D1524] border border-[#F7D154]/70 flex flex-col items-center justify-center shrink-0"
                   >
-                    <span className="font-display text-lg sm:text-xl font-bold text-[#F0C75E] tracking-tight leading-none">
+                    <span className="font-display text-lg sm:text-xl font-bold text-[#F7D154] tracking-tight leading-none">
                       {leader.initials}
                     </span>
-                    <span className="font-mono text-[10px] text-[#DFD8C8] mt-1 leading-none">
+                    <span className="font-mono text-xs text-[#F4EFE4] mt-1 leading-none">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                   </div>
                 )}
 
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-semibold tracking-wide text-[#825B08]">
+                  <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
                     {leader.role}
                   </p>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-[#141C2B] leading-snug">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
                     {leader.name}
                   </h3>
                 </div>
@@ -306,17 +306,17 @@ export function About() {
       {/* 3. Vision, Mission, Values & Objectives (VMVO) */}
       <section
         id="vmvo"
-        className="bg-[#F1EAD9] border-b border-[#E2D9C7] scroll-mt-20"
+        className="bg-[#F1EAD9] border-b border-[#B5AA94] scroll-mt-20"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-4 sm:space-y-7">
           <div className="max-w-2xl space-y-1">
-            <p className="text-xs font-semibold text-[#825B08]">
+            <p className="text-xs font-semibold text-[#5B3D00]">
               Mandate &amp; Charter Framework
             </p>
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
               Vision, Mission, Values &amp; Objectives
             </h2>
-            <p className="text-xs sm:text-sm text-[#3B4250] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
               Foundational pillars guiding Ngwatano welfare and community representation.
             </p>
           </div>
@@ -325,21 +325,21 @@ export function About() {
             {VMVO_SECTIONS.map((block) => (
               <article
                 key={block.id}
-                className="bg-white border border-[#E2D9C7] rounded-lg p-4 sm:p-6 space-y-2"
+                className="bg-white border border-[#B5AA94] rounded-lg p-4 sm:p-6 space-y-2"
               >
                 <div className="flex items-center gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="h-[2px] w-5 bg-[#D4A12A]"
+                    className="h-[2px] w-5 bg-[#8E6300]"
                   />
-                  <span className="font-mono tabular-nums text-xs font-semibold text-[#825B08]">
+                  <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
                     {block.index}
                   </span>
                 </div>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-[#141C2B]">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
                   {block.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                   {block.content}
                 </p>
               </article>
@@ -353,11 +353,11 @@ export function About() {
         {/* Mobile Continuous Welfare Foundations + Filling-Tube Submenu */}
         <div ref={rootsMobileSpy.groupRef} className="lg:hidden">
           <div className="space-y-1 mb-2.5">
-            <p className="text-xs font-semibold text-[#825B08]">Community Pillars</p>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#141C2B] [text-wrap:balance]">
+            <p className="text-xs font-semibold text-[#5B3D00]">Community Pillars</p>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] [text-wrap:balance]">
               Our Welfare Roots
             </h2>
-            <p className="text-xs text-[#4A505C] leading-relaxed">
+            <p className="text-xs text-[#1F2735] leading-relaxed">
               Before any election cycle, Ngwatano is a neighborhood safety net for
               families, small businesses, and students living across Kilifi County.
             </p>
@@ -393,25 +393,25 @@ export function About() {
                   ref={rootsMobileSpy.getItemRef(idx)}
                   className={`rounded-lg border p-4 sm:p-5 min-h-[122px] sm:min-h-[132px] flex flex-col justify-between gap-1.5 transition-colors duration-150 ${
                     isActive
-                      ? 'bg-white border-[#D4A12A]/80'
-                      : 'bg-white border-[#E2D9C7] hover:bg-[#FAF6EE]/75'
+                      ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300]'
+                      : 'bg-white border-[#B5AA94] hover:bg-[#F1EAD9]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
                       className={`h-[2px] w-5 transition-colors duration-200 ${
-                        isActive ? 'bg-[#D4A12A]' : 'bg-[#D4C9B4]'
+                        isActive ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
                       }`}
                     />
-                    <span className="font-mono tabular-nums text-[11px] font-semibold text-[#825B08]">
+                    <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
                       {item.index}
                     </span>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-[#141C2B] leading-snug">
+                  <h3 className="font-display text-lg font-bold text-[#0B111C] leading-snug">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                     {item.description}
                   </p>
                 </article>
@@ -430,18 +430,18 @@ export function About() {
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#825B08]">
+                <span className="font-semibold text-[#5B3D00]">
                   Community Pillars
                 </span>
-                <span className="font-mono tabular-nums text-[#525866]">
+                <span className="font-mono tabular-nums text-[#363F4F]">
                   {String(rootsScroll.activeIndex + 1).padStart(2, '0')} /{' '}
                   {String(WELFARE_FOUNDATIONS.length).padStart(2, '0')}
                 </span>
               </div>
-              <h2 className="font-display text-3xl font-bold text-[#141C2B] [text-wrap:balance]">
+              <h2 className="font-display text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
                 Our Welfare Roots
               </h2>
-              <p className="text-base text-[#4A505C] leading-relaxed">
+              <p className="text-base text-[#1F2735] leading-relaxed">
                 Before any election cycle, Ngwatano is a neighborhood safety net for
                 families, small businesses, and students living across Kilifi County.
               </p>
@@ -453,13 +453,13 @@ export function About() {
             >
               <span
                 aria-hidden="true"
-                className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#E2D9C7]"
+                className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#C7BCA7]"
               />
               <div
                 ref={rootsScroll.filamentRef}
                 data-axis="y"
                 aria-hidden="true"
-                className="absolute left-[5px] top-2 bottom-2 w-[1.5px] bg-[#D4A12A] origin-top will-change-transform"
+                className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#8E6300] origin-top will-change-transform"
                 style={{ transform: 'scaleY(0.25)' }}
               />
               <ol className="space-y-2.5">
@@ -473,13 +473,13 @@ export function About() {
                         aria-current={isActive ? 'step' : undefined}
                         className={`w-full text-left flex items-baseline gap-2.5 text-xs py-1 transition-colors duration-200 ${
                           isActive
-                            ? 'text-[#141C2B] font-semibold'
-                            : 'text-[#525866] hover:text-[#214866]'
+                            ? 'text-[#0B111C] font-semibold'
+                            : 'text-[#363F4F] hover:text-[#0D3456]'
                         }`}
                       >
                         <span
-                          className={`font-mono tabular-nums text-[11px] ${
-                            isActive ? 'text-[#825B08]' : 'text-[#687080]'
+                          className={`font-mono tabular-nums text-xs ${
+                            isActive ? 'text-[#5B3D00]' : 'text-[#363F4F]'
                           }`}
                         >
                           {item.index}
@@ -495,7 +495,7 @@ export function About() {
 
           <div
             ref={rootsScroll.containerRef}
-            className="lg:col-span-7 border-y border-[#E2D9C7] divide-y divide-[#E2D9C7]"
+            className="lg:col-span-7 border-y border-[#B5AA94] divide-y divide-[#B5AA94]"
           >
             {WELFARE_FOUNDATIONS.map((item, idx) => {
               const isFocal = rootsScroll.activeIndex === idx;
@@ -507,8 +507,8 @@ export function About() {
                   }}
                   className={`py-8 px-4 transition-[opacity,background-color] duration-300 ease-out ${
                     isFocal
-                      ? 'bg-white/90 opacity-100'
-                      : 'bg-transparent opacity-80 hover:opacity-100'
+                      ? 'bg-white opacity-100'
+                      : 'bg-transparent opacity-100'
                   }`}
                 >
                   <div
@@ -520,17 +520,17 @@ export function About() {
                       <span
                         aria-hidden="true"
                         className={`h-[2px] w-7 transition-colors duration-300 ${
-                          isFocal ? 'bg-[#D4A12A]' : 'bg-[#D4C9B4]'
+                          isFocal ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
                         }`}
                       />
-                      <span className="font-mono tabular-nums text-xs font-semibold text-[#825B08]">
+                      <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
                         {item.index}
                       </span>
                     </div>
-                    <h3 className="font-display text-xl font-bold text-[#141C2B]">
+                    <h3 className="font-display text-xl font-bold text-[#0B111C]">
                       {item.title}
                     </h3>
-                    <p className="text-base text-[#4A505C] leading-relaxed max-w-prose">
+                    <p className="text-base text-[#1F2735] leading-relaxed max-w-prose">
                       {item.description}
                     </p>
                   </div>
@@ -542,13 +542,13 @@ export function About() {
       </section>
 
       {/* 5. How Ngwatano Works */}
-      <section className="bg-white border-y border-[#E2D9C7]">
+      <section className="bg-white border-y border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
           <div className="max-w-2xl space-y-1 sm:space-y-2 mb-3.5 sm:mb-10">
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
               How Chapters Work
             </h2>
-            <p className="text-xs sm:text-base text-[#4A505C] leading-relaxed">
+            <p className="text-xs sm:text-base text-[#1F2735] leading-relaxed">
               Every ward chapter links everyday family concerns with organized civic
               dialogue.
             </p>
@@ -558,15 +558,15 @@ export function About() {
             {HOW_IT_WORKS.map((stage) => (
               <div
                 key={stage.step}
-                className="border-t border-[#E2D9C7] pt-2.5 sm:pt-5 space-y-1 sm:space-y-2"
+                className="border-t border-[#B5AA94] pt-2.5 sm:pt-5 space-y-1 sm:space-y-2"
               >
-                <span className="font-mono tabular-nums text-xs font-semibold text-[#825B08] block">
+                <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] block">
                   {stage.step}
                 </span>
-                <h3 className="font-display text-base sm:text-lg font-bold text-[#141C2B]">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
                   {stage.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                   {stage.detail}
                 </p>
               </div>
@@ -579,17 +579,17 @@ export function About() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-1.5 sm:gap-4 mb-3.5 sm:mb-6">
           <div className="space-y-0.5 sm:space-y-1">
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
               Committee &amp; Ward Coordinators
             </h2>
-            <p className="text-xs sm:text-sm text-[#4A505C] max-w-2xl">
+            <p className="text-xs sm:text-sm text-[#1F2735] max-w-2xl">
               Executive officials and constituency coordinators serving our Kilifi
               chapters.
             </p>
           </div>
           <Link
             to="/admin"
-            className="inline-flex items-center min-h-[36px] sm:min-h-0 text-xs font-semibold text-[#214866] hover:text-[#141C2B] whitespace-nowrap"
+            className="inline-flex items-center min-h-[36px] sm:min-h-0 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap"
           >
             Edit Committee in Admin &rarr;
           </Link>
@@ -610,8 +610,8 @@ export function About() {
               onClick={() => setCategoryFilter('All')}
               className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                 categoryFilter === 'All'
-                  ? 'bg-[#141C2B] text-[#F0C75E]'
-                  : 'text-[#3B4250] hover:text-[#141C2B]'
+                  ? 'bg-[#0D1524] text-[#F7D154]'
+                  : 'text-[#1F2735] hover:text-[#0B111C]'
               }`}
             >
               <span className="sm:hidden">All ({committee.length})</span>
@@ -624,8 +624,8 @@ export function About() {
               onClick={() => setCategoryFilter('Executive')}
               className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                 categoryFilter === 'Executive'
-                  ? 'bg-[#141C2B] text-[#F0C75E]'
-                  : 'text-[#3B4250] hover:text-[#141C2B]'
+                  ? 'bg-[#0D1524] text-[#F7D154]'
+                  : 'text-[#1F2735] hover:text-[#0B111C]'
               }`}
             >
               <span className="sm:hidden">Executive ({executiveCount})</span>
@@ -638,8 +638,8 @@ export function About() {
               onClick={() => setCategoryFilter('Constituency & Ward Coordinators')}
               className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                 categoryFilter === 'Constituency & Ward Coordinators'
-                  ? 'bg-[#141C2B] text-[#F0C75E]'
-                  : 'text-[#3B4250] hover:text-[#141C2B]'
+                  ? 'bg-[#0D1524] text-[#F7D154]'
+                  : 'text-[#1F2735] hover:text-[#0B111C]'
               }`}
             >
               <span className="sm:hidden">Coordinators ({coordinatorCount})</span>
@@ -651,21 +651,21 @@ export function About() {
             <label htmlFor="committee-search" className="sr-only">
               Search committee by name, role, or constituency
             </label>
-            <Search className="w-4 h-4 text-[#687080] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="committee-search"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter name, role, or area..."
-              className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-[40px] rounded-lg border border-[#D4C9B4] bg-white text-base sm:text-sm text-[#141C2B] placeholder:text-[#687080] focus:outline-none focus:ring-2 focus:ring-[#D4A12A] focus:border-[#141C2B]"
+              className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
             />
           </div>
         </div>
 
         <div key={categoryFilter} className="ngwatano-panel-enter">
           {filteredCommittee.length === 0 ? (
-            <div className="bg-white border border-[#E2D9C7] rounded-lg p-8 text-center space-y-3 text-sm text-[#4A505C]">
+            <div className="bg-white border border-[#B5AA94] rounded-lg p-8 text-center space-y-3 text-sm text-[#1F2735]">
               <p>No committee members match your current filter.</p>
               {(categoryFilter !== 'All' || searchQuery.trim().length > 0) && (
                 <button
@@ -674,7 +674,7 @@ export function About() {
                     setCategoryFilter('All');
                     setSearchQuery('');
                   }}
-                  className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md border border-[#D4C9B4] bg-[#FAF6EE] text-xs font-semibold text-[#141C2B] hover:border-[#D4A12A] transition-colors"
+                  className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md border border-[#6B6252] bg-[#FBF8F1] text-xs font-semibold text-[#0B111C] hover:border-[#8E6300] transition-colors"
                 >
                   Reset filters
                 </button>
@@ -695,13 +695,13 @@ export function About() {
                 if (groupItems.length === 0) return null;
                 return (
                   <div key={groupCategory} className="space-y-3 sm:space-y-4">
-                    <div className="flex items-baseline justify-between border-b border-[#E2D9C7] pb-2">
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#141C2B]">
+                    <div className="flex items-baseline justify-between border-b border-[#B5AA94] pb-2">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
                         {groupCategory === 'Executive'
                           ? 'Executive Committee'
                           : 'Constituency & Ward Coordinators'}
                       </h3>
-                      <span className="font-mono tabular-nums text-xs font-semibold text-[#525866]">
+                      <span className="font-mono tabular-nums text-xs font-semibold text-[#363F4F]">
                         {groupItems.length}{' '}
                         {groupItems.length === 1 ? 'leader' : 'leaders'}
                       </span>
@@ -710,46 +710,46 @@ export function About() {
                       {groupItems.map((member) => (
                         <article
                           key={member.id}
-                          className="bg-white border border-[#E2D9C7] rounded-lg p-3.5 sm:p-6 flex flex-col justify-between space-y-2 sm:space-y-4"
+                          className="bg-white border border-[#B5AA94] rounded-lg p-3.5 sm:p-6 flex flex-col justify-between space-y-2 sm:space-y-4"
                         >
                           <div className="space-y-1.5 sm:space-y-2.5">
                             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
                               <span
                                 className={
                                   member.category === 'Executive'
-                                    ? 'font-semibold text-[#825B08]'
-                                    : 'font-semibold text-[#214866]'
+                                    ? 'font-semibold text-[#5B3D00]'
+                                    : 'font-semibold text-[#0D3456]'
                                 }
                               >
                                 {member.category === 'Executive'
                                   ? 'Executive Committee'
                                   : 'Area Coordinator'}
                               </span>
-                              <span aria-hidden="true" className="text-[#CFC6B4]">
+                              <span aria-hidden="true" className="text-[#6B6252]">
                                 ·
                               </span>
-                              <span className="font-medium text-[#4A505C]">
+                              <span className="font-medium text-[#1F2735]">
                                 {member.chapter}
                               </span>
                             </div>
 
                             <div>
-                              <p className="text-xs font-semibold tracking-wide text-[#214866]">
+                              <p className="text-xs font-semibold tracking-wide text-[#0D3456]">
                                 {member.role}
                               </p>
-                              <h4 className="font-display text-base sm:text-lg font-bold text-[#141C2B] mt-0.5">
+                              <h4 className="font-display text-base sm:text-lg font-bold text-[#0B111C] mt-0.5">
                                 {member.name}
                               </h4>
                             </div>
 
-                            <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+                            <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                               {member.responsibility}
                             </p>
                           </div>
 
                           {member.contact && (
-                            <div className="pt-2 sm:pt-3 border-t border-[#F1EAD9] flex items-center gap-2 text-xs font-mono tabular-nums text-[#3B4250]">
-                              <Phone className="w-3.5 h-3.5 text-[#214866] shrink-0" />
+                            <div className="pt-2 sm:pt-3 border-t border-[#F1EAD9] flex items-center gap-2 text-xs font-mono tabular-nums text-[#1F2735]">
+                              <Phone className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                               <span>{member.contact}</span>
                             </div>
                           )}
@@ -765,19 +765,19 @@ export function About() {
       </section>
 
       {/* 7. Handover & Governance Transparency Accordion */}
-      <section className="bg-white border-y border-[#E2D9C7]">
+      <section className="bg-white border-y border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-start">
           <div className="lg:col-span-5 space-y-1.5 sm:space-y-2">
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
               Charter &amp; Handover Notes
             </h2>
-            <p className="text-xs sm:text-sm text-[#4A505C] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
               Practical guidelines that keep chapter funds, candidate listings, and
               community records clear for members and incoming officials.
             </p>
           </div>
 
-          <div className="lg:col-span-7 border-y border-[#E2D9C7] divide-y divide-[#E2D9C7]">
+          <div className="lg:col-span-7 border-y border-[#B5AA94] divide-y divide-[#B5AA94]">
             {CHARTER_GUIDELINES.map((item) => {
               const isOpen = openGuidelineId === item.id;
               return (
@@ -790,11 +790,11 @@ export function About() {
                     }
                     className="group w-full py-3.5 sm:py-4 px-1 text-left flex items-center justify-between gap-4 transition-colors min-h-[48px]"
                   >
-                    <span className="font-display text-sm sm:text-base font-bold text-[#141C2B] group-hover:text-[#214866] transition-colors">
+                    <span className="font-display text-sm sm:text-base font-bold text-[#0B111C] group-hover:text-[#0D3456] transition-colors">
                       {item.title}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#4A505C] group-hover:text-[#141C2B] shrink-0 transition-transform duration-200 ease-out ${
+                      className={`w-4 h-4 text-[#1F2735] group-hover:text-[#0B111C] shrink-0 transition-transform duration-200 ease-out ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -805,7 +805,7 @@ export function About() {
                     aria-hidden={!isOpen}
                   >
                     <div className="ngwatano-accordion-inner">
-                      <div className="px-1 pb-4 pt-1 text-sm text-[#3B4250] leading-relaxed">
+                      <div className="px-1 pb-4 pt-1 text-sm text-[#1F2735] leading-relaxed">
                         {item.content}
                       </div>
                     </div>
@@ -821,10 +821,10 @@ export function About() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-5 sm:space-y-12">
         <div ref={galleryRef}>
           <div className="max-w-2xl space-y-0.5 sm:space-y-1 mb-3.5 sm:mb-8">
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#141C2B]">
+            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
               Outreach &amp; Ceremonies
             </h2>
-            <p className="text-xs sm:text-sm text-[#4A505C]">
+            <p className="text-xs sm:text-sm text-[#1F2735]">
               Snapshots from ward outreach and official Ngwatano gatherings in Kilifi.
             </p>
           </div>
@@ -832,7 +832,7 @@ export function About() {
           <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-6 no-scrollbar">
             <figure
               data-visible={galleryVisible}
-              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#E2D9C7] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
               <div className="overflow-hidden">
                 <img
@@ -844,7 +844,7 @@ export function About() {
                   className="ngwatano-media-settle w-full aspect-[4/3] object-cover"
                 />
               </div>
-              <figcaption className="p-3 sm:p-4 text-xs text-[#4A505C]">
+              <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
                 Ngwatano cap featuring the monochrome handshake crest.
               </figcaption>
             </figure>
@@ -852,7 +852,7 @@ export function About() {
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '70ms' }}
-              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#E2D9C7] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
               <div className="overflow-hidden">
                 <img
@@ -864,7 +864,7 @@ export function About() {
                   className="ngwatano-media-settle w-full aspect-[4/3] object-cover"
                 />
               </div>
-              <figcaption className="p-3 sm:p-4 text-xs text-[#4A505C]">
+              <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
                 Outreach apparel worn during Kilifi ward barazas.
               </figcaption>
             </figure>
@@ -872,7 +872,7 @@ export function About() {
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '140ms' }}
-              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#E2D9C7] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[76vw] max-w-[290px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
               <div className="overflow-hidden">
                 <img
@@ -884,7 +884,7 @@ export function About() {
                   className="ngwatano-media-settle w-full aspect-[4/3] object-cover object-top"
                 />
               </div>
-              <figcaption className="p-3 sm:p-4 text-xs text-[#4A505C]">
+              <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
                 Barani Secondary School, Malindi — Spokesperson Installation notice.
               </figcaption>
             </figure>
@@ -892,15 +892,15 @@ export function About() {
         </div>
 
         {/* Direct CTA Banner */}
-        <div className="bg-[#141C2B] text-white rounded-lg p-4 sm:p-10 border border-[#D4A12A]/45 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6">
+        <div className="bg-[#0D1524] text-white rounded-lg p-4 sm:p-10 border border-[#F7D154]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6">
           <div className="space-y-1 sm:space-y-2 max-w-xl">
-            <p className="text-[11px] font-semibold tracking-[0.06em] text-[#F0C75E]">
+            <p className="text-xs font-semibold tracking-[0.06em] text-[#F7D154]">
               {OFFICIAL_TAGLINE}
             </p>
             <h2 className="font-display text-xl sm:text-3xl font-bold text-white">
               Get Involved with Ngwatano
             </h2>
-            <p className="text-xs sm:text-base text-[#DFD8C8]">
+            <p className="text-xs sm:text-base text-[#F4EFE4]">
               Sign up with your ward chapter, meet Kilifi County aspirants, or watch
               recordings on our YouTube channel.
             </p>
@@ -908,13 +908,13 @@ export function About() {
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               to="/join"
-              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-xs sm:text-sm font-bold hover:bg-[#B8881B] transition-colors whitespace-nowrap"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
             >
               Join Ngwatano
             </Link>
             <Link
               to="/aspirants"
-              className="inline-flex items-center justify-center px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/30 text-[#FAF6EE] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
             >
               Browse Aspirants
             </Link>
@@ -922,11 +922,11 @@ export function About() {
               href={NGWATANO_YOUTUBE_CHANNEL.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/30 text-[#FAF6EE] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
             >
               <YouTubeIcon className="w-4 h-4 shrink-0" />
               <span>YouTube</span>
-              <ExternalLink className="w-3 h-3 opacity-80 shrink-0" />
+              <ExternalLink className="w-3 h-3 shrink-0" />
             </a>
           </div>
         </div>

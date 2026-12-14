@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, Megaphone, Menu, X } from 'lucide-react';
+import { ArrowRight, Eye, Megaphone, Menu, X } from 'lucide-react';
 import { NgwatanoLogo } from './NgwatanoLogo';
 import { useRootReadingProgress } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { CommunityAnnouncement } from '../types/ngwatano';
+import { useReadingComfort } from '../utils/displayPreferences';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -22,6 +23,8 @@ export function Navbar() {
   const [announcement, setAnnouncement] = useState<CommunityAnnouncement>(
     () => loadDatabase().announcement
   );
+  const [comfortMode, toggleComfortMode] = useReadingComfort();
+  const isEnhanced = comfortMode === 'enhanced';
 
   useRootReadingProgress(progressBarRef, setShowProgressBar);
 
@@ -52,41 +55,66 @@ export function Navbar() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-md focus:bg-[#FFE066] focus:text-[#0B111C] focus:text-sm focus:font-bold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Top Official Community Notice Strip (non-sticky so mobile chrome stays minimal) */}
       {announcement.enabled && announcement.text.trim() && (
-        <div className="bg-[#1C2638] text-[#FAF6EE] border-b border-white/10">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1 sm:py-2 flex items-center justify-between gap-2.5 sm:gap-4 text-xs">
+        <div className="bg-[#152033] text-white border-b border-white/25">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2.5 sm:gap-4 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <Megaphone className="w-3.5 h-3.5 text-[#D4A12A] shrink-0" />
-              <p className="truncate font-medium text-[#EDE6D8]">
+              <Megaphone className="w-3.5 h-3.5 text-[#F7D154] shrink-0" />
+              <p className="truncate font-medium text-[#F4EFE4]">
                 {announcement.text}
               </p>
             </div>
-            {announcement.linkLabel && announcement.linkTo && (
-              <Link
-                to={announcement.linkTo}
-                className="inline-flex items-center gap-1 py-0.5 px-1.5 sm:px-2 text-[#F0C75E] font-semibold hover:underline whitespace-nowrap shrink-0"
+
+            <div className="flex items-center gap-3 shrink-0">
+              {announcement.linkLabel && announcement.linkTo && (
+                <Link
+                  to={announcement.linkTo}
+                  className="inline-flex items-center gap-1 py-0.5 px-1.5 sm:px-2 text-[#F7D154] font-semibold underline decoration-[#F7D154]/60 underline-offset-2 hover:text-white whitespace-nowrap shrink-0"
+                >
+                  <span className="sm:hidden">Dates</span>
+                  <span className="hidden sm:inline">{announcement.linkLabel}</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              )}
+
+              <button
+                type="button"
+                onClick={toggleComfortMode}
+                aria-pressed={isEnhanced}
+                title="Switch between standard high-contrast and extra-large text reading mode"
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  isEnhanced
+                    ? 'bg-[#FFE066] text-[#0B111C] border-[#FFE066]'
+                    : 'bg-[#0D1524] text-[#F4EFE4] border-white/45 hover:border-[#F7D154] hover:text-[#F7D154]'
+                }`}
               >
-                <span className="sm:hidden">Dates</span>
-                <span className="hidden sm:inline">{announcement.linkLabel}</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            )}
+                <Eye className="w-3.5 h-3.5 shrink-0" />
+                <span>{isEnhanced ? 'Aa+ Extra Contrast: On' : 'Aa+ Larger Text'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Sticky Main Header — 3-Zone Architectural Contract */}
-      <header className="sticky top-0 z-40 bg-[#141C2B]/98 backdrop-blur-sm border-b border-white/10 text-white">
+      <header className="sticky top-0 z-40 bg-[#0D1524] border-b border-white/25 text-white">
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] transition-opacity duration-200 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[3px] transition-opacity duration-200 ${
             showProgressBar ? 'opacity-100' : 'opacity-0'
           }`}
         >
           <div
             ref={progressBarRef}
-            className="h-full w-full bg-[#D4A12A] origin-left will-change-transform"
+            className="h-full w-full bg-[#F7D154] origin-left will-change-transform"
             style={{ transform: 'scaleX(0)' }}
           />
         </div>
@@ -95,11 +123,11 @@ export function Navbar() {
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4A12A] rounded"
+            className="flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 rounded"
           >
             <NgwatanoLogo
               variant="mark"
-              className="h-6 sm:h-7 w-auto text-[#F0C75E] shrink-0"
+              className="h-6 sm:h-7 w-auto text-[#F7D154] shrink-0"
             />
             <span className="font-display text-lg font-bold tracking-tight text-white">
               NGWATANO
@@ -117,10 +145,10 @@ export function Navbar() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `inline-flex items-center whitespace-nowrap shrink-0 py-2 min-h-[42px] lg:min-h-0 border-b-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4A12A] ${
+                  `inline-flex items-center whitespace-nowrap shrink-0 py-2 min-h-[42px] lg:min-h-0 border-b-2 transition-colors duration-150 ${
                     isActive
-                      ? 'text-[#F0C75E] border-[#D4A12A]'
-                      : 'text-[#DFD8C8] border-transparent hover:text-white hover:border-white/30'
+                      ? 'text-[#F7D154] border-[#F7D154] font-semibold'
+                      : 'text-[#F4EFE4] border-transparent hover:text-white hover:border-white/60'
                   }`
                 }
               >
@@ -133,7 +161,7 @@ export function Navbar() {
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               to="/join"
-              className="hidden sm:inline-flex items-center justify-center md:px-3.5 lg:px-4 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#D4A12A] text-[#141C2B] text-sm font-bold hover:bg-[#B8881B] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A12A]"
+              className="hidden sm:inline-flex items-center justify-center md:px-3.5 lg:px-4 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
               Join Ngwatano
             </Link>
@@ -143,7 +171,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-white/15 text-[#EDE6D8] hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-[#D4A12A]"
+              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-white/45 text-white hover:bg-white/15 transition-colors"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -154,7 +182,7 @@ export function Navbar() {
         {mobileOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="md:hidden bg-[#1C2638] border-t border-white/10 px-4 py-4 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto"
+            className="md:hidden bg-[#152033] border-t border-white/25 px-4 py-4 space-y-1.5 max-h-[calc(100dvh-4rem)] overflow-y-auto"
           >
             {NAV_LINKS.map((item) => (
               <NavLink
@@ -163,21 +191,41 @@ export function Navbar() {
                 end={item.end}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `block px-3 py-3 rounded-md text-base font-medium min-h-[44px] transition-colors ${
+                  `block px-3.5 py-3 rounded-md text-base font-semibold min-h-[44px] transition-colors ${
                     isActive
-                      ? 'bg-white/10 text-[#F0C75E]'
-                      : 'text-[#EDE6D8] hover:bg-white/5 hover:text-white'
+                      ? 'bg-[#0D1524] text-[#F7D154] border border-[#F7D154]/60'
+                      : 'text-[#F4EFE4] hover:bg-white/10 hover:text-white'
                   }`
                 }
               >
                 {item.label}
               </NavLink>
             ))}
+
+            <button
+              type="button"
+              onClick={toggleComfortMode}
+              aria-pressed={isEnhanced}
+              className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-md border text-sm font-semibold min-h-[44px] transition-colors ${
+                isEnhanced
+                  ? 'bg-[#FFE066] text-[#0B111C] border-[#FFE066]'
+                  : 'bg-[#0D1524] text-[#F4EFE4] border-white/40 hover:border-[#F7D154]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Eye className="w-4 h-4 shrink-0" />
+                <span>Larger Text &amp; Max Contrast</span>
+              </span>
+              <span className="font-mono text-xs font-bold">
+                {isEnhanced ? 'ON' : 'OFF'}
+              </span>
+            </button>
+
             <div className="pt-2">
               <Link
                 to="/join"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center w-full px-4 py-3 min-h-[44px] rounded-md bg-[#D4A12A] text-[#141C2B] text-base font-bold hover:bg-[#B8881B] transition-colors"
+                className="flex items-center justify-center w-full px-4 py-3 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-base font-bold hover:bg-[#F0C042] transition-colors"
               >
                 Join Ngwatano
               </Link>

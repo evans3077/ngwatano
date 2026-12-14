@@ -31,13 +31,13 @@ export function buildWhatsAppShareUrl(aspirant: Aspirant): string {
 export function getEndorsementTextClass(status: Aspirant['endorsedStatus']): string {
   switch (status) {
     case 'Official Flagbearer':
-      return 'text-[#825B08] font-semibold';
+      return 'text-[#5B3D00] font-semibold';
     case 'Endorsed':
-      return 'text-[#214866] font-semibold';
+      return 'text-[#0D3456] font-semibold';
     case 'Community Candidate':
-      return 'text-[#4A505C] font-medium';
+      return 'text-[#1F2735] font-medium';
     default:
-      return 'text-[#525866] font-medium';
+      return 'text-[#363F4F] font-medium';
   }
 }
 
@@ -66,7 +66,7 @@ export function AspirantCard({
 
   return (
     <article
-      className={`group bg-white border border-[#E2D9C7] hover:border-[#D4A12A] rounded-lg overflow-hidden transition-colors duration-200 ease-out grid grid-cols-[96px_minmax(0,1fr)] items-stretch ${
+      className={`group bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200 ease-out grid grid-cols-[96px_minmax(0,1fr)] items-stretch ${
         isHorizontal
           ? 'sm:grid-cols-[164px_minmax(0,1fr)]'
           : 'sm:flex sm:flex-col sm:justify-between'
@@ -76,7 +76,7 @@ export function AspirantCard({
         to={`/aspirants/${aspirant.slug}`}
         viewTransition
         style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
-        className={`block relative bg-[#F1EAD9] overflow-hidden focus-visible:outline-2 focus-visible:outline-[#D4A12A] h-full min-h-[112px] ${
+        className={`block relative bg-[#F1EAD9] overflow-hidden h-full min-h-[112px] ${
           isHorizontal ? 'sm:h-full sm:min-h-[192px]' : 'sm:h-52 sm:min-h-0'
         }`}
       >
@@ -91,9 +91,9 @@ export function AspirantCard({
             className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
           />
         ) : (
-          <div className="w-full h-full bg-[#1C2638] flex flex-col items-center justify-center text-[#DFD8C8] p-3 sm:p-5 text-center">
-            <User className="w-7 h-7 sm:w-9 sm:h-9 text-[#D4A12A] mb-1.5 sm:mb-2" />
-            <span className="text-[11px] sm:text-xs font-medium text-white line-clamp-2">
+          <div className="w-full h-full bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-3 sm:p-5 text-center">
+            <User className="w-7 h-7 sm:w-9 sm:h-9 text-[#F7D154] mb-1.5 sm:mb-2" />
+            <span className="text-xs font-medium text-white line-clamp-2">
               {aspirant.fullName}
             </span>
           </div>
@@ -108,18 +108,18 @@ export function AspirantCard({
               : 'p-2.5 sm:p-5 space-y-1 sm:space-y-2.5'
           }
         >
-          <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-[#4A505C]">
-            <span className="font-semibold text-[#141C2B]">{aspirant.seat}</span>
-            <span aria-hidden="true" className="text-[#C7BCA7]">
+          <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-xs text-[#1F2735]">
+            <span className="font-semibold text-[#0B111C]">{aspirant.seat}</span>
+            <span aria-hidden="true" className="text-[#6B6252]">
               ·
             </span>
             <span className="inline-flex items-center gap-1 min-w-0">
-              <MapPin className="hidden sm:inline w-3.5 h-3.5 text-[#214866] shrink-0" />
+              <MapPin className="hidden sm:inline w-3.5 h-3.5 text-[#0D3456] shrink-0" />
               <span className="truncate">{locationLabel}</span>
             </span>
             {showDecisionStatus && (
               <>
-                <span aria-hidden="true" className="text-[#C7BCA7]">
+                <span aria-hidden="true" className="text-[#6B6252]">
                   ·
                 </span>
                 <span className={getEndorsementTextClass(aspirant.endorsedStatus)}>
@@ -129,35 +129,31 @@ export function AspirantCard({
             )}
           </div>
 
-          <h3
-            className={`font-display font-bold text-[#141C2B] leading-snug text-base ${
-              isHorizontal ? 'sm:text-xl' : 'sm:text-xl'
-            }`}
-          >
+          <h3 className="font-display font-bold text-[#0B111C] leading-snug text-base sm:text-xl">
             <Link
               to={`/aspirants/${aspirant.slug}`}
               viewTransition
-              className="hover:text-[#214866] transition-colors"
+              className="hover:text-[#0D3456] hover:underline transition-colors"
             >
               {aspirant.fullName}
             </Link>
           </h3>
 
-          <p className="text-xs sm:text-sm text-[#4A505C] leading-snug sm:leading-relaxed line-clamp-2">
+          <p className="text-xs sm:text-sm text-[#1F2735] leading-snug sm:leading-relaxed line-clamp-2">
             {aspirant.tagline}
           </p>
 
           {(videos.length > 0 || aspirant.partyOrCoalition || endorsementCount > 0) && (
-            <div className="hidden sm:flex flex-wrap items-center gap-2 pt-0.5 text-xs text-[#525866]">
+            <div className="hidden sm:flex flex-wrap items-center gap-2 pt-0.5 text-xs text-[#363F4F]">
               {aspirant.partyOrCoalition && (
-                <span className="truncate max-w-[180px]">
+                <span className="truncate max-w-[180px] font-medium">
                   {aspirant.partyOrCoalition}
                 </span>
               )}
               {videos.length > 0 && (
                 <>
                   {aspirant.partyOrCoalition && (
-                    <span aria-hidden="true" className="text-[#C7BCA7]">
+                    <span aria-hidden="true" className="text-[#6B6252]">
                       ·
                     </span>
                   )}
@@ -168,7 +164,7 @@ export function AspirantCard({
                       if (platform === 'tiktok') return <TikTokIcon className="w-3.5 h-3.5" />;
                       if (platform === 'instagram') return <InstagramIcon className="w-3.5 h-3.5" />;
                       if (platform === 'facebook') return <FacebookIcon className="w-3.5 h-3.5" />;
-                      return <PlayCircle className="w-3.5 h-3.5 text-[#214866] shrink-0" />;
+                      return <PlayCircle className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />;
                     })()}
                     <span>
                       {videos.length}{' '}
@@ -180,11 +176,11 @@ export function AspirantCard({
               {endorsementCount > 0 && (
                 <>
                   {(aspirant.partyOrCoalition || videos.length > 0) && (
-                    <span aria-hidden="true" className="text-[#C7BCA7]">
+                    <span aria-hidden="true" className="text-[#6B6252]">
                       ·
                     </span>
                   )}
-                  <span className="font-mono tabular-nums text-[#825B08] font-medium">
+                  <span className="font-mono tabular-nums text-[#5B3D00] font-semibold">
                     {endorsementCount}{' '}
                     {endorsementCount === 1 ? 'endorsement' : 'endorsements'}
                   </span>
@@ -195,7 +191,7 @@ export function AspirantCard({
         </div>
 
         <div
-          className={`border-t border-[#F1EAD9] flex items-center justify-between gap-2 ${
+          className={`border-t border-[#C7BCA7] flex items-center justify-between gap-2 ${
             isHorizontal
               ? 'px-2.5 sm:px-5 py-1.5 sm:py-3'
               : 'px-2.5 sm:px-5 py-1.5 sm:pb-4 sm:pt-3'
@@ -204,10 +200,10 @@ export function AspirantCard({
           <Link
             to={`/aspirants/${aspirant.slug}`}
             viewTransition
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 min-h-[38px] sm:min-h-[44px] lg:min-h-[38px] rounded-md bg-[#141C2B] text-white text-xs font-semibold hover:bg-[#1C2638] whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[0.98]"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 min-h-[40px] sm:min-h-[44px] lg:min-h-[38px] rounded-md bg-[#0D1524] text-white text-xs font-semibold hover:bg-[#152033] whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[0.98]"
           >
             <span>Read Profile</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#F0C75E]" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#F7D154]" />
           </Link>
 
           <a
@@ -215,7 +211,7 @@ export function AspirantCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Share ${aspirant.fullName} on WhatsApp`}
-            className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[44px] lg:min-h-[38px] rounded-md border border-[#E2D9C7] text-xs font-semibold text-[#141C2B] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[40px] sm:min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap shrink-0"
           >
             <WhatsAppIcon className="w-4 h-4" />
             <span className="hidden sm:inline">WhatsApp</span>

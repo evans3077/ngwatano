@@ -261,19 +261,19 @@ export function Admin() {
   // Gate View if locked
   if (!unlocked) {
     return (
-      <div className="bg-[#FAF6EE] py-10 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-md mx-auto bg-white border border-[#E2D9C7] rounded-lg overflow-hidden">
-          <div className="bg-[#141C2B] text-white p-5 sm:p-8 space-y-3">
-            <div className="w-11 h-11 rounded-lg bg-[#D4A12A] text-[#141C2B] flex items-center justify-center">
+      <div className="bg-[#FBF8F1] py-10 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-md mx-auto bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
+          <div className="bg-[#0D1524] text-white p-5 sm:p-8 space-y-3">
+            <div className="w-11 h-11 rounded-lg bg-[#E2AD24] text-[#0B111C] flex items-center justify-center">
               <Lock className="w-5 h-5" />
             </div>
-            <p className="text-xs font-semibold text-[#F0C75E]">
+            <p className="text-xs font-semibold text-[#F7D154]">
               Community Admin Access
             </p>
             <h1 className="font-display text-2xl font-bold text-white">
               Open Ngwatano Admin
             </h1>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-[#F4EFE4] leading-relaxed">
               Protected to prevent accidental public edits. Enter the committee
               handover passcode to update aspirants, events, committee leads, and
               exports.
@@ -284,7 +284,7 @@ export function Admin() {
             {gateError && (
               <div
                 role="alert"
-                className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900"
+                className="p-3 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
               >
                 {gateError}
               </div>
@@ -293,7 +293,7 @@ export function Admin() {
             <div>
               <label
                 htmlFor="admin-passcode"
-                className="block text-xs font-semibold text-slate-800 mb-1.5"
+                className="block text-xs font-semibold text-[#0B111C] mb-1.5"
               >
                 Admin Passcode
               </label>
@@ -304,13 +304,13 @@ export function Admin() {
                 value={passcodeInput}
                 onChange={(e) => setPasscodeInput(e.target.value)}
                 placeholder="Enter passcode"
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm text-[#141C2B] focus:outline-none focus:ring-2 focus:ring-[#D4A12A]"
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-sm font-bold hover:bg-[#B8881B] transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors"
             >
               <Unlock className="w-4 h-4" />
               <span>Open Admin</span>
@@ -577,19 +577,19 @@ export function Admin() {
       : getWardsForConstituency(evtConstituency);
 
   return (
-    <div className="bg-[#FAF6EE]">
+    <div className="bg-[#FBF8F1]">
       {/* Admin Header + Handover & Data Status Strip */}
-      <section className="bg-[#141C2B] text-white border-b border-white/10">
+      <section className="bg-[#0D1524] text-white border-b border-white/45">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#F0C75E]">
+              <p className="text-xs font-semibold text-[#F7D154]">
                 Official Records &amp; Updates
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
                 Ngwatano Admin
               </h1>
-              <p className="text-sm text-slate-300 max-w-2xl">
+              <p className="text-sm text-[#F4EFE4] max-w-2xl">
                 Manage aspirant profiles, campaign videos, Kilifi barazas, committee
                 leads, and handover backups from one workspace.
               </p>
@@ -607,18 +607,18 @@ export function Admin() {
                   );
                   notify('Downloaded full JSON backup');
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-white/25 text-xs font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-white/45 text-xs font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5 text-[#D4A12A]" />
+                <Download className="w-3.5 h-3.5 text-[#F7D154]" />
                 <span>Quick JSON Backup</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleLockAdmin}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg bg-white/10 border border-white/15 text-xs font-semibold text-slate-100 hover:bg-white/20 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg bg-white/10 border border-white/45 text-xs font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap"
               >
-                <Lock className="w-3.5 h-3.5 text-[#D4A12A]" />
+                <Lock className="w-3.5 h-3.5 text-[#F7D154]" />
                 <span>Lock Admin</span>
               </button>
             </div>
@@ -626,41 +626,41 @@ export function Admin() {
 
           {/* Handover & Data Status Summary Strip */}
           <div className="flex overflow-x-auto no-scrollbar gap-2.5 sm:grid sm:grid-cols-6 lg:grid-cols-5 sm:gap-3">
-            <div className="bg-[#1C2638] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[120px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
-              <p className="text-[11px] sm:text-xs text-slate-400">Aspirants</p>
+            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[120px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-xs sm:text-xs text-[#F4EFE4]">Aspirants</p>
               <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
                 {db.aspirants.length}
               </p>
             </div>
-            <div className="bg-[#1C2638] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
-              <p className="text-[11px] sm:text-xs text-slate-400">Events &amp; Barazas</p>
+            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-xs sm:text-xs text-[#F4EFE4]">Events &amp; Barazas</p>
               <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
                 {db.events.length}
               </p>
             </div>
-            <div className="bg-[#1C2638] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
-              <p className="text-[11px] sm:text-xs text-slate-400">Committee Leads</p>
+            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+              <p className="text-xs sm:text-xs text-[#F4EFE4]">Committee Leads</p>
               <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-white mt-0.5">
                 {db.committee.length}
               </p>
             </div>
-            <div className="bg-[#1C2638] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[115px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
-              <p className="text-[11px] sm:text-xs text-slate-400">Members</p>
-              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#D4A12A] mt-0.5">
+            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[115px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
+              <p className="text-xs sm:text-xs text-[#F4EFE4]">Members</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#F7D154] mt-0.5">
                 {db.members.length}
               </p>
             </div>
-            <div className="bg-[#1C2638] border border-white/10 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
-              <p className="text-[11px] sm:text-xs text-slate-400">Voter Inquiries</p>
-              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#D4A12A] mt-0.5">
+            <div className="bg-[#152033] border border-white/45 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
+              <p className="text-xs sm:text-xs text-[#F4EFE4]">Voter Inquiries</p>
+              <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#F7D154] mt-0.5">
                 {db.inquiries.length}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 text-xs text-slate-300 bg-white/5 border border-white/10 rounded-lg px-3.5 sm:px-4 py-2">
-            <ShieldCheck className="w-4 h-4 text-[#D4A12A] shrink-0 mt-0.5" />
-            <p className="text-[11px] sm:text-xs">
+          <div className="flex items-start gap-2.5 text-xs text-[#F4EFE4] bg-white/10 border border-white/45 rounded-lg px-3.5 sm:px-4 py-2">
+            <ShieldCheck className="w-4 h-4 text-[#F7D154] shrink-0 mt-0.5" />
+            <p className="text-xs sm:text-xs">
               <strong>Handover Storage Note:</strong> Changes save automatically to this
               browser&apos;s local storage. Always download a{' '}
               <strong>Full JSON Backup</strong> before switching computers or handing
@@ -671,13 +671,13 @@ export function Admin() {
       </section>
 
       {/* Tabs Bar */}
-      <section className="bg-white border-b border-[#E2D9C7]">
+      <section className="bg-white border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
           <div
             ref={adminTablistRef}
             role="tablist"
             aria-label="Admin workspace sections"
-            className="flex overflow-x-auto no-scrollbar lg:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-slate-100 rounded-lg w-full lg:w-auto"
+            className="flex overflow-x-auto no-scrollbar lg:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#F1EAD9] rounded-lg w-full lg:w-auto"
           >
             {(
               [
@@ -697,8 +697,8 @@ export function Admin() {
                 onClick={() => setActiveTab(key)}
                 className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
                   activeTab === key
-                    ? 'bg-[#141C2B] text-[#D4A12A]'
-                    : 'text-slate-700 hover:text-[#141C2B] hover:bg-white/60'
+                    ? 'bg-[#0D1524] text-[#F7D154]'
+                    : 'text-[#1F2735] hover:text-[#0B111C] hover:bg-white'
                 }`}
               >
                 {label}
@@ -709,7 +709,7 @@ export function Admin() {
           {toast && (
             <div
               role="status"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-700 text-xs font-semibold text-emerald-950"
             >
               <Check className="w-4 h-4 text-emerald-700" />
               <span>{toast}</span>
@@ -725,10 +725,10 @@ export function Admin() {
           <div className="space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#141C2B]">
+                <h2 className="font-display text-xl font-bold text-[#0B111C]">
                   Aspirant Profiles
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#1F2735]">
                   Add, edit, duplicate, or delete candidate profiles across all 5 seats
                   and 35 Kilifi wards.
                 </p>
@@ -736,7 +736,7 @@ export function Admin() {
               <button
                 type="button"
                 onClick={openNewAspirantForm}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-sm font-bold hover:bg-[#B8881B] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Aspirant</span>
@@ -746,16 +746,16 @@ export function Admin() {
             {showAspirantForm && (
               <form
                 onSubmit={handleSaveAspirant}
-                className="bg-white border border-[#E2D9C7] rounded-lg p-5 sm:p-6 space-y-5"
+                className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-5"
               >
-                <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-3">
-                  <h3 className="font-display text-lg font-bold text-[#141C2B]">
+                <div className="flex items-center justify-between gap-4 border-b border-[#C7BCA7] pb-3">
+                  <h3 className="font-display text-lg font-bold text-[#0B111C]">
                     {editingAspirantId ? 'Edit Aspirant Profile' : 'New Aspirant Profile'}
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowAspirantForm(false)}
-                    className="inline-flex items-center px-2 py-1 min-h-[44px] sm:min-h-0 text-xs font-semibold text-slate-600 hover:text-[#141C2B]"
+                    className="inline-flex items-center px-2 py-1 min-h-[44px] sm:min-h-0 text-xs font-semibold text-[#1F2735] hover:text-[#0B111C]"
                   >
                     Cancel
                   </button>
@@ -763,7 +763,7 @@ export function Admin() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Full Name
                     </label>
                     <input
@@ -772,18 +772,18 @@ export function Admin() {
                       value={aspName}
                       onChange={(e) => setAspName(e.target.value)}
                       placeholder="e.g. Hon. Mwangi Mutuku"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Electoral Seat
                     </label>
                     <select
                       value={aspSeat}
                       onChange={(e) => setAspSeat(e.target.value as SeatType)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                     >
                       {SEAT_TYPES.map((s) => (
                         <option key={s} value={s}>
@@ -794,7 +794,7 @@ export function Admin() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Endorsement Status
                     </label>
                     <select
@@ -802,7 +802,7 @@ export function Admin() {
                       onChange={(e) =>
                         setAspStatus(e.target.value as Aspirant['endorsedStatus'])
                       }
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                     >
                       <option value="Official Flagbearer">Official Flagbearer</option>
                       <option value="Endorsed">Endorsed</option>
@@ -813,7 +813,7 @@ export function Admin() {
 
                   {(aspSeat === 'MP' || aspSeat === 'MCA') && (
                     <div>
-                      <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                         Constituency
                       </label>
                       <select
@@ -824,7 +824,7 @@ export function Admin() {
                           setAspConstituency(e.target.value);
                           setAspWard('');
                         }}
-                        className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                        className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                       >
                         {ALL_CONSTITUENCY_NAMES.map((c) => (
                           <option key={c} value={c}>
@@ -837,13 +837,13 @@ export function Admin() {
 
                   {aspSeat === 'MCA' && (
                     <div>
-                      <label className="block text-xs font-semibold text-slate-800 mb-1">
+                      <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                         Ward
                       </label>
                       <select
                         value={aspWard}
                         onChange={(e) => setAspWard(e.target.value)}
-                        className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                        className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                       >
                         <option value="">Select Ward</option>
                         {availableAspirantWards.map((w) => (
@@ -856,19 +856,19 @@ export function Admin() {
                   )}
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Party / Slate
                     </label>
                     <input
                       type="text"
                       value={aspParty}
                       onChange={(e) => setAspParty(e.target.value)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Portrait Image URL (Optional)
                     </label>
                     <input
@@ -876,12 +876,12 @@ export function Admin() {
                       value={aspPortrait}
                       onChange={(e) => setAspPortrait(e.target.value)}
                       placeholder="/images/logo.svg or https://..."
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       WhatsApp Contact (Optional)
                     </label>
                     <input
@@ -889,13 +889,13 @@ export function Admin() {
                       value={aspWhatsapp}
                       onChange={(e) => setAspWhatsapp(e.target.value)}
                       placeholder="2547XXXXXXXX"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Campaign Tagline / Slogan
                   </label>
                   <input
@@ -904,53 +904,53 @@ export function Admin() {
                     value={aspTagline}
                     onChange={(e) => setAspTagline(e.target.value)}
                     placeholder="Concise one-line platform summary"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Biography
                     </label>
                     <textarea
                       rows={3}
                       value={aspBio}
                       onChange={(e) => setAspBio(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Message to the People of Kilifi
                     </label>
                     <textarea
                       rows={3}
                       value={aspMessage}
                       onChange={(e) => setAspMessage(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Manifesto Pillars (One per line: Title | Description)
                   </label>
                   <textarea
                     rows={3}
                     value={aspPillarsText}
                     onChange={(e) => setAspPillarsText(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm font-mono"
                   />
                 </div>
 
-                <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm text-slate-800 cursor-pointer">
+                <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm text-[#0B111C] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={aspFeatured}
                     onChange={(e) => setAspFeatured(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300"
+                    className="w-4 h-4 rounded border-[#6B6252]"
                   />
                   <span>Feature on Home spotlight</span>
                 </label>
@@ -958,14 +958,14 @@ export function Admin() {
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#D4A12A] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
                   >
                     {editingAspirantId ? 'Save Changes' : 'Create Aspirant'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowAspirantForm(false)}
-                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
                   >
                     Cancel
                   </button>
@@ -974,34 +974,34 @@ export function Admin() {
             )}
 
             {/* Aspirants List: Mobile/Tablet Stacked Cards + Desktop Table */}
-            <div className="bg-white border border-[#E2D9C7] rounded-lg overflow-hidden">
-              <div className="lg:hidden divide-y divide-slate-100">
+            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
+              <div className="lg:hidden divide-y divide-[#C7BCA7]">
                 {db.aspirants.map((a) => (
                   <div key={a.id} className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-0.5">
-                        <div className="font-semibold text-[#141C2B]">{a.fullName}</div>
-                        <p className="text-xs text-slate-600">
+                        <div className="font-semibold text-[#0B111C]">{a.fullName}</div>
+                        <p className="text-xs text-[#1F2735]">
                           {a.seat} ·{' '}
                           {a.ward ? `${a.ward}, ${a.constituency}` : a.constituency}
                         </p>
                       </div>
-                      <span className="text-xs font-semibold text-[#214866] shrink-0">
+                      <span className="text-xs font-semibold text-[#0D3456] shrink-0">
                         {a.endorsedStatus}
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-500 line-clamp-2">{a.tagline}</p>
+                    <p className="text-xs text-[#363F4F] line-clamp-2">{a.tagline}</p>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                      <span className="font-mono tabular-nums text-xs text-slate-500">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#C7BCA7]">
+                      <span className="font-mono tabular-nums text-xs text-[#363F4F]">
                         {a.videos.length} {a.videos.length === 1 ? 'video' : 'videos'}
                       </span>
                       <div className="flex items-center gap-1">
                         <Link
                           to={`/aspirants/${a.slug}`}
                           aria-label={`View ${a.fullName}`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#141C2B]"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </Link>
@@ -1009,7 +1009,7 @@ export function Admin() {
                           type="button"
                           onClick={() => openEditAspirantForm(a)}
                           aria-label={`Edit ${a.fullName}`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#141C2B]"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -1017,7 +1017,7 @@ export function Admin() {
                           type="button"
                           onClick={() => handleDuplicateAspirant(a)}
                           aria-label={`Duplicate ${a.fullName}`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#141C2B]"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
                         >
                           <Copy className="w-4 h-4" />
                         </button>
@@ -1030,7 +1030,7 @@ export function Admin() {
                               setConfirmDeleteAspId(null);
                               notify(`Removed ${a.fullName}`);
                             }}
-                            className="px-3 py-2 min-h-[44px] rounded-lg bg-red-600 text-white text-xs font-semibold"
+                            className="px-3 py-2 min-h-[44px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                           >
                             Confirm
                           </button>
@@ -1039,7 +1039,7 @@ export function Admin() {
                             type="button"
                             onClick={() => setConfirmDeleteAspId(a.id)}
                             aria-label={`Delete ${a.fullName}`}
-                            className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                            className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-50"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1053,7 +1053,7 @@ export function Admin() {
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2D9C7] bg-slate-50 text-xs text-slate-600">
+                    <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
                       <th className="py-3 px-4 font-semibold">Candidate</th>
                       <th className="py-3 px-4 font-semibold">Seat &amp; Area</th>
                       <th className="py-3 px-4 font-semibold">Status</th>
@@ -1061,30 +1061,30 @@ export function Admin() {
                       <th className="py-3 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#C7BCA7]">
                     {db.aspirants.map((a) => (
-                      <tr key={a.id} className="hover:bg-slate-50/70">
+                      <tr key={a.id} className="hover:bg-[#FBF8F1]">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-[#141C2B]">{a.fullName}</div>
-                          <div className="text-xs text-slate-500 line-clamp-1">
+                          <div className="font-semibold text-[#0B111C]">{a.fullName}</div>
+                          <div className="text-xs text-[#363F4F] line-clamp-1">
                             {a.tagline}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-[#1F2735] whitespace-nowrap">
                           {a.seat} ·{' '}
                           {a.ward ? `${a.ward}, ${a.constituency}` : a.constituency}
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-xs font-semibold text-[#1F2735] whitespace-nowrap">
                           {a.endorsedStatus}
                         </td>
-                        <td className="py-3.5 px-4 font-mono tabular-nums text-slate-700">
+                        <td className="py-3.5 px-4 font-mono tabular-nums text-[#1F2735]">
                           {a.videos.length}
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <Link
                               to={`/aspirants/${a.slug}`}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#141C2B]"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
                               title="View public profile"
                             >
                               <ExternalLink className="w-4 h-4" />
@@ -1092,7 +1092,7 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => openEditAspirantForm(a)}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#141C2B]"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
                               title="Edit aspirant"
                             >
                               <Pencil className="w-4 h-4" />
@@ -1100,7 +1100,7 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => handleDuplicateAspirant(a)}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#141C2B]"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
                               title="Duplicate aspirant"
                             >
                               <Copy className="w-4 h-4" />
@@ -1114,7 +1114,7 @@ export function Admin() {
                                   setConfirmDeleteAspId(null);
                                   notify(`Removed ${a.fullName}`);
                                 }}
-                                className="px-3 py-2 min-h-[40px] rounded-lg bg-red-600 text-white text-xs font-semibold"
+                                className="px-3 py-2 min-h-[40px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                               >
                                 Confirm
                               </button>
@@ -1122,7 +1122,7 @@ export function Admin() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteAspId(a.id)}
-                                className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                                className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-50"
                                 title="Delete aspirant"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -1138,18 +1138,18 @@ export function Admin() {
             </div>
 
             {/* Media & Video Publisher (Add / Edit / Remove) */}
-            <div className="bg-white border border-[#E2D9C7] rounded-lg p-5 sm:p-6 space-y-5">
+            <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <h3 className="font-display text-lg font-bold text-[#141C2B] flex items-center gap-2">
-                    <Video className="w-5 h-5 text-amber-700" />
+                  <h3 className="font-display text-lg font-bold text-[#0B111C] flex items-center gap-2">
+                    <Video className="w-5 h-5 text-[#5B3D00]" />
                     <span>
                       {editingVideoId
                         ? 'Edit Campaign Video'
                         : 'Campaign Video Publisher'}
                     </span>
                   </h3>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-[#1F2735]">
                     Attach, edit, or remove YouTube/Vimeo campaign videos on any
                     aspirant&apos;s page.
                   </p>
@@ -1158,7 +1158,7 @@ export function Admin() {
                   <button
                     type="button"
                     onClick={resetVideoForm}
-                    className="inline-flex items-center min-h-[44px] sm:min-h-0 px-2 text-xs font-semibold text-slate-600 hover:text-[#141C2B]"
+                    className="inline-flex items-center min-h-[44px] sm:min-h-0 px-2 text-xs font-semibold text-[#1F2735] hover:text-[#0B111C]"
                   >
                     Cancel Edit
                   </button>
@@ -1170,7 +1170,7 @@ export function Admin() {
                 className="grid grid-cols-1 md:grid-cols-12 gap-3"
               >
                 <div className="md:col-span-4">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Select Aspirant
                   </label>
                   <select
@@ -1180,7 +1180,7 @@ export function Admin() {
                       setVideoTargetId(e.target.value);
                       resetVideoForm();
                     }}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm disabled:bg-slate-100"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm disabled:bg-[#F1EAD9]"
                   >
                     {db.aspirants.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -1191,7 +1191,7 @@ export function Admin() {
                 </div>
 
                 <div className="md:col-span-4">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Video Title
                   </label>
                   <input
@@ -1200,12 +1200,12 @@ export function Admin() {
                     value={videoTitle}
                     onChange={(e) => setVideoTitle(e.target.value)}
                     placeholder="e.g. Malindi Town Hall Remarks"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-4">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     YouTube / Vimeo URL
                   </label>
                   <input
@@ -1214,24 +1214,24 @@ export function Admin() {
                     value={videoUrl}
                     onChange={(e) => setVideoUrl(e.target.value)}
                     placeholder="https://www.youtube.com/watch?v=..."
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-3">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Publish Date
                   </label>
                   <input
                     type="date"
                     value={videoDate}
                     onChange={(e) => setVideoDate(e.target.value)}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Duration
                   </label>
                   <input
@@ -1239,12 +1239,12 @@ export function Admin() {
                     value={videoDuration}
                     onChange={(e) => setVideoDuration(e.target.value)}
                     placeholder="e.g. 4:30"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-4">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Short Summary (Optional)
                   </label>
                   <input
@@ -1252,14 +1252,14 @@ export function Admin() {
                     value={videoDesc}
                     onChange={(e) => setVideoDesc(e.target.value)}
                     placeholder="Brief summary of the speech or ward tour"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-3 flex items-end">
                   <button
                     type="submit"
-                    className="w-full px-4 py-2.5 min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-sm font-bold hover:bg-[#B8881B] transition-colors"
+                    className="w-full px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors"
                   >
                     {editingVideoId ? 'Save Video Changes' : 'Publish Video'}
                   </button>
@@ -1267,31 +1267,31 @@ export function Admin() {
               </form>
 
               {videoTargetId && (
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <p className="text-xs font-semibold text-slate-600">
+                <div className="pt-3 border-t border-[#C7BCA7] space-y-2">
+                  <p className="text-xs font-semibold text-[#1F2735]">
                     Published Videos for Selected Aspirant:
                   </p>
                   {(() => {
                     const target = db.aspirants.find((a) => a.id === videoTargetId);
                     if (!target || target.videos.length === 0) {
                       return (
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-[#363F4F]">
                           No videos attached yet.
                         </p>
                       );
                     }
                     return (
-                      <ul className="divide-y divide-slate-100">
+                      <ul className="divide-y divide-[#C7BCA7]">
                         {target.videos.map((v) => (
                           <li
                             key={v.id}
                             className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-sm"
                           >
                             <div className="min-w-0">
-                              <span className="font-medium text-[#141C2B] block truncate">
+                              <span className="font-medium text-[#0B111C] block truncate">
                                 {v.title}
                               </span>
-                              <span className="text-xs text-slate-500 font-mono block truncate">
+                              <span className="text-xs text-[#363F4F] font-mono block truncate">
                                 {v.publishedAt}
                                 {v.duration ? ` · ${v.duration}` : ''} · {v.url}
                               </span>
@@ -1307,7 +1307,7 @@ export function Admin() {
                                   setVideoDuration(v.duration ?? '');
                                   setVideoDesc(v.description ?? '');
                                 }}
-                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2.5 lg:px-0 text-xs font-semibold text-slate-700 hover:underline"
+                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2.5 lg:px-0 text-xs font-semibold text-[#1F2735] hover:underline"
                               >
                                 Edit
                               </button>
@@ -1319,7 +1319,7 @@ export function Admin() {
                                   if (editingVideoId === v.id) resetVideoForm();
                                   notify('Removed campaign video');
                                 }}
-                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2.5 lg:px-0 text-xs font-semibold text-red-600 hover:underline"
+                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2.5 lg:px-0 text-xs font-semibold text-red-700 hover:underline"
                               >
                                 Remove
                               </button>
@@ -1350,23 +1350,23 @@ export function Admin() {
                 setDb(next);
                 notify('Updated top community announcement bar');
               }}
-              className="bg-white border border-[#E2D9C7] rounded-lg p-5 sm:p-6 space-y-4"
+              className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#C7BCA7] pb-3">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#141C2B]">
+                  <h2 className="font-display text-lg font-bold text-[#0B111C]">
                     Top Announcement Bar
                   </h2>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-[#1F2735]">
                     Displays urgent community notices at the top of every page.
                   </p>
                 </div>
-                <label className="inline-flex items-center gap-2.5 min-h-[44px] sm:min-h-0 text-sm font-semibold text-slate-800 cursor-pointer">
+                <label className="inline-flex items-center gap-2.5 min-h-[44px] sm:min-h-0 text-sm font-semibold text-[#0B111C] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={annEnabled}
                     onChange={(e) => setAnnEnabled(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300"
+                    className="w-4 h-4 rounded border-[#6B6252]"
                   />
                   <span>Show Banner</span>
                 </label>
@@ -1374,7 +1374,7 @@ export function Admin() {
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div className="md:col-span-6">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Notice Text
                   </label>
                   <input
@@ -1382,11 +1382,11 @@ export function Admin() {
                     value={annText}
                     onChange={(e) => setAnnText(e.target.value)}
                     placeholder="Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
                 <div className="md:col-span-3">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Link Label
                   </label>
                   <input
@@ -1394,17 +1394,17 @@ export function Admin() {
                     value={annLinkLabel}
                     onChange={(e) => setAnnLinkLabel(e.target.value)}
                     placeholder="View Schedule"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
                 <div className="md:col-span-3">
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Destination Page
                   </label>
                   <select
                     value={annLinkTo}
                     onChange={(e) => setAnnLinkTo(e.target.value)}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                   >
                     <option value="/events">Events (/events)</option>
                     <option value="/aspirants">Aspirants (/aspirants)</option>
@@ -1417,7 +1417,7 @@ export function Admin() {
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#D4A12A] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                  className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
                 >
                   Save Announcement
                 </button>
@@ -1426,10 +1426,10 @@ export function Admin() {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#141C2B]">
+                <h2 className="font-display text-xl font-bold text-[#0B111C]">
                   Calendar Events &amp; Major Announcements
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#1F2735]">
                   Manage scheduled barazas, welfare forums, ceremonies, and pinned
                   major announcements synced to the Events and Home pages.
                 </p>
@@ -1437,7 +1437,7 @@ export function Admin() {
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Link
                   to="/events"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#D4C9B4] bg-white text-xs font-semibold text-[#214866] hover:text-[#141C2B] hover:border-[#D4A12A] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] hover:border-[#8E6300] transition-colors whitespace-nowrap"
                 >
                   <span>Open Live Calendar</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1445,7 +1445,7 @@ export function Admin() {
                 <button
                   type="button"
                   onClick={openNewEventForm}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-sm font-bold hover:bg-[#B8881B] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Event or Notice</span>
@@ -1456,9 +1456,9 @@ export function Admin() {
             {showEventForm && (
               <form
                 onSubmit={handleSaveEvent}
-                className="ngwatano-panel-enter bg-white border border-[#E2D9C7] rounded-lg p-5 sm:p-6 space-y-5"
+                className="ngwatano-panel-enter bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-5"
               >
-                <h3 className="font-display text-lg font-bold text-[#141C2B]">
+                <h3 className="font-display text-lg font-bold text-[#0B111C]">
                   {editingEventId
                     ? 'Edit Calendar Event or Notice'
                     : 'New Calendar Event or Major Announcement'}
@@ -1466,7 +1466,7 @@ export function Admin() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div className="sm:col-span-2 lg:col-span-1">
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Title
                     </label>
                     <input
@@ -1475,17 +1475,17 @@ export function Admin() {
                       value={evtTitle}
                       onChange={(e) => setEvtTitle(e.target.value)}
                       placeholder="e.g. Malindi Ward Delegates Baraza"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Category
                     </label>
                     <select
                       value={evtCategory}
                       onChange={(e) => setEvtCategory(e.target.value as EventCategory)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                     >
                       {EVENT_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -1495,13 +1495,13 @@ export function Admin() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Status
                     </label>
                     <select
                       value={evtStatus}
                       onChange={(e) => setEvtStatus(e.target.value as EventStatus)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                     >
                       {EVENT_STATUSES.map((st) => (
                         <option key={st} value={st}>
@@ -1512,7 +1512,7 @@ export function Admin() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Start Date
                     </label>
                     <input
@@ -1520,11 +1520,11 @@ export function Admin() {
                       required
                       value={evtDate}
                       onChange={(e) => setEvtDate(e.target.value)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       End Date (Optional, Multi-Day)
                     </label>
                     <input
@@ -1532,11 +1532,11 @@ export function Admin() {
                       min={evtDate}
                       value={evtEndDate}
                       onChange={(e) => setEvtEndDate(e.target.value)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Time Label
                     </label>
                     <input
@@ -1544,12 +1544,12 @@ export function Admin() {
                       value={evtTime}
                       onChange={(e) => setEvtTime(e.target.value)}
                       placeholder="10:00 A.M."
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Constituency
                     </label>
                     <select
@@ -1558,7 +1558,7 @@ export function Admin() {
                         setEvtConstituency(e.target.value);
                         setEvtWard('');
                       }}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                     >
                       <option value="Countywide">Countywide</option>
                       {ALL_CONSTITUENCY_NAMES.map((c) => (
@@ -1570,14 +1570,14 @@ export function Admin() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Ward (Optional)
                     </label>
                     <select
                       value={evtWard}
                       disabled={evtConstituency === 'Countywide'}
                       onChange={(e) => setEvtWard(e.target.value)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm disabled:bg-slate-100"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm disabled:bg-[#F1EAD9]"
                     >
                       <option value="">All Wards</option>
                       {availableEventWards.map((w) => (
@@ -1589,7 +1589,7 @@ export function Admin() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Venue
                     </label>
                     <input
@@ -1598,12 +1598,12 @@ export function Admin() {
                       value={evtVenue}
                       onChange={(e) => setEvtVenue(e.target.value)}
                       placeholder="e.g. Malindi Town Hall"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Organizer / Host (Optional)
                     </label>
                     <input
@@ -1611,12 +1611,12 @@ export function Admin() {
                       value={evtHost}
                       onChange={(e) => setEvtHost(e.target.value)}
                       placeholder="e.g. Ngwatano Malindi Chapter"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Poster Image Path / URL (Optional)
                     </label>
                     <input
@@ -1624,13 +1624,13 @@ export function Admin() {
                       value={evtPoster}
                       onChange={(e) => setEvtPoster(e.target.value)}
                       placeholder="/images/installation.jpeg"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Description / Notice Summary
                   </label>
                   <textarea
@@ -1639,47 +1639,47 @@ export function Admin() {
                     value={evtSummary}
                     onChange={(e) => setEvtSummary(e.target.value)}
                     placeholder="Concise summary for Kilifi residents..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                  <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm font-medium text-slate-800 cursor-pointer">
+                  <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm font-medium text-[#0B111C] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={evtIsMajorAnnouncement}
                       onChange={(e) => setEvtIsMajorAnnouncement(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-300"
+                      className="w-4 h-4 rounded border-[#6B6252]"
                     />
                     <span>Pin as Major Announcement on /events</span>
                   </label>
 
-                  <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm text-slate-800 cursor-pointer">
+                  <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm text-[#0B111C] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={evtFeatured}
                       onChange={(e) => setEvtFeatured(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-300"
+                      className="w-4 h-4 rounded border-[#6B6252]"
                     />
                     <span>Feature in Home page baraza section</span>
                   </label>
                 </div>
 
                 {/* Live Calendar Card Preview */}
-                <div className="bg-[#FAF6EE] border border-[#E2D9C7] rounded-lg p-4 space-y-2">
-                  <p className="text-[11px] font-semibold text-[#214866]">
+                <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-4 space-y-2">
+                  <p className="text-xs font-semibold text-[#0D3456]">
                     Live Calendar Preview
                   </p>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#1F2735]">
                     {evtIsMajorAnnouncement && (
                       <>
-                        <span className="font-semibold text-[#825B08]">
+                        <span className="font-semibold text-[#5B3D00]">
                           Pinned Major Announcement
                         </span>
                         <span aria-hidden="true">·</span>
                       </>
                     )}
-                    <span className="font-semibold text-[#214866]">{evtCategory}</span>
+                    <span className="font-semibold text-[#0D3456]">{evtCategory}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">
                       {formatShortDateRange(
@@ -1695,14 +1695,14 @@ export function Admin() {
                     {evtStatus !== 'Upcoming' && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-semibold text-[#825B08]">{evtStatus}</span>
+                        <span className="font-semibold text-[#5B3D00]">{evtStatus}</span>
                       </>
                     )}
                   </div>
-                  <p className="font-display text-base font-bold text-[#141C2B]">
+                  <p className="font-display text-base font-bold text-[#0B111C]">
                     {evtTitle.trim() || 'Event or Announcement Title'}
                   </p>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-[#1F2735]">
                     {evtVenue.trim() || 'Venue'} —{' '}
                     {evtSummary.trim() || 'Summary appears here once entered.'}
                   </p>
@@ -1711,14 +1711,14 @@ export function Admin() {
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#F0C75E] text-sm font-semibold hover:bg-slate-800"
+                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033]"
                   >
                     {editingEventId ? 'Save Changes' : 'Publish to Calendar'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowEventForm(false)}
-                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
                   >
                     Cancel
                   </button>
@@ -1726,14 +1726,14 @@ export function Admin() {
               </form>
             )}
 
-            <div className="bg-white border border-[#E2D9C7] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
               {/* Mobile/Tablet Card List */}
-              <div className="lg:hidden divide-y divide-slate-100">
+              <div className="lg:hidden divide-y divide-[#C7BCA7]">
                 {db.events.map((evt) => (
                   <div key={evt.id} className="p-4 space-y-3">
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                        <span className="font-semibold text-[#214866]">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#363F4F]">
+                        <span className="font-semibold text-[#0D3456]">
                           {evt.category}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -1741,22 +1741,22 @@ export function Admin() {
                         {evt.isMajorAnnouncement && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-[#825B08]">
+                            <span className="font-semibold text-[#5B3D00]">
                               Pinned Notice
                             </span>
                           </>
                         )}
                       </div>
-                      <h3 className="font-semibold text-[#141C2B] leading-snug">
+                      <h3 className="font-semibold text-[#0B111C] leading-snug">
                         {evt.title}
                       </h3>
-                      <p className="text-xs text-slate-600 font-mono tabular-nums">
+                      <p className="text-xs text-[#1F2735] font-mono tabular-nums">
                         {formatShortDateRange(evt.date, evt.endDate)} · {evt.timeLabel}
                       </p>
-                      <p className="text-xs text-slate-500">{evt.venue}</p>
+                      <p className="text-xs text-[#363F4F]">{evt.venue}</p>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C7BCA7]">
                       <select
                         aria-label={`Status for ${evt.title}`}
                         value={evt.status}
@@ -1765,7 +1765,7 @@ export function Admin() {
                           setDb(setEventStatus(evt.id, nextStatus));
                           notify(`Marked "${evt.title}" as ${nextStatus}`);
                         }}
-                        className="flex-1 min-w-[140px] px-3 py-2 min-h-[44px] rounded-lg border border-[#D4C9B4] bg-white text-base sm:text-xs font-medium text-[#141C2B]"
+                        className="flex-1 min-w-[140px] px-3 py-2 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-xs font-medium text-[#0B111C]"
                       >
                         {EVENT_STATUSES.map((st) => (
                           <option key={st} value={st}>
@@ -1794,8 +1794,8 @@ export function Admin() {
                           }}
                           className={`w-11 h-11 inline-flex items-center justify-center rounded-lg border transition-colors ${
                             evt.isMajorAnnouncement
-                              ? 'bg-[#141C2B] text-[#F0C75E] border-[#141C2B]'
-                              : 'border-[#E2D9C7] text-slate-500 hover:bg-slate-100 hover:text-[#141C2B]'
+                              ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
+                              : 'border-[#B5AA94] text-[#363F4F] hover:bg-[#F1EAD9] hover:text-[#0B111C]'
                           }`}
                         >
                           <Megaphone className="w-4 h-4" />
@@ -1804,7 +1804,7 @@ export function Admin() {
                           type="button"
                           aria-label={`Edit ${evt.title}`}
                           onClick={() => openEditEventForm(evt)}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9]"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -1817,7 +1817,7 @@ export function Admin() {
                               setConfirmDeleteEvtId(null);
                               notify('Event deleted');
                             }}
-                            className="px-3 py-2 min-h-[44px] rounded-lg bg-red-600 text-white text-xs font-semibold"
+                            className="px-3 py-2 min-h-[44px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                           >
                             Confirm
                           </button>
@@ -1826,7 +1826,7 @@ export function Admin() {
                             type="button"
                             aria-label={`Delete ${evt.title}`}
                             onClick={() => setConfirmDeleteEvtId(evt.id)}
-                            className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                            className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-50"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1841,20 +1841,20 @@ export function Admin() {
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2D9C7] bg-slate-50 text-xs text-slate-600">
+                    <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
                       <th className="py-3 px-4 font-semibold">Event / Notice</th>
                       <th className="py-3 px-4 font-semibold">Date &amp; Venue</th>
                       <th className="py-3 px-4 font-semibold">Status</th>
                       <th className="py-3 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#C7BCA7]">
                     {db.events.map((evt) => (
-                      <tr key={evt.id} className="hover:bg-slate-50/70">
+                      <tr key={evt.id} className="hover:bg-[#FBF8F1]">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-[#141C2B]">{evt.title}</div>
-                          <div className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
-                            <span className="font-medium text-[#214866]">
+                          <div className="font-semibold text-[#0B111C]">{evt.title}</div>
+                          <div className="text-xs text-[#363F4F] flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span className="font-medium text-[#0D3456]">
                               {evt.category}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -1862,7 +1862,7 @@ export function Admin() {
                             {evt.isMajorAnnouncement && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="font-semibold text-[#825B08]">
+                                <span className="font-semibold text-[#5B3D00]">
                                   Pinned Notice
                                 </span>
                               </>
@@ -1875,11 +1875,11 @@ export function Admin() {
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-700">
+                        <td className="py-3.5 px-4 text-xs text-[#1F2735]">
                           <div className="font-mono tabular-nums">
                             {formatShortDateRange(evt.date, evt.endDate)} · {evt.timeLabel}
                           </div>
-                          <div className="text-slate-500 mt-0.5">{evt.venue}</div>
+                          <div className="text-[#363F4F] mt-0.5">{evt.venue}</div>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <select
@@ -1890,7 +1890,7 @@ export function Admin() {
                               setDb(setEventStatus(evt.id, nextStatus));
                               notify(`Marked "${evt.title}" as ${nextStatus}`);
                             }}
-                            className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#D4C9B4] bg-white text-xs font-medium text-[#141C2B]"
+                            className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#6B6252] bg-white text-xs font-medium text-[#0B111C]"
                           >
                             {EVENT_STATUSES.map((st) => (
                               <option key={st} value={st}>
@@ -1920,8 +1920,8 @@ export function Admin() {
                               }
                               className={`w-10 h-10 inline-flex items-center justify-center rounded-lg border transition-colors ${
                                 evt.isMajorAnnouncement
-                                  ? 'bg-[#141C2B] text-[#F0C75E] border-[#141C2B]'
-                                  : 'border-transparent text-slate-500 hover:bg-slate-100 hover:text-[#141C2B]'
+                                  ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
+                                  : 'border-transparent text-[#363F4F] hover:bg-[#F1EAD9] hover:text-[#0B111C]'
                               }`}
                             >
                               <Megaphone className="w-4 h-4" />
@@ -1929,7 +1929,7 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => openEditEventForm(evt)}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9]"
                               title="Edit event"
                             >
                               <Pencil className="w-4 h-4" />
@@ -1943,7 +1943,7 @@ export function Admin() {
                                   setConfirmDeleteEvtId(null);
                                   notify('Event deleted');
                                 }}
-                                className="px-3 py-2 min-h-[40px] rounded-lg bg-red-600 text-white text-xs font-semibold"
+                                className="px-3 py-2 min-h-[40px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                               >
                                 Confirm
                               </button>
@@ -1951,7 +1951,7 @@ export function Admin() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteEvtId(evt.id)}
-                                className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                                className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-50"
                                 title="Delete event"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -1973,10 +1973,10 @@ export function Admin() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#141C2B]">
+                <h2 className="font-display text-xl font-bold text-[#0B111C]">
                   Leadership Committee &amp; Ward Coordinators
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#1F2735]">
                   Add, edit, reorder, or remove executive officials and Kilifi
                   coordinators displayed on the About page.
                 </p>
@@ -1993,7 +1993,7 @@ export function Admin() {
                   setComResp('');
                   setShowComForm(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-sm font-bold hover:bg-[#B8881B] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Committee Leader</span>
@@ -2025,15 +2025,15 @@ export function Admin() {
                       : `Added ${record.name} to Committee`
                   );
                 }}
-                className="bg-white border border-[#E2D9C7] rounded-lg p-5 sm:p-6 space-y-4"
+                className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4"
               >
-                <h3 className="font-display text-lg font-bold text-[#141C2B]">
+                <h3 className="font-display text-lg font-bold text-[#0B111C]">
                   {editingComId ? 'Edit Committee Leader' : 'New Committee Leader'}
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Full Name
                     </label>
                     <input
@@ -2042,11 +2042,11 @@ export function Admin() {
                       value={comName}
                       onChange={(e) => setComName(e.target.value)}
                       placeholder="e.g. Hon. Meshack Mulwa"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Role / Title
                     </label>
                     <input
@@ -2055,11 +2055,11 @@ export function Admin() {
                       value={comRole}
                       onChange={(e) => setComRole(e.target.value)}
                       placeholder="e.g. Chairperson or Malindi Coordinator"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Committee Group
                     </label>
                     <select
@@ -2069,7 +2069,7 @@ export function Admin() {
                           e.target.value as CommitteeMember['category']
                         )
                       }
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
                     >
                       <option value="Executive">Executive</option>
                       <option value="Constituency & Ward Coordinators">
@@ -2079,7 +2079,7 @@ export function Admin() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Chapter / Constituency Area
                     </label>
                     <input
@@ -2087,11 +2087,11 @@ export function Admin() {
                       value={comChapter}
                       onChange={(e) => setComChapter(e.target.value)}
                       placeholder="e.g. Kilifi North or Kilifi Countywide"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-800 mb-1">
+                    <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                       Contact Phone (Optional)
                     </label>
                     <input
@@ -2099,13 +2099,13 @@ export function Admin() {
                       value={comContact}
                       onChange={(e) => setComContact(e.target.value)}
                       placeholder="+254 7XX XXX XXX"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Mandate / Responsibility Summary
                   </label>
                   <textarea
@@ -2113,21 +2113,21 @@ export function Admin() {
                     value={comResp}
                     onChange={(e) => setComResp(e.target.value)}
                     placeholder="Key community welfare or coordination responsibilities..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-base sm:text-sm"
+                    className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#D4A12A] text-sm font-semibold hover:bg-slate-800"
+                    className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033]"
                   >
                     {editingComId ? 'Save Changes' : 'Add Leader'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowComForm(false)}
-                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
                   >
                     Cancel
                   </button>
@@ -2135,34 +2135,34 @@ export function Admin() {
               </form>
             )}
 
-            <div className="bg-white border border-[#E2D9C7] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
               {/* Mobile/Tablet Card List */}
-              <div className="lg:hidden divide-y divide-slate-100">
+              <div className="lg:hidden divide-y divide-[#C7BCA7]">
                 {db.committee.map((c, idx) => (
                   <div key={c.id} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="font-semibold text-[#141C2B]">{c.name}</div>
-                        <div className="text-xs font-medium text-[#214866]">
+                        <div className="font-semibold text-[#0B111C]">{c.name}</div>
+                        <div className="text-xs font-medium text-[#0D3456]">
                           {c.role} · {c.chapter}
                         </div>
-                        <div className="text-xs text-slate-500">{c.category}</div>
+                        <div className="text-xs text-[#363F4F]">{c.category}</div>
                         {c.contact && (
-                          <div className="text-xs font-mono tabular-nums text-slate-600 mt-1">
+                          <div className="text-xs font-mono tabular-nums text-[#1F2735] mt-1">
                             {c.contact}
                           </div>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#C7BCA7]">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => setDb(moveCommitteeMember(c.id, 'up'))}
                           aria-label={`Move ${c.name} up`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#E2D9C7] text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
                         >
                           <ArrowUp className="w-4 h-4" />
                         </button>
@@ -2171,7 +2171,7 @@ export function Admin() {
                           disabled={idx === db.committee.length - 1}
                           onClick={() => setDb(moveCommitteeMember(c.id, 'down'))}
                           aria-label={`Move ${c.name} down`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#E2D9C7] text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
                         >
                           <ArrowDown className="w-4 h-4" />
                         </button>
@@ -2191,7 +2191,7 @@ export function Admin() {
                             setShowComForm(true);
                           }}
                           aria-label={`Edit ${c.name}`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9]"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -2204,7 +2204,7 @@ export function Admin() {
                               setConfirmDeleteComId(null);
                               notify(`Removed ${c.name}`);
                             }}
-                            className="px-3 py-2 min-h-[44px] rounded-lg bg-red-600 text-white text-xs font-semibold"
+                            className="px-3 py-2 min-h-[44px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                           >
                             Confirm
                           </button>
@@ -2213,7 +2213,7 @@ export function Admin() {
                             type="button"
                             onClick={() => setConfirmDeleteComId(c.id)}
                             aria-label={`Delete ${c.name}`}
-                            className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                            className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-50"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -2228,7 +2228,7 @@ export function Admin() {
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2D9C7] bg-slate-50 text-xs text-slate-600">
+                    <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
                       <th className="py-3 px-4 font-semibold">Order</th>
                       <th className="py-3 px-4 font-semibold">Leader</th>
                       <th className="py-3 px-4 font-semibold">Role &amp; Group</th>
@@ -2236,9 +2236,9 @@ export function Admin() {
                       <th className="py-3 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#C7BCA7]">
                     {db.committee.map((c, idx) => (
-                      <tr key={c.id} className="hover:bg-slate-50/70">
+                      <tr key={c.id} className="hover:bg-[#FBF8F1]">
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <button
@@ -2246,7 +2246,7 @@ export function Admin() {
                               disabled={idx === 0}
                               onClick={() => setDb(moveCommitteeMember(c.id, 'up'))}
                               title="Move up"
-                              className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#E2D9C7] text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
                             >
                               <ArrowUp className="w-4 h-4" />
                             </button>
@@ -2255,25 +2255,25 @@ export function Admin() {
                               disabled={idx === db.committee.length - 1}
                               onClick={() => setDb(moveCommitteeMember(c.id, 'down'))}
                               title="Move down"
-                              className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#E2D9C7] text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
                             >
                               <ArrowDown className="w-4 h-4" />
                             </button>
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-[#141C2B]">{c.name}</div>
+                          <div className="font-semibold text-[#0B111C]">{c.name}</div>
                           {c.contact && (
-                            <div className="text-xs font-mono tabular-nums text-slate-500">
+                            <div className="text-xs font-mono tabular-nums text-[#363F4F]">
                               {c.contact}
                             </div>
                           )}
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-medium text-slate-900">{c.role}</div>
-                          <div className="text-xs text-slate-500">{c.category}</div>
+                          <div className="font-medium text-[#0B111C]">{c.role}</div>
+                          <div className="text-xs text-[#363F4F]">{c.category}</div>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700">{c.chapter}</td>
+                        <td className="py-3.5 px-4 text-[#1F2735]">{c.chapter}</td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <button
@@ -2288,7 +2288,7 @@ export function Admin() {
                                 setComResp(c.responsibility);
                                 setShowComForm(true);
                               }}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9]"
                               title="Edit leader"
                             >
                               <Pencil className="w-4 h-4" />
@@ -2302,7 +2302,7 @@ export function Admin() {
                                   setConfirmDeleteComId(null);
                                   notify(`Removed ${c.name}`);
                                 }}
-                                className="px-3 py-2 min-h-[40px] rounded-lg bg-red-600 text-white text-xs font-semibold"
+                                className="px-3 py-2 min-h-[40px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                               >
                                 Confirm
                               </button>
@@ -2310,7 +2310,7 @@ export function Admin() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteComId(c.id)}
-                                className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                                className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-50"
                                 title="Delete leader"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -2332,10 +2332,10 @@ export function Admin() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#141C2B]">
+                <h2 className="font-display text-xl font-bold text-[#0B111C]">
                   Registered Community Members
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#1F2735]">
                   Showing{' '}
                   <span className="font-mono tabular-nums font-semibold">
                     {filteredMembers.length}
@@ -2353,7 +2353,7 @@ export function Admin() {
                   exportMembersCsv(filteredMembers);
                   notify('Exported members CSV');
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#D4A12A] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>Export Members CSV</span>
@@ -2361,21 +2361,21 @@ export function Admin() {
             </div>
 
             {/* Member Search & Filters */}
-            <div className="bg-white border border-[#E2D9C7] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="bg-white border border-[#B5AA94] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="relative sm:col-span-2 lg:col-span-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#F4EFE4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={memberSearch}
                   onChange={(e) => setMemberSearch(e.target.value)}
                   placeholder="Search name, phone, ward, chama..."
-                  className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                  className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                 />
               </div>
               <select
                 value={memberConstituencyFilter}
                 onChange={(e) => setMemberConstituencyFilter(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
               >
                 <option value="All">All Constituencies</option>
                 {ALL_CONSTITUENCY_NAMES.map((c) => (
@@ -2387,7 +2387,7 @@ export function Admin() {
               <select
                 value={memberRoleFilter}
                 onChange={(e) => setMemberRoleFilter(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
               >
                 <option value="All">All Participation Roles</option>
                 <option value="General Member">General Member</option>
@@ -2403,32 +2403,32 @@ export function Admin() {
               </select>
             </div>
 
-            <div className="bg-white border border-[#E2D9C7] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
               {filteredMembers.length === 0 ? (
-                <p className="p-8 text-sm text-slate-600 text-center">
+                <p className="p-8 text-sm text-[#1F2735] text-center">
                   No matching member registrations found.
                 </p>
               ) : (
                 <>
                   {/* Mobile/Tablet Card List */}
-                  <div className="lg:hidden divide-y divide-slate-100">
+                  <div className="lg:hidden divide-y divide-[#C7BCA7]">
                     {filteredMembers.map((m) => (
                       <div key={m.id} className="p-4 space-y-1.5">
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="font-semibold text-[#141C2B]">{m.fullName}</span>
-                          <span className="font-mono tabular-nums text-xs text-slate-500 shrink-0">
+                          <span className="font-semibold text-[#0B111C]">{m.fullName}</span>
+                          <span className="font-mono tabular-nums text-xs text-[#363F4F] shrink-0">
                             {m.createdAt.slice(0, 10)}
                           </span>
                         </div>
-                        <p className="text-xs font-mono tabular-nums text-slate-700">
+                        <p className="text-xs font-mono tabular-nums text-[#1F2735]">
                           {m.phone}
                         </p>
-                        <p className="text-xs text-slate-700">
+                        <p className="text-xs text-[#1F2735]">
                           {m.ward}, {m.constituency} ·{' '}
-                          <span className="font-medium text-[#214866]">{m.interest}</span>
+                          <span className="font-medium text-[#0D3456]">{m.interest}</span>
                         </p>
                         {m.notes && (
-                          <p className="text-xs text-slate-500 pt-0.5">{m.notes}</p>
+                          <p className="text-xs text-[#363F4F] pt-0.5">{m.notes}</p>
                         )}
                       </div>
                     ))}
@@ -2438,7 +2438,7 @@ export function Admin() {
                   <div className="hidden lg:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
-                        <tr className="border-b border-[#E2D9C7] bg-slate-50 text-xs text-slate-600">
+                        <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
                           <th className="py-3 px-4 font-semibold">Member</th>
                           <th className="py-3 px-4 font-semibold">Phone</th>
                           <th className="py-3 px-4 font-semibold">Constituency &amp; Ward</th>
@@ -2446,25 +2446,25 @@ export function Admin() {
                           <th className="py-3 px-4 font-semibold">Registered</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-[#C7BCA7]">
                         {filteredMembers.map((m) => (
-                          <tr key={m.id} className="hover:bg-slate-50/70">
+                          <tr key={m.id} className="hover:bg-[#FBF8F1]">
                             <td className="py-3.5 px-4">
-                              <div className="font-semibold text-[#141C2B]">{m.fullName}</div>
+                              <div className="font-semibold text-[#0B111C]">{m.fullName}</div>
                               {m.notes && (
-                                <div className="text-xs text-slate-500">{m.notes}</div>
+                                <div className="text-xs text-[#363F4F]">{m.notes}</div>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-700 whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-[#1F2735] whitespace-nowrap">
                               {m.phone}
                             </td>
-                            <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-[#1F2735] whitespace-nowrap">
                               {m.ward}, {m.constituency}
                             </td>
-                            <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-[#1F2735] whitespace-nowrap">
                               {m.interest}
                             </td>
-                            <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-slate-500 whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-mono tabular-nums text-xs text-[#363F4F] whitespace-nowrap">
                               {m.createdAt.slice(0, 10)}
                             </td>
                           </tr>
@@ -2483,10 +2483,10 @@ export function Admin() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#141C2B]">
+                <h2 className="font-display text-xl font-bold text-[#0B111C]">
                   Aspirant Voter Inquiries &amp; Endorsement Notes
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[#1F2735]">
                   Review questions and endorsement messages submitted on candidate
                   profiles.
                 </p>
@@ -2497,22 +2497,22 @@ export function Admin() {
                   exportInquiriesCsv(filteredInquiries);
                   notify('Exported inquiries CSV');
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#D4A12A] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>Export Inquiries CSV</span>
               </button>
             </div>
 
-            <div className="bg-white border border-[#E2D9C7] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-white border border-[#B5AA94] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#F4EFE4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={inquirySearch}
                   onChange={(e) => setInquirySearch(e.target.value)}
                   placeholder="Search sender, aspirant, ward, or message..."
-                  className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-slate-300 text-base sm:text-sm"
+                  className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                 />
               </div>
               <select
@@ -2522,7 +2522,7 @@ export function Admin() {
                     e.target.value as 'All' | AspirantInquiry['status']
                   )
                 }
-                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-slate-300 bg-white text-base sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
               >
                 <option value="All">All Inquiry Statuses</option>
                 <option value="New">New</option>
@@ -2531,46 +2531,46 @@ export function Admin() {
               </select>
             </div>
 
-            <div className="bg-white border border-[#E2D9C7] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
               {filteredInquiries.length === 0 ? (
-                <p className="p-8 text-sm text-slate-600 text-center">
+                <p className="p-8 text-sm text-[#1F2735] text-center">
                   No matching voter inquiries found.
                 </p>
               ) : (
                 <>
                   {/* Mobile/Tablet Card List */}
-                  <div className="lg:hidden divide-y divide-slate-100">
+                  <div className="lg:hidden divide-y divide-[#C7BCA7]">
                     {filteredInquiries.map((inq) => (
                       <div key={inq.id} className="p-4 space-y-2.5">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <div className="font-semibold text-[#141C2B]">
+                            <div className="font-semibold text-[#0B111C]">
                               {inq.senderName}
                             </div>
-                            <div className="text-xs text-slate-500 font-mono tabular-nums">
+                            <div className="text-xs text-[#363F4F] font-mono tabular-nums">
                               {inq.senderPhone} · {inq.senderWard}
                             </div>
                             {inq.senderEmail && (
-                              <div className="text-xs text-slate-500">
+                              <div className="text-xs text-[#363F4F]">
                                 {inq.senderEmail}
                               </div>
                             )}
                           </div>
                           <div className="text-right shrink-0">
-                            <div className="text-xs font-semibold text-[#214866]">
+                            <div className="text-xs font-semibold text-[#0D3456]">
                               {inq.aspirantName}
                             </div>
-                            <div className="text-xs font-semibold text-amber-700">
+                            <div className="text-xs font-semibold text-[#5B3D00]">
                               {inq.inquiryType ?? 'Question'}
                             </div>
                           </div>
                         </div>
 
-                        <p className="text-sm text-slate-700 leading-relaxed">
+                        <p className="text-sm text-[#1F2735] leading-relaxed">
                           {inq.question}
                         </p>
 
-                        <div className="pt-2 border-t border-slate-100">
+                        <div className="pt-2 border-t border-[#C7BCA7]">
                           <select
                             aria-label={`Status for inquiry from ${inq.senderName}`}
                             value={inq.status}
@@ -2582,7 +2582,7 @@ export function Admin() {
                               setDb(next);
                               notify(`Inquiry marked ${e.target.value}`);
                             }}
-                            className="w-full px-3 py-2 min-h-[44px] rounded-lg border border-slate-300 bg-white text-base sm:text-xs font-semibold text-[#141C2B]"
+                            className="w-full px-3 py-2 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-xs font-semibold text-[#0B111C]"
                           >
                             <option value="New">New</option>
                             <option value="Reviewed">Reviewed</option>
@@ -2597,36 +2597,36 @@ export function Admin() {
                   <div className="hidden lg:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
-                        <tr className="border-b border-[#E2D9C7] bg-slate-50 text-xs text-slate-600">
+                        <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
                           <th className="py-3 px-4 font-semibold">Voter</th>
                           <th className="py-3 px-4 font-semibold">Aspirant &amp; Type</th>
                           <th className="py-3 px-4 font-semibold">Message</th>
                           <th className="py-3 px-4 font-semibold text-right">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-[#C7BCA7]">
                         {filteredInquiries.map((inq) => (
-                          <tr key={inq.id} className="hover:bg-slate-50/70">
+                          <tr key={inq.id} className="hover:bg-[#FBF8F1]">
                             <td className="py-3.5 px-4 whitespace-nowrap">
-                              <div className="font-semibold text-[#141C2B]">
+                              <div className="font-semibold text-[#0B111C]">
                                 {inq.senderName}
                               </div>
-                              <div className="text-xs text-slate-500 font-mono tabular-nums">
+                              <div className="text-xs text-[#363F4F] font-mono tabular-nums">
                                 {inq.senderPhone} · {inq.senderWard}
                               </div>
                               {inq.senderEmail && (
-                                <div className="text-xs text-slate-500">
+                                <div className="text-xs text-[#363F4F]">
                                   {inq.senderEmail}
                                 </div>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 font-medium text-slate-800 whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-medium text-[#0B111C] whitespace-nowrap">
                               <div>{inq.aspirantName}</div>
-                              <div className="text-xs text-amber-700 font-semibold">
+                              <div className="text-xs text-[#5B3D00] font-semibold">
                                 {inq.inquiryType ?? 'Question'}
                               </div>
                             </td>
-                            <td className="py-3.5 px-4 text-slate-700 max-w-md">
+                            <td className="py-3.5 px-4 text-[#1F2735] max-w-md">
                               {inq.question}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -2641,7 +2641,7 @@ export function Admin() {
                                   setDb(next);
                                   notify(`Inquiry marked ${e.target.value}`);
                                 }}
-                                className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#141C2B]"
+                                className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C]"
                               >
                                 <option value="New">New</option>
                                 <option value="Reviewed">Reviewed</option>
@@ -2663,11 +2663,11 @@ export function Admin() {
         {activeTab === 'backup' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white border border-[#E2D9C7] rounded-lg p-5 sm:p-6 space-y-4">
-                <h2 className="font-display text-lg font-bold text-[#141C2B]">
+              <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4">
+                <h2 className="font-display text-lg font-bold text-[#0B111C]">
                   Download Full JSON Backup
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-[#1F2735] leading-relaxed">
                   Export a complete JSON snapshot of aspirants, videos, events,
                   committee leads, members, and voter inquiries for handover or
                   backup.
@@ -2683,18 +2683,18 @@ export function Admin() {
                     );
                     notify('Downloaded full JSON backup');
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#D4A12A] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Full JSON Backup</span>
                 </button>
               </div>
 
-              <div className="bg-white border border-[#E2D9C7] rounded-lg p-5 sm:p-6 space-y-4">
-                <h2 className="font-display text-lg font-bold text-[#141C2B]">
+              <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4">
+                <h2 className="font-display text-lg font-bold text-[#0B111C]">
                   Restore from JSON File or Reset
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-[#1F2735] leading-relaxed">
                   Upload a previously exported JSON backup file to restore records, or
                   reset to the initial Ngwatano dataset.
                 </p>
@@ -2702,14 +2702,14 @@ export function Admin() {
                 {backupError && (
                   <div
                     role="alert"
-                    className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900"
+                    className="p-3 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
                   >
                     {backupError}
                   </div>
                 )}
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#D4A12A] text-[#141C2B] text-sm font-bold hover:bg-[#B8881B] cursor-pointer transition-colors">
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] cursor-pointer transition-colors">
                     <Upload className="w-4 h-4" />
                     <span>Restore from JSON File</span>
                     <input
@@ -2730,14 +2730,14 @@ export function Admin() {
                           setConfirmReset(false);
                           notify('Restored initial Ngwatano dataset');
                         }}
-                        className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700"
+                        className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-700 text-white text-sm font-semibold hover:bg-red-800"
                       >
                         Confirm Reset Data
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmReset(false)}
-                        className="px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
                       >
                         Cancel
                       </button>
@@ -2746,7 +2746,7 @@ export function Admin() {
                     <button
                       type="button"
                       onClick={() => setConfirmReset(true)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Reset to Seed Data</span>
@@ -2764,22 +2764,22 @@ export function Admin() {
                 setAdminGateEnabled(gateEnabled);
                 notify('Updated Admin access & handover passcode settings');
               }}
-              className="bg-white border border-[#E2D9C7] rounded-lg p-5 sm:p-6 space-y-4"
+              className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4"
             >
               <div className="flex items-center gap-2.5">
-                <KeyRound className="w-5 h-5 text-amber-700" />
-                <h2 className="font-display text-lg font-bold text-[#141C2B]">
+                <KeyRound className="w-5 h-5 text-[#5B3D00]" />
+                <h2 className="font-display text-lg font-bold text-[#0B111C]">
                   Admin Access Gate &amp; Handover Passcode
                 </h2>
               </div>
-              <p className="text-sm text-slate-600 max-w-2xl">
+              <p className="text-sm text-[#1F2735] max-w-2xl">
                 Customize the handover passcode before sharing admin access with a new
                 committee official, or toggle the passcode lock on or off.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end max-w-2xl">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-800 mb-1">
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
                     Handover Passcode
                   </label>
                   <input
@@ -2787,16 +2787,16 @@ export function Admin() {
                     required
                     value={newPasscode}
                     onChange={(e) => setNewPasscode(e.target.value)}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-slate-300 font-mono text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] font-mono text-base sm:text-sm"
                   />
                 </div>
 
-                <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm font-semibold text-slate-800 cursor-pointer">
+                <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm font-semibold text-[#0B111C] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={gateEnabled}
                     onChange={(e) => setGateEnabled(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300"
+                    className="w-4 h-4 rounded border-[#6B6252]"
                   />
                   <span>Require passcode when opening Admin</span>
                 </label>
@@ -2805,7 +2805,7 @@ export function Admin() {
               <div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#141C2B] text-[#D4A12A] text-sm font-semibold hover:bg-slate-800 transition-colors"
+                  className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
                 >
                   Save Access Settings
                 </button>
