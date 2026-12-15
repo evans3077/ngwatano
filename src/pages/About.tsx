@@ -16,7 +16,10 @@ import {
   OFFICIAL_TAGLINE,
   VMVO_SECTIONS,
 } from '../data/communityLeadership';
-import { NGWATANO_YOUTUBE_CHANNEL } from '../data/communityMedia';
+import {
+  COMMUNITY_PHOTOS,
+  NGWATANO_YOUTUBE_CHANNEL,
+} from '../data/communityMedia';
 import {
   useHorizontalTabCenter,
   useRevealOnce,
@@ -835,6 +838,43 @@ export function About() {
               <span>Open Gallery &amp; Videos</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+            {COMMUNITY_PHOTOS.filter((p) => p.category === 'Group Photos')
+              .slice(0, 2)
+              .map((photo, idx) => (
+                <figure
+                  key={photo.id}
+                  data-visible={galleryVisible}
+                  style={{ transitionDelay: `${idx * 70}ms` }}
+                  className="ngwatano-reveal bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
+                >
+                  <div className="overflow-hidden bg-[#F1EAD9]">
+                    <picture>
+                      <source srcSet={photo.src} type="image/webp" />
+                      <img
+                        src={photo.fallbackSrc}
+                        alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        decoding="async"
+                        data-visible={galleryVisible}
+                        style={{ objectPosition: photo.objectPosition ?? 'center' }}
+                        className="ngwatano-media-settle w-full aspect-[4/3] object-cover"
+                      />
+                    </picture>
+                  </div>
+                  <figcaption className="p-3 sm:p-4 text-xs sm:text-sm text-[#1F2735]">
+                    <strong className="font-semibold text-[#0B111C] block mb-0.5">
+                      {photo.title}
+                    </strong>
+                    {photo.caption}
+                  </figcaption>
+                </figure>
+              ))}
           </div>
 
           <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-6 no-scrollbar">

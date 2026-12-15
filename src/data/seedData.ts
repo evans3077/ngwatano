@@ -3,10 +3,9 @@ import senatorPortrait from '../assets/images/aspirant_senator_portrait_17971483
 import womenRepPortrait from '../assets/images/aspirant_women_rep_portrait_1797148350808.jpg';
 import mpPortrait from '../assets/images/aspirant_mp_portrait_1797148349928.jpg';
 import mcaPortrait from '../assets/images/aspirant_mca_portrait_1797148350700.jpg';
-import communityGatheringImg from '../assets/images/kilifi_community_gathering_1797148349819.jpg';
 import type { NgwatanoDatabase } from '../types/ngwatano';
 
-export const HERO_COMMUNITY_IMAGE = communityGatheringImg;
+export const HERO_COMMUNITY_IMAGE = '/assets/aistudio/ngwatano_group_official_portrait.webp';
 
 export const SEED_DATABASE: NgwatanoDatabase = {
   version: 5,

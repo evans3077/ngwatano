@@ -18,11 +18,16 @@ export interface CommunityVideoEntry extends CampaignVideo {
   speakerOrGroup: string;
 }
 
+export type CommunityPhotoCategory =
+  | 'Group Photos'
+  | 'Ceremony & Identity'
+  | 'Community Leaders';
+
 export interface CommunityPhotoEntry {
   id: string;
   title: string;
   caption: string;
-  category: 'Ceremony & Identity' | 'Community Leaders';
+  category: CommunityPhotoCategory;
   src: string;
   fallbackSrc: string;
   alt: string;
@@ -31,6 +36,21 @@ export interface CommunityPhotoEntry {
   objectFit?: 'cover' | 'contain';
   objectPosition?: string;
 }
+
+export const HERO_GROUP_PHOTO: CommunityPhotoEntry = {
+  id: 'photo-group-official-portrait',
+  title: 'Ngwatano Full Group Portrait — Coastal Delegation',
+  caption:
+    'Nineteen Ngwatano chapter leaders, women representatives, and elders in official white handshake polo shirts and caps at a coastal garden gathering.',
+  category: 'Group Photos',
+  src: '/assets/aistudio/ngwatano_group_official_portrait.webp',
+  fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_21.35.43_0c1a4c17.jpeg',
+  alt: 'Nineteen Ngwatano Kilifi Kamba Community chapter leaders, women representatives, and elders gathered in official white Ngwatano polo shirts and caps',
+  width: 1280,
+  height: 960,
+  objectFit: 'cover',
+  objectPosition: '50% 30%',
+};
 
 export const FEATURED_COMMUNITY_VIDEO: CommunityVideoEntry = {
   id: 'yt-kilifi-installation-ceremony',
@@ -137,6 +157,49 @@ export const COMMUNITY_VIDEOS: CommunityVideoEntry[] = [
 ];
 
 export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
+  HERO_GROUP_PHOTO,
+  {
+    id: 'photo-group-courtyard-closeup',
+    title: 'Officials & Women Representatives — Courtyard Lineup',
+    caption:
+      'Closer view of seated women leaders and standing committee members displaying the embroidered Ngwatano unity crest.',
+    category: 'Group Photos',
+    src: '/assets/aistudio/ngwatano_group_courtyard_closeup.webp',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_22.39.08_d9e42438.jpeg',
+    alt: 'Closer group photograph of Ngwatano women representatives seated in front of committee officials in branded white polo shirts and caps',
+    width: 1280,
+    height: 960,
+    objectFit: 'cover',
+    objectPosition: '50% 35%',
+  },
+  {
+    id: 'photo-group-golden-hour',
+    title: 'Ngwatano Community Gathering — Golden Hour Portrait',
+    caption:
+      'Full community delegation photographed together in warm coastal late-afternoon light following consultative deliberations.',
+    category: 'Group Photos',
+    src: '/assets/aistudio/ngwatano_group_golden_hour.webp',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_23.05.52_f6333ab1.jpeg',
+    alt: 'Full Ngwatano community group standing and seated together in golden afternoon light on the stone courtyard',
+    width: 1280,
+    height: 960,
+    objectFit: 'cover',
+    objectPosition: '50% 30%',
+  },
+  {
+    id: 'photo-group-candid-garden',
+    title: 'Delegates & Elders — Garden Courtyard Session',
+    caption:
+      'Candid moment among Kilifi Kamba elders, women leaders, and chapter coordinators under the outdoor garden canopy.',
+    category: 'Group Photos',
+    src: '/assets/aistudio/ngwatano_group_candid_garden.webp',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_21.35.50_98367a6f.jpeg',
+    alt: 'Ngwatano delegates and elders gathered outdoors under coastal garden trees during a chapter coordination session',
+    width: 1280,
+    height: 960,
+    objectFit: 'cover',
+    objectPosition: '50% 30%',
+  },
   {
     id: 'photo-installation-poster',
     title: 'Installation of the Kamba Spokesperson — Barani, Malindi',

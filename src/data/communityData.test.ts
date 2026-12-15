@@ -8,8 +8,10 @@ import {
   VMVO_SECTIONS,
 } from './communityLeadership.ts';
 import {
+  COMMUNITY_PHOTOS,
   COMMUNITY_VIDEOS,
   FEATURED_COMMUNITY_VIDEO,
+  HERO_GROUP_PHOTO,
   NGWATANO_YOUTUBE_CHANNEL,
   resolveAspirantVideos,
 } from './communityMedia.ts';
@@ -100,5 +102,25 @@ test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are 
   ];
   for (const fact of requiredFacts) {
     assert.equal(seedText.includes(fact), true, `Missing required candidate detail: ${fact}`);
+  }
+});
+
+test('curated Ngwatano group photos are arranged cleanly with landscape dimensions and WebP + JPEG assets', () => {
+  assert.equal(COMMUNITY_PHOTOS.length, 10);
+  const groupPhotos = COMMUNITY_PHOTOS.filter((p) => p.category === 'Group Photos');
+  assert.equal(groupPhotos.length, 4);
+  assert.equal(groupPhotos[0].id, HERO_GROUP_PHOTO.id);
+  for (const photo of groupPhotos) {
+    assert.equal(photo.width > photo.height, true, `Expected landscape width > height for ${photo.id}`);
+    assert.equal(
+      existsSync(resolve(process.cwd(), 'public', photo.src.replace(/^\//, ''))),
+      true,
+      `Missing group WebP: ${photo.src}`
+    );
+    assert.equal(
+      existsSync(resolve(process.cwd(), 'public', photo.fallbackSrc.replace(/^\//, ''))),
+      true,
+      `Missing group JPEG fallback: ${photo.fallbackSrc}`
+    );
   }
 });

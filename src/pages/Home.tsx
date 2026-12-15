@@ -17,10 +17,10 @@ import { OFFICIAL_TAGLINE } from '../data/communityLeadership';
 import {
   COMMUNITY_VIDEOS,
   FEATURED_COMMUNITY_VIDEO,
+  HERO_GROUP_PHOTO,
   NGWATANO_YOUTUBE_CHANNEL,
   resolveAspirantVideos,
 } from '../data/communityMedia';
-import { HERO_COMMUNITY_IMAGE } from '../data/seedData';
 import {
   useRevealOnce,
   useSplitScrollProgress,
@@ -247,22 +247,26 @@ export function Home() {
             <div className="lg:col-span-6 flex flex-col gap-2">
               <div
                 ref={heroMediaRef}
-                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] aspect-[16/9] lg:min-h-[320px]"
+                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] aspect-[4/3] lg:min-h-[340px]"
               >
-                <img
-                  src={HERO_COMMUNITY_IMAGE}
-                  alt="Kilifi County community meeting"
-                  width={1200}
-                  height={670}
-                  fetchPriority="high"
-                  decoding="sync"
-                  referrerPolicy="no-referrer"
-                  data-visible={heroMediaVisible}
-                  className="ngwatano-media-settle w-full h-full object-cover object-center"
-                />
+                <picture>
+                  <source srcSet={HERO_GROUP_PHOTO.src} type="image/webp" />
+                  <img
+                    src={HERO_GROUP_PHOTO.fallbackSrc}
+                    alt={HERO_GROUP_PHOTO.alt}
+                    width={HERO_GROUP_PHOTO.width}
+                    height={HERO_GROUP_PHOTO.height}
+                    fetchPriority="high"
+                    decoding="sync"
+                    referrerPolicy="no-referrer"
+                    data-visible={heroMediaVisible}
+                    style={{ objectPosition: HERO_GROUP_PHOTO.objectPosition }}
+                    className="ngwatano-media-settle w-full h-full object-cover"
+                  />
+                </picture>
               </div>
               <p className="text-xs text-[#1F2735] flex flex-wrap items-center justify-between gap-2">
-                <span>Kilifi Ward Chapters</span>
+                <span>Ngwatano Chapter Leaders &amp; Members</span>
                 <span className="text-[#5B3D00] font-semibold tracking-[0.04em]">
                   {OFFICIAL_TAGLINE}
                 </span>

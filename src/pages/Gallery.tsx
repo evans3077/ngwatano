@@ -17,7 +17,7 @@ import {
   COMMUNITY_PHOTOS,
   COMMUNITY_VIDEOS,
   NGWATANO_YOUTUBE_CHANNEL,
-  type CommunityPhotoEntry,
+  type CommunityPhotoCategory,
   type CommunityVideoCategory,
 } from '../data/communityMedia';
 import {
@@ -27,10 +27,15 @@ import {
 import { buildGalleryJsonLd, usePageSeo } from '../utils/seo';
 
 type VideoFilter = 'All' | CommunityVideoCategory;
-type PhotoFilter = 'All' | CommunityPhotoEntry['category'];
+type PhotoFilter = 'All' | CommunityPhotoCategory;
 
 const VIDEO_FILTERS: VideoFilter[] = ['All', 'Ceremony', 'Leadership', 'Culture'];
-const PHOTO_FILTERS: PhotoFilter[] = ['All', 'Ceremony & Identity', 'Community Leaders'];
+const PHOTO_FILTERS: PhotoFilter[] = [
+  'All',
+  'Group Photos',
+  'Ceremony & Identity',
+  'Community Leaders',
+];
 
 const GALLERY_SUBMENU_SECTIONS = [
   { id: 'videos', label: `Videos (${COMMUNITY_VIDEOS.length})` },
@@ -65,7 +70,7 @@ export function Gallery() {
   usePageSeo({
     title: 'Gallery & Videos — NGWATANO (The Kilifi Kamba Community)',
     description:
-      'Watch all 9 real YouTube videos from Kilifi Kamba Unity including the installation ceremony, patron, spokesperson, and chairman remarks, plus real community photos.',
+      'Watch all 9 real YouTube videos from Kilifi Kamba Unity and browse arranged community group portraits, ceremony photos, and leadership portraits.',
     path: '/gallery',
     jsonLd: galleryJsonLd,
   });
@@ -84,6 +89,22 @@ export function Gallery() {
         ? COMMUNITY_PHOTOS
         : COMMUNITY_PHOTOS.filter((p) => p.category === photoFilter),
     [photoFilter]
+  );
+
+  const landscapePhotos = useMemo(
+    () =>
+      filteredPhotos
+        .map((photo, index) => ({ photo, index }))
+        .filter(({ photo }) => photo.width > photo.height),
+    [filteredPhotos]
+  );
+
+  const portraitPhotos = useMemo(
+    () =>
+      filteredPhotos
+        .map((photo, index) => ({ photo, index }))
+        .filter(({ photo }) => photo.height >= photo.width),
+    [filteredPhotos]
   );
 
   const activePhoto =
@@ -201,7 +222,7 @@ export function Gallery() {
           aria-labelledby="videos-heading"
           className="scroll-mt-28 lg:scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-14 space-y-5 sm:space-y-7"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#5B3D00]">
                 Embedded YouTube Recordings
@@ -221,7 +242,7 @@ export function Gallery() {
               ref={videoTablistRef}
               role="tablist"
               aria-label="Filter videos by topic"
-              className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 bg-[#F1EAD9] p-1 rounded-lg w-full md:w-fit overflow-x-auto no-scrollbar"
+              className="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-[#F1EAD9] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
             >
               {VIDEO_FILTERS.map((cat) => {
                 const count =
@@ -273,7 +294,7 @@ export function Gallery() {
           className="scroll-mt-28 lg:scroll-mt-24 bg-white border-y border-[#B5AA94]"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-5 sm:space-y-7">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-[#5B3D00]">
                   Real Community Photography
@@ -293,7 +314,7 @@ export function Gallery() {
                 ref={photoTablistRef}
                 role="tablist"
                 aria-label="Filter photos by album"
-                className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 bg-[#F1EAD9] p-1 rounded-lg w-full md:w-fit overflow-x-auto no-scrollbar"
+                className="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-[#F1EAD9] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
               >
                 {PHOTO_FILTERS.map((cat) => {
                   const count =
@@ -321,58 +342,134 @@ export function Gallery() {
               </div>
             </div>
 
-            <div
-              key={photoFilter}
-              className="ngwatano-panel-enter grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-            >
-              {filteredPhotos.map((photo, idx) => (
-              <figure
-                key={photo.id}
-                className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
-              >
-                <button
-                  type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  aria-label={`Open full photograph: ${photo.title}`}
-                  className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
-                >
-                  <picture>
-                    <source srcSet={photo.src} type="image/webp" />
-                    <img
-                      src={photo.fallbackSrc}
-                      alt={photo.alt}
-                      width={photo.width}
-                      height={photo.height}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      style={{ objectPosition: photo.objectPosition ?? 'center' }}
-                      className={`w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
-                        photo.objectFit === 'contain'
-                          ? 'object-contain p-2'
-                          : 'object-cover'
-                      }`}
-                    />
-                  </picture>
-                  <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
-                    <Maximize2 className="w-3.5 h-3.5" />
-                    <span>Enlarge</span>
-                  </span>
-                </button>
+            <div key={photoFilter} className="ngwatano-panel-enter space-y-8">
+              {landscapePhotos.length > 0 && (
+                <div className="space-y-3 sm:space-y-4">
+                  {photoFilter === 'All' && (
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
+                        Group Delegation Portraits
+                      </h3>
+                      <span className="text-xs font-semibold text-[#5B3D00] tabular-nums">
+                        {landscapePhotos.length} photos
+                      </span>
+                    </div>
+                  )}
 
-                <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
-                  <p className="text-xs font-semibold text-[#5B3D00]">
-                    {photo.category}
-                  </p>
-                  <h3 className="font-display text-base font-bold text-[#0B111C] leading-snug">
-                    {photo.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-                    {photo.caption}
-                  </p>
-                </figcaption>
-              </figure>
-            ))}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                    {landscapePhotos.map(({ photo, index }) => (
+                      <figure
+                        key={photo.id}
+                        className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setLightboxIndex(index)}
+                          aria-label={`Open full photograph: ${photo.title}`}
+                          className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/3] cursor-pointer"
+                        >
+                          <picture>
+                            <source srcSet={photo.src} type="image/webp" />
+                            <img
+                              src={photo.fallbackSrc}
+                              alt={photo.alt}
+                              width={photo.width}
+                              height={photo.height}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              style={{ objectPosition: photo.objectPosition ?? 'center' }}
+                              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                            />
+                          </picture>
+                          <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                            <Maximize2 className="w-3.5 h-3.5" />
+                            <span>Enlarge</span>
+                          </span>
+                        </button>
+
+                        <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
+                          <p className="text-xs font-semibold text-[#5B3D00]">
+                            {photo.category}
+                          </p>
+                          <h4 className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
+                            {photo.title}
+                          </h4>
+                          <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                            {photo.caption}
+                          </p>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {portraitPhotos.length > 0 && (
+                <div className="space-y-3 sm:space-y-4">
+                  {photoFilter === 'All' && (
+                    <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#B5AA94]/60">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
+                        Ceremony, Outreach &amp; Leadership
+                      </h3>
+                      <span className="text-xs font-semibold text-[#5B3D00] tabular-nums">
+                        {portraitPhotos.length} photos
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    {portraitPhotos.map(({ photo, index }) => (
+                      <figure
+                        key={photo.id}
+                        className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setLightboxIndex(index)}
+                          aria-label={`Open full photograph: ${photo.title}`}
+                          className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
+                        >
+                          <picture>
+                            <source srcSet={photo.src} type="image/webp" />
+                            <img
+                              src={photo.fallbackSrc}
+                              alt={photo.alt}
+                              width={photo.width}
+                              height={photo.height}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              style={{ objectPosition: photo.objectPosition ?? 'center' }}
+                              className={`w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+                                photo.objectFit === 'contain'
+                                  ? 'object-contain p-2'
+                                  : 'object-cover'
+                              }`}
+                            />
+                          </picture>
+                          <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                            <Maximize2 className="w-3.5 h-3.5" />
+                            <span>Enlarge</span>
+                          </span>
+                        </button>
+
+                        <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
+                          <p className="text-xs font-semibold text-[#5B3D00]">
+                            {photo.category}
+                          </p>
+                          <h4 className="font-display text-base font-bold text-[#0B111C] leading-snug">
+                            {photo.title}
+                          </h4>
+                          <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                            {photo.caption}
+                          </p>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -424,7 +521,7 @@ export function Gallery() {
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="bg-white border border-[#B5AA94] rounded-lg max-w-3xl w-full overflow-hidden shadow-2xl"
+            className="bg-white border border-[#B5AA94] rounded-lg max-w-4xl w-full overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#0D1524] text-white">
