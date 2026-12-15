@@ -1,16 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, PlayCircle, User } from 'lucide-react';
-import { resolveAspirantVideos } from '../data/communityMedia';
+import { ArrowRight, MapPin, User } from 'lucide-react';
 import type { Aspirant } from '../types/ngwatano';
-import { getVideoPlatform } from '../utils/videoUtils';
-import {
-  FacebookIcon,
-  InstagramIcon,
-  TikTokIcon,
-  WhatsAppIcon,
-  YouTubeIcon,
-} from './BrandIcons';
 
 interface AspirantCardProps {
   aspirant: Aspirant;
@@ -24,7 +15,7 @@ export function buildWhatsAppShareUrl(aspirant: Aspirant): string {
   const locationLabel = aspirant.ward
     ? `${aspirant.ward} Ward, ${aspirant.constituency}`
     : aspirant.constituency;
-  const text = `Meet ${aspirant.fullName} — ${aspirant.seat} (${locationLabel}) on The Kilifi Kamba Community (Ngwatano): "${aspirant.tagline}". Read profile & remarks: ${profileUrl}`;
+  const text = `Meet ${aspirant.fullName} — ${aspirant.seat} (${locationLabel}) on The Kilifi Kamba Community (Ngwatano): "${aspirant.tagline}". Read profile: ${profileUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
@@ -43,50 +34,38 @@ export function getEndorsementTextClass(status: Aspirant['endorsedStatus']): str
 
 export function AspirantCard({
   aspirant,
-  endorsementCount = 0,
   layout = 'vertical',
 }: AspirantCardProps) {
   const [imageError, setImageError] = useState(false);
 
-  const locationLabel = aspirant.ward
-    ? `${aspirant.ward} Ward, ${aspirant.constituency}`
-    : aspirant.homeRoots
-    ? `${aspirant.constituency} · ${aspirant.homeRoots}`
+  const areaLabel = aspirant.ward
+    ? `${aspirant.ward}, ${aspirant.constituency}`
     : aspirant.constituency;
-
-  const showDecisionStatus =
-    aspirant.endorsedStatus === 'Official Flagbearer' ||
-    aspirant.endorsedStatus === 'Endorsed';
-
-  const videos = resolveAspirantVideos(
-    aspirant.slug,
-    aspirant.seat,
-    aspirant.videos
-  );
 
   const isHorizontal = layout === 'horizontal';
 
   return (
     <article
       className={`group bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200 ease-out flex flex-col justify-between ${
-        isHorizontal ? 'sm:grid sm:grid-cols-[192px_minmax(0,1fr)] sm:items-stretch' : ''
+        isHorizontal ? 'sm:grid sm:grid-cols-[176px_minmax(0,1fr)] sm:items-stretch' : ''
       }`}
     >
-      <div
+      <Link
+        to={`/aspirants/${aspirant.slug}`}
+        viewTransition
         className={
           isHorizontal
-            ? 'grid grid-cols-[112px_minmax(0,1fr)] sm:contents'
-            : 'grid grid-cols-[112px_minmax(0,1fr)] sm:block'
+            ? 'grid grid-cols-[104px_minmax(0,1fr)] sm:contents flex-1'
+            : 'grid grid-cols-[104px_minmax(0,1fr)] sm:block flex-1'
         }
       >
-        <Link
-          to={`/aspirants/${aspirant.slug}`}
-          viewTransition
+        {/* 1. Photo */}
+        <div
           style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
-          className={`block relative bg-[#F1EAD9] overflow-hidden shrink-0 ${
+          className={`relative bg-[#F1EAD9] overflow-hidden shrink-0 ${
             isHorizontal
-              ? 'w-[112px] h-[126px] m-2.5 mr-0 rounded-md sm:w-auto sm:h-full sm:min-h-[210px] sm:m-0 sm:rounded-none'
-              : 'w-[112px] h-[126px] m-2.5 mr-0 rounded-md sm:w-full sm:h-auto sm:aspect-[10/9] sm:m-0 sm:rounded-none'
+              ? 'w-[104px] h-[116px] m-2.5 mr-0 rounded-md sm:w-auto sm:h-full sm:min-h-[180px] sm:m-0 sm:rounded-none'
+              : 'w-[104px] h-[116px] m-2.5 mr-0 rounded-md sm:w-full sm:h-auto sm:aspect-[10/9] sm:m-0 sm:rounded-none'
           }`}
         >
           {!imageError && aspirant.portraitUrl ? (
@@ -107,149 +86,37 @@ export function AspirantCard({
               </span>
             </div>
           )}
-        </Link>
+        </div>
 
-        <div className={isHorizontal ? 'min-w-0 flex flex-col justify-between' : 'min-w-0'}>
-          <div
-            className={
-              isHorizontal
-                ? 'p-2.5 sm:p-5 space-y-1 sm:space-y-2'
-                : 'p-2.5 sm:p-5 space-y-1 sm:space-y-2.5'
-            }
-          >
-            <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-xs text-[#1F2735]">
-              <span className="font-semibold text-[#0B111C]">{aspirant.seat}</span>
+        {/* 2. Seat & Area + 3. Name + 4. One Short Line */}
+        <div className="min-w-0 flex flex-col justify-between p-2.5 sm:p-5 gap-2">
+          <div className="space-y-1 sm:space-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#1F2735]">
+              <span className="font-semibold text-[#5B3D00]">{aspirant.seat}</span>
               <span aria-hidden="true" className="text-[#6B6252]">
                 ·
               </span>
               <span className="inline-flex items-center gap-1 min-w-0">
                 <MapPin className="hidden sm:inline w-3.5 h-3.5 text-[#0D3456] shrink-0" />
-                <span className="truncate">{locationLabel}</span>
+                <span className="truncate">{areaLabel}</span>
               </span>
-              {showDecisionStatus && (
-                <>
-                  <span aria-hidden="true" className="text-[#6B6252]">
-                    ·
-                  </span>
-                  <span className={getEndorsementTextClass(aspirant.endorsedStatus)}>
-                    {aspirant.endorsedStatus}
-                  </span>
-                </>
-              )}
             </div>
 
-            <h3 className="font-display font-bold text-[#0B111C] leading-snug text-base sm:text-xl">
-              <Link
-                to={`/aspirants/${aspirant.slug}`}
-                viewTransition
-                className="hover:text-[#0D3456] hover:underline transition-colors"
-              >
-                {aspirant.fullName}
-              </Link>
+            <h3 className="font-display font-bold text-[#0B111C] group-hover:text-[#0D3456] leading-snug text-base sm:text-xl transition-colors">
+              {aspirant.fullName}
             </h3>
 
             <p className="text-xs sm:text-sm text-[#1F2735] leading-snug sm:leading-relaxed line-clamp-2">
               {aspirant.tagline}
             </p>
-
-            {(videos.length > 0 || aspirant.partyOrCoalition || endorsementCount > 0) && (
-              <div className="hidden sm:flex flex-wrap items-center gap-2 pt-0.5 text-xs text-[#363F4F]">
-                {aspirant.partyOrCoalition && (
-                  <span className="truncate max-w-[180px] font-medium">
-                    {aspirant.partyOrCoalition}
-                  </span>
-                )}
-                {videos.length > 0 && (
-                  <>
-                    {aspirant.partyOrCoalition && (
-                      <span aria-hidden="true" className="text-[#6B6252]">
-                        ·
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                      {(() => {
-                        const platform = getVideoPlatform(videos[0]?.url ?? '');
-                        if (platform === 'youtube') return <YouTubeIcon className="w-3.5 h-3.5" />;
-                        if (platform === 'tiktok') return <TikTokIcon className="w-3.5 h-3.5" />;
-                        if (platform === 'instagram') return <InstagramIcon className="w-3.5 h-3.5" />;
-                        if (platform === 'facebook') return <FacebookIcon className="w-3.5 h-3.5" />;
-                        return <PlayCircle className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />;
-                      })()}
-                      <span>
-                        {videos.length}{' '}
-                        {videos.length === 1 ? 'video' : 'videos'}
-                      </span>
-                    </span>
-                  </>
-                )}
-                {endorsementCount > 0 && (
-                  <>
-                    {(aspirant.partyOrCoalition || videos.length > 0) && (
-                      <span aria-hidden="true" className="text-[#6B6252]">
-                        ·
-                      </span>
-                    )}
-                    <span className="font-mono tabular-nums text-[#5B3D00] font-semibold">
-                      {endorsementCount}{' '}
-                      {endorsementCount === 1 ? 'endorsement' : 'endorsements'}
-                    </span>
-                  </>
-                )}
-              </div>
-            )}
           </div>
 
-          {isHorizontal && (
-            <div className="hidden sm:flex border-t border-[#C7BCA7] items-center justify-between gap-2 px-5 py-3">
-              <Link
-                to={`/aspirants/${aspirant.slug}`}
-                viewTransition
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-md bg-[#0D1524] text-white text-xs font-semibold hover:bg-[#152033] whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[0.98]"
-              >
-                <span>Read Profile</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#F7D154]" />
-              </Link>
-
-              <a
-                href={buildWhatsAppShareUrl(aspirant)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Share ${aspirant.fullName} on WhatsApp`}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#6B6252] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap shrink-0"
-              >
-                <WhatsAppIcon className="w-4 h-4" />
-                <span>WhatsApp</span>
-              </a>
-            </div>
-          )}
+          <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-[#0D3456] group-hover:text-[#0B111C]">
+            <span>View Profile</span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+          </span>
         </div>
-      </div>
-
-      <div
-        className={`border-t border-[#C7BCA7] flex items-center justify-between gap-2 px-2.5 sm:px-5 py-1.5 sm:pb-4 sm:pt-3 ${
-          isHorizontal ? 'sm:hidden' : ''
-        }`}
-      >
-        <Link
-          to={`/aspirants/${aspirant.slug}`}
-          viewTransition
-          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 min-h-[40px] sm:min-h-[44px] lg:min-h-[38px] rounded-md bg-[#0D1524] text-white text-xs font-semibold hover:bg-[#152033] whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[0.98]"
-        >
-          <span>Read Profile</span>
-          <ArrowRight className="w-3.5 h-3.5 text-[#F7D154]" />
-        </Link>
-
-        <a
-          href={buildWhatsAppShareUrl(aspirant)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Share ${aspirant.fullName} on WhatsApp`}
-          className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[40px] sm:min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap shrink-0"
-        >
-          <WhatsAppIcon className="w-4 h-4" />
-          <span className="hidden sm:inline">WhatsApp</span>
-        </a>
-      </div>
+      </Link>
     </article>
   );
 }

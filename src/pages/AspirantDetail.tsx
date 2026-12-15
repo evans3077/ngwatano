@@ -46,20 +46,20 @@ import type { Aspirant, AspirantInquiry } from '../types/ngwatano';
 import { buildFacebookShareUrl } from '../utils/videoUtils';
 
 const PROFILE_CHAPTERS = [
-  { id: 'biography', label: 'Biography' },
-  { id: 'priorities', label: 'Priorities' },
-  { id: 'matrix', label: 'Policy Matrix' },
-  { id: 'endorsements', label: 'Endorsements' },
+  { id: 'biography', label: 'About' },
+  { id: 'priorities', label: 'Main Goals' },
+  { id: 'matrix', label: '5 Promises' },
+  { id: 'endorsements', label: 'Support' },
   { id: 'videos', label: 'Videos' },
 ] as const;
 
 const MOBILE_DETAIL_TABS = [
-  { id: 'biography', label: 'Bio' },
-  { id: 'priorities', label: 'Priorities' },
-  { id: 'matrix', label: 'Matrix' },
-  { id: 'endorsements', label: 'Voices' },
+  { id: 'biography', label: 'About' },
+  { id: 'priorities', label: 'Goals' },
+  { id: 'matrix', label: 'Promises' },
+  { id: 'endorsements', label: 'Support' },
   { id: 'videos', label: 'Videos' },
-  { id: 'desk', label: 'Desk' },
+  { id: 'desk', label: 'Message' },
 ] as const;
 
 function ChapterReveal({
@@ -338,17 +338,17 @@ export function AspirantDetail() {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 text-center space-y-4">
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]">
-          Aspirant Profile Not Found
+          Candidate Profile Not Found
         </h1>
         <p className="text-sm text-[#1F2735]">
-          This profile may have been updated or removed from the directory.
+          This profile may have been updated or removed from the candidate list.
         </p>
         <Link
           to="/aspirants"
           className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Aspirants Directory</span>
+          <span>Back to Aspirants</span>
         </Link>
       </div>
     );
@@ -445,7 +445,7 @@ export function AspirantDetail() {
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] hover:underline min-h-[34px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to {aspirant.seat} List</span>
+              <span>Back to {aspirant.seat}</span>
             </Link>
           </div>
 
@@ -718,13 +718,13 @@ export function AspirantDetail() {
           {/* Civic Record Strip */}
           <dl className="grid grid-cols-2 sm:grid-cols-4 border-t border-[#B5AA94] pt-2.5 sm:pt-5 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 lg:gap-x-0">
             <div className="lg:pr-4 lg:border-r lg:border-[#B5AA94]">
-              <dt className="text-xs text-[#363F4F]">Seat Contested</dt>
+              <dt className="text-xs text-[#363F4F]">Seat</dt>
               <dd className="font-display text-sm sm:text-lg font-semibold text-[#0B111C] mt-0.5">
                 {aspirant.seat}
               </dd>
             </div>
             <div className="lg:px-6 lg:border-r lg:border-[#B5AA94]">
-              <dt className="text-xs text-[#363F4F]">Jurisdiction</dt>
+              <dt className="text-xs text-[#363F4F]">Area</dt>
               <dd className="font-display text-sm sm:text-lg font-semibold text-[#0B111C] mt-0.5">
                 {locationLabel}
               </dd>
@@ -735,7 +735,7 @@ export function AspirantDetail() {
               )}
             </div>
             <div className="lg:px-6 lg:border-r lg:border-[#B5AA94]">
-              <dt className="text-xs text-[#363F4F]">Charter Domains</dt>
+              <dt className="text-xs text-[#363F4F]">5 Main Promises</dt>
               <dd className="mt-0.5">
                 <button
                   type="button"
@@ -747,7 +747,7 @@ export function AspirantDetail() {
               </dd>
             </div>
             <div className="lg:pl-6">
-              <dt className="text-xs text-[#363F4F]">Community Endorsements</dt>
+              <dt className="text-xs text-[#363F4F]">Words of Support</dt>
               <dd className="mt-0.5">
                 <button
                   type="button"
@@ -767,7 +767,7 @@ export function AspirantDetail() {
         <section className="bg-[#F1EAD9] border-b border-[#B5AA94]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
             <p className="text-xs sm:text-xs font-semibold tracking-wide text-[#0D3456] shrink-0">
-              Other {aspirant.seat} Contenders:
+              Others Running for {aspirant.seat}:
             </p>
             <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
               {sameSeatContenders.map((other) => (
@@ -849,11 +849,11 @@ export function AspirantDetail() {
                           ·
                         </span>
                         <span className="font-semibold text-[#5B3D00]">
-                          Background &amp; Public Service
+                          Life &amp; Work
                         </span>
                       </div>
                       <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C]">
-                        Biography &amp; Track Record
+                        About &amp; Work History
                       </h2>
                     </div>
 
@@ -931,22 +931,22 @@ export function AspirantDetail() {
                             ·
                           </span>
                           <span className="font-semibold text-[#5B3D00]">
-                            Ward Agenda
+                            Local Plans
                           </span>
                         </div>
                         <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C]">
-                          Key Priorities
+                          Main Goals
                         </h2>
                       </div>
                       <span className="font-mono tabular-nums text-xs text-[#363F4F]">
                         {aspirant.manifestoPillars.length}{' '}
-                        {aspirant.manifestoPillars.length === 1 ? 'priority' : 'priorities'}
+                        {aspirant.manifestoPillars.length === 1 ? 'goal' : 'goals'}
                       </span>
                     </div>
 
                     {aspirant.manifestoPillars.length === 0 ? (
                       <p className="text-sm text-[#1F2735] py-3 border-t border-[#B5AA94]">
-                        Priorities are being updated by the candidate&apos;s desk.
+                        Goals are being updated for this candidate.
                       </p>
                     ) : (
                       <ol className="divide-y divide-[#B5AA94] border-y border-[#B5AA94]">
@@ -1046,11 +1046,11 @@ export function AspirantDetail() {
                             ·
                           </span>
                           <span className="font-semibold text-[#5B3D00]">
-                            Kilifi Town Hall Addresses
+                            Talks &amp; Meetings
                           </span>
                         </div>
                         <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C]">
-                          Campaign Videos
+                          Videos &amp; Talks
                         </h2>
                       </div>
                       <div className="flex items-center gap-3">
@@ -1216,15 +1216,14 @@ export function AspirantDetail() {
                     ·
                   </span>
                   <span className="font-semibold text-[#5B3D00]">
-                    Direct Ward Channel
+                    Send a Note
                   </span>
                 </div>
                 <h2 className="font-display text-lg font-bold text-[#0B111C] leading-snug">
-                  Write to {aspirant.fullName}&apos;s Desk
+                  Ask {aspirant.fullName} or Show Support
                 </h2>
                 <p className="text-xs text-[#1F2735] leading-snug">
-                  Ask about ward priorities or publish an endorsement note from your
-                  Kilifi chapter.
+                  Send a question about your ward or leave a short note of support.
                 </p>
               </div>
 
@@ -1244,7 +1243,7 @@ export function AspirantDetail() {
                         : 'text-[#1F2735] hover:text-[#0B111C]'
                     }`}
                   >
-                    {mode}
+                    {mode === 'Question' ? 'Ask a Question' : 'Leave Support'}
                   </button>
                 ))}
               </div>
@@ -1276,13 +1275,13 @@ export function AspirantDetail() {
                   <div className="text-xs space-y-0.5">
                     <p className="font-semibold">
                       {submittedType === 'Endorsement Note'
-                        ? 'Endorsement Note Published'
-                        : 'Question Recorded'}
+                        ? 'Support Note Added'
+                        : 'Question Sent'}
                     </p>
                     <p className="text-emerald-950">
                       {submittedType === 'Endorsement Note'
-                        ? `Asante! Your endorsement is now visible in ${aspirant.fullName}'s Community Endorsement Feed.`
-                        : `Asante! Your question for ${aspirant.fullName} has been recorded for chapter review.`}
+                        ? `Asante! Your support note now shows in Words of Support.`
+                        : `Asante! Your question for ${aspirant.fullName} has been saved.`}
                     </p>
                   </div>
                 </div>
@@ -1323,7 +1322,7 @@ export function AspirantDetail() {
                       htmlFor="inq-ward"
                       className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                     >
-                      Your Kilifi Ward / Area
+                      Your Kilifi Ward
                     </label>
                     <select
                       id="inq-ward"
@@ -1353,7 +1352,7 @@ export function AspirantDetail() {
                         htmlFor="inq-role"
                         className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                       >
-                        Chama / Role (Optional)
+                        Your Group or Role (Optional)
                       </label>
                       <input
                         id="inq-role"
@@ -1410,8 +1409,8 @@ export function AspirantDetail() {
                     className="block text-xs font-semibold text-[#0B111C] mb-0.5"
                   >
                     {inquiryType === 'Endorsement Note'
-                      ? 'Your Endorsement Message'
-                      : 'Your Question or Ward Feedback'}
+                      ? 'Your Support Note'
+                      : 'Your Question'}
                   </label>
                   <textarea
                     ref={questionInputRef}
@@ -1421,8 +1420,8 @@ export function AspirantDetail() {
                     onChange={(e) => setQuestion(e.target.value)}
                     placeholder={
                       inquiryType === 'Endorsement Note'
-                        ? 'Share why your ward or chama supports this candidate...'
-                        : 'Ask about bursaries, water projects, market licensing, or ward priorities...'
+                        ? 'Share why you or your group support this candidate...'
+                        : 'Ask about school bursaries, water, market stalls, or local plans...'
                     }
                     required
                     className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
@@ -1436,8 +1435,8 @@ export function AspirantDetail() {
                   <Send className="w-4 h-4" />
                   <span>
                     {inquiryType === 'Endorsement Note'
-                      ? 'Publish Endorsement Note'
-                      : 'Submit Question'}
+                      ? 'Post Support Note'
+                      : 'Send Question'}
                   </span>
                 </button>
               </form>

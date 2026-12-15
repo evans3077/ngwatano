@@ -70,10 +70,15 @@ export function getVideoPlatform(rawUrl: string): VideoPlatform {
   return 'external';
 }
 
-export function extractEmbedUrl(rawUrl: string): string | null {
+export function extractEmbedUrl(
+  rawUrl: string,
+  autoplay = true
+): string | null {
   const ytId = extractYouTubeId(rawUrl);
   if (ytId) {
-    return `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`;
+    return autoplay
+      ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`
+      : `https://www.youtube-nocookie.com/embed/${ytId}?rel=0`;
   }
 
   try {
@@ -82,7 +87,9 @@ export function extractEmbedUrl(rawUrl: string): string | null {
     if (host === 'vimeo.com' || host.endsWith('.vimeo.com')) {
       const id = url.pathname.split('/').filter(Boolean)[0];
       if (id && /^\d+$/.test(id)) {
-        return `https://player.vimeo.com/video/${id}?autoplay=1`;
+        return autoplay
+          ? `https://player.vimeo.com/video/${id}?autoplay=1`
+          : `https://player.vimeo.com/video/${id}`;
       }
     }
   } catch {

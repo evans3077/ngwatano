@@ -18,6 +18,7 @@ interface PolicyAlignmentMatrixProps {
 type DomainFilter = 'all' | PolicyDomainId;
 
 function getAlignmentLabelStyle(level: AlignmentLevel): {
+  label: string;
   barColor: string;
   barWidth: string;
   textColor: string;
@@ -25,18 +26,21 @@ function getAlignmentLabelStyle(level: AlignmentLevel): {
   switch (level) {
     case 'Primary Mandate':
       return {
+        label: 'Main Focus',
         barColor: 'bg-[#8E6300]',
         barWidth: 'w-6',
         textColor: 'text-[#5B3D00] font-semibold',
       };
     case 'Active Backing':
       return {
+        label: 'Supports This',
         barColor: 'bg-[#0D3456]',
         barWidth: 'w-4',
         textColor: 'text-[#0D3456] font-semibold',
       };
     case 'Oversight & Advocacy':
       return {
+        label: 'Follows Up',
         barColor: 'bg-[#363F4F]',
         barWidth: 'w-2.5',
         textColor: 'text-[#1F2735] font-semibold',
@@ -115,14 +119,14 @@ export function PolicyAlignmentMatrix({
               ·
             </span>
             <span className="font-semibold text-[#5B3D00]">
-              Ngwatano Charter Alignment
+              How They Work for Kilifi
             </span>
           </div>
           <h2 className="font-display text-2xl font-bold text-[#0B111C]">
-            Policy Alignment Matrix
+            5 Main Promises
           </h2>
           <p className="text-sm text-[#1F2735] leading-relaxed max-w-prose">
-            Commitments across five Kilifi charter priorities.
+            Promises across 5 everyday needs in Kilifi County.
           </p>
         </div>
 
@@ -151,7 +155,7 @@ export function PolicyAlignmentMatrix({
 
             <div className="flex-1 sm:flex-initial min-w-0 sm:min-w-[215px]">
               <label htmlFor="policy-matrix-compare" className="sr-only">
-                Compare policy matrix with another Kilifi aspirant
+                Compare promises with another Kilifi candidate
               </label>
               <select
                 id="policy-matrix-compare"
@@ -159,9 +163,9 @@ export function PolicyAlignmentMatrix({
                 onChange={(e) => setCompareId(e.target.value)}
                 className="w-full px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] bg-[#FBF8F1] text-base md:text-xs font-semibold text-[#0B111C]"
               >
-                <option value="">Single Candidate View</option>
+                <option value="">One Candidate</option>
                 {sameSeatFirst.sameSeat.length > 0 && (
-                  <optgroup label={`Other ${aspirant.seat} Contenders`}>
+                  <optgroup label={`Others Running for ${aspirant.seat}`}>
                     {sameSeatFirst.sameSeat.map((c) => (
                       <option key={c.id} value={c.id}>
                         Compare: {c.fullName}
@@ -184,11 +188,11 @@ export function PolicyAlignmentMatrix({
         )}
       </div>
 
-      {/* Broadsheet Domain Filter Tabs */}
+      {/* Promise Area Filter Tabs */}
       <div
         ref={domainTablistRef}
         role="tablist"
-        aria-label="Filter policy alignment matrix by Kilifi priority"
+        aria-label="Filter promises by Kilifi need"
         className="flex sm:flex-wrap items-center gap-x-2 sm:gap-x-3 border-b border-[#C7BCA7] overflow-x-auto no-scrollbar"
       >
         <button
@@ -226,7 +230,7 @@ export function PolicyAlignmentMatrix({
         })}
       </div>
 
-      {/* Broadsheet Alignment Summary Strip */}
+      {/* Plain Alignment Summary Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-[#C7BCA7] text-xs text-[#1F2735]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>
@@ -236,7 +240,7 @@ export function PolicyAlignmentMatrix({
             <span className="font-mono tabular-nums text-[#5B3D00] font-semibold">
               {primaryMandateCount} / 5
             </span>{' '}
-            Primary Mandate
+            Main Focus
           </span>
           {compareAspirant && (
             <span>
@@ -246,14 +250,14 @@ export function PolicyAlignmentMatrix({
               <span className="font-mono tabular-nums text-[#0D3456] font-semibold">
                 {comparePrimaryCount} / 5
               </span>{' '}
-              Primary Mandate
+              Main Focus
             </span>
           )}
         </div>
         <span className="text-[#363F4F] font-medium">
           {compareAspirant
-            ? 'Side-by-side alignment'
-            : 'Select a row for charter benchmark'}
+            ? 'Side-by-side view'
+            : 'Tap any row to read the community goal'}
         </span>
       </div>
 
@@ -265,7 +269,7 @@ export function PolicyAlignmentMatrix({
           className="ngwatano-panel-enter divide-y divide-[#C7BCA7] border-b border-[#C7BCA7]"
         >
           <div className="hidden md:grid md:grid-cols-12 gap-4 pb-2.5 text-xs font-semibold text-[#363F4F]">
-            <div className="md:col-span-3">Kilifi Policy Domain</div>
+            <div className="md:col-span-3">Kilifi Need</div>
             <div className="md:col-span-4 text-[#0B111C]">{aspirant.fullName}</div>
             <div className="md:col-span-5 text-[#0D3456]">
               {compareAspirant.fullName} ({compareAspirant.seat})
@@ -305,7 +309,7 @@ export function PolicyAlignmentMatrix({
                       aria-hidden="true"
                       className={`h-[3px] ${leftStyle.barWidth} ${leftStyle.barColor}`}
                     />
-                    <span className={leftStyle.textColor}>{left.level}</span>
+                    <span className={leftStyle.textColor}>{leftStyle.label}</span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                     {left.pledge}
@@ -324,7 +328,7 @@ export function PolicyAlignmentMatrix({
                       aria-hidden="true"
                       className={`h-[3px] ${rightStyle.barWidth} ${rightStyle.barColor}`}
                     />
-                    <span className={rightStyle.textColor}>{right.level}</span>
+                    <span className={rightStyle.textColor}>{rightStyle.label}</span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                     {right.pledge}
@@ -383,7 +387,7 @@ export function PolicyAlignmentMatrix({
                         aria-hidden="true"
                         className={`h-[3px] ${style.barWidth} ${style.barColor}`}
                       />
-                      <span className={style.textColor}>{commitment.level}</span>
+                      <span className={style.textColor}>{style.label}</span>
                     </div>
                     <h3 className="font-display text-base font-bold text-[#0B111C] group-hover:text-[#0D3456] transition-colors">
                       {domain.title}
@@ -413,7 +417,7 @@ export function PolicyAlignmentMatrix({
                     <div className="mt-2.5 pt-3 border-t border-[#C7BCA7] grid grid-cols-1 sm:grid-cols-12 gap-4 items-center text-xs">
                       <div className="sm:col-span-8 space-y-1">
                         <p className="font-semibold text-[#0B111C]">
-                          Ngwatano Chapter Benchmark
+                          Community Goal
                         </p>
                         <p className="text-[#1F2735] leading-relaxed">
                           {domain.charterStandard}
@@ -427,7 +431,7 @@ export function PolicyAlignmentMatrix({
                             className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] bg-white text-xs font-semibold text-[#0D3456] hover:border-[#8E6300] hover:bg-[#F1EAD9] hover:text-[#0B111C] transition-[color,border-color,background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                           >
                             <MessageSquarePlus className="w-3.5 h-3.5" />
-                            <span>Ask on {domain.shortLabel}</span>
+                            <span>Ask about {domain.shortLabel}</span>
                           </button>
                         </div>
                       )}

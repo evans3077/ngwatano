@@ -80,7 +80,7 @@ export function CommunityEndorsementFeed({
         isActiveChapter ? 'border-[#8E6300]' : 'border-[#B5AA94]'
       }`}
     >
-      {/* Header + Add Endorsement Trigger */}
+      {/* Header + Add Support Trigger */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs">
@@ -91,15 +91,14 @@ export function CommunityEndorsementFeed({
               ·
             </span>
             <span className="font-semibold text-[#5B3D00]">
-              Kilifi Ward Voices
+              From Kilifi Wards
             </span>
           </div>
           <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C]">
-            Community Endorsement Feed
+            Words of Support
           </h2>
           <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-            Public endorsements submitted by Kilifi elders, chama treasurers,
-            bodaboda leaders, and ward residents.
+            Support notes shared by neighbors, elders, and group leaders across Kilifi.
           </p>
         </div>
 
@@ -109,18 +108,18 @@ export function CommunityEndorsementFeed({
           className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] lg:min-h-[38px] rounded-lg bg-[#0D1524] text-[#F7D154] text-xs font-bold hover:bg-[#152033] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
         >
           <MessageSquarePlus className="w-4 h-4 shrink-0" />
-          <span>Add Your Endorsement</span>
+          <span>Leave Support</span>
         </button>
       </div>
 
-      {/* Broadsheet Coverage Ledger */}
+      {/* Support Summary */}
       <div className="grid grid-cols-3 border-y border-[#C7BCA7] py-2.5 sm:py-3 gap-2.5 sm:gap-4">
         <div>
           <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B111C]">
             {endorsements.length}
           </p>
           <p className="text-xs text-[#1F2735] leading-snug">
-            {endorsements.length === 1 ? 'Endorsement note' : 'Endorsement notes'}
+            {endorsements.length === 1 ? 'Support note' : 'Support notes'}
           </p>
         </div>
         <div className="border-l border-[#C7BCA7] pl-2.5 sm:pl-4">
@@ -128,14 +127,14 @@ export function CommunityEndorsementFeed({
             {wardsRepresented.length}
           </p>
           <p className="text-xs text-[#1F2735] leading-snug">
-            {wardsRepresented.length === 1 ? 'Kilifi ward' : 'Kilifi wards'}
+            {wardsRepresented.length === 1 ? 'Ward' : 'Wards'}
           </p>
         </div>
         <div className="border-l border-[#C7BCA7] pl-2.5 sm:pl-4">
           <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#5B3D00]">
             {totalCoSigns}
           </p>
-          <p className="text-xs text-[#1F2735] leading-snug">Resident co-signs</p>
+          <p className="text-xs text-[#1F2735] leading-snug">People agreeing</p>
         </div>
       </div>
 
@@ -144,7 +143,7 @@ export function CommunityEndorsementFeed({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="endorsement-ward-filter" className="sr-only">
-              Filter endorsements by Kilifi ward
+              Filter support notes by ward
             </label>
             <select
               id="endorsement-ward-filter"
@@ -163,7 +162,7 @@ export function CommunityEndorsementFeed({
 
           <div
             role="group"
-            aria-label="Sort endorsement notes"
+            aria-label="Sort support notes"
             className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-[#F1EAD9] border border-[#B5AA94] rounded-lg w-full sm:w-fit"
           >
             <button
@@ -175,7 +174,7 @@ export function CommunityEndorsementFeed({
                   : 'text-[#1F2735] hover:text-[#0B111C]'
               }`}
             >
-              Most Co-Signed
+              Most Agreed
             </button>
             <button
               type="button"
@@ -197,8 +196,8 @@ export function CommunityEndorsementFeed({
         <div className="py-5 text-center space-y-2.5 border-b border-[#C7BCA7]">
           <p className="text-sm text-[#1F2735] max-w-md mx-auto">
             {wardFilter !== 'All'
-              ? `No endorsements recorded from ${wardFilter} Ward yet.`
-              : `No endorsement notes recorded for ${aspirant.fullName} yet.`}
+              ? `No support notes from ${wardFilter} Ward yet.`
+              : `No support notes shared for ${aspirant.fullName} yet.`}
           </p>
           {wardFilter !== 'All' ? (
             <button
@@ -206,7 +205,7 @@ export function CommunityEndorsementFeed({
               onClick={() => setWardFilter('All')}
               className="text-xs font-semibold text-[#0D3456] underline hover:text-[#0B111C]"
             >
-              Show all Kilifi wards
+              Show all wards
             </button>
           ) : (
             <button
@@ -214,7 +213,7 @@ export function CommunityEndorsementFeed({
               onClick={onStartEndorsement}
               className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs font-bold hover:bg-[#F0C042] transition-colors"
             >
-              Add Endorsement Note
+              Leave Support
             </button>
           )}
         </div>
@@ -281,7 +280,7 @@ export function CommunityEndorsementFeed({
                     ) : (
                       <ThumbsUp className="w-3.5 h-3.5 shrink-0" />
                     )}
-                    <span>{isCoSigned ? 'Co-signed' : 'Co-sign'}</span>
+                    <span>{isCoSigned ? 'Agreed' : 'I Agree'}</span>
                     <span aria-hidden="true" className={isCoSigned ? 'text-[#F7D154]' : 'text-[#6B6252]'}>
                       ·
                     </span>

@@ -1,15 +1,40 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
-import { About } from './pages/About';
-import { Admin } from './pages/Admin';
-import { AspirantDetail } from './pages/AspirantDetail';
-import { Aspirants } from './pages/Aspirants';
-import { Events } from './pages/Events';
 import { Home } from './pages/Home';
-import { Join } from './pages/Join';
+
+const Aspirants = lazy(() =>
+  import('./pages/Aspirants').then((m) => ({ default: m.Aspirants }))
+);
+const AspirantDetail = lazy(() =>
+  import('./pages/AspirantDetail').then((m) => ({ default: m.AspirantDetail }))
+);
+const About = lazy(() =>
+  import('./pages/About').then((m) => ({ default: m.About }))
+);
+const Events = lazy(() =>
+  import('./pages/Events').then((m) => ({ default: m.Events }))
+);
+const Join = lazy(() =>
+  import('./pages/Join').then((m) => ({ default: m.Join }))
+);
+const Admin = lazy(() =>
+  import('./pages/Admin').then((m) => ({ default: m.Admin }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center text-sm font-medium text-[#1F2735]"
+    >
+      Loading page...
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -31,16 +56,18 @@ function RoutePageWrapper() {
   const { pathname } = useLocation();
   return (
     <div key={pathname} className="ngwatano-page-enter">
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/aspirants" element={<Aspirants />} />
-        <Route path="/aspirants/:slug" element={<AspirantDetail />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/events" element={<Events />} />
-        <Route path="/join" element={<Join />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/aspirants" element={<Aspirants />} />
+          <Route path="/aspirants/:slug" element={<AspirantDetail />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/join" element={<Join />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </div>
   );
 }

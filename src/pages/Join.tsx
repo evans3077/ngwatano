@@ -136,14 +136,14 @@ export function Join() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12 space-y-1.5 sm:space-y-2">
           <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
             <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
-            <span>Kilifi County Chapters · 35 Wards</span>
+            <span>Kilifi Ward Groups</span>
           </p>
           <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0B111C]">
-            Join Your Kilifi Ward Chapter
+            Join Your Local Group
           </h1>
           <p className="text-xs sm:text-base text-[#1F2735] max-w-2xl leading-relaxed">
-            Add your name to your constituency and ward chapter so local coordinators
-            can reach you with baraza dates, welfare appeals, and community updates.
+            Leave your name and ward so local coordinators can reach you with
+            meeting dates, welfare help, and bursary notices.
           </p>
         </div>
       </section>
@@ -210,10 +210,10 @@ export function Join() {
               <div className="space-y-3 sm:space-y-4">
                 <div className="border-b border-[#B5AA94] pb-2 sm:pb-2.5">
                   <h2 className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
-                    Your Contact &amp; Ward Details
+                    Your Name &amp; Area
                   </h2>
                   <p className="text-xs text-[#1F2735] mt-0.5">
-                    Used by your constituency and ward coordinators to share local notices.
+                    Used by your local coordinator to share nearby notices.
                   </p>
                 </div>
 
@@ -323,10 +323,10 @@ export function Join() {
               <div className="space-y-3 sm:space-y-4">
                 <div className="border-b border-[#B5AA94] pb-2 sm:pb-2.5">
                   <h2 className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
-                    How You Want to Take Part
+                    How Would You Like to Help?
                   </h2>
                   <p className="text-xs text-[#1F2735] mt-0.5">
-                    Select the role that best fits how you want to stay connected.
+                    Pick the option that fits you best.
                   </p>
                 </div>
 
@@ -417,30 +417,29 @@ export function Join() {
             {/* Mobile Compact Disclosure */}
             <details className="lg:hidden bg-[#F1EAD9] text-[#0B111C] rounded-lg border border-[#B5AA94] group">
               <summary className="list-none cursor-pointer px-3.5 py-2.5 min-h-[42px] flex items-center justify-between gap-3 font-display text-base font-bold text-[#0B111C]">
-                <span>What Ward Registration Helps Us Do</span>
+                <span>Why Join a Local Group?</span>
                 <ChevronDown className="w-4 h-4 text-[#1F2735] transition-transform group-open:rotate-180 shrink-0" />
               </summary>
               <ul className="px-4 pb-4 divide-y divide-[#B5AA94] border-t border-[#B5AA94] text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                 <li className="py-2.5">
                   <span className="font-semibold text-[#0B111C] block mb-0.5">
-                    Share Local Baraza Notices
+                    Hear About Local Meetings
                   </span>
-                  Keep households informed on meetings across Malindi, Kilifi North,
-                  Kilifi South, Magarini, Ganze, Kaloleni, and Rabai.
+                  Get updates on barazas and family gatherings across Kilifi County.
                 </li>
                 <li className="py-2.5">
                   <span className="font-semibold text-[#0B111C] block mb-0.5">
-                    Coordinate Welfare &amp; Chamas
+                    Connect With Welfare &amp; Chamas
                   </span>
-                  Link members with nearby women chamas, youth mentorship, bodaboda
-                  groups, and emergency benevolence support.
+                  Link with nearby women chamas, youth mentorship, bodaboda
+                  groups, and emergency family help.
                 </li>
                 <li className="py-2.5 pb-0">
                   <span className="font-semibold text-[#0B111C] block mb-0.5">
-                    Raise Ward Priorities
+                    Share Ward Needs
                   </span>
-                  Help chapter coordinators bring neighborhood concerns to
-                  endorsed leaders and county forums.
+                  Help local coordinators bring neighborhood concerns to community
+                  leaders.
                 </li>
               </ul>
             </details>
@@ -448,29 +447,28 @@ export function Join() {
             {/* Desktop Sticky Sidebar */}
             <div className="hidden lg:block bg-[#F1EAD9] text-[#0B111C] rounded-lg p-7 border border-[#B5AA94] space-y-4">
               <h2 className="font-display text-xl font-bold text-[#0B111C]">
-                What Ward Registration Helps Us Do
+                Why Join a Local Group?
               </h2>
               <ul className="divide-y divide-[#B5AA94] text-sm text-[#1F2735] leading-relaxed">
                 <li className="py-3 first:pt-1">
                   <span className="font-semibold text-[#0B111C] block mb-0.5">
-                    Share Local Baraza Notices
+                    Hear About Local Meetings
                   </span>
-                  Keep households informed on meetings across Malindi, Kilifi North,
-                  Kilifi South, Magarini, Ganze, Kaloleni, and Rabai.
+                  Get updates on barazas and family gatherings across Kilifi County.
                 </li>
                 <li className="py-3">
                   <span className="font-semibold text-[#0B111C] block mb-0.5">
-                    Coordinate Welfare &amp; Chamas
+                    Connect With Welfare &amp; Chamas
                   </span>
-                  Link members with nearby women chamas, youth mentorship, bodaboda
-                  groups, and emergency benevolence support.
+                  Link with nearby women chamas, youth mentorship, bodaboda
+                  groups, and emergency family help.
                 </li>
                 <li className="py-3 last:pb-0">
                   <span className="font-semibold text-[#0B111C] block mb-0.5">
-                    Raise Ward Priorities
+                    Share Ward Needs
                   </span>
-                  Help chapter coordinators bring neighborhood concerns to
-                  endorsed leaders and county forums.
+                  Help local coordinators bring neighborhood concerns to community
+                  leaders.
                 </li>
               </ul>
             </div>

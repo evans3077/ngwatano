@@ -41,8 +41,8 @@ export function Footer() {
             </div>
 
             <p className="text-xs sm:text-sm leading-relaxed text-[#F4EFE4] max-w-md">
-              Connecting Akamba families, traders, elders, and youth across all seven
-              Kilifi constituencies through welfare and accountable leadership.
+              Bringing together Kamba families, traders, elders, and youths
+              across Kilifi County.
             </p>
 
             <p className="text-xs text-[#F7D154] font-semibold tracking-[0.06em]">
@@ -151,7 +151,7 @@ export function Footer() {
           <div className="flex items-center gap-2 text-xs sm:text-sm text-[#F4EFE4]">
             <Eye className="w-4 h-4 text-[#F7D154] shrink-0" />
             <span>
-              <strong className="text-white">Reading Comfort:</strong> Need bigger text or sharper contrast?
+              <strong className="text-white">Text Size:</strong> Need bigger words to read easily?
             </span>
           </div>
 
@@ -170,7 +170,7 @@ export function Footer() {
                   : 'text-[#F4EFE4] hover:bg-white/10 hover:text-white'
               }`}
             >
-              Standard High Contrast
+              Standard Text
             </button>
             <button
               type="button"
@@ -182,7 +182,7 @@ export function Footer() {
                   : 'text-[#F4EFE4] hover:bg-white/10 hover:text-white'
               }`}
             >
-              Larger Text + Max Contrast
+              Larger Text + Bold
             </button>
           </div>
         </div>

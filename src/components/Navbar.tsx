@@ -62,47 +62,67 @@ export function Navbar() {
         Skip to main content
       </a>
 
-      {/* Top Official Community Notice Strip (non-sticky so mobile chrome stays minimal) */}
-      {announcement.enabled && announcement.text.trim() && (
-        <div className="bg-[#F1EAD9] text-[#0B111C] border-b border-[#B5AA94]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2.5 sm:gap-4 text-xs">
+      {/* Top Official Community Notice & Reading Comfort Strip (non-sticky so mobile chrome stays minimal) */}
+      <div className="bg-[#F1EAD9] text-[#0B111C] border-b border-[#B5AA94]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-4 text-xs">
+          {announcement.enabled && announcement.text.trim() ? (
             <div className="flex items-center gap-2 min-w-0">
               <Megaphone className="w-3.5 h-3.5 text-[#5B3D00] shrink-0" />
               <p className="truncate font-medium text-[#0B111C]">
                 {announcement.text}
               </p>
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0">
               {announcement.linkLabel && announcement.linkTo && (
                 <Link
                   to={announcement.linkTo}
-                  className="inline-flex items-center gap-1 py-0.5 px-1.5 sm:px-2 text-[#0D3456] font-bold underline decoration-[#0D3456]/60 underline-offset-2 hover:text-[#0B111C] whitespace-nowrap shrink-0"
+                  className="hidden sm:inline-flex items-center gap-1 py-0.5 px-1.5 text-[#0D3456] font-bold underline decoration-[#0D3456]/60 underline-offset-2 hover:text-[#0B111C] whitespace-nowrap shrink-0"
                 >
-                  <span className="sm:hidden">Dates</span>
-                  <span className="hidden sm:inline">{announcement.linkLabel}</span>
+                  <span>{announcement.linkLabel}</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              )}
+            </div>
+          ) : (
+            <p className="truncate font-medium text-[#0B111C]">
+              The Kilifi Kamba Community
+            </p>
+          )}
+
+          <div className="flex items-center gap-2 shrink-0">
+            {announcement.enabled &&
+              announcement.text.trim() &&
+              announcement.linkLabel &&
+              announcement.linkTo && (
+                <Link
+                  to={announcement.linkTo}
+                  className="sm:hidden inline-flex items-center gap-1 py-1 px-1.5 text-[#0D3456] font-bold underline decoration-[#0D3456]/60 underline-offset-2 whitespace-nowrap shrink-0"
+                >
+                  <span>Dates</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               )}
 
-              <button
-                type="button"
-                onClick={toggleComfortMode}
-                aria-pressed={isEnhanced}
-                title="Switch between standard high-contrast and extra-large text reading mode"
-                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  isEnhanced
-                    ? 'bg-[#0D1524] text-[#FFE066] border-[#0D1524]'
-                    : 'bg-white text-[#0B111C] border-[#6B6252] hover:border-[#0B111C] hover:bg-[#FBF8F1]'
-                }`}
-              >
-                <Eye className="w-3.5 h-3.5 shrink-0" />
-                <span>{isEnhanced ? 'Aa+ Extra Contrast: On' : 'Aa+ Larger Text'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={toggleComfortMode}
+              aria-pressed={isEnhanced}
+              title="Switch between normal text and larger high-contrast text"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] sm:min-h-[32px] rounded border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                isEnhanced
+                  ? 'bg-[#0D1524] text-[#FFE066] border-[#0D1524]'
+                  : 'bg-white text-[#0B111C] border-[#6B6252] hover:border-[#0B111C] hover:bg-[#FBF8F1]'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">
+                {isEnhanced ? 'Aa+ On' : 'Aa+ Larger Text'}
+              </span>
+              <span className="hidden sm:inline">
+                {isEnhanced ? 'Aa+ Extra Contrast: On' : 'Aa+ Larger Text'}
+              </span>
+            </button>
           </div>
         </div>
-      )}
+      </div>
 
       {/* Sticky Main Header — 3-Zone Architectural Contract */}
       <header className="sticky top-0 z-40 bg-[#0D1524] border-b border-white/25 text-white">

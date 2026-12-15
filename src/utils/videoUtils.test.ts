@@ -58,6 +58,10 @@ test('extractEmbedUrl and buildFacebookShareUrl format URLs properly', () => {
     'https://player.vimeo.com/video/76979871?autoplay=1'
   );
   assert.equal(
+    extractEmbedUrl('https://youtu.be/KpIQFfWNcaQ?si=6oTC-YuDmwIknpiB', false),
+    'https://www.youtube-nocookie.com/embed/KpIQFfWNcaQ?rel=0'
+  );
+  assert.equal(
     buildFacebookShareUrl('https://ngwatano.ke/aspirants/peter'),
     'https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fngwatano.ke%2Faspirants%2Fpeter'
   );

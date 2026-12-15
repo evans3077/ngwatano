@@ -12,13 +12,13 @@ export const NGWATANO_YOUTUBE_CHANNEL = {
 } as const;
 
 export const FEATURED_COMMUNITY_VIDEO: CampaignVideo = {
-  id: 'yt-kilifi-unity-dec-2026',
-  title: 'Kilifi Kamba Unity — Community Address (9 Dec 2026)',
-  url: 'https://youtu.be/KpIQFfWNcaQ?si=o2KFqGQrN_A5utI9',
-  publishedAt: '2026-12-09',
+  id: 'yt-kilifi-installation-ceremony',
+  title: 'Kilifi Kamba Community — Installation & First Inaugural Ceremony',
+  url: 'https://youtu.be/KpIQFfWNcaQ?si=6oTC-YuDmwIknpiB',
+  publishedAt: 'Ceremony Highlight',
   thumbnailUrl: 'https://i.ytimg.com/vi/KpIQFfWNcaQ/hqdefault.jpg',
   description:
-    'Official recording published on the Kilifi Kamba Unity YouTube channel.',
+    'Highlights from the Kamba community installation and first inaugural ceremony in Kilifi.',
 };
 
 /**

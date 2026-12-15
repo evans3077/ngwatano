@@ -160,12 +160,12 @@ export function About() {
               <span>{OFFICIAL_TAGLINE}</span>
             </p>
             <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-[#0B111C] leading-[1.1] [text-wrap:balance]">
-              Rooted in Welfare. Active in All 7 Kilifi Constituencies.
+              Helping Kilifi Families. Supporting Accountable Leaders.
             </h1>
             <p className="text-sm sm:text-base text-[#1F2735] leading-relaxed max-w-2xl">
-              The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;) brings together Akamba
-              families, traders, bodaboda riders, youth, and elders across 35 wards—looking
-              out for one another at home and speaking clearly on county leadership.
+              Ngwatano brings together Kamba families, traders, bodaboda riders,
+              youth, and elders across Kilifi County—looking out for one another
+              at home and speaking clearly on county leadership.
             </p>
             <div className="space-y-2.5 pt-1">
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
@@ -240,13 +240,13 @@ export function About() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1 max-w-2xl">
               <p className="text-xs font-semibold text-[#5B3D00]">
-                Office Bearers
+                Stewards
               </p>
               <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-                Community Leadership
+                Community Leaders
               </h2>
               <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-                Key stewardship roles guiding Ngwatano across Kilifi County.
+                Key elders and stewards guiding Ngwatano across Kilifi County.
               </p>
             </div>
             <a
@@ -312,13 +312,13 @@ export function About() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-4 sm:space-y-7">
           <div className="max-w-2xl space-y-1">
             <p className="text-xs font-semibold text-[#5B3D00]">
-              Mandate &amp; Charter Framework
+              What Guides Us
             </p>
             <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-              Vision, Mission, Values &amp; Objectives
+              Our Vision &amp; Goals
             </h2>
             <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-              Foundational pillars guiding Ngwatano welfare and community representation.
+              The plain goals and values behind Ngwatano&apos;s community support.
             </p>
           </div>
 
@@ -354,13 +354,13 @@ export function About() {
         {/* Mobile Continuous Welfare Foundations + Filling-Tube Submenu */}
         <div ref={rootsMobileSpy.groupRef} className="lg:hidden">
           <div className="space-y-1 mb-2.5">
-            <p className="text-xs font-semibold text-[#5B3D00]">Community Pillars</p>
+            <p className="text-xs font-semibold text-[#5B3D00]">How We Stand Together</p>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] [text-wrap:balance]">
-              Our Welfare Roots
+              How We Help Families
             </h2>
             <p className="text-xs text-[#1F2735] leading-relaxed">
-              Before any election cycle, Ngwatano is a neighborhood safety net for
-              families, small businesses, and students living across Kilifi County.
+              Before any election, Ngwatano is a family safety net for households,
+              traders, and students living across Kilifi County.
             </p>
           </div>
 
@@ -432,7 +432,7 @@ export function About() {
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[#5B3D00]">
-                  Community Pillars
+                  How We Stand Together
                 </span>
                 <span className="font-mono tabular-nums text-[#363F4F]">
                   {String(rootsScroll.activeIndex + 1).padStart(2, '0')} /{' '}
@@ -440,11 +440,11 @@ export function About() {
                 </span>
               </div>
               <h2 className="font-display text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
-                Our Welfare Roots
+                How We Help Families
               </h2>
               <p className="text-base text-[#1F2735] leading-relaxed">
-                Before any election cycle, Ngwatano is a neighborhood safety net for
-                families, small businesses, and students living across Kilifi County.
+                Before any election, Ngwatano is a family safety net for households,
+                traders, and students living across Kilifi County.
               </p>
             </div>
 
@@ -547,11 +547,10 @@ export function About() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
           <div className="max-w-2xl space-y-1 sm:space-y-2 mb-3.5 sm:mb-10">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-              How Chapters Work
+              How Local Groups Work
             </h2>
             <p className="text-xs sm:text-base text-[#1F2735] leading-relaxed">
-              Every ward chapter links everyday family concerns with organized civic
-              dialogue.
+              Every ward group connects everyday family needs with clear community action.
             </p>
           </div>
 
@@ -581,18 +580,17 @@ export function About() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-1.5 sm:gap-4 mb-3.5 sm:mb-6">
           <div className="space-y-0.5 sm:space-y-1">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-              Committee &amp; Ward Coordinators
+              Local Coordinators
             </h2>
             <p className="text-xs sm:text-sm text-[#1F2735] max-w-2xl">
-              Executive officials and constituency coordinators serving our Kilifi
-              chapters.
+              Officials and ward coordinators serving families across Kilifi.
             </p>
           </div>
           <Link
             to="/admin"
             className="inline-flex items-center min-h-[36px] sm:min-h-0 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap"
           >
-            Edit Committee in Admin &rarr;
+            Update Leaders in Admin &rarr;
           </Link>
         </div>
 
@@ -770,11 +768,11 @@ export function About() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-start">
           <div className="lg:col-span-5 space-y-1.5 sm:space-y-2">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-              Charter &amp; Handover Notes
+              How We Run Things
             </h2>
             <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-              Practical guidelines that keep chapter funds, candidate listings, and
-              community records clear for members and incoming officials.
+              Simple rules that keep community records, candidate listings, and
+              support open for everyone.
             </p>
           </div>
 
@@ -823,10 +821,10 @@ export function About() {
         <div ref={galleryRef}>
           <div className="max-w-2xl space-y-0.5 sm:space-y-1 mb-3.5 sm:mb-8">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-              Outreach &amp; Ceremonies
+              Community Photos
             </h2>
             <p className="text-xs sm:text-sm text-[#1F2735]">
-              Snapshots from ward outreach and official Ngwatano gatherings in Kilifi.
+              Photos from ward visits and Ngwatano gatherings in Kilifi.
             </p>
           </div>
 

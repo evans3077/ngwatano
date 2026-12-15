@@ -254,10 +254,10 @@ export function Events() {
   );
 
   const spotlightStatusLabel = hoveredId
-    ? 'Hover Preview'
+    ? 'Previewing'
     : expandedId
-    ? 'Selected Stop'
-    : 'In View';
+    ? 'Selected'
+    : 'On Screen';
 
   const hasActiveFilter =
     selectedMonth !== 'All' ||
@@ -317,14 +317,14 @@ export function Events() {
           <div className="space-y-1 sm:space-y-1.5 max-w-2xl">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
               <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
-              <span>Kilifi County Barazas &amp; Chapter Notices</span>
+              <span>Kilifi Community Meetings</span>
             </p>
             <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
-              Events &amp; Baraza Schedule
+              Meetings &amp; Baraza Dates
             </h1>
             <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed max-w-prose">
-              Upcoming ward barazas, chama forums, bursary drives, and archived
-              recaps across Kilifi County.
+              Upcoming ward meetings, chama forums, bursary drives, and past
+              gatherings across Kilifi County.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
@@ -339,7 +339,7 @@ export function Events() {
               <ExternalLink className="w-3 h-3 shrink-0" />
             </a>
             <p className="font-mono tabular-nums text-xs text-[#363F4F] whitespace-nowrap">
-              {upcomingCount} upcoming · {archiveCount} archive
+              {upcomingCount} upcoming · {archiveCount} past
             </p>
           </div>
         </div>
@@ -357,7 +357,7 @@ export function Events() {
             {(
               [
                 { id: 'upcoming', mobileLabel: 'Upcoming', desktopLabel: `Upcoming (${upcomingCount})` },
-                { id: 'archive', mobileLabel: 'Archive', desktopLabel: `Archive (${archiveCount})` },
+                { id: 'archive', mobileLabel: 'Past', desktopLabel: `Past (${archiveCount})` },
                 { id: 'all', mobileLabel: 'All', desktopLabel: 'All' },
               ] as const
             ).map((tab) => {
@@ -433,7 +433,7 @@ export function Events() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search venue, ward..."
+                placeholder="Search town, ward, or venue..."
                 className="w-full pl-9 lg:pl-8 pr-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[38px] rounded-md border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
               />
             </div>
@@ -457,10 +457,10 @@ export function Events() {
         {monthGroups.length === 0 ? (
           <div className="bg-white border border-[#B5AA94] rounded-lg p-8 sm:p-10 text-center space-y-3 max-w-2xl mx-auto">
             <p className="font-display text-lg font-bold text-[#0B111C]">
-              No Events Found for This Filter
+              No Meetings Found for This Filter
             </p>
             <p className="text-sm text-[#1F2735]">
-              Try resetting your filters or switching between Upcoming and Archive.
+              Try clearing your filters or switching between Upcoming and Past.
             </p>
             <div className="pt-1 flex flex-wrap justify-center gap-2.5">
               {hasActiveFilter && (
@@ -668,9 +668,9 @@ export function Events() {
                         <span className="font-semibold text-[#5B3D00]">
                           {spotlightEvent.isMajorAnnouncement &&
                           spotlightEvent.status !== 'Recap'
-                            ? 'Major Notice'
+                            ? 'Important Notice'
                             : spotlightEvent.status === 'Recap'
-                            ? 'Archive Recap'
+                            ? 'Past Meeting'
                             : spotlightEvent.category}
                         </span>
                         <span aria-hidden="true" className="text-[#6B6252]">
@@ -1013,11 +1013,11 @@ function RoadStopItem({
                 }`}
               >
                 {isMajor
-                  ? 'Major Notice'
+                  ? 'Important Notice'
                   : evt.status === 'Postponed / Updated'
                   ? 'Updated'
                   : isRecap
-                  ? 'Recap'
+                  ? 'Past'
                   : evt.category}
               </span>
               <ChevronDown

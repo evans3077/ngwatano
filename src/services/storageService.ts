@@ -124,12 +124,33 @@ export function loadDatabase(): NgwatanoDatabase {
     let finalAspirants = parsed.aspirants;
     let finalInquiries = Array.isArray(parsed.inquiries) ? parsed.inquiries : [];
 
+    const legacyDemoMarkers = [
+      'aqz-KE-bpKQ',
+      'LXb3EKWsInQ',
+      'bigbuckbunny',
+      'blender.org',
+      'commondatastorage.googleapis.com',
+    ];
+    let didStripLegacyVideos = false;
+    const cleanLegacyVideos = (videos: CampaignVideo[] | undefined) => {
+      if (!Array.isArray(videos)) return [];
+      const filtered = videos.filter((v) => {
+        const lower = (v.url || '').toLowerCase();
+        return !legacyDemoMarkers.some((marker) =>
+          lower.includes(marker.toLowerCase())
+        );
+      });
+      if (filtered.length !== videos.length) {
+        didStripLegacyVideos = true;
+      }
+      return filtered;
+    };
+
     if (parsedVersion < SEED_DATABASE.version) {
       const existingEventIds = new Set(normalizedEvents.map((e) => e.id));
       const newSeedEvents = SEED_DATABASE.events.filter((e) => !existingEventIds.has(e.id));
       finalEvents = [...normalizedEvents, ...newSeedEvents];
 
-      const legacyDemoIds = new Set(['aqz-KE-bpKQ', 'LXb3EKWsInQ']);
       const seedAspirantMap = new Map(
         SEED_DATABASE.aspirants.map((a) => [a.id, a])
       );
@@ -137,28 +158,21 @@ export function loadDatabase(): NgwatanoDatabase {
 
       finalAspirants = parsed.aspirants.map((asp) => {
         if (parsedVersion < 5 && asp.id === 'asp-sen-1' && realSenator) {
+          const cleanedSenVideos = cleanLegacyVideos(asp.videos);
           return {
             ...realSenator,
-            videos: asp.videos && asp.videos.length > 0 ? asp.videos : realSenator.videos,
+            videos: cleanedSenVideos.length > 0 ? cleanedSenVideos : realSenator.videos,
           };
         }
         const seedMatch = seedAspirantMap.get(asp.id);
-        const cleanedVideos =
-          parsedVersion < 4 && Array.isArray(asp.videos)
-            ? asp.videos.filter(
-                (v) =>
-                  !Array.from(legacyDemoIds).some((demoId) =>
-                    v.url.includes(demoId)
-                  )
-              )
-            : asp.videos;
+        const cleanedVideos = cleanLegacyVideos(asp.videos);
         const policyCommitments =
           seedMatch && (!asp.policyCommitments || asp.policyCommitments.length === 0)
             ? seedMatch.policyCommitments
             : asp.policyCommitments;
         return {
           ...asp,
-          videos: cleanedVideos ?? [],
+          videos: cleanedVideos,
           policyCommitments,
         };
       });
@@ -185,6 +199,11 @@ export function loadDatabase(): NgwatanoDatabase {
       finalInquiries = [...finalInquiries, ...newSeedInquiries];
     }
 
+    finalAspirants = finalAspirants.map((asp) => ({
+      ...asp,
+      videos: cleanLegacyVideos(asp.videos),
+    }));
+
     const migrated: NgwatanoDatabase = {
       version: SEED_DATABASE.version,
       announcement:
@@ -198,7 +217,7 @@ export function loadDatabase(): NgwatanoDatabase {
       committee: normalizedCommittee,
     };
 
-    if (parsedVersion < SEED_DATABASE.version) {
+    if (parsedVersion < SEED_DATABASE.version || didStripLegacyVideos) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
     }
 
