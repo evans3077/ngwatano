@@ -20,15 +20,15 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
-  UserPlus,
   Video,
 } from 'lucide-react';
+import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import {
   ALL_CONSTITUENCY_NAMES,
   getWardsForConstituency,
 } from '../data/kilifiGeography';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
-import { BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
+import { ALLOWED_ADMIN_EMAIL } from '../firebase';
 import {
   downloadTextFile,
   exportInquiriesCsv,
@@ -48,7 +48,10 @@ import {
   type EventStatus,
   type SeatType,
 } from '../types/ngwatano';
-import { useHorizontalTabCenter } from '../hooks/useScrollEditorial';
+import {
+  prefersReducedMotion,
+  useHorizontalTabCenter,
+} from '../hooks/useScrollEditorial';
 import { formatLocationLabel, formatShortDateRange } from '../utils/calendarUtils';
 
 type AdminTab =
@@ -58,6 +61,15 @@ type AdminTab =
   | 'members'
   | 'inquiries'
   | 'backup';
+
+const ADMIN_TABS: { id: AdminTab; label: string; mobileLabel: string }[] = [
+  { id: 'aspirants', label: 'Aspirants & Videos', mobileLabel: 'Aspirants' },
+  { id: 'events', label: 'Events & Notices', mobileLabel: 'Events' },
+  { id: 'committee', label: 'Committee', mobileLabel: 'Committee' },
+  { id: 'members', label: 'Members', mobileLabel: 'Members' },
+  { id: 'inquiries', label: 'Voter Inquiries', mobileLabel: 'Inquiries' },
+  { id: 'backup', label: 'Backup & Settings', mobileLabel: 'Backup' },
+];
 
 export function Admin() {
   const {
@@ -70,7 +82,7 @@ export function Admin() {
     cloudError,
     isCatalogSeeded,
     hasSeedMeta,
-    adminUsers,
+    rejectedAdminEmail,
     signInWithGoogle,
     signOutAdmin,
     refreshPublicData,
@@ -93,8 +105,6 @@ export function Admin() {
     resetCatalogToSeed,
     importDatabaseJsonToCloud,
     exportFullSnapshotJson,
-    grantAdminAccess,
-    revokeAdminAccess,
   } = useNgwatanoData();
 
   const [authError, setAuthError] = useState('');
@@ -104,6 +114,7 @@ export function Admin() {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('aspirants');
   const adminTablistRef = useRef<HTMLDivElement | null>(null);
+  const adminWorkspaceRef = useRef<HTMLElement | null>(null);
   useHorizontalTabCenter(adminTablistRef, activeTab);
   const [toast, setToast] = useState<string>('');
 
@@ -191,13 +202,23 @@ export function Admin() {
   const [inquirySearch, setInquirySearch] = useState('');
   const [inquiryStatusFilter, setInquiryStatusFilter] = useState<'All' | AspirantInquiry['status']>('All');
 
-  // Backup & Authorized Admins State
+  // Backup State
   const [backupError, setBackupError] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
-  const [newAdminUid, setNewAdminUid] = useState('');
-  const [newAdminEmail, setNewAdminEmail] = useState('');
-  const [newAdminName, setNewAdminName] = useState('');
-  const [adminFormError, setAdminFormError] = useState('');
+
+  const handleSelectTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    if (typeof window !== 'undefined' && adminWorkspaceRef.current) {
+      const rect = adminWorkspaceRef.current.getBoundingClientRect();
+      if (rect.top < 56) {
+        const top = rect.top + window.scrollY - 64;
+        window.scrollTo({
+          top: Math.max(0, top),
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+      }
+    }
+  };
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -304,6 +325,12 @@ export function Admin() {
   }
 
   if (!user) {
+    const displayedAuthError =
+      authError ||
+      (rejectedAdminEmail
+        ? `Access denied for ${rejectedAdminEmail}. Only ${ALLOWED_ADMIN_EMAIL} is authorized to access Ngwatano Admin.`
+        : '');
+
     return (
       <div className="bg-[#FBF8F1] py-10 sm:py-16 px-4 sm:px-6">
         <div className="max-w-md mx-auto bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
@@ -312,25 +339,26 @@ export function Admin() {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <p className="text-xs font-semibold text-[#5B3D00]">
-              Community Admin Access
+              Official Single-Account Access
             </p>
             <h1 className="font-display text-2xl font-bold text-[#0B111C]">
               Sign in to Ngwatano Admin
             </h1>
             <p className="text-sm text-[#1F2735] leading-relaxed">
-              Sign in with an authorized Google account to manage candidate profiles,
-              videos, Kilifi barazas, registered members, and voter inquiries across
-              all devices.
+              Sign in with the official verified{' '}
+              <span className="font-semibold text-[#0B111C]">{ALLOWED_ADMIN_EMAIL}</span>{' '}
+              Google account to manage candidate profiles, videos, Kilifi barazas,
+              registered members, and voter inquiries.
             </p>
           </div>
 
           <div className="p-5 sm:p-8 space-y-4">
-            {authError && (
+            {displayedAuthError && (
               <div
                 role="alert"
                 className="p-3 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
               >
-                {authError}
+                {displayedAuthError}
               </div>
             )}
 
@@ -341,12 +369,16 @@ export function Admin() {
               className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] disabled:opacity-60 transition-colors"
             >
               <LogIn className="w-4 h-4" />
-              <span>{signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}</span>
+              <span>
+                {signingIn
+                  ? 'Opening Google Sign-In...'
+                  : `Sign in with ${ALLOWED_ADMIN_EMAIL}`}
+              </span>
             </button>
 
             <p className="text-xs text-[#363F4F] leading-relaxed">
-              Only approved committee stewards can view member contact details and
-              publish official updates.
+              Access is locked strictly to <strong>{ALLOWED_ADMIN_EMAIL}</strong>.
+              Any other Gmail account will be signed out immediately.
             </p>
           </div>
         </div>
@@ -363,31 +395,21 @@ export function Admin() {
               <AlertCircle className="w-5 h-5" />
             </div>
             <h1 className="font-display text-2xl font-bold text-[#0B111C]">
-              Access Not Authorized
+              Access Restricted
             </h1>
             <p className="text-sm text-[#1F2735] leading-relaxed">
-              Your Google account is signed in, but it has not been added to the
-              Ngwatano admin list yet.
+              Only the verified <strong>{ALLOWED_ADMIN_EMAIL}</strong> Google
+              account is permitted to access Ngwatano Admin records.
             </p>
           </div>
 
           <div className="p-5 sm:p-8 space-y-4 text-sm text-[#1F2735]">
-            <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-3.5 space-y-1.5 text-xs">
+            <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-3.5 space-y-1 text-xs">
               <div>
                 <span className="font-semibold text-[#0B111C]">Signed-in Email:</span>{' '}
                 <span>{user.email ?? 'No email available'}</span>
               </div>
-              <div>
-                <span className="font-semibold text-[#0B111C]">User ID (UID):</span>{' '}
-                <span className="font-mono break-all select-all">{user.uid}</span>
-              </div>
             </div>
-
-            <p className="text-xs text-[#363F4F] leading-relaxed">
-              Share your User ID above with the primary committee admin (
-              {BOOTSTRAPPED_ADMIN_EMAIL}) so they can add you under Backup &amp;
-              Settings, or sign out to switch accounts.
-            </p>
 
             <button
               type="button"
@@ -395,7 +417,7 @@ export function Admin() {
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
             >
               <LogOut className="w-4 h-4" />
-              <span>Sign Out &amp; Switch Google Account</span>
+              <span>Sign Out &amp; Use {ALLOWED_ADMIN_EMAIL}</span>
             </button>
           </div>
         </div>
@@ -820,38 +842,29 @@ export function Admin() {
         </div>
       </section>
 
-      {/* Tabs Bar */}
-      <section className="bg-white border-b border-[#B5AA94]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+      {/* Desktop Tabs Bar (Mobile/Tablet uses sticky sitewide MobileSectionSubmenu below) */}
+      <section className="hidden lg:block bg-white border-b border-[#B5AA94]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div
             ref={adminTablistRef}
             role="tablist"
             aria-label="Admin workspace sections"
-            className="flex overflow-x-auto no-scrollbar lg:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#F1EAD9] rounded-lg w-full lg:w-auto"
+            className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F1EAD9] rounded-lg"
           >
-            {(
-              [
-                ['aspirants', 'Aspirants & Videos'],
-                ['events', 'Events & Notices'],
-                ['committee', 'Committee'],
-                ['members', 'Members'],
-                ['inquiries', 'Voter Inquiries'],
-                ['backup', 'Backup & Settings'],
-              ] as [AdminTab, string][]
-            ).map(([key, label]) => (
+            {ADMIN_TABS.map((tab) => (
               <button
-                key={key}
+                key={tab.id}
                 type="button"
                 role="tab"
-                aria-selected={activeTab === key}
-                onClick={() => setActiveTab(key)}
-                className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs sm:text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
-                  activeTab === key
+                aria-selected={activeTab === tab.id}
+                onClick={() => handleSelectTab(tab.id)}
+                className={`px-3.5 py-2 min-h-[40px] rounded-md text-sm font-semibold text-center whitespace-nowrap shrink-0 transition-colors ${
+                  activeTab === tab.id
                     ? 'bg-[#0D1524] text-[#F7D154]'
                     : 'text-[#1F2735] hover:text-[#0B111C] hover:bg-white'
                 }`}
               >
-                {label}
+                {tab.label}
               </button>
             ))}
           </div>
@@ -868,8 +881,39 @@ export function Admin() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <div key={activeTab} className="ngwatano-panel-enter space-y-8">
+      <section
+        ref={adminWorkspaceRef}
+        className="max-w-6xl mx-auto px-4 sm:px-6 pt-0 pb-8 lg:py-10"
+      >
+        <MobileSectionSubmenu
+          sticky
+          surface="cream"
+          ariaLabel="Admin workspace sections"
+          items={ADMIN_TABS.map((tab) => ({
+            id: tab.id,
+            label: tab.mobileLabel,
+          }))}
+          activeIndex={Math.max(
+            0,
+            ADMIN_TABS.findIndex((tab) => tab.id === activeTab)
+          )}
+          onSelect={(idx) => {
+            const picked = ADMIN_TABS[idx];
+            if (picked) handleSelectTab(picked.id);
+          }}
+        />
+
+        {toast && (
+          <div
+            role="status"
+            className="lg:hidden mt-3 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-700 text-xs font-semibold text-emerald-950"
+          >
+            <Check className="w-4 h-4 text-emerald-700" />
+            <span>{toast}</span>
+          </div>
+        )}
+
+        <div key={activeTab} className="ngwatano-panel-enter pt-4 lg:pt-0 space-y-8">
           {/* TAB 1: ASPIRANTS & VIDEOS */}
           {activeTab === 'aspirants' && (
           <div className="space-y-8">
@@ -2931,161 +2975,34 @@ export function Admin() {
               </div>
             </div>
 
-            {/* Authorized Google Admin Accounts */}
-            <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-5">
+            {/* Exclusive Single-Account Access Policy */}
+            <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
-                <UserPlus className="w-5 h-5 text-[#5B3D00]" />
+                <ShieldCheck className="w-5 h-5 text-[#5B3D00]" />
                 <h2 className="font-display text-lg font-bold text-[#0B111C]">
-                  Authorized Admin Accounts
+                  Admin Access Lock
                 </h2>
               </div>
-              <p className="text-sm text-[#1F2735] max-w-2xl">
-                Committee officials listed below can sign in to Ngwatano Admin with
-                their verified Google account. Ask any new official to sign in once on
-                this page and share their User ID (UID).
+              <p className="text-sm text-[#1F2735] max-w-2xl leading-relaxed">
+                For community privacy and strict security, Ngwatano Admin access
+                is locked exclusively to the verified Google account below. Other
+                Gmail accounts cannot connect or view protected member and contact
+                records.
               </p>
 
-              <div className="border border-[#C7BCA7] rounded-lg divide-y divide-[#C7BCA7]">
-                <div className="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#FBF8F1]">
-                  <div>
-                    <div className="text-sm font-semibold text-[#0B111C]">
-                      {BOOTSTRAPPED_ADMIN_EMAIL}
-                    </div>
-                    <div className="text-xs text-[#363F4F]">
-                      Bootstrapped primary committee admin
-                    </div>
+              <div className="border border-[#C7BCA7] rounded-lg p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#FBF8F1]">
+                <div>
+                  <div className="text-sm font-semibold text-[#0B111C]">
+                    {ALLOWED_ADMIN_EMAIL}
                   </div>
-                  <span className="text-xs font-semibold text-[#5B3D00] bg-[#FFF8E1] border border-[#8E6300] px-2.5 py-1 rounded self-start sm:self-auto">
-                    Primary Owner
-                  </span>
+                  <div className="text-xs text-[#363F4F]">
+                    Sole authorized administrator (verified Google Sign-In enforced)
+                  </div>
                 </div>
-
-                {adminUsers.map((admin) => (
-                  <div
-                    key={admin.uid}
-                    className="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0B111C]">
-                        {admin.displayName} ({admin.email})
-                      </div>
-                      <div className="text-xs font-mono text-[#363F4F] break-all">
-                        UID: {admin.uid}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={actionBusy}
-                      onClick={() =>
-                        void runAdminAction(async () => {
-                          await revokeAdminAccess(admin.uid);
-                          notify(`Removed admin access for ${admin.email}`);
-                        })
-                      }
-                      className="px-3 py-2 min-h-[40px] rounded-lg border border-red-700 text-xs font-semibold text-red-700 hover:bg-red-50 self-start sm:self-auto"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
+                <span className="text-xs font-semibold text-[#5B3D00] bg-[#FFF8E1] border border-[#8E6300] px-2.5 py-1 rounded self-start sm:self-auto">
+                  Exclusive Owner
+                </span>
               </div>
-
-              <form
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  setAdminFormError('');
-                  const uid = newAdminUid.trim();
-                  const email = newAdminEmail.trim().toLowerCase();
-                  const displayName = newAdminName.trim() || email;
-                  if (!uid || !email) {
-                    setAdminFormError('Please provide both the User ID (UID) and Google email.');
-                    return;
-                  }
-                  void runAdminAction(async () => {
-                    await grantAdminAccess({ uid, email, displayName });
-                    setNewAdminUid('');
-                    setNewAdminEmail('');
-                    setNewAdminName('');
-                    notify(`Granted admin access to ${email}`);
-                  });
-                }}
-                className="space-y-4 pt-2 border-t border-[#C7BCA7]"
-              >
-                <h3 className="text-sm font-bold text-[#0B111C]">
-                  Grant Admin Access to Committee Member
-                </h3>
-
-                {adminFormError && (
-                  <div
-                    role="alert"
-                    className="p-3 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
-                  >
-                    {adminFormError}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label
-                      htmlFor="new-admin-uid"
-                      className="block text-xs font-semibold text-[#0B111C] mb-1"
-                    >
-                      User ID (UID)
-                    </label>
-                    <input
-                      id="new-admin-uid"
-                      type="text"
-                      required
-                      value={newAdminUid}
-                      onChange={(e) => setNewAdminUid(e.target.value)}
-                      placeholder="Paste UID from sign-in screen"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] font-mono text-base sm:text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="new-admin-email"
-                      className="block text-xs font-semibold text-[#0B111C] mb-1"
-                    >
-                      Google Email
-                    </label>
-                    <input
-                      id="new-admin-email"
-                      type="email"
-                      required
-                      value={newAdminEmail}
-                      onChange={(e) => setNewAdminEmail(e.target.value)}
-                      placeholder="official@gmail.com"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="new-admin-name"
-                      className="block text-xs font-semibold text-[#0B111C] mb-1"
-                    >
-                      Official&apos;s Name
-                    </label>
-                    <input
-                      id="new-admin-name"
-                      type="text"
-                      required
-                      value={newAdminName}
-                      onChange={(e) => setNewAdminName(e.target.value)}
-                      placeholder="e.g. Jane Mutuku"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={actionBusy}
-                  className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] disabled:opacity-60 transition-colors"
-                >
-                  Grant Admin Access
-                </button>
-              </form>
             </div>
           </div>
         )}

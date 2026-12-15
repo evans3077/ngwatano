@@ -15,7 +15,14 @@ import {
   type WriteBatch,
 } from 'firebase/firestore';
 import { SEED_DATABASE } from '../data/seedData';
-import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+import {
+  ALLOWED_ADMIN_EMAIL,
+  auth,
+  db,
+  handleFirestoreError,
+  isAllowedAdminUser,
+  OperationType,
+} from '../firebase';
 import type {
   Aspirant,
   AspirantInquiry,
@@ -26,7 +33,6 @@ import type {
   NgwatanoDatabase,
 } from '../types/ngwatano';
 import {
-  clampText,
   generateFirestoreId,
   isValidFirestoreId,
   sanitizeAnnouncement,
@@ -38,14 +44,6 @@ import {
   type SanitizedInquiryContact,
 } from './firestoreValidation';
 import { getCoSignedInquiryIds, toggleLocalCoSignList } from './storageService';
-
-export interface AdminUserRecord {
-  uid: string;
-  email: string;
-  displayName: string;
-  addedBy: string;
-  createdAt: string;
-}
 
 export interface CommitteeWithOrder extends CommitteeMember {
   order?: number;
@@ -60,7 +58,6 @@ export interface PublicDatabaseSnapshot {
 export interface AdminDatabaseSnapshot {
   members: MemberRegistration[];
   contactsMap: Map<string, SanitizedInquiryContact>;
-  adminUsers: AdminUserRecord[];
   hasSeedMeta: boolean;
 }
 
@@ -401,17 +398,13 @@ export async function fetchAdminDatabase(): Promise<AdminDatabaseSnapshot> {
   ).catch((err) =>
     handleFirestoreError(err, OperationType.LIST, 'inquiryContacts')
   );
-  const adminsPromise = getDocs(
-    query(collection(db, 'admins'), limit(50))
-  ).catch((err) => handleFirestoreError(err, OperationType.LIST, 'admins'));
   const seedMetaPromise = getDoc(doc(db, 'settings', 'seedMeta')).catch((err) =>
     handleFirestoreError(err, OperationType.GET, 'settings/seedMeta')
   );
 
-  const [memSnap, conSnap, admSnap, metaSnap] = await Promise.all([
+  const [memSnap, conSnap, metaSnap] = await Promise.all([
     membersPromise,
     contactsPromise,
-    adminsPromise,
     seedMetaPromise,
   ]);
 
@@ -449,33 +442,11 @@ export async function fetchAdminDatabase(): Promise<AdminDatabaseSnapshot> {
     });
   });
 
-  const adminUsers: AdminUserRecord[] = admSnap.docs.map((d) => {
-    const data = d.data();
-    return {
-      uid: String(data.uid ?? d.id),
-      email: String(data.email ?? ''),
-      displayName: String(data.displayName ?? ''),
-      addedBy: String(data.addedBy ?? ''),
-      createdAt: toIsoString(data.createdAt),
-    };
-  });
-
   return {
     members,
     contactsMap,
-    adminUsers,
     hasSeedMeta: metaSnap.exists(),
   };
-}
-
-export async function checkIsAdminRecord(uid: string): Promise<boolean> {
-  if (!isValidFirestoreId(uid)) return false;
-  try {
-    const snap = await getDoc(doc(db, 'admins', uid));
-    return snap.exists();
-  } catch (err) {
-    handleFirestoreError(err, OperationType.GET, `admins/${uid}`);
-  }
 }
 
 export async function registerMemberInFirestore(
@@ -764,59 +735,6 @@ export async function setInquiryStatusInFirestore(
   }
 }
 
-export async function grantAdminAccessInFirestore(input: {
-  uid: string;
-  email: string;
-  displayName: string;
-}): Promise<AdminUserRecord> {
-  const uid = input.uid.trim();
-  const email = clampText(input.email, 160).toLowerCase();
-  const displayName = clampText(input.displayName, 120);
-  if (!isValidFirestoreId(uid)) {
-    throw new Error('Enter the exact Firebase User ID (UID) from Google Sign-In.');
-  }
-  if (email.length < 5 || !email.includes('@')) {
-    throw new Error('Enter a valid Google email address.');
-  }
-  if (displayName.length < 1) {
-    throw new Error('Enter a display name for the new admin.');
-  }
-  const addedBy =
-    auth.currentUser?.email || auth.currentUser?.uid || 'admin';
-
-  try {
-    await setDoc(doc(db, 'admins', uid), {
-      uid,
-      email,
-      displayName,
-      addedBy: addedBy.slice(0, 160),
-      createdAt: serverTimestamp(),
-    });
-  } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, `admins/${uid}`);
-  }
-
-  return {
-    uid,
-    email,
-    displayName,
-    addedBy,
-    createdAt: new Date().toISOString(),
-  };
-}
-
-export async function revokeAdminAccessInFirestore(uid: string): Promise<void> {
-  if (!isValidFirestoreId(uid)) return;
-  if (auth.currentUser?.uid === uid) {
-    throw new Error('You cannot remove your own currently signed-in admin entry.');
-  }
-  try {
-    await deleteDoc(doc(db, 'admins', uid));
-  } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `admins/${uid}`);
-  }
-}
-
 async function commitBatchOperations(
   ops: Array<(batch: WriteBatch) => void>
 ): Promise<void> {
@@ -834,8 +752,10 @@ export async function syncDatabaseSnapshotToFirestore(
   options: { replaceMissingOnly?: boolean } = {}
 ): Promise<void> {
   const currentUid = auth.currentUser?.uid;
-  if (!currentUid) {
-    throw new Error('Please sign in with an authorized Google Admin account first.');
+  if (!currentUid || !isAllowedAdminUser(auth.currentUser)) {
+    throw new Error(
+      `Please sign in with ${ALLOWED_ADMIN_EMAIL} first.`
+    );
   }
 
   try {

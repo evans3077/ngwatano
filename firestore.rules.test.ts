@@ -193,7 +193,10 @@ test('firestore.rules enforces Eight-Pillar invariants against Dirty Dozen rules
 
   assert.match(rules, /match \/\{document=\*\*\} \{\s*allow read, write: if false;\s*\}/);
   assert.match(rules, /request\.auth\.token\.email_verified == true/);
-  assert.match(rules, /request\.auth\.token\.email == 'evanoflorence307@gmail\.com'/);
+  assert.match(rules, /request\.auth\.token\.email == 'kilifingwatano@gmail\.com'/);
+  assert.doesNotMatch(rules, /evanoflorence307@gmail\.com/);
+  assert.match(rules, /function isAdmin\(\) \{\s*return isBootstrappedAdmin\(\);\s*\}/);
+  assert.match(rules, /match \/admins\/\{adminUid\} \{\s*allow read, write: if false;\s*\}/);
   assert.match(rules, /match \/members\/\{memberId\}[\s\S]*allow get: if isAdmin\(\)/);
   assert.match(rules, /match \/members\/\{memberId\}[\s\S]*allow list: if isAdmin\(\)/);
   assert.match(rules, /match \/inquiryContacts\/\{inquiryId\}[\s\S]*allow get: if isAdmin\(\)/);

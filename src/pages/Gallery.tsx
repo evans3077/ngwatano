@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   ChevronLeft,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { YouTubeIcon } from '../components/BrandIcons';
+import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { OFFICIAL_TAGLINE } from '../data/communityLeadership';
 import {
@@ -19,6 +20,10 @@ import {
   type CommunityPhotoEntry,
   type CommunityVideoCategory,
 } from '../data/communityMedia';
+import {
+  useHorizontalTabCenter,
+  useStickySectionSpy,
+} from '../hooks/useScrollEditorial';
 import { buildGalleryJsonLd, usePageSeo } from '../utils/seo';
 
 type VideoFilter = 'All' | CommunityVideoCategory;
@@ -27,10 +32,27 @@ type PhotoFilter = 'All' | CommunityPhotoEntry['category'];
 const VIDEO_FILTERS: VideoFilter[] = ['All', 'Ceremony', 'Leadership', 'Culture'];
 const PHOTO_FILTERS: PhotoFilter[] = ['All', 'Ceremony & Identity', 'Community Leaders'];
 
+const GALLERY_SUBMENU_SECTIONS = [
+  { id: 'videos', label: `Videos (${COMMUNITY_VIDEOS.length})` },
+  { id: 'photos', label: `Photos (${COMMUNITY_PHOTOS.length})` },
+  { id: 'join', label: 'Join & YouTube' },
+];
+
 export function Gallery() {
   const [videoFilter, setVideoFilter] = useState<VideoFilter>('All');
   const [photoFilter, setPhotoFilter] = useState<PhotoFilter>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const videoTablistRef = useRef<HTMLDivElement | null>(null);
+  const photoTablistRef = useRef<HTMLDivElement | null>(null);
+  useHorizontalTabCenter(videoTablistRef, videoFilter);
+  useHorizontalTabCenter(photoTablistRef, photoFilter);
+
+  const gallerySpy = useStickySectionSpy(
+    GALLERY_SUBMENU_SECTIONS.length,
+    106,
+    `${videoFilter}-${photoFilter}`
+  );
 
   const origin =
     typeof window !== 'undefined' ? window.location.origin : 'https://ngwatano-kilifi.org';
@@ -158,115 +180,66 @@ export function Gallery() {
         </div>
       </section>
 
-      {/* 2. All Embedded Community YouTube Videos */}
-      <section
-        id="videos"
-        aria-labelledby="videos-heading"
-        className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-5 sm:space-y-7"
-      >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-[#5B3D00]">
-              Embedded YouTube Recordings
-            </p>
-            <h2
-              id="videos-heading"
-              className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]"
-            >
-              Ceremony, Leadership &amp; Cultural Videos
-            </h2>
-            <p className="text-xs sm:text-sm text-[#1F2735]">
-              Tap any video below to play it right inside this page.
-            </p>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Filter videos by topic"
-            className="flex flex-wrap items-center gap-1.5 bg-[#F1EAD9] p-1 rounded-md border border-[#B5AA94]"
-          >
-            {VIDEO_FILTERS.map((cat) => {
-              const count =
-                cat === 'All'
-                  ? COMMUNITY_VIDEOS.length
-                  : COMMUNITY_VIDEOS.filter((v) => v.category === cat).length;
-              const isSelected = videoFilter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setVideoFilter(cat)}
-                  aria-pressed={isSelected}
-                  className={`px-3 py-1.5 min-h-[40px] rounded text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    isSelected
-                      ? 'bg-[#0D1524] text-[#F7D154]'
-                      : 'text-[#0B111C] hover:bg-white'
-                  }`}
-                >
-                  {cat} ({count})
-                </button>
-              );
-            })}
-          </div>
+      <div ref={gallerySpy.groupRef}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:hidden">
+          <MobileSectionSubmenu
+            sticky
+            surface="cream"
+            ariaLabel="Jump to gallery section"
+            items={GALLERY_SUBMENU_SECTIONS}
+            activeIndex={gallerySpy.activeIndex}
+            subscribeProgress={gallerySpy.subscribeProgress}
+            onMeasureTabs={gallerySpy.setTabRanges}
+            onSelect={gallerySpy.jumpToSection}
+          />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {filteredVideos.map((video) => (
-            <VideoPlayer
-              key={video.id}
-              video={video}
-              compact
-              headingAs="h3"
-              badgeLabel={video.speakerOrGroup}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* 3. Real Community Photographs Grid + Accessible Lightbox */}
-      <section
-        id="photos"
-        aria-labelledby="photos-heading"
-        className="bg-white border-y border-[#B5AA94]"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-5 sm:space-y-7">
+        {/* 2. All Embedded Community YouTube Videos */}
+        <section
+          id="videos"
+          ref={gallerySpy.getItemRef(0)}
+          aria-labelledby="videos-heading"
+          className="scroll-mt-28 lg:scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-14 space-y-5 sm:space-y-7"
+        >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#5B3D00]">
-                Real Community Photography
+                Embedded YouTube Recordings
               </p>
               <h2
-                id="photos-heading"
+                id="videos-heading"
                 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]"
               >
-                Ceremonies, Outreach &amp; Leadership Photos
+                Ceremony, Leadership &amp; Cultural Videos
               </h2>
               <p className="text-xs sm:text-sm text-[#1F2735]">
-                Tap any photograph to open a larger view.
+                Tap any video below to play it right inside this page.
               </p>
             </div>
 
             <div
-              role="group"
-              aria-label="Filter photos by album"
-              className="flex flex-wrap items-center gap-1.5 bg-[#F1EAD9] p-1 rounded-md border border-[#B5AA94]"
+              ref={videoTablistRef}
+              role="tablist"
+              aria-label="Filter videos by topic"
+              className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 bg-[#F1EAD9] p-1 rounded-lg w-full md:w-fit overflow-x-auto no-scrollbar"
             >
-              {PHOTO_FILTERS.map((cat) => {
+              {VIDEO_FILTERS.map((cat) => {
                 const count =
                   cat === 'All'
-                    ? COMMUNITY_PHOTOS.length
-                    : COMMUNITY_PHOTOS.filter((p) => p.category === cat).length;
-                const isSelected = photoFilter === cat;
+                    ? COMMUNITY_VIDEOS.length
+                    : COMMUNITY_VIDEOS.filter((v) => v.category === cat).length;
+                const isSelected = videoFilter === cat;
                 return (
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => setPhotoFilter(cat)}
-                    aria-pressed={isSelected}
-                    className={`px-3 py-1.5 min-h-[40px] rounded text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    role="tab"
+                    onClick={() => setVideoFilter(cat)}
+                    aria-selected={isSelected}
+                    className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       isSelected
                         ? 'bg-[#0D1524] text-[#F7D154]'
-                        : 'text-[#0B111C] hover:bg-white'
+                        : 'text-[#1F2735] hover:text-[#0B111C] hover:bg-white'
                     }`}
                   >
                     {cat} ({count})
@@ -276,8 +249,83 @@ export function Gallery() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {filteredPhotos.map((photo, idx) => (
+          <div
+            key={videoFilter}
+            className="ngwatano-panel-enter grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+          >
+            {filteredVideos.map((video) => (
+              <VideoPlayer
+                key={video.id}
+                video={video}
+                compact
+                headingAs="h3"
+                badgeLabel={video.speakerOrGroup}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Real Community Photographs Grid + Accessible Lightbox */}
+        <section
+          id="photos"
+          ref={gallerySpy.getItemRef(1)}
+          aria-labelledby="photos-heading"
+          className="scroll-mt-28 lg:scroll-mt-24 bg-white border-y border-[#B5AA94]"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-5 sm:space-y-7">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-[#5B3D00]">
+                  Real Community Photography
+                </p>
+                <h2
+                  id="photos-heading"
+                  className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]"
+                >
+                  Ceremonies, Outreach &amp; Leadership Photos
+                </h2>
+                <p className="text-xs sm:text-sm text-[#1F2735]">
+                  Tap any photograph to open a larger view.
+                </p>
+              </div>
+
+              <div
+                ref={photoTablistRef}
+                role="tablist"
+                aria-label="Filter photos by album"
+                className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 bg-[#F1EAD9] p-1 rounded-lg w-full md:w-fit overflow-x-auto no-scrollbar"
+              >
+                {PHOTO_FILTERS.map((cat) => {
+                  const count =
+                    cat === 'All'
+                      ? COMMUNITY_PHOTOS.length
+                      : COMMUNITY_PHOTOS.filter((p) => p.category === cat).length;
+                  const isSelected = photoFilter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      onClick={() => setPhotoFilter(cat)}
+                      aria-selected={isSelected}
+                      className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        isSelected
+                          ? 'bg-[#0D1524] text-[#F7D154]'
+                          : 'text-[#1F2735] hover:text-[#0B111C] hover:bg-white'
+                      }`}
+                    >
+                      {cat} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div
+              key={photoFilter}
+              className="ngwatano-panel-enter grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+            >
+              {filteredPhotos.map((photo, idx) => (
               <figure
                 key={photo.id}
                 className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
@@ -325,42 +373,46 @@ export function Gallery() {
                 </figcaption>
               </figure>
             ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 4. Bottom Action Strip */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <div className="bg-[#0D1524] text-white rounded-lg p-5 sm:p-8 border border-[#F7D154]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1 max-w-xl">
-            <p className="text-xs font-semibold tracking-[0.06em] text-[#F7D154]">
-              {OFFICIAL_TAGLINE}
-            </p>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
-              Join your Kilifi ward chapter or subscribe on YouTube
-            </h2>
-          </div>
+        {/* 4. Bottom Action Strip */}
+        <section
+          ref={gallerySpy.getItemRef(2)}
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12"
+        >
+          <div className="bg-[#0D1524] text-white rounded-lg p-5 sm:p-8 border border-[#F7D154]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-xl">
+              <p className="text-xs font-semibold tracking-[0.06em] text-[#F7D154]">
+                {OFFICIAL_TAGLINE}
+              </p>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                Join your Kilifi ward chapter or subscribe on YouTube
+              </h2>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Link
-              to="/join"
-              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
-            >
-              Join Ngwatano
-            </Link>
-            <a
-              href={NGWATANO_YOUTUBE_CHANNEL.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
-            >
-              <YouTubeIcon className="w-4 h-4 shrink-0" />
-              <span>YouTube Channel</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-            </a>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                to="/join"
+                className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+              >
+                Join Ngwatano
+              </Link>
+              <a
+                href={NGWATANO_YOUTUBE_CHANNEL.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              >
+                <YouTubeIcon className="w-4 h-4 shrink-0" />
+                <span>YouTube Channel</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </a>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* Accessible Fullscreen Photo Lightbox */}
       {activePhoto && (

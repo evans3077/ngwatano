@@ -12,24 +12,21 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { SEED_DATABASE } from '../data/seedData';
 import {
   auth,
-  isBootstrappedAdminUser,
+  isAllowedAdminUser,
   signInAdminWithGoogle,
   signOutFirebaseUser,
   testConnection,
 } from '../firebase';
 import {
-  checkIsAdminRecord,
   deleteAspirantInFirestore,
   deleteCommitteeMemberInFirestore,
   deleteEventInFirestore,
   fetchAdminDatabase,
   fetchPublicDatabase,
   getCoSignedInquiryIds,
-  grantAdminAccessInFirestore,
   registerMemberInFirestore,
   reorderCommitteeInFirestore,
   resetFirestoreCatalogToSeed,
-  revokeAdminAccessInFirestore,
   saveAnnouncementInFirestore,
   seedInitialCatalogToFirestore,
   setInquiryStatusInFirestore,
@@ -39,7 +36,6 @@ import {
   upsertAspirantInFirestore,
   upsertCommitteeMemberInFirestore,
   upsertEventInFirestore,
-  type AdminUserRecord,
 } from '../services/firebaseDatabase';
 import type { SanitizedInquiryContact } from '../services/firestoreValidation';
 import type {
@@ -69,7 +65,7 @@ interface NgwatanoDataContextValue {
   cloudError: string;
   isCatalogSeeded: boolean;
   hasSeedMeta: boolean;
-  adminUsers: AdminUserRecord[];
+  rejectedAdminEmail: string;
   coSignedIds: string[];
   signInWithGoogle: () => Promise<User>;
   signOutAdmin: () => Promise<void>;
@@ -117,12 +113,6 @@ interface NgwatanoDataContextValue {
   resetCatalogToSeed: () => Promise<void>;
   importDatabaseJsonToCloud: (jsonText: string) => Promise<void>;
   exportFullSnapshotJson: () => string;
-  grantAdminAccess: (input: {
-    uid: string;
-    email: string;
-    displayName: string;
-  }) => Promise<void>;
-  revokeAdminAccess: (uid: string) => Promise<void>;
 }
 
 const NgwatanoDataContext = createContext<NgwatanoDataContextValue | null>(null);
@@ -133,13 +123,13 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authChecking, setAuthChecking] = useState(false);
+  const [rejectedAdminEmail, setRejectedAdminEmail] = useState('');
 
   const [cloudLoaded, setCloudLoaded] = useState(false);
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [cloudError, setCloudError] = useState('');
   const [isCatalogSeeded, setIsCatalogSeeded] = useState(false);
   const [hasSeedMeta, setHasSeedMeta] = useState(false);
-  const [adminUsers, setAdminUsers] = useState<AdminUserRecord[]>([]);
   const [coSignedIds, setCoSignedIds] = useState<string[]>(() =>
     getCoSignedInquiryIds()
   );
@@ -194,7 +184,6 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     try {
       const adminSnap = await fetchAdminDatabase();
       contactsMapRef.current = adminSnap.contactsMap;
-      setAdminUsers(adminSnap.adminUsers);
       setHasSeedMeta(adminSnap.hasSeedMeta);
       setDatabase((prev) => ({
         ...prev,
@@ -219,11 +208,10 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   }, [refreshPublicData]);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      if (!nextUser || !nextUser.emailVerified) {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      if (!nextUser) {
+        setUser(null);
         setIsAdmin(false);
-        setAdminUsers([]);
         contactsMapRef.current = new Map();
         setDatabase((prev) => ({ ...prev, members: [] }));
         setAuthChecking(false);
@@ -231,7 +219,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (isBootstrappedAdminUser(nextUser)) {
+      if (isAllowedAdminUser(nextUser)) {
+        setRejectedAdminEmail('');
+        setUser(nextUser);
         setIsAdmin(true);
         setAuthChecking(false);
         setAuthReady(true);
@@ -239,32 +229,27 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setAuthChecking(true);
-      try {
-        const listed = await checkIsAdminRecord(nextUser.uid);
-        setIsAdmin(listed);
-        if (listed) {
-          void refreshAdminData();
-        } else {
-          setAdminUsers([]);
-          contactsMapRef.current = new Map();
-        }
-      } catch {
-        setIsAdmin(false);
-      } finally {
-        setAuthChecking(false);
-        setAuthReady(true);
-      }
+      // Immediately revoke any non-authorized Google session so only verified kilifingwatano@gmail.com stays connected
+      setRejectedAdminEmail(nextUser.email ?? 'unauthorized Google account');
+      setUser(null);
+      setIsAdmin(false);
+      contactsMapRef.current = new Map();
+      setDatabase((prev) => ({ ...prev, members: [] }));
+      setAuthChecking(false);
+      setAuthReady(true);
+      void signOutFirebaseUser();
     });
 
     return () => unsubscribe();
   }, [refreshAdminData]);
 
   const signInWithGoogle = useCallback(async () => {
+    setRejectedAdminEmail('');
     return signInAdminWithGoogle();
   }, []);
 
   const signOutAdmin = useCallback(async () => {
+    setRejectedAdminEmail('');
     await signOutFirebaseUser();
   }, []);
 
@@ -540,22 +525,6 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     return JSON.stringify(database, null, 2);
   }, [database]);
 
-  const grantAdminAccess = useCallback(
-    async (input: { uid: string; email: string; displayName: string }) => {
-      const created = await grantAdminAccessInFirestore(input);
-      setAdminUsers((prev) => {
-        const filtered = prev.filter((a) => a.uid !== created.uid);
-        return [created, ...filtered];
-      });
-    },
-    []
-  );
-
-  const revokeAdminAccess = useCallback(async (uid: string) => {
-    await revokeAdminAccessInFirestore(uid);
-    setAdminUsers((prev) => prev.filter((a) => a.uid !== uid));
-  }, []);
-
   const value = useMemo<NgwatanoDataContextValue>(
     () => ({
       database,
@@ -568,7 +537,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       cloudError,
       isCatalogSeeded,
       hasSeedMeta,
-      adminUsers,
+      rejectedAdminEmail,
       coSignedIds,
       signInWithGoogle,
       signOutAdmin,
@@ -595,8 +564,6 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       resetCatalogToSeed,
       importDatabaseJsonToCloud,
       exportFullSnapshotJson,
-      grantAdminAccess,
-      revokeAdminAccess,
     }),
     [
       database,
@@ -609,7 +576,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       cloudError,
       isCatalogSeeded,
       hasSeedMeta,
-      adminUsers,
+      rejectedAdminEmail,
       coSignedIds,
       signInWithGoogle,
       signOutAdmin,
@@ -636,8 +603,6 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       resetCatalogToSeed,
       importDatabaseJsonToCloud,
       exportFullSnapshotJson,
-      grantAdminAccess,
-      revokeAdminAccess,
     ]
   );
 

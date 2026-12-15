@@ -20,11 +20,11 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdmin() {
-      return isSignedIn() && request.auth.token.email == 'evanoflorence307@gmail.com';
+      return isSignedIn() && request.auth.token.email == 'kilifingwatano@gmail.com';
     }
 
     function isAdmin() {
-      return isBootstrappedAdmin() || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      return isBootstrappedAdmin();
     }
 
     function isValidId(id) {
@@ -36,16 +36,6 @@ service cloud.firestore {
     }
 
     // 3. Entity Validation Blueprints (Synced verbatim with firebase-blueprint.json)
-
-    function isValidAdminUser(data) {
-      return data.keys().hasAll(['uid', 'email', 'displayName', 'addedBy', 'createdAt']) &&
-        data.keys().hasOnly(['uid', 'email', 'displayName', 'addedBy', 'createdAt']) &&
-        isValidId(data.uid) &&
-        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
-        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
-        data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 160 &&
-        data.createdAt is timestamp;
-    }
 
     function isValidAnnouncement(data) {
       return data.keys().hasAll(['enabled', 'text', 'linkLabel', 'linkTo', 'updatedAt']) &&
@@ -235,15 +225,9 @@ service cloud.firestore {
       allow get: if true;
     }
 
-    // Admins allowlist
+    // Multi-admin collection disabled: admin access is restricted exclusively to kilifingwatano@gmail.com
     match /admins/{adminUid} {
-      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
-      allow list: if isAdmin();
-      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming()) &&
-        incoming().uid == adminUid &&
-        incoming().createdAt == request.time;
-      allow update: if false;
-      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+      allow read, write: if false;
     }
 
     // Singleton settings documents

@@ -2,7 +2,7 @@
 
 ## 1. Data Invariants
 1. **Default-Deny Global Net**: Any unmatched document path fails closed (`allow read, write: if false`).
-2. **Verified Bootstrapped Admin**: Admin privileges belong exclusively to verified Google user `evanoflorence307@gmail.com` (`request.auth.token.email_verified == true`) OR users listed in `/admins/{request.auth.uid}` (which only `isAdmin()` can create/delete). No client user can self-assign admin status.
+2. **Single Verified Admin Email**: Admin privileges belong exclusively to verified Google user `kilifingwatano@gmail.com` (`request.auth.token.email_verified == true`). No other Gmail account or `/admins/{adminUid}` document can access or modify protected records.
 3. **Strict PII Isolation (Split-Collection Strategy)**:
    - `/members/{memberId}` contains resident phone numbers and emails. Public visitors may `create` a validated registration on `/join`, while `get`, `list`, `update`, and `delete` are strictly restricted to `isAdmin()`.
    - `/inquiries/{inquiryId}` stores public questions and community endorsement notes with **zero** phone numbers or emails.
@@ -22,11 +22,11 @@
 2. **PII Read Leak on `/inquiryContacts/{inquiryId}` (Non-Admin User)**:
    - Action: `getDoc('/inquiryContacts/inq-1')` or `getDocs('/inquiryContacts')` as non-admin user.
    - Expected: `PERMISSION_DENIED`.
-3. **Admin Self-Escalation (`/admins/{attackerUid}`)**:
-   - Action: `setDoc('/admins/attacker123', { uid: 'attacker123', email: 'attacker@gmail.com', ... })` signed in as `attacker@gmail.com`.
-   - Expected: `PERMISSION_DENIED`.
+3. **Unauthorized Gmail Admin Attempt or `/admins/{attackerUid}` Escalation**:
+   - Action: Signed-in user with any other Gmail account (e.g. `attacker@gmail.com`) attempts `setDoc('/admins/attacker123', ...)` or reads `/members`.
+   - Expected: `PERMISSION_DENIED` (`/admins` is locked `allow read, write: if false`).
 4. **Unverified Admin Email Spoof**:
-   - Action: User signs in with `email == 'evanoflorence307@gmail.com'` and `email_verified == false` attempting `setDoc('/aspirants/asp-1', ...)`.
+   - Action: User signs in with `email == 'kilifingwatano@gmail.com'` and `email_verified == false` attempting `setDoc('/aspirants/asp-1', ...)`.
    - Expected: `PERMISSION_DENIED`.
 5. **Shadow / Ghost Field Injection on `/members/{memberId}`**:
    - Action: `setDoc('/members/mem-bad', { ...validFields, isVerified: true, role: 'admin' })`.

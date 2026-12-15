@@ -19,9 +19,13 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
+googleProvider.setCustomParameters({
+  prompt: 'select_account',
+  login_hint: 'kilifingwatano@gmail.com',
+});
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'evanoflorence307@gmail.com';
+export const ALLOWED_ADMIN_EMAIL = 'kilifingwatano@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAIL = ALLOWED_ADMIN_EMAIL;
 
 export enum OperationType {
   CREATE = 'create',
@@ -94,16 +98,24 @@ export async function testConnection(): Promise<void> {
   }
 }
 
+export function isAllowedAdminUser(user: User | null | undefined): boolean {
+  if (!user || !user.emailVerified || !user.email) return false;
+  return user.email.trim().toLowerCase() === ALLOWED_ADMIN_EMAIL;
+}
+
+export const isBootstrappedAdminUser = isAllowedAdminUser;
+
 export async function signInAdminWithGoogle(): Promise<User> {
   const credential = await signInWithPopup(auth, googleProvider);
+  if (!isAllowedAdminUser(credential.user)) {
+    await signOut(auth);
+    throw new Error(
+      `Access denied: only ${ALLOWED_ADMIN_EMAIL} is authorized to sign in to Ngwatano Admin.`
+    );
+  }
   return credential.user;
 }
 
 export async function signOutFirebaseUser(): Promise<void> {
   await signOut(auth);
-}
-
-export function isBootstrappedAdminUser(user: User | null | undefined): boolean {
-  if (!user || !user.emailVerified || !user.email) return false;
-  return user.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
 }

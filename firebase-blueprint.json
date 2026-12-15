@@ -1,44 +1,5 @@
 {
   "entities": {
-    "AdminUser": {
-      "title": "AdminUser",
-      "description": "Verified administrator account granted permission to manage Ngwatano community records.",
-      "type": "object",
-      "properties": {
-        "uid": {
-          "type": "string",
-          "description": "Firebase Auth UID of the administrator.",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "Verified Google email address of the administrator.",
-          "minLength": 5,
-          "maxLength": 160
-        },
-        "displayName": {
-          "type": "string",
-          "description": "Display name shown in the Admin audit header.",
-          "minLength": 1,
-          "maxLength": 120
-        },
-        "addedBy": {
-          "type": "string",
-          "description": "UID or email of the admin who granted access.",
-          "minLength": 1,
-          "maxLength": 160
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when admin access was recorded."
-        }
-      },
-      "required": ["uid", "email", "displayName", "addedBy", "createdAt"]
-    },
     "CommunityAnnouncement": {
       "title": "CommunityAnnouncement",
       "description": "Top notice bar message and destination link displayed across the Ngwatano site.",
@@ -572,10 +533,6 @@
     }
   },
   "firestore": {
-    "/admins/{adminUid}": {
-      "schema": { "$ref": "#/entities/AdminUser" },
-      "description": "Verified Ngwatano administrators allowlist."
-    },
     "/settings/announcement": {
       "schema": { "$ref": "#/entities/CommunityAnnouncement" },
       "description": "Singleton top notice banner document."
