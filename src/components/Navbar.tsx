@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, Eye, Megaphone, Menu, X } from 'lucide-react';
 import { NgwatanoLogo } from './NgwatanoLogo';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import { useRootReadingProgress } from '../hooks/useScrollEditorial';
-import { loadDatabase } from '../services/storageService';
-import type { CommunityAnnouncement } from '../types/ngwatano';
 import { useReadingComfort } from '../utils/displayPreferences';
 
 const NAV_LINKS = [
@@ -21,9 +20,9 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showProgressBar, setShowProgressBar] = useState(false);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
-  const [announcement, setAnnouncement] = useState<CommunityAnnouncement>(
-    () => loadDatabase().announcement
-  );
+  const {
+    database: { announcement },
+  } = useNgwatanoData();
   const [comfortMode, toggleComfortMode] = useReadingComfort();
   const isEnhanced = comfortMode === 'enhanced';
 
@@ -41,18 +40,6 @@ export function Navbar() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
-
-  useEffect(() => {
-    const syncAnnouncement = () => {
-      setAnnouncement(loadDatabase().announcement);
-    };
-    window.addEventListener('ngwatano-db-updated', syncAnnouncement);
-    window.addEventListener('storage', syncAnnouncement);
-    return () => {
-      window.removeEventListener('ngwatano-db-updated', syncAnnouncement);
-      window.removeEventListener('storage', syncAnnouncement);
-    };
-  }, []);
 
   return (
     <>

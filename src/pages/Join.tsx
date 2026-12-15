@@ -6,11 +6,11 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/BrandIcons';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
   ALL_CONSTITUENCY_NAMES,
   getWardsForConstituency,
 } from '../data/kilifiGeography';
-import { addMemberRegistration } from '../services/storageService';
 import type {
   MemberParticipationRole,
   MemberRegistration,
@@ -67,7 +67,9 @@ export function Join() {
   const [ward, setWard] = useState(initialWard);
   const [interest, setInterest] =
     useState<MemberRegistration['interest']>('General Member');
+  const { submitMemberRegistration } = useNgwatanoData();
   const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [registeredMember, setRegisteredMember] =
     useState<MemberRegistration | null>(null);
@@ -80,8 +82,9 @@ export function Join() {
     setWard(nextWards[0] ?? '');
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
 
     if (!fullName.trim() || !phone.trim() || !constituency || !ward) {
@@ -94,21 +97,28 @@ export function Join() {
       return;
     }
 
-    const saved = addMemberRegistration({
-      fullName: fullName.trim(),
-      phone: phone.trim(),
-      email: email.trim() || undefined,
-      constituency,
-      ward,
-      interest,
-      notes: notes.trim() || undefined,
-    });
+    setSubmitting(true);
+    try {
+      const saved = await submitMemberRegistration({
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim() || undefined,
+        constituency,
+        ward,
+        interest,
+        notes: notes.trim() || undefined,
+      });
 
-    setRegisteredMember(saved);
-    setFullName('');
-    setPhone('');
-    setEmail('');
-    setNotes('');
+      setRegisteredMember(saved);
+      setFullName('');
+      setPhone('');
+      setEmail('');
+      setNotes('');
+    } catch {
+      setError('Could not save your registration right now. Please check your connection and try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const buildJoinWhatsAppUrl = (entry?: {
@@ -402,10 +412,11 @@ export function Join() {
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors duration-200 ease-out"
+                  disabled={submitting}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors duration-200 ease-out disabled:opacity-60"
                 >
                   <UserPlus className="w-4 h-4" />
-                  <span>Complete Registration</span>
+                  <span>{submitting ? 'Saving Registration...' : 'Complete Registration'}</span>
                 </button>
 
                 <a

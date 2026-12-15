@@ -1,58 +1,39 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowDown,
   ArrowUp,
   Check,
+  Cloud,
   Copy,
   Download,
   ExternalLink,
-  KeyRound,
-  Lock,
+  LogIn,
+  LogOut,
   Megaphone,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
   ShieldCheck,
   Trash2,
-  Unlock,
   Upload,
+  UserPlus,
   Video,
 } from 'lucide-react';
 import {
   ALL_CONSTITUENCY_NAMES,
   getWardsForConstituency,
 } from '../data/kilifiGeography';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
+import { BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
 import {
-  addVideoToAspirant,
-  deleteAspirant,
-  deleteCommitteeMember,
-  deleteEvent,
   downloadTextFile,
-  exportDatabaseJson,
   exportInquiriesCsv,
   exportMembersCsv,
-  getAdminPasscode,
-  importFullDatabaseJson,
-  isAdminGateEnabled,
-  isAdminUnlocked,
-  loadDatabase,
-  moveCommitteeMember,
-  removeVideoFromAspirant,
-  resetDatabaseToSeed,
-  setAdminGateEnabled,
-  setAdminPasscode,
-  setAdminUnlocked,
-  setEventStatus,
-  setInquiryStatus,
   slugifyName,
-  toggleEventMajorAnnouncement,
-  updateAnnouncement,
-  updateVideoOnAspirant,
-  upsertAspirant,
-  upsertCommitteeMember,
-  upsertEvent,
 } from '../services/storageService';
 import {
   EVENT_CATEGORIES,
@@ -65,7 +46,6 @@ import {
   type CommunityEvent,
   type EventCategory,
   type EventStatus,
-  type NgwatanoDatabase,
   type SeatType,
 } from '../types/ngwatano';
 import { useHorizontalTabCenter } from '../hooks/useScrollEditorial';
@@ -80,11 +60,48 @@ type AdminTab =
   | 'backup';
 
 export function Admin() {
-  const [unlocked, setUnlocked] = useState<boolean>(() => isAdminUnlocked());
-  const [passcodeInput, setPasscodeInput] = useState('');
-  const [gateError, setGateError] = useState('');
+  const {
+    database: db,
+    user,
+    authReady,
+    isAdmin,
+    authChecking,
+    cloudSyncing,
+    cloudError,
+    isCatalogSeeded,
+    hasSeedMeta,
+    adminUsers,
+    signInWithGoogle,
+    signOutAdmin,
+    refreshPublicData,
+    refreshAdminData,
+    saveAnnouncement,
+    upsertAspirant,
+    deleteAspirant,
+    addVideoToAspirant,
+    updateVideoOnAspirant,
+    removeVideoFromAspirant,
+    upsertEvent,
+    deleteEvent,
+    toggleEventMajorAnnouncement,
+    setEventStatus,
+    upsertCommitteeMember,
+    deleteCommitteeMember,
+    moveCommitteeMember,
+    setInquiryStatus,
+    seedInitialCatalog,
+    resetCatalogToSeed,
+    importDatabaseJsonToCloud,
+    exportFullSnapshotJson,
+    grantAdminAccess,
+    revokeAdminAccess,
+  } = useNgwatanoData();
 
-  const [db, setDb] = useState<NgwatanoDatabase>(() => loadDatabase());
+  const [authError, setAuthError] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
+
   const [activeTab, setActiveTab] = useState<AdminTab>('aspirants');
   const adminTablistRef = useRef<HTMLDivElement | null>(null);
   useHorizontalTabCenter(adminTablistRef, activeTab);
@@ -141,16 +158,14 @@ export function Admin() {
 
   // Announcement Banner State
   const [annEnabled, setAnnEnabled] = useState<boolean>(
-    () => loadDatabase().announcement.enabled
+    () => db.announcement.enabled
   );
-  const [annText, setAnnText] = useState<string>(
-    () => loadDatabase().announcement.text
-  );
+  const [annText, setAnnText] = useState<string>(() => db.announcement.text);
   const [annLinkLabel, setAnnLinkLabel] = useState<string>(
-    () => loadDatabase().announcement.linkLabel
+    () => db.announcement.linkLabel
   );
   const [annLinkTo, setAnnLinkTo] = useState<string>(
-    () => loadDatabase().announcement.linkTo
+    () => db.announcement.linkTo
   );
 
   // Leadership Committee Editor State
@@ -176,28 +191,48 @@ export function Admin() {
   const [inquirySearch, setInquirySearch] = useState('');
   const [inquiryStatusFilter, setInquiryStatusFilter] = useState<'All' | AspirantInquiry['status']>('All');
 
-  // Backup & Passcode Config State
+  // Backup & Authorized Admins State
   const [backupError, setBackupError] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
-  const [gateEnabled, setGateEnabled] = useState<boolean>(() =>
-    isAdminGateEnabled()
-  );
-  const [newPasscode, setNewPasscode] = useState<string>(() =>
-    getAdminPasscode()
-  );
+  const [newAdminUid, setNewAdminUid] = useState('');
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminName, setNewAdminName] = useState('');
+  const [adminFormError, setAdminFormError] = useState('');
 
   const notify = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3500);
   };
 
-  useEffect(() => {
-    const loaded = loadDatabase();
-    setDb(loaded);
-    if (loaded.aspirants[0] && !videoTargetId) {
-      setVideoTargetId(loaded.aspirants[0].id);
+  const runAdminAction = async (fn: () => Promise<void>) => {
+    setActionError('');
+    setActionBusy(true);
+    try {
+      await fn();
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to save update to cloud database.'
+      );
+    } finally {
+      setActionBusy(false);
     }
-  }, [videoTargetId]);
+  };
+
+  useEffect(() => {
+    setAnnEnabled(db.announcement.enabled);
+    setAnnText(db.announcement.text);
+    setAnnLinkLabel(db.announcement.linkLabel);
+    setAnnLinkTo(db.announcement.linkTo);
+  }, [db.announcement]);
+
+  useEffect(() => {
+    if (db.aspirants.length === 0) return;
+    if (!videoTargetId || !db.aspirants.some((a) => a.id === videoTargetId)) {
+      setVideoTargetId(db.aspirants[0].id);
+    }
+  }, [db.aspirants, videoTargetId]);
 
   const filteredMembers = useMemo(() => {
     const q = memberSearch.trim().toLowerCase();
@@ -236,86 +271,133 @@ export function Admin() {
     });
   }, [db.inquiries, inquirySearch, inquiryStatusFilter]);
 
-  const handleUnlock = (e: FormEvent) => {
-    e.preventDefault();
-    const expected = getAdminPasscode();
-    if (passcodeInput.trim() === expected) {
-      setAdminUnlocked(true);
-      setUnlocked(true);
-      setPasscodeInput('');
-      setGateError('');
-    } else {
-      setGateError('Incorrect handover passcode. Please check and try again.');
+  const handleGoogleSignIn = async () => {
+    setAuthError('');
+    setSigningIn(true);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : 'Google sign-in could not be completed. Please try again.'
+      );
+    } finally {
+      setSigningIn(false);
     }
   };
 
-  const handleLockAdmin = () => {
-    if (!isAdminGateEnabled()) {
-      setAdminGateEnabled(true);
-      setGateEnabled(true);
-    }
-    setAdminUnlocked(false);
-    setUnlocked(false);
-  };
+  if (!authReady || authChecking) {
+    return (
+      <div className="bg-[#FBF8F1] py-12 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-md mx-auto bg-white border border-[#B5AA94] rounded-lg p-6 sm:p-8 text-center space-y-3">
+          <Cloud className="w-8 h-8 text-[#5B3D00] mx-auto animate-pulse" />
+          <h1 className="font-display text-xl font-bold text-[#0B111C]">
+            Checking Ngwatano Admin Session
+          </h1>
+          <p className="text-sm text-[#1F2735]">
+            Verifying Google sign-in permissions and cloud connection...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-  // Gate View if locked
-  if (!unlocked) {
+  if (!user) {
     return (
       <div className="bg-[#FBF8F1] py-10 sm:py-16 px-4 sm:px-6">
         <div className="max-w-md mx-auto bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
           <div className="bg-[#F1EAD9] text-[#0B111C] border-b border-[#B5AA94] p-5 sm:p-8 space-y-3">
             <div className="w-11 h-11 rounded-lg bg-[#0D1524] text-[#F7D154] flex items-center justify-center">
-              <Lock className="w-5 h-5" />
+              <ShieldCheck className="w-5 h-5" />
             </div>
             <p className="text-xs font-semibold text-[#5B3D00]">
               Community Admin Access
             </p>
             <h1 className="font-display text-2xl font-bold text-[#0B111C]">
-              Open Ngwatano Admin
+              Sign in to Ngwatano Admin
             </h1>
             <p className="text-sm text-[#1F2735] leading-relaxed">
-              Protected to prevent accidental public edits. Enter the committee
-              handover passcode to update aspirants, events, committee leads, and
-              exports.
+              Sign in with an authorized Google account to manage candidate profiles,
+              videos, Kilifi barazas, registered members, and voter inquiries across
+              all devices.
             </p>
           </div>
 
-          <form onSubmit={handleUnlock} className="p-5 sm:p-8 space-y-4">
-            {gateError && (
+          <div className="p-5 sm:p-8 space-y-4">
+            {authError && (
               <div
                 role="alert"
                 className="p-3 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
               >
-                {gateError}
+                {authError}
               </div>
             )}
 
-            <div>
-              <label
-                htmlFor="admin-passcode"
-                className="block text-xs font-semibold text-[#0B111C] mb-1.5"
-              >
-                Admin Passcode
-              </label>
-              <input
-                id="admin-passcode"
-                type="password"
-                required
-                value={passcodeInput}
-                onChange={(e) => setPasscodeInput(e.target.value)}
-                placeholder="Enter passcode"
-                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
-              />
+            <button
+              type="button"
+              disabled={signingIn}
+              onClick={() => void handleGoogleSignIn()}
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] disabled:opacity-60 transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>{signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}</span>
+            </button>
+
+            <p className="text-xs text-[#363F4F] leading-relaxed">
+              Only approved committee stewards can view member contact details and
+              publish official updates.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="bg-[#FBF8F1] py-10 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-lg mx-auto bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
+          <div className="bg-[#F1EAD9] border-b border-[#B5AA94] p-5 sm:p-8 space-y-2.5">
+            <div className="w-11 h-11 rounded-lg bg-red-800 text-white flex items-center justify-center">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <h1 className="font-display text-2xl font-bold text-[#0B111C]">
+              Access Not Authorized
+            </h1>
+            <p className="text-sm text-[#1F2735] leading-relaxed">
+              Your Google account is signed in, but it has not been added to the
+              Ngwatano admin list yet.
+            </p>
+          </div>
+
+          <div className="p-5 sm:p-8 space-y-4 text-sm text-[#1F2735]">
+            <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-3.5 space-y-1.5 text-xs">
+              <div>
+                <span className="font-semibold text-[#0B111C]">Signed-in Email:</span>{' '}
+                <span>{user.email ?? 'No email available'}</span>
+              </div>
+              <div>
+                <span className="font-semibold text-[#0B111C]">User ID (UID):</span>{' '}
+                <span className="font-mono break-all select-all">{user.uid}</span>
+              </div>
             </div>
 
+            <p className="text-xs text-[#363F4F] leading-relaxed">
+              Share your User ID above with the primary committee admin (
+              {BOOTSTRAPPED_ADMIN_EMAIL}) so they can add you under Backup &amp;
+              Settings, or sign out to switch accounts.
+            </p>
+
             <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors"
+              type="button"
+              onClick={() => void signOutAdmin()}
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
             >
-              <Unlock className="w-4 h-4" />
-              <span>Open Admin</span>
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out &amp; Switch Google Account</span>
             </button>
-          </form>
+          </div>
         </div>
       </div>
     );
@@ -376,10 +458,11 @@ export function Admin() {
         id: `vid-${Date.now()}-${idx}`,
       })),
     };
-    const next = upsertAspirant(duplicate);
-    setDb(next);
-    openEditAspirantForm(duplicate);
-    notify(`Duplicated ${a.fullName} — edit details below`);
+    void runAdminAction(async () => {
+      await upsertAspirant(duplicate);
+      openEditAspirantForm(duplicate);
+      notify(`Duplicated ${a.fullName} — edit details below`);
+    });
   };
 
   const handleSaveAspirant = (e: FormEvent) => {
@@ -433,10 +516,11 @@ export function Admin() {
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
 
-    const next = upsertAspirant(record);
-    setDb(next);
-    setShowAspirantForm(false);
-    notify(existing ? `Updated ${record.fullName}` : `Added ${record.fullName}`);
+    void runAdminAction(async () => {
+      await upsertAspirant(record);
+      setShowAspirantForm(false);
+      notify(existing ? `Updated ${record.fullName}` : `Added ${record.fullName}`);
+    });
   };
 
   const resetVideoForm = () => {
@@ -461,17 +545,19 @@ export function Admin() {
       description: videoDesc.trim() || undefined,
     };
 
-    const next = editingVideoId
-      ? updateVideoOnAspirant(videoTargetId, payload)
-      : addVideoToAspirant(videoTargetId, payload);
-
-    setDb(next);
-    resetVideoForm();
-    notify(
-      editingVideoId
-        ? 'Updated campaign video details'
-        : 'Campaign video attached to aspirant profile'
-    );
+    void runAdminAction(async () => {
+      if (editingVideoId) {
+        await updateVideoOnAspirant(videoTargetId, payload);
+      } else {
+        await addVideoToAspirant(videoTargetId, payload);
+      }
+      resetVideoForm();
+      notify(
+        editingVideoId
+          ? 'Updated campaign video details'
+          : 'Campaign video attached to aspirant profile'
+      );
+    });
   };
 
   const openNewEventForm = () => {
@@ -535,14 +621,15 @@ export function Admin() {
       isMajorAnnouncement: evtIsMajorAnnouncement,
     };
 
-    const next = upsertEvent(record);
-    setDb(next);
-    setShowEventForm(false);
-    notify(
-      editingEventId
-        ? `Updated calendar item "${record.title}"`
-        : `Published "${record.title}" to live calendar`
-    );
+    void runAdminAction(async () => {
+      await upsertEvent(record);
+      setShowEventForm(false);
+      notify(
+        editingEventId
+          ? `Updated calendar item "${record.title}"`
+          : `Published "${record.title}" to live calendar`
+      );
+    });
   };
 
   const handleImportJsonFile = (e: ChangeEvent<HTMLInputElement>) => {
@@ -551,20 +638,20 @@ export function Admin() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      try {
-        const text = String(reader.result ?? '');
-        const next = importFullDatabaseJson(text);
-        setDb(next);
-        setAnnEnabled(next.announcement.enabled);
-        setAnnText(next.announcement.text);
-        setAnnLinkLabel(next.announcement.linkLabel);
-        setAnnLinkTo(next.announcement.linkTo);
-        notify('Full JSON backup restored successfully');
-      } catch (err) {
-        setBackupError(
-          err instanceof Error ? err.message : 'Failed to parse JSON backup file.'
-        );
-      }
+      const text = String(reader.result ?? '');
+      void (async () => {
+        try {
+          setActionBusy(true);
+          await importDatabaseJsonToCloud(text);
+          notify('Full JSON backup restored to cloud database');
+        } catch (err) {
+          setBackupError(
+            err instanceof Error ? err.message : 'Failed to restore JSON backup file.'
+          );
+        } finally {
+          setActionBusy(false);
+        }
+      })();
     };
     reader.readAsText(file);
     e.target.value = '';
@@ -582,32 +669,54 @@ export function Admin() {
 
   return (
     <div className="bg-[#FBF8F1]">
-      {/* Admin Daylight Header + Handover & Data Status Strip */}
+      {/* Admin Daylight Header + Cloud Database Status Strip */}
       <section className="bg-[#FBF8F1] border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="space-y-1.5">
               <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#5B3D00]">
                 <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
-                <span>Official Records &amp; Updates</span>
+                <span>Official Cloud Records &amp; Updates</span>
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]">
                 Ngwatano Admin
               </h1>
               <p className="text-sm text-[#1F2735] max-w-2xl">
-                Manage aspirant profiles, campaign videos, Kilifi barazas, committee
-                leads, and handover backups from one workspace.
+                Signed in as{' '}
+                <span className="font-semibold text-[#0B111C]">{user.email}</span>.
+                Updates save directly to the shared cloud database across all phones
+                and computers.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                disabled={cloudSyncing || actionBusy}
+                onClick={() =>
+                  void runAdminAction(async () => {
+                    await refreshPublicData();
+                    await refreshAdminData();
+                    notify('Synced latest records from cloud');
+                  })
+                }
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#F1EAD9] disabled:opacity-60 transition-colors whitespace-nowrap"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 text-[#5B3D00] ${
+                    cloudSyncing || actionBusy ? 'animate-spin' : ''
+                  }`}
+                />
+                <span>Refresh Cloud</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
                   const date = new Date().toISOString().slice(0, 10);
                   downloadTextFile(
                     `ngwatano-backup-${date}.json`,
-                    exportDatabaseJson(),
+                    exportFullSnapshotJson(),
                     'application/json'
                   );
                   notify('Downloaded full JSON backup');
@@ -620,16 +729,16 @@ export function Admin() {
 
               <button
                 type="button"
-                onClick={handleLockAdmin}
+                onClick={() => void signOutAdmin()}
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg bg-white border border-[#0D1524] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
               >
-                <Lock className="w-3.5 h-3.5 text-[#5B3D00]" />
-                <span>Lock Admin</span>
+                <LogOut className="w-3.5 h-3.5 text-[#5B3D00]" />
+                <span>Sign Out</span>
               </button>
             </div>
           </div>
 
-          {/* Handover & Data Status Summary Strip */}
+          {/* Data Status Summary Strip */}
           <div className="flex overflow-x-auto no-scrollbar gap-2.5 sm:grid sm:grid-cols-6 lg:grid-cols-5 sm:gap-3">
             <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[120px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
               <p className="text-xs text-[#363F4F]">Aspirants</p>
@@ -663,15 +772,51 @@ export function Admin() {
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 text-xs text-[#1F2735] bg-[#F1EAD9] border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2">
-            <ShieldCheck className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
-            <p className="text-xs">
-              <strong>Handover Storage Note:</strong> Changes save automatically to this
-              browser&apos;s local storage. Always download a{' '}
-              <strong>Full JSON Backup</strong> before switching computers or handing
-              over stewardship to an incoming committee official.
-            </p>
-          </div>
+          {(cloudError || actionError) && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 text-xs text-red-900 bg-red-50 border border-red-700 rounded-lg px-4 py-3"
+            >
+              <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+              <p>{actionError || cloudError}</p>
+            </div>
+          )}
+
+          {(!isCatalogSeeded || !hasSeedMeta) ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFF8E1] border border-[#8E6300] rounded-lg px-4 py-3">
+              <div className="flex items-start gap-2.5 text-xs text-[#1F2735]">
+                <Cloud className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
+                <p>
+                  <strong>Cloud Catalog Not Initialized Yet:</strong> Public pages are
+                  currently showing the built-in Ngwatano starter records. Publish the
+                  initial candidates, events, and committee list to Firebase so
+                  changes sync everywhere.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={actionBusy}
+                onClick={() =>
+                  void runAdminAction(async () => {
+                    await seedInitialCatalog();
+                    notify('Initialized community catalog in cloud database');
+                  })
+                }
+                className="px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-xs font-bold hover:bg-[#F0C042] disabled:opacity-60 shrink-0 whitespace-nowrap"
+              >
+                {actionBusy ? 'Initializing...' : 'Initialize Catalog in Cloud Database'}
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-start gap-2.5 text-xs text-[#1F2735] bg-[#F1EAD9] border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2">
+              <ShieldCheck className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
+              <p className="text-xs">
+                <strong>Shared Cloud Storage Active:</strong> Every update you publish
+                is stored in Firebase Firestore and appears live on every visitor&apos;s
+                device. Download a <strong>JSON Backup</strong> anytime for offline records.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -1029,12 +1174,13 @@ export function Admin() {
                         {confirmDeleteAspId === a.id ? (
                           <button
                             type="button"
-                            onClick={() => {
-                              const next = deleteAspirant(a.id);
-                              setDb(next);
-                              setConfirmDeleteAspId(null);
-                              notify(`Removed ${a.fullName}`);
-                            }}
+                            onClick={() =>
+                              void runAdminAction(async () => {
+                                await deleteAspirant(a.id);
+                                setConfirmDeleteAspId(null);
+                                notify(`Removed ${a.fullName}`);
+                              })
+                            }
                             className="px-3 py-2 min-h-[44px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                           >
                             Confirm
@@ -1113,12 +1259,13 @@ export function Admin() {
                             {confirmDeleteAspId === a.id ? (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const next = deleteAspirant(a.id);
-                                  setDb(next);
-                                  setConfirmDeleteAspId(null);
-                                  notify(`Removed ${a.fullName}`);
-                                }}
+                                onClick={() =>
+                                  void runAdminAction(async () => {
+                                    await deleteAspirant(a.id);
+                                    setConfirmDeleteAspId(null);
+                                    notify(`Removed ${a.fullName}`);
+                                  })
+                                }
                                 className="px-3 py-2 min-h-[40px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                               >
                                 Confirm
@@ -1318,12 +1465,13 @@ export function Admin() {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const next = removeVideoFromAspirant(target.id, v.id);
-                                  setDb(next);
-                                  if (editingVideoId === v.id) resetVideoForm();
-                                  notify('Removed campaign video');
-                                }}
+                                onClick={() =>
+                                  void runAdminAction(async () => {
+                                    await removeVideoFromAspirant(target.id, v.id);
+                                    if (editingVideoId === v.id) resetVideoForm();
+                                    notify('Removed campaign video');
+                                  })
+                                }
                                 className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2.5 lg:px-0 text-xs font-semibold text-red-700 hover:underline"
                               >
                                 Remove
@@ -1346,14 +1494,15 @@ export function Admin() {
             <form
               onSubmit={(e: FormEvent) => {
                 e.preventDefault();
-                const next = updateAnnouncement({
-                  enabled: annEnabled,
-                  text: annText.trim(),
-                  linkLabel: annLinkLabel.trim() || 'View Details',
-                  linkTo: annLinkTo.trim() || '/events',
+                void runAdminAction(async () => {
+                  await saveAnnouncement({
+                    enabled: annEnabled,
+                    text: annText.trim(),
+                    linkLabel: annLinkLabel.trim() || 'View Details',
+                    linkTo: annLinkTo.trim() || '/events',
+                  });
+                  notify('Updated top community announcement bar');
                 });
-                setDb(next);
-                notify('Updated top community announcement bar');
               }}
               className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4"
             >
@@ -1767,8 +1916,10 @@ export function Admin() {
                         value={evt.status}
                         onChange={(e) => {
                           const nextStatus = e.target.value as EventStatus;
-                          setDb(setEventStatus(evt.id, nextStatus));
-                          notify(`Marked "${evt.title}" as ${nextStatus}`);
+                          void runAdminAction(async () => {
+                            await setEventStatus(evt.id, nextStatus);
+                            notify(`Marked "${evt.title}" as ${nextStatus}`);
+                          });
                         }}
                         className="flex-1 min-w-[140px] px-3 py-2 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-xs font-medium text-[#0B111C]"
                       >
@@ -1788,15 +1939,16 @@ export function Admin() {
                               ? `Unpin ${evt.title}`
                               : `Pin ${evt.title} as Major Announcement`
                           }
-                          onClick={() => {
-                            const next = toggleEventMajorAnnouncement(evt.id);
-                            setDb(next);
-                            notify(
-                              evt.isMajorAnnouncement
-                                ? `Unpinned "${evt.title}"`
-                                : `Pinned "${evt.title}" as Major Announcement`
-                            );
-                          }}
+                          onClick={() =>
+                            void runAdminAction(async () => {
+                              await toggleEventMajorAnnouncement(evt.id);
+                              notify(
+                                evt.isMajorAnnouncement
+                                  ? `Unpinned "${evt.title}"`
+                                  : `Pinned "${evt.title}" as Major Announcement`
+                              );
+                            })
+                          }
                           className={`w-11 h-11 inline-flex items-center justify-center rounded-lg border transition-colors ${
                             evt.isMajorAnnouncement
                               ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
@@ -1816,12 +1968,13 @@ export function Admin() {
                         {confirmDeleteEvtId === evt.id ? (
                           <button
                             type="button"
-                            onClick={() => {
-                              const next = deleteEvent(evt.id);
-                              setDb(next);
-                              setConfirmDeleteEvtId(null);
-                              notify('Event deleted');
-                            }}
+                            onClick={() =>
+                              void runAdminAction(async () => {
+                                await deleteEvent(evt.id);
+                                setConfirmDeleteEvtId(null);
+                                notify('Event deleted');
+                              })
+                            }
                             className="px-3 py-2 min-h-[44px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                           >
                             Confirm
@@ -1892,8 +2045,10 @@ export function Admin() {
                             value={evt.status}
                             onChange={(e) => {
                               const nextStatus = e.target.value as EventStatus;
-                              setDb(setEventStatus(evt.id, nextStatus));
-                              notify(`Marked "${evt.title}" as ${nextStatus}`);
+                              void runAdminAction(async () => {
+                                await setEventStatus(evt.id, nextStatus);
+                                notify(`Marked "${evt.title}" as ${nextStatus}`);
+                              });
                             }}
                             className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#6B6252] bg-white text-xs font-medium text-[#0B111C]"
                           >
@@ -1909,15 +2064,16 @@ export function Admin() {
                             <button
                               type="button"
                               aria-pressed={evt.isMajorAnnouncement}
-                              onClick={() => {
-                                const next = toggleEventMajorAnnouncement(evt.id);
-                                setDb(next);
-                                notify(
-                                  evt.isMajorAnnouncement
-                                    ? `Unpinned "${evt.title}"`
-                                    : `Pinned "${evt.title}" as Major Announcement`
-                                );
-                              }}
+                              onClick={() =>
+                                void runAdminAction(async () => {
+                                  await toggleEventMajorAnnouncement(evt.id);
+                                  notify(
+                                    evt.isMajorAnnouncement
+                                      ? `Unpinned "${evt.title}"`
+                                      : `Pinned "${evt.title}" as Major Announcement`
+                                  );
+                                })
+                              }
                               title={
                                 evt.isMajorAnnouncement
                                   ? 'Unpin major announcement'
@@ -1942,12 +2098,13 @@ export function Admin() {
                             {confirmDeleteEvtId === evt.id ? (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const next = deleteEvent(evt.id);
-                                  setDb(next);
-                                  setConfirmDeleteEvtId(null);
-                                  notify('Event deleted');
-                                }}
+                                onClick={() =>
+                                  void runAdminAction(async () => {
+                                    await deleteEvent(evt.id);
+                                    setConfirmDeleteEvtId(null);
+                                    notify('Event deleted');
+                                  })
+                                }
                                 className="px-3 py-2 min-h-[40px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                               >
                                 Confirm
@@ -2021,14 +2178,15 @@ export function Admin() {
                       comResp.trim() ||
                       'Supports Ngwatano community coordination across Kilifi County.',
                   };
-                  const next = upsertCommitteeMember(record);
-                  setDb(next);
-                  setShowComForm(false);
-                  notify(
-                    editingComId
-                      ? `Updated ${record.name}`
-                      : `Added ${record.name} to Committee`
-                  );
+                  void runAdminAction(async () => {
+                    await upsertCommitteeMember(record);
+                    setShowComForm(false);
+                    notify(
+                      editingComId
+                        ? `Updated ${record.name}`
+                        : `Added ${record.name} to Committee`
+                    );
+                  });
                 }}
                 className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4"
               >
@@ -2165,7 +2323,9 @@ export function Admin() {
                         <button
                           type="button"
                           disabled={idx === 0}
-                          onClick={() => setDb(moveCommitteeMember(c.id, 'up'))}
+                          onClick={() =>
+                            void runAdminAction(() => moveCommitteeMember(c.id, 'up'))
+                          }
                           aria-label={`Move ${c.name} up`}
                           className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
                         >
@@ -2174,7 +2334,9 @@ export function Admin() {
                         <button
                           type="button"
                           disabled={idx === db.committee.length - 1}
-                          onClick={() => setDb(moveCommitteeMember(c.id, 'down'))}
+                          onClick={() =>
+                            void runAdminAction(() => moveCommitteeMember(c.id, 'down'))
+                          }
                           aria-label={`Move ${c.name} down`}
                           className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
                         >
@@ -2203,12 +2365,13 @@ export function Admin() {
                         {confirmDeleteComId === c.id ? (
                           <button
                             type="button"
-                            onClick={() => {
-                              const next = deleteCommitteeMember(c.id);
-                              setDb(next);
-                              setConfirmDeleteComId(null);
-                              notify(`Removed ${c.name}`);
-                            }}
+                            onClick={() =>
+                              void runAdminAction(async () => {
+                                await deleteCommitteeMember(c.id);
+                                setConfirmDeleteComId(null);
+                                notify(`Removed ${c.name}`);
+                              })
+                            }
                             className="px-3 py-2 min-h-[44px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                           >
                             Confirm
@@ -2249,7 +2412,9 @@ export function Admin() {
                             <button
                               type="button"
                               disabled={idx === 0}
-                              onClick={() => setDb(moveCommitteeMember(c.id, 'up'))}
+                              onClick={() =>
+                                void runAdminAction(() => moveCommitteeMember(c.id, 'up'))
+                              }
                               title="Move up"
                               className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
                             >
@@ -2258,7 +2423,11 @@ export function Admin() {
                             <button
                               type="button"
                               disabled={idx === db.committee.length - 1}
-                              onClick={() => setDb(moveCommitteeMember(c.id, 'down'))}
+                              onClick={() =>
+                                void runAdminAction(() =>
+                                  moveCommitteeMember(c.id, 'down')
+                                )
+                              }
                               title="Move down"
                               className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
                             >
@@ -2301,12 +2470,13 @@ export function Admin() {
                             {confirmDeleteComId === c.id ? (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const next = deleteCommitteeMember(c.id);
-                                  setDb(next);
-                                  setConfirmDeleteComId(null);
-                                  notify(`Removed ${c.name}`);
-                                }}
+                                onClick={() =>
+                                  void runAdminAction(async () => {
+                                    await deleteCommitteeMember(c.id);
+                                    setConfirmDeleteComId(null);
+                                    notify(`Removed ${c.name}`);
+                                  })
+                                }
                                 className="px-3 py-2 min-h-[40px] rounded-lg bg-red-700 text-white text-xs font-semibold"
                               >
                                 Confirm
@@ -2368,7 +2538,7 @@ export function Admin() {
             {/* Member Search & Filters */}
             <div className="bg-white border border-[#B5AA94] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="relative sm:col-span-2 lg:col-span-1">
-                <Search className="w-4 h-4 text-[#F4EFE4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={memberSearch}
@@ -2511,7 +2681,7 @@ export function Admin() {
 
             <div className="bg-white border border-[#B5AA94] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="relative">
-                <Search className="w-4 h-4 text-[#F4EFE4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={inquirySearch}
@@ -2580,12 +2750,11 @@ export function Admin() {
                             aria-label={`Status for inquiry from ${inq.senderName}`}
                             value={inq.status}
                             onChange={(e) => {
-                              const next = setInquiryStatus(
-                                inq.id,
-                                e.target.value as AspirantInquiry['status']
-                              );
-                              setDb(next);
-                              notify(`Inquiry marked ${e.target.value}`);
+                              const nextStatus = e.target.value as AspirantInquiry['status'];
+                              void runAdminAction(async () => {
+                                await setInquiryStatus(inq.id, nextStatus);
+                                notify(`Inquiry marked ${nextStatus}`);
+                              });
                             }}
                             className="w-full px-3 py-2 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-xs font-semibold text-[#0B111C]"
                           >
@@ -2639,12 +2808,11 @@ export function Admin() {
                                 aria-label={`Status for inquiry from ${inq.senderName}`}
                                 value={inq.status}
                                 onChange={(e) => {
-                                  const next = setInquiryStatus(
-                                    inq.id,
-                                    e.target.value as AspirantInquiry['status']
-                                  );
-                                  setDb(next);
-                                  notify(`Inquiry marked ${e.target.value}`);
+                                  const nextStatus = e.target.value as AspirantInquiry['status'];
+                                  void runAdminAction(async () => {
+                                    await setInquiryStatus(inq.id, nextStatus);
+                                    notify(`Inquiry marked ${nextStatus}`);
+                                  });
                                 }}
                                 className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C]"
                               >
@@ -2683,7 +2851,7 @@ export function Admin() {
                     const date = new Date().toISOString().slice(0, 10);
                     downloadTextFile(
                       `ngwatano-backup-${date}.json`,
-                      exportDatabaseJson(),
+                      exportFullSnapshotJson(),
                       'application/json'
                     );
                     notify('Downloaded full JSON backup');
@@ -2700,8 +2868,8 @@ export function Admin() {
                   Restore from JSON File or Reset
                 </h2>
                 <p className="text-sm text-[#1F2735] leading-relaxed">
-                  Upload a previously exported JSON backup file to restore records, or
-                  reset to the initial Ngwatano dataset.
+                  Upload a previously exported JSON backup file to restore records to
+                  the cloud database, or reset to the initial Ngwatano dataset.
                 </p>
 
                 {backupError && (
@@ -2729,13 +2897,15 @@ export function Admin() {
                     <div className="inline-flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          const fresh = resetDatabaseToSeed();
-                          setDb(fresh);
-                          setConfirmReset(false);
-                          notify('Restored initial Ngwatano dataset');
-                        }}
-                        className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-700 text-white text-sm font-semibold hover:bg-red-800"
+                        disabled={actionBusy}
+                        onClick={() =>
+                          void runAdminAction(async () => {
+                            await resetCatalogToSeed();
+                            setConfirmReset(false);
+                            notify('Restored initial Ngwatano dataset in cloud');
+                          })
+                        }
+                        className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-700 text-white text-sm font-semibold hover:bg-red-800 disabled:opacity-60"
                       >
                         Confirm Reset Data
                       </button>
@@ -2761,61 +2931,162 @@ export function Admin() {
               </div>
             </div>
 
-            {/* Handover Passcode Configuration */}
-            <form
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault();
-                setAdminPasscode(newPasscode);
-                setAdminGateEnabled(gateEnabled);
-                notify('Updated Admin access & handover passcode settings');
-              }}
-              className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4"
-            >
+            {/* Authorized Google Admin Accounts */}
+            <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-5">
               <div className="flex items-center gap-2.5">
-                <KeyRound className="w-5 h-5 text-[#5B3D00]" />
+                <UserPlus className="w-5 h-5 text-[#5B3D00]" />
                 <h2 className="font-display text-lg font-bold text-[#0B111C]">
-                  Admin Access Gate &amp; Handover Passcode
+                  Authorized Admin Accounts
                 </h2>
               </div>
               <p className="text-sm text-[#1F2735] max-w-2xl">
-                Customize the handover passcode before sharing admin access with a new
-                committee official, or toggle the passcode lock on or off.
+                Committee officials listed below can sign in to Ngwatano Admin with
+                their verified Google account. Ask any new official to sign in once on
+                this page and share their User ID (UID).
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end max-w-2xl">
-                <div>
-                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
-                    Handover Passcode
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newPasscode}
-                    onChange={(e) => setNewPasscode(e.target.value)}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] font-mono text-base sm:text-sm"
-                  />
+              <div className="border border-[#C7BCA7] rounded-lg divide-y divide-[#C7BCA7]">
+                <div className="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#FBF8F1]">
+                  <div>
+                    <div className="text-sm font-semibold text-[#0B111C]">
+                      {BOOTSTRAPPED_ADMIN_EMAIL}
+                    </div>
+                    <div className="text-xs text-[#363F4F]">
+                      Bootstrapped primary committee admin
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold text-[#5B3D00] bg-[#FFF8E1] border border-[#8E6300] px-2.5 py-1 rounded self-start sm:self-auto">
+                    Primary Owner
+                  </span>
                 </div>
 
-                <label className="inline-flex items-center gap-2.5 min-h-[44px] text-sm font-semibold text-[#0B111C] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={gateEnabled}
-                    onChange={(e) => setGateEnabled(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#6B6252]"
-                  />
-                  <span>Require passcode when opening Admin</span>
-                </label>
+                {adminUsers.map((admin) => (
+                  <div
+                    key={admin.uid}
+                    className="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#0B111C]">
+                        {admin.displayName} ({admin.email})
+                      </div>
+                      <div className="text-xs font-mono text-[#363F4F] break-all">
+                        UID: {admin.uid}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() =>
+                        void runAdminAction(async () => {
+                          await revokeAdminAccess(admin.uid);
+                          notify(`Removed admin access for ${admin.email}`);
+                        })
+                      }
+                      className="px-3 py-2 min-h-[40px] rounded-lg border border-red-700 text-xs font-semibold text-red-700 hover:bg-red-50 self-start sm:self-auto"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
               </div>
 
-              <div>
+              <form
+                onSubmit={(e: FormEvent) => {
+                  e.preventDefault();
+                  setAdminFormError('');
+                  const uid = newAdminUid.trim();
+                  const email = newAdminEmail.trim().toLowerCase();
+                  const displayName = newAdminName.trim() || email;
+                  if (!uid || !email) {
+                    setAdminFormError('Please provide both the User ID (UID) and Google email.');
+                    return;
+                  }
+                  void runAdminAction(async () => {
+                    await grantAdminAccess({ uid, email, displayName });
+                    setNewAdminUid('');
+                    setNewAdminEmail('');
+                    setNewAdminName('');
+                    notify(`Granted admin access to ${email}`);
+                  });
+                }}
+                className="space-y-4 pt-2 border-t border-[#C7BCA7]"
+              >
+                <h3 className="text-sm font-bold text-[#0B111C]">
+                  Grant Admin Access to Committee Member
+                </h3>
+
+                {adminFormError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
+                  >
+                    {adminFormError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label
+                      htmlFor="new-admin-uid"
+                      className="block text-xs font-semibold text-[#0B111C] mb-1"
+                    >
+                      User ID (UID)
+                    </label>
+                    <input
+                      id="new-admin-uid"
+                      type="text"
+                      required
+                      value={newAdminUid}
+                      onChange={(e) => setNewAdminUid(e.target.value)}
+                      placeholder="Paste UID from sign-in screen"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] font-mono text-base sm:text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="new-admin-email"
+                      className="block text-xs font-semibold text-[#0B111C] mb-1"
+                    >
+                      Google Email
+                    </label>
+                    <input
+                      id="new-admin-email"
+                      type="email"
+                      required
+                      value={newAdminEmail}
+                      onChange={(e) => setNewAdminEmail(e.target.value)}
+                      placeholder="official@gmail.com"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="new-admin-name"
+                      className="block text-xs font-semibold text-[#0B111C] mb-1"
+                    >
+                      Official&apos;s Name
+                    </label>
+                    <input
+                      id="new-admin-name"
+                      type="text"
+                      required
+                      value={newAdminName}
+                      onChange={(e) => setNewAdminName(e.target.value)}
+                      placeholder="e.g. Jane Mutuku"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    />
+                  </div>
+                </div>
+
                 <button
                   type="submit"
-                  className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
+                  disabled={actionBusy}
+                  className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] disabled:opacity-60 transition-colors"
                 >
-                  Save Access Settings
+                  Grant Admin Access
                 </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         )}
         </div>

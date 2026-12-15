@@ -1,0 +1,376 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Security Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && request.auth.token.email == 'evanoflorence307@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 160 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    // 3. Entity Validation Blueprints (Synced verbatim with firebase-blueprint.json)
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'addedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['enabled', 'text', 'linkLabel', 'linkTo', 'updatedAt']) &&
+        data.keys().hasOnly(['enabled', 'text', 'linkLabel', 'linkTo', 'updatedAt']) &&
+        data.enabled is bool &&
+        data.text is string && data.text.size() <= 280 &&
+        data.linkLabel is string && data.linkLabel.size() <= 60 &&
+        data.linkTo is string && data.linkTo.size() >= 1 && data.linkTo.size() <= 120 && data.linkTo.matches('^/[a-zA-Z0-9_\\-/]*$') &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSeedMeta(data) {
+      return data.keys().hasAll(['version', 'seededBy', 'seededAt']) &&
+        data.keys().hasOnly(['version', 'seededBy', 'seededAt']) &&
+        data.version is int && data.version >= 1 && data.version <= 1000 &&
+        isValidId(data.seededBy) &&
+        data.seededAt is timestamp;
+    }
+
+    function isValidAspirant(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'fullName', 'seat', 'constituency', 'partyOrCoalition',
+          'endorsedStatus', 'featured', 'tagline', 'bio', 'messageToKilifi',
+          'portraitUrl', 'manifestoPillars', 'videos', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'fullName', 'seat', 'constituency', 'ward', 'homeRoots',
+          'partyOrCoalition', 'endorsedStatus', 'featured', 'tagline', 'bio',
+          'messageToKilifi', 'portraitUrl', 'galleryUrls', 'credentials',
+          'whatsappNumber', 'manifestoPillars', 'policyCommitments', 'videos',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidSlug(data.slug) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 140 &&
+        data.seat in ['Governor', 'Senator', 'Women Representative', 'MP', 'MCA'] &&
+        data.constituency is string && data.constituency.size() >= 2 && data.constituency.size() <= 80 &&
+        (!('ward' in data) || (data.ward is string && data.ward.size() <= 80)) &&
+        (!('homeRoots' in data) || (data.homeRoots is string && data.homeRoots.size() <= 160)) &&
+        data.partyOrCoalition is string && data.partyOrCoalition.size() >= 1 && data.partyOrCoalition.size() <= 140 &&
+        data.endorsedStatus in ['Official Flagbearer', 'Endorsed', 'Community Candidate', 'Archived'] &&
+        data.featured is bool &&
+        data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 280 &&
+        data.bio is string && data.bio.size() >= 2 && data.bio.size() <= 6000 &&
+        data.messageToKilifi is string && data.messageToKilifi.size() >= 2 && data.messageToKilifi.size() <= 1200 &&
+        data.portraitUrl is string && data.portraitUrl.size() <= 500 &&
+        (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 32)) &&
+        (!('galleryUrls' in data) || (data.galleryUrls is list && data.galleryUrls.size() <= 10 && (data.galleryUrls.size() == 0 || (data.galleryUrls[0] is string && data.galleryUrls[0].size() <= 500)))) &&
+        (!('credentials' in data) || (data.credentials is list && data.credentials.size() <= 15 && (data.credentials.size() == 0 || data.credentials[0] is map))) &&
+        data.manifestoPillars is list && data.manifestoPillars.size() <= 12 && (data.manifestoPillars.size() == 0 || data.manifestoPillars[0] is map) &&
+        (!('policyCommitments' in data) || (data.policyCommitments is list && data.policyCommitments.size() <= 10 && (data.policyCommitments.size() == 0 || data.policyCommitments[0] is map))) &&
+        data.videos is list && data.videos.size() <= 20 && (data.videos.size() == 0 || data.videos[0] is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'category', 'date', 'timeLabel', 'venue',
+          'constituency', 'summary', 'featured', 'isMajorAnnouncement',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'category', 'date', 'endDate', 'timeLabel', 'venue',
+          'constituency', 'ward', 'chairpersonOrHost', 'summary', 'posterUrl',
+          'featured', 'isMajorAnnouncement', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+        data.category in ['Baraza', 'Ceremony', 'Mobilization', 'Welfare', 'Announcement'] &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        (!('endDate' in data) || (data.endDate is string && data.endDate.size() == 10 && data.endDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))) &&
+        data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 40 &&
+        data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 160 &&
+        data.constituency is string && data.constituency.size() >= 2 && data.constituency.size() <= 80 &&
+        (!('ward' in data) || (data.ward is string && data.ward.size() <= 80)) &&
+        (!('chairpersonOrHost' in data) || (data.chairpersonOrHost is string && data.chairpersonOrHost.size() <= 140)) &&
+        data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1200 &&
+        (!('posterUrl' in data) || (data.posterUrl is string && data.posterUrl.size() <= 500)) &&
+        data.featured is bool &&
+        data.isMajorAnnouncement is bool &&
+        data.status in ['Upcoming', 'Postponed / Updated', 'Recap'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommitteeMember(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'role', 'category', 'chapter', 'responsibility', 'order', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'role', 'category', 'chapter', 'contact', 'responsibility', 'order', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.role is string && data.role.size() >= 2 && data.role.size() <= 120 &&
+        data.category in ['Executive', 'Constituency & Ward Coordinators'] &&
+        data.chapter is string && data.chapter.size() >= 2 && data.chapter.size() <= 100 &&
+        (!('contact' in data) || (data.contact is string && data.contact.size() <= 40)) &&
+        data.responsibility is string && data.responsibility.size() >= 2 && data.responsibility.size() <= 500 &&
+        data.order is int && data.order >= 0 && data.order <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemberRegistration(data) {
+      return data.keys().hasAll([
+          'id', 'fullName', 'phone', 'constituency', 'ward', 'interest', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'fullName', 'phone', 'email', 'constituency', 'ward', 'interest', 'notes', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        data.constituency is string && data.constituency.size() >= 2 && data.constituency.size() <= 80 &&
+        data.ward is string && data.ward.size() >= 2 && data.ward.size() <= 80 &&
+        data.interest in [
+          'General Member', 'Ward Volunteer', 'Chama / Group Representative',
+          'Event & Baraza Updates', 'Volunteer Mobilizer', 'Youth Wing',
+          'Women League', 'Elders Council'
+        ] &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPublicInquiry(data) {
+      return data.keys().hasAll([
+          'id', 'aspirantId', 'aspirantName', 'inquiryType', 'senderName',
+          'senderWard', 'question', 'coSignCount', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'aspirantId', 'aspirantName', 'inquiryType', 'senderName',
+          'senderRole', 'senderWard', 'question', 'coSignCount', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.aspirantId) &&
+        data.aspirantName is string && data.aspirantName.size() >= 2 && data.aspirantName.size() <= 140 &&
+        data.inquiryType in ['Question', 'Endorsement Note'] &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120 &&
+        (!('senderRole' in data) || (data.senderRole is string && data.senderRole.size() <= 120)) &&
+        data.senderWard is string && data.senderWard.size() >= 2 && data.senderWard.size() <= 80 &&
+        data.question is string && data.question.size() >= 3 && data.question.size() <= 1000 &&
+        data.coSignCount is int && data.coSignCount >= 0 && data.coSignCount <= 1000000 &&
+        data.status in ['New', 'Reviewed', 'Replied/Resolved'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInquiryContact(data) {
+      return data.keys().hasAll([
+          'inquiryId', 'aspirantId', 'senderName', 'senderPhone', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'inquiryId', 'aspirantId', 'senderName', 'senderPhone', 'senderEmail', 'createdAt'
+        ]) &&
+        isValidId(data.inquiryId) &&
+        isValidId(data.aspirantId) &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120 &&
+        data.senderPhone is string && data.senderPhone.size() >= 4 && data.senderPhone.size() <= 40 &&
+        (!('senderEmail' in data) || (data.senderEmail is string && data.senderEmail.size() <= 160)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isCoSignAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['coSignCount', 'updatedAt']) &&
+        existing().inquiryType == 'Endorsement Note' &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().coSignCount == existing().coSignCount + 1 ||
+          (existing().coSignCount > 0 && incoming().coSignCount == existing().coSignCount - 1)
+        );
+    }
+
+    function isAdminInquiryStatusAction() {
+      return isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+    }
+
+    // 4. Collection Rules
+
+    // Startup connectivity check probe (single get only, zero writes)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admins allowlist
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming()) &&
+        incoming().uid == adminUid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+
+    // Singleton settings documents
+    match /settings/announcement {
+      allow get: if true;
+      allow create, update: if isAdmin() && isValidAnnouncement(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /settings/seedMeta {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin() && isValidSeedMeta(incoming()) &&
+        incoming().seededBy == request.auth.uid &&
+        incoming().seededAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Public catalog: Aspirants
+    match /aspirants/{aspirantId} {
+      allow get: if isValidId(aspirantId);
+      allow list: if isAdmin() || (request.query.limit != null && request.query.limit <= 200);
+      allow create: if isAdmin() && isValidId(aspirantId) && isValidAspirant(incoming()) &&
+        incoming().id == aspirantId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(aspirantId) && isValidAspirant(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'fullName', 'seat', 'constituency', 'ward', 'homeRoots',
+          'partyOrCoalition', 'endorsedStatus', 'featured', 'tagline', 'bio',
+          'messageToKilifi', 'portraitUrl', 'galleryUrls', 'credentials',
+          'whatsappNumber', 'manifestoPillars', 'policyCommitments', 'videos',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(aspirantId);
+    }
+
+    // Public catalog: Community Events
+    match /events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if isAdmin() || (request.query.limit != null && request.query.limit <= 200);
+      allow create: if isAdmin() && isValidId(eventId) && isValidEvent(incoming()) &&
+        incoming().id == eventId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(eventId) && isValidEvent(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'date', 'endDate', 'timeLabel', 'venue',
+          'constituency', 'ward', 'chairpersonOrHost', 'summary', 'posterUrl',
+          'featured', 'isMajorAnnouncement', 'status', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // Public catalog: Committee & Ward Coordinators
+    match /committee/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if isAdmin() || (request.query.limit != null && request.query.limit <= 200);
+      allow create: if isAdmin() && isValidId(memberId) && isValidCommitteeMember(incoming()) &&
+        incoming().id == memberId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(memberId) && isValidCommitteeMember(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'category', 'chapter', 'contact', 'responsibility', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    // PII-Protected Collection: Member Registrations (/join)
+    // Public may create validated registrations; ONLY Admins may read, list, update, or delete.
+    match /members/{memberId} {
+      allow get: if isAdmin() && isValidId(memberId);
+      allow list: if isAdmin();
+      allow create: if isValidId(memberId) && isValidMemberRegistration(incoming()) &&
+        incoming().id == memberId &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    // Public Non-PII Collection: Candidate Questions & Endorsement Notes
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId);
+      allow list: if isAdmin() || (request.query.limit != null && request.query.limit <= 250);
+      allow create: if isValidId(inquiryId) && isValidPublicInquiry(incoming()) &&
+        incoming().id == inquiryId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().status == 'New' &&
+            (
+              (incoming().inquiryType == 'Endorsement Note' && incoming().coSignCount == 1) ||
+              (incoming().inquiryType == 'Question' && incoming().coSignCount == 0)
+            ) &&
+            existsAfter(/databases/$(database)/documents/inquiryContacts/$(inquiryId))
+          )
+        );
+      allow update: if isValidId(inquiryId) && isValidPublicInquiry(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        (isCoSignAction() || isAdminInquiryStatusAction());
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // Isolated PII Companion Collection: Inquiry Contact Details (Phone & Email)
+    // Atomically paired with /inquiries/{inquiryId}; ONLY Admins can read/list/update/delete.
+    match /inquiryContacts/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidInquiryContact(incoming()) &&
+        incoming().inquiryId == inquiryId &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/inquiries/$(inquiryId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+  }
+}

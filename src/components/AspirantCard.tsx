@@ -55,8 +55,8 @@ export function AspirantCard({
         viewTransition
         className={
           isHorizontal
-            ? 'grid grid-cols-[104px_minmax(0,1fr)] sm:contents flex-1'
-            : 'grid grid-cols-[104px_minmax(0,1fr)] sm:block flex-1'
+            ? 'grid grid-cols-[96px_minmax(0,1fr)] gap-4 items-start p-3.5 sm:p-0 sm:gap-0 sm:contents flex-1'
+            : 'grid grid-cols-[96px_minmax(0,1fr)] gap-4 items-start p-3.5 sm:p-0 sm:gap-0 sm:block flex-1'
         }
       >
         {/* 1. Photo */}
@@ -64,8 +64,8 @@ export function AspirantCard({
           style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
           className={`relative bg-[#F1EAD9] overflow-hidden shrink-0 ${
             isHorizontal
-              ? 'w-[104px] h-[116px] m-2.5 mr-0 rounded-md sm:w-auto sm:h-full sm:min-h-[180px] sm:m-0 sm:rounded-none'
-              : 'w-[104px] h-[116px] m-2.5 mr-0 rounded-md sm:w-full sm:h-auto sm:aspect-[10/9] sm:m-0 sm:rounded-none'
+              ? 'w-24 aspect-[4/5] rounded-md sm:w-auto sm:aspect-auto sm:h-full sm:min-h-[180px] sm:rounded-none'
+              : 'w-24 aspect-[4/5] rounded-md sm:w-full sm:h-auto sm:aspect-[10/9] sm:rounded-none'
           }`}
         >
           {!imageError && aspirant.portraitUrl ? (
@@ -91,7 +91,7 @@ export function AspirantCard({
         </div>
 
         {/* 2. Seat & Area + 3. Name + 4. One Short Line */}
-        <div className="min-w-0 flex flex-col justify-between p-2.5 sm:p-5 gap-2">
+        <div className="min-w-0 flex flex-col justify-between p-0 sm:p-5 gap-2">
           <div className="space-y-1 sm:space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#1F2735]">
               <span className="font-semibold text-[#5B3D00]">{aspirant.seat}</span>

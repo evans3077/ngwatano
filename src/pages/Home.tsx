@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -12,6 +12,7 @@ import { AspirantCard } from '../components/AspirantCard';
 import { YouTubeIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { VideoPlayer } from '../components/VideoPlayer';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import { OFFICIAL_TAGLINE } from '../data/communityLeadership';
 import {
   COMMUNITY_VIDEOS,
@@ -26,8 +27,7 @@ import {
   useStickySafe,
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
-import { loadDatabase } from '../services/storageService';
-import type { Aspirant, CommunityEvent, SeatType } from '../types/ngwatano';
+import type { SeatType } from '../types/ngwatano';
 import { formatShortDateRange, splitTimelineDateParts } from '../utils/calendarUtils';
 import { usePageSeo } from '../utils/seo';
 
@@ -121,8 +121,12 @@ export function Home() {
     path: '/',
   });
 
-  const [aspirants, setAspirants] = useState<Aspirant[]>([]);
-  const [events, setEvents] = useState<CommunityEvent[]>([]);
+  const { database } = useNgwatanoData();
+  const aspirants = useMemo(
+    () => database.aspirants.filter((a) => a.endorsedStatus !== 'Archived'),
+    [database.aspirants]
+  );
+  const events = database.events;
   const [leadImageError, setLeadImageError] = useState(false);
 
   const heroMediaRef = useRef<HTMLDivElement | null>(null);
@@ -133,17 +137,6 @@ export function Home() {
 
   const barazaSectionRef = useRef<HTMLElement | null>(null);
   const barazaVisible = useRevealOnce(barazaSectionRef, 0.12);
-
-  useEffect(() => {
-    const syncData = () => {
-      const db = loadDatabase();
-      setAspirants(db.aspirants.filter((a) => a.endorsedStatus !== 'Archived'));
-      setEvents(db.events);
-    };
-    syncData();
-    window.addEventListener('ngwatano-db-updated', syncData);
-    return () => window.removeEventListener('ngwatano-db-updated', syncData);
-  }, []);
 
   const featuredAspirants = aspirants.filter((a) => a.featured).slice(0, 3);
   const leadAspirant = featuredAspirants[0];

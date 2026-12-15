@@ -11,6 +11,7 @@ import {
 import { AreaWardFinder } from '../components/AreaWardFinder';
 import { AspirantCard } from '../components/AspirantCard';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import { POLICY_DOMAINS, getAspirantPolicyCommitments } from '../data/policyAlignment';
 import {
   useHorizontalTabCenter,
@@ -18,11 +19,9 @@ import {
   useStickySafe,
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
-import { loadDatabase } from '../services/storageService';
 import {
   SEAT_TYPES,
   type AlignmentLevel,
-  type Aspirant,
   type PolicyDomainId,
   type SeatType,
 } from '../types/ngwatano';
@@ -79,7 +78,11 @@ export function Aspirants() {
     ? initialWard
     : 'All';
 
-  const [aspirants, setAspirants] = useState<Aspirant[]>([]);
+  const { database } = useNgwatanoData();
+  const aspirants = useMemo(
+    () => database.aspirants.filter((a) => a.endorsedStatus !== 'Archived'),
+    [database.aspirants]
+  );
   const [selectedSeat, setSelectedSeat] = useState<SeatFilter>(
     initialSeat === 'All' || SEAT_TYPES.includes(initialSeat as SeatType)
       ? initialSeat
@@ -94,16 +97,6 @@ export function Aspirants() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [matrixDomain, setMatrixDomain] = useState<PolicyDomainId>('water');
   const [leadImageError, setLeadImageError] = useState(false);
-
-  useEffect(() => {
-    const syncData = () => {
-      const db = loadDatabase();
-      setAspirants(db.aspirants.filter((a) => a.endorsedStatus !== 'Archived'));
-    };
-    syncData();
-    window.addEventListener('ngwatano-db-updated', syncData);
-    return () => window.removeEventListener('ngwatano-db-updated', syncData);
-  }, []);
 
   useEffect(() => {
     const paramSeat = searchParams.get('seat');

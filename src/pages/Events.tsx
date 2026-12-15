@@ -16,10 +16,10 @@ import {
 } from 'lucide-react';
 import { ShareIcon, WhatsAppIcon, YouTubeIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import { NGWATANO_YOUTUBE_CHANNEL } from '../data/communityMedia';
 import { ALL_CONSTITUENCY_NAMES } from '../data/kilifiGeography';
 import { useStickySectionSpy } from '../hooks/useScrollEditorial';
-import { loadDatabase } from '../services/storageService';
 import type { CommunityEvent } from '../types/ngwatano';
 import {
   buildEventWhatsAppUrl,
@@ -51,7 +51,8 @@ export function Events() {
     path: '/events',
   });
 
-  const [events, setEvents] = useState<CommunityEvent[]>([]);
+  const { database } = useNgwatanoData();
+  const events = database.events;
   const [horizon, setHorizon] = useState<HorizonFilter>('upcoming');
   const [selectedMonth, setSelectedMonth] = useState<string>('All');
   const [selectedConstituency, setSelectedConstituency] = useState<string>('All');
@@ -68,15 +69,6 @@ export function Events() {
 
   const todayIso = useMemo(() => getTodayIsoDate(), []);
   const todayMonthKey = useMemo(() => getMonthKey(todayIso), [todayIso]);
-
-  useEffect(() => {
-    const syncEvents = () => {
-      setEvents(loadDatabase().events);
-    };
-    syncEvents();
-    window.addEventListener('ngwatano-db-updated', syncEvents);
-    return () => window.removeEventListener('ngwatano-db-updated', syncEvents);
-  }, []);
 
   useEffect(() => {
     if (!posterPreview) return;

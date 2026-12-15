@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -24,6 +24,7 @@ import { CommunityEndorsementFeed } from '../components/CommunityEndorsementFeed
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { PolicyAlignmentMatrix } from '../components/PolicyAlignmentMatrix';
 import { VideoPlayer } from '../components/VideoPlayer';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
   FEATURED_COMMUNITY_VIDEO,
   NGWATANO_YOUTUBE_CHANNEL,
@@ -35,14 +36,6 @@ import {
   useSplitScrollProgress,
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
-import {
-  addAspirantInquiry,
-  getAspirantBySlug,
-  getCoSignedInquiryIds,
-  loadDatabase,
-  toggleCoSignInquiry,
-} from '../services/storageService';
-import type { Aspirant, AspirantInquiry } from '../types/ngwatano';
 import { buildFacebookShareUrl } from '../utils/videoUtils';
 
 const PROFILE_CHAPTERS = [
@@ -84,19 +77,38 @@ function ChapterReveal({
 
 export function AspirantDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const [aspirant, setAspirant] = useState<Aspirant | undefined>(undefined);
-  const [sameSeatContenders, setSameSeatContenders] = useState<Aspirant[]>([]);
-  const [allContenders, setAllContenders] = useState<Aspirant[]>([]);
-  const [inquiries, setInquiries] = useState<AspirantInquiry[]>([]);
-  const [coSignedIds, setCoSignedIds] = useState<string[]>(() =>
-    getCoSignedInquiryIds()
+  const {
+    database,
+    coSignedIds,
+    submitPublicInquiry,
+    toggleCoSign,
+  } = useNgwatanoData();
+
+  const aspirant = useMemo(
+    () => (slug ? database.aspirants.find((a) => a.slug === slug) : undefined),
+    [database.aspirants, slug]
   );
-  const [loading, setLoading] = useState(true);
+
+  const allContenders = useMemo(() => {
+    if (!aspirant) return [];
+    return database.aspirants.filter(
+      (a) => a.endorsedStatus !== 'Archived' && a.id !== aspirant.id
+    );
+  }, [aspirant, database.aspirants]);
+
+  const sameSeatContenders = useMemo(() => {
+    if (!aspirant) return [];
+    return allContenders.filter((a) => a.seat === aspirant.seat);
+  }, [allContenders, aspirant]);
+
+  const inquiries = database.inquiries;
+
   const [imageError, setImageError] = useState(false);
   const [activePortraitIdx, setActivePortraitIdx] = useState(0);
   const [portraitLightboxOpen, setPortraitLightboxOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
+  const [submittingInquiry, setSubmittingInquiry] = useState(false);
 
   // Inquiry / Endorsement form state
   const [inquiryType, setInquiryType] = useState<'Question' | 'Endorsement Note'>(
@@ -149,37 +161,7 @@ export function AspirantDetail() {
   };
 
   useEffect(() => {
-    const loadProfile = () => {
-      setLoading(true);
-      setImageError(false);
-      if (slug) {
-        const current = getAspirantBySlug(slug);
-        setAspirant(current);
-        if (current) {
-          const db = loadDatabase();
-          const activeOthers = db.aspirants.filter(
-            (a) => a.endorsedStatus !== 'Archived' && a.id !== current.id
-          );
-          setAllContenders(activeOthers);
-          setSameSeatContenders(
-            activeOthers.filter((a) => a.seat === current.seat)
-          );
-          setInquiries(db.inquiries);
-          setCoSignedIds(getCoSignedInquiryIds());
-        } else {
-          setSameSeatContenders([]);
-          setAllContenders([]);
-          setInquiries([]);
-        }
-      } else {
-        setAspirant(undefined);
-        setSameSeatContenders([]);
-        setAllContenders([]);
-        setInquiries([]);
-      }
-      setLoading(false);
-    };
-
+    setImageError(false);
     setSubmittedType(null);
     setFormError('');
     setDeskTopicHint('');
@@ -187,9 +169,6 @@ export function AspirantDetail() {
     setActivePortraitIdx(0);
     setPortraitLightboxOpen(false);
     mobileSpy.setActiveIndex(0);
-    loadProfile();
-    window.addEventListener('ngwatano-db-updated', loadProfile);
-    return () => window.removeEventListener('ngwatano-db-updated', loadProfile);
   }, [slug]);
 
   useEffect(() => {
@@ -224,9 +203,12 @@ export function AspirantDetail() {
     }
   };
 
-  const handleToggleCoSign = (inquiryId: string) => {
-    const result = toggleCoSignInquiry(inquiryId);
-    setCoSignedIds(result.coSignedIds);
+  const handleToggleCoSign = async (inquiryId: string) => {
+    try {
+      await toggleCoSign(inquiryId);
+    } catch {
+      setFormError('Could not update support vote right now. Please try again.');
+    }
   };
 
   const pulseDeskCard = () => {
@@ -286,9 +268,9 @@ export function AspirantDetail() {
     scrollToDeskAndFocus('question');
   };
 
-  const handleInquirySubmit = (e: FormEvent) => {
+  const handleInquirySubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!aspirant) return;
+    if (!aspirant || submittingInquiry) return;
 
     if (!senderName.trim() || !senderWard.trim() || !question.trim()) {
       setFormError('Please provide your name, Kilifi ward, and message.');
@@ -300,39 +282,38 @@ export function AspirantDetail() {
       return;
     }
 
-    addAspirantInquiry({
-      aspirantId: aspirant.id,
-      aspirantName: aspirant.fullName,
-      inquiryType,
-      senderName: senderName.trim(),
-      senderRole:
-        inquiryType === 'Endorsement Note' && senderRole.trim()
-          ? senderRole.trim()
-          : undefined,
-      senderPhone: senderPhone.trim() || 'Not provided',
-      senderEmail: senderEmail.trim() || undefined,
-      senderWard: senderWard.trim(),
-      question: question.trim(),
-    });
-
-    setSenderName('');
-    setSenderRole('');
-    setSenderPhone('');
-    setSenderEmail('');
-    setSenderWard('');
-    setQuestion('');
-    setDeskTopicHint('');
     setFormError('');
-    setSubmittedType(inquiryType);
-  };
+    setSubmittingInquiry(true);
+    try {
+      await submitPublicInquiry({
+        aspirantId: aspirant.id,
+        aspirantName: aspirant.fullName,
+        inquiryType,
+        senderName: senderName.trim(),
+        senderRole:
+          inquiryType === 'Endorsement Note' && senderRole.trim()
+            ? senderRole.trim()
+            : undefined,
+        senderPhone: senderPhone.trim() || 'Not provided',
+        senderEmail: senderEmail.trim() || undefined,
+        senderWard: senderWard.trim(),
+        question: question.trim(),
+      });
 
-  if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 text-center text-[#1F2735]">
-        Loading aspirant profile...
-      </div>
-    );
-  }
+      setSenderName('');
+      setSenderRole('');
+      setSenderPhone('');
+      setSenderEmail('');
+      setSenderWard('');
+      setQuestion('');
+      setDeskTopicHint('');
+      setSubmittedType(inquiryType);
+    } catch {
+      setFormError('Could not send your message right now. Please try again.');
+    } finally {
+      setSubmittingInquiry(false);
+    }
+  };
 
   if (!aspirant) {
     return (
@@ -1430,11 +1411,14 @@ export function AspirantDetail() {
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                  disabled={submittingInquiry}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-60"
                 >
                   <Send className="w-4 h-4" />
                   <span>
-                    {inquiryType === 'Endorsement Note'
+                    {submittingInquiry
+                      ? 'Saving...'
+                      : inquiryType === 'Endorsement Note'
                       ? 'Post Support Note'
                       : 'Send Question'}
                   </span>

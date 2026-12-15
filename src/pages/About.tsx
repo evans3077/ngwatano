@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -10,6 +10,7 @@ import {
 import { YouTubeIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { NgwatanoLogo } from '../components/NgwatanoLogo';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
   COMMUNITY_LEADERSHIP,
   OFFICIAL_TAGLINE,
@@ -23,7 +24,6 @@ import {
   useStickySafe,
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
-import { loadDatabase } from '../services/storageService';
 import type { CommitteeMember } from '../types/ngwatano';
 import { usePageSeo } from '../utils/seo';
 
@@ -106,7 +106,8 @@ export function About() {
     path: '/about',
   });
 
-  const [committee, setCommittee] = useState<CommitteeMember[]>([]);
+  const { database } = useNgwatanoData();
+  const committee = database.committee;
   const [categoryFilter, setCategoryFilter] = useState<CommitteeFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [openGuidelineId, setOpenGuidelineId] = useState<string>('conduct');
@@ -128,15 +129,6 @@ export function About() {
 
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const galleryVisible = useRevealOnce(galleryRef, 0.12);
-
-  useEffect(() => {
-    const syncCommittee = () => {
-      setCommittee(loadDatabase().committee);
-    };
-    syncCommittee();
-    window.addEventListener('ngwatano-db-updated', syncCommittee);
-    return () => window.removeEventListener('ngwatano-db-updated', syncCommittee);
-  }, []);
 
   const filteredCommittee = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

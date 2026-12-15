@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
+import { NgwatanoDataProvider } from './context/NgwatanoDataContext';
 import { Home } from './pages/Home';
 
 const Aspirants = lazy(() =>
@@ -78,17 +80,21 @@ function RoutePageWrapper() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-[#FBF8F1] text-[#0B111C] overflow-x-clip">
-        <Navbar />
-        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-          <RoutePageWrapper />
-        </main>
-        <Footer />
-        <ScrollToTopButton />
-      </div>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <NgwatanoDataProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <div className="min-h-screen flex flex-col bg-[#FBF8F1] text-[#0B111C] overflow-x-clip">
+            <Navbar />
+            <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+              <RoutePageWrapper />
+            </main>
+            <Footer />
+            <ScrollToTopButton />
+          </div>
+        </BrowserRouter>
+      </NgwatanoDataProvider>
+    </ErrorBoundary>
   );
 }
 
