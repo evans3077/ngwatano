@@ -21,6 +21,8 @@ interface VideoPlayerProps {
   video: CampaignVideo;
   compact?: boolean;
   framed?: boolean;
+  headingAs?: 'h2' | 'h3' | 'h4';
+  badgeLabel?: string;
 }
 
 function PlatformBadgeIcon({
@@ -41,23 +43,6 @@ function PlatformBadgeIcon({
       return <FacebookIcon className={className} />;
     default:
       return <ExternalLink className={className} />;
-  }
-}
-
-function getPlatformTapLabel(platform: VideoPlatform): string {
-  switch (platform) {
-    case 'youtube':
-      return 'Tap to open on YouTube';
-    case 'vimeo':
-      return 'Tap to open on Vimeo';
-    case 'tiktok':
-      return 'Tap to open on TikTok';
-    case 'instagram':
-      return 'Tap to open on Instagram';
-    case 'facebook':
-      return 'Tap to open on Facebook';
-    default:
-      return 'Tap to open video';
   }
 }
 
@@ -82,19 +67,25 @@ export function VideoPlayer({
   video,
   compact = false,
   framed = true,
+  headingAs = 'h3',
+  badgeLabel,
 }: VideoPlayerProps) {
   const [thumbStage, setThumbStage] = useState<'primary' | 'fallback' | 'failed'>(
     'primary'
   );
+  const [isActivated, setIsActivated] = useState(false);
 
   useEffect(() => {
     setThumbStage('primary');
+    setIsActivated(false);
   }, [video.url]);
 
   const platform = getVideoPlatform(video.url);
-  const embedUrl = extractEmbedUrl(video.url, false);
+  const autoplayEmbedUrl = extractEmbedUrl(video.url, true);
   const youtubeId = extractYouTubeId(video.url);
   const youtubeThumbs = youtubeId ? getYouTubeThumbnailUrls(youtubeId) : null;
+
+  // Prefer hqdefault directly when provided or on fallback to avoid 404/tiny placeholder flicker
   const thumbnailSrc =
     thumbStage === 'failed'
       ? null
@@ -102,174 +93,171 @@ export function VideoPlayer({
       ? video.thumbnailUrl
       : youtubeThumbs
       ? thumbStage === 'primary'
-        ? youtubeThumbs.primary
-        : youtubeThumbs.fallback
+        ? youtubeThumbs.fallback
+        : youtubeThumbs.mq
       : null;
 
-  const tapLabel = getPlatformTapLabel(platform);
   const platformLabel = getPlatformLinkLabel(platform);
+  const TitleTag = headingAs;
+  const metaText = badgeLabel || video.publishedAt;
 
   return (
-    <div
+    <article
       className={
         framed
-          ? 'bg-white border border-[#B5AA94] rounded-lg overflow-hidden'
-          : 'bg-[#FBF8F1] border border-[#B5AA94] rounded-md overflow-hidden'
+          ? 'bg-white border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between'
+          : 'bg-[#FBF8F1] border border-[#B5AA94] rounded-md overflow-hidden flex flex-col justify-between'
       }
     >
-      <div className="relative aspect-video bg-[#0D1524] text-white overflow-hidden">
-        {embedUrl ? (
-          <iframe
-            src={embedUrl}
-            title={video.title}
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            className="w-full h-full border-0"
-          />
-        ) : (
-          <a
-            href={video.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${video.title} — ${tapLabel}`}
-            className="group relative w-full h-full block text-left"
-          >
-            {thumbnailSrc ? (
-              <img
-                src={thumbnailSrc}
-                alt={video.title}
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                decoding="async"
-                onLoad={(e) => {
-                  if (
-                    thumbStage === 'primary' &&
-                    e.currentTarget.naturalWidth <= 120
-                  ) {
-                    setThumbStage('fallback');
-                  }
-                }}
-                onError={() => {
-                  setThumbStage((prev) =>
-                    prev === 'primary' ? 'fallback' : 'failed'
-                  );
-                }}
-                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-[#0D1524] via-[#152033] to-[#0D3456]" />
-            )}
-
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0D1524]/95 via-[#0D1524]/30 to-[#0D1524]/88 transition-opacity duration-200 group-hover:opacity-95"
+      <div>
+        <div className="relative aspect-video bg-[#0D1524] text-white overflow-hidden">
+          {autoplayEmbedUrl && isActivated ? (
+            <iframe
+              src={autoplayEmbedUrl}
+              title={video.title}
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full border-0"
             />
+          ) : autoplayEmbedUrl ? (
+            <button
+              type="button"
+              onClick={() => setIsActivated(true)}
+              aria-label={`Play embedded video: ${video.title}`}
+              className="group relative w-full h-full block text-left cursor-pointer"
+            >
+              {thumbnailSrc ? (
+                <img
+                  src={thumbnailSrc}
+                  alt={video.title}
+                  width={480}
+                  height={360}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={(e) => {
+                    if (
+                      thumbStage === 'primary' &&
+                      e.currentTarget.naturalWidth <= 120
+                    ) {
+                      setThumbStage('fallback');
+                    }
+                  }}
+                  onError={() => {
+                    setThumbStage((prev) =>
+                      prev === 'primary' ? 'fallback' : 'failed'
+                    );
+                  }}
+                  className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-[#0D1524] via-[#152033] to-[#0D3456]" />
+              )}
 
-            <div className="absolute inset-x-0 top-0 p-2.5 sm:p-3 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex items-center justify-center rounded bg-white px-1.5 py-1 shadow-sm shrink-0">
-                  <PlatformBadgeIcon platform={platform} className="w-4 h-3.5" />
-                </span>
-                <span className="text-xs sm:text-sm font-semibold text-white line-clamp-1 drop-shadow-sm">
-                  {video.title}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#0D1524]/90 via-[#0D1524]/25 to-[#0D1524]/75 transition-opacity duration-200 group-hover:opacity-90"
+              />
+
+              <div className="absolute inset-x-0 top-0 p-2.5 sm:p-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="inline-flex items-center justify-center rounded bg-white px-1.5 py-1 shadow-sm shrink-0">
+                    <PlatformBadgeIcon platform={platform} className="w-4 h-3.5" />
+                  </span>
+                  <span className="text-xs sm:text-sm font-semibold text-white line-clamp-1">
+                    {video.title}
+                  </span>
+                </div>
+              </div>
+
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span
+                  className={`rounded-xl bg-[#CC0000] group-hover:bg-[#E00000] text-white flex items-center justify-center shadow-lg transition-[transform,background-color] duration-150 group-hover:scale-105 ${
+                    compact ? 'w-14 h-10' : 'w-16 h-11'
+                  }`}
+                >
+                  <Play
+                    className={`${compact ? 'w-5 h-5' : 'w-6 h-6'} fill-current ml-0.5`}
+                  />
                 </span>
               </div>
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#0D1524]/90 text-[#F7D154] shrink-0">
-                <ExternalLink className="w-3.5 h-3.5" />
-              </span>
-            </div>
 
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span
-                className={`rounded-full bg-[#E2AD24] group-hover:bg-[#F0C042] text-[#0B111C] flex items-center justify-center shadow-lg transition-[transform,background-color] duration-150 group-hover:scale-105 ${
-                  compact ? 'w-12 h-12' : 'w-14 h-14'
-                }`}
-              >
-                <Play className={`${compact ? 'w-5 h-5' : 'w-6 h-6'} fill-current ml-0.5`} />
-              </span>
-            </div>
-
-            <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0D1524]/85 text-xs font-semibold text-[#F7D154]">
-                <span>{tapLabel}</span>
-                <ExternalLink className="w-3 h-3" />
-              </span>
-              {video.duration && (
-                <span className="px-2 py-0.5 rounded bg-[#0D1524]/95 text-white text-xs font-mono tabular-nums font-semibold tracking-tight">
-                  {video.duration}
+              <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154]">
+                  <span>Tap to play video here</span>
                 </span>
-              )}
-            </div>
-          </a>
-        )}
-      </div>
-
-      {compact ? (
-        <div className="p-3 space-y-1.5">
-          <h4 className="font-display text-sm font-bold text-[#0B111C] leading-snug">
-            {video.title}
-          </h4>
-          {video.description && (
-            <p className="text-xs text-[#1F2735] leading-snug">
-              {video.description}
-            </p>
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-[#363F4F]">
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono tabular-nums">{video.publishedAt}</span>
-              {video.duration && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">{video.duration}</span>
-                </>
-              )}
-            </div>
+                {video.duration && (
+                  <span className="px-2 py-0.5 rounded bg-[#0D1524]/95 text-white text-xs font-mono tabular-nums font-semibold tracking-tight">
+                    {video.duration}
+                  </span>
+                )}
+              </div>
+            </button>
+          ) : (
             <a
               href={video.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[40px] lg:min-h-0 font-semibold text-[#0D3456] hover:text-[#0B111C] hover:underline whitespace-nowrap shrink-0"
+              aria-label={`${video.title} — ${platformLabel}`}
+              className="group relative w-full h-full block text-left"
             >
-              <PlatformBadgeIcon platform={platform} className="w-3.5 h-3.5" />
-              <span>{platformLabel}</span>
-              <ExternalLink className="w-3 h-3" />
+              <div className="w-full h-full bg-gradient-to-br from-[#0D1524] via-[#152033] to-[#0D3456]" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="w-14 h-14 rounded-full bg-[#E2AD24] text-[#0B111C] flex items-center justify-center shadow-lg">
+                  <Play className="w-6 h-6 fill-current ml-0.5" />
+                </span>
+              </div>
             </a>
-          </div>
+          )}
         </div>
-      ) : (
-        <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1 min-w-0">
-            <h4 className="font-display text-base font-bold text-[#0B111C]">
-              {video.title}
-            </h4>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#363F4F]">
-              <span className="font-mono tabular-nums">{video.publishedAt}</span>
-              {video.duration && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">{video.duration}</span>
-                </>
-              )}
-            </div>
-            {video.description && (
-              <p className="text-sm text-[#1F2735] pt-1">{video.description}</p>
-            )}
-          </div>
 
-          <a
-            href={video.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] hover:underline whitespace-nowrap shrink-0 min-h-[44px] lg:min-h-[40px]"
+        <div className={compact ? 'p-3.5 space-y-1.5' : 'p-4 sm:p-5 space-y-2'}>
+          <TitleTag
+            className={`font-display font-bold text-[#0B111C] leading-snug ${
+              compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg'
+            }`}
           >
-            <PlatformBadgeIcon platform={platform} className="w-4 h-4" />
-            <span>{platformLabel}</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+            {video.title}
+          </TitleTag>
+
+          {video.description && (
+            <p
+              className={`text-[#1F2735] leading-relaxed ${
+                compact ? 'text-xs' : 'text-sm'
+              }`}
+            >
+              {video.description}
+            </p>
+          )}
         </div>
-      )}
-    </div>
+      </div>
+
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 border-t border-[#F1EAD9] text-xs text-[#363F4F] ${
+          compact ? 'px-3.5 py-2.5' : 'px-4 sm:px-5 py-3'
+        }`}
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="font-medium text-[#1F2735] truncate">{metaText}</span>
+          {video.duration && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">{video.duration}</span>
+            </>
+          )}
+        </div>
+        <a
+          href={video.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 min-h-[40px] lg:min-h-[32px] font-semibold text-[#0D3456] hover:text-[#0B111C] hover:underline whitespace-nowrap shrink-0"
+        >
+          <PlatformBadgeIcon platform={platform} className="w-3.5 h-3.5" />
+          <span>{platformLabel}</span>
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </div>
+    </article>
   );
 }

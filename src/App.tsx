@@ -11,6 +11,9 @@ const Aspirants = lazy(() =>
 const AspirantDetail = lazy(() =>
   import('./pages/AspirantDetail').then((m) => ({ default: m.AspirantDetail }))
 );
+const Gallery = lazy(() =>
+  import('./pages/Gallery').then((m) => ({ default: m.Gallery }))
+);
 const About = lazy(() =>
   import('./pages/About').then((m) => ({ default: m.About }))
 );
@@ -61,6 +64,7 @@ function RoutePageWrapper() {
           <Route path="/" element={<Home />} />
           <Route path="/aspirants" element={<Aspirants />} />
           <Route path="/aspirants/:slug" element={<AspirantDetail />} />
+          <Route path="/gallery" element={<Gallery />} />
           <Route path="/about" element={<About />} />
           <Route path="/events" element={<Events />} />
           <Route path="/join" element={<Join />} />

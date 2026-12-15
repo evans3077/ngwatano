@@ -1,9 +1,9 @@
 import type { CampaignVideo, SeatType } from '../types/ngwatano';
 
 /**
- * Central YouTube & community media configuration for NGWATANO.
- * Update channel URL or add per-aspirant / per-seat YouTube links here
- * as additional recordings are published by the communications desk.
+ * Central YouTube & real community photo configuration for NGWATANO.
+ * Every video entry maps strictly to verified recordings on @kilifikambaunity,
+ * and every gallery photo maps strictly to real local assets in /public/.
  */
 export const NGWATANO_YOUTUBE_CHANNEL = {
   name: 'Kilifi Kamba Unity',
@@ -11,15 +11,217 @@ export const NGWATANO_YOUTUBE_CHANNEL = {
   url: 'https://www.youtube.com/@kilifikambaunity',
 } as const;
 
-export const FEATURED_COMMUNITY_VIDEO: CampaignVideo = {
+export type CommunityVideoCategory = 'Ceremony' | 'Leadership' | 'Culture';
+
+export interface CommunityVideoEntry extends CampaignVideo {
+  category: CommunityVideoCategory;
+  speakerOrGroup: string;
+}
+
+export interface CommunityPhotoEntry {
+  id: string;
+  title: string;
+  caption: string;
+  category: 'Ceremony & Identity' | 'Community Leaders';
+  src: string;
+  fallbackSrc: string;
+  alt: string;
+  width: number;
+  height: number;
+  objectFit?: 'cover' | 'contain';
+  objectPosition?: string;
+}
+
+export const FEATURED_COMMUNITY_VIDEO: CommunityVideoEntry = {
   id: 'yt-kilifi-installation-ceremony',
   title: 'Kilifi Kamba Community — Installation & First Inaugural Ceremony',
   url: 'https://youtu.be/KpIQFfWNcaQ?si=6oTC-YuDmwIknpiB',
   publishedAt: 'Ceremony Highlight',
   thumbnailUrl: 'https://i.ytimg.com/vi/KpIQFfWNcaQ/hqdefault.jpg',
+  category: 'Ceremony',
+  speakerOrGroup: 'Kilifi Kamba Unity — Inaugural Ceremony',
   description:
     'Highlights from the Kamba community installation and first inaugural ceremony in Kilifi.',
 };
+
+export const COMMUNITY_VIDEOS: CommunityVideoEntry[] = [
+  FEATURED_COMMUNITY_VIDEO,
+  {
+    id: 'yt-spokesperson-kangangi',
+    title: 'Dr. Titus M. Kangangi, PhD — Community Spokesman Address',
+    url: 'https://www.youtube.com/watch?v=ZLe5YDO7Ssc',
+    publishedAt: 'Spokesperson',
+    thumbnailUrl: 'https://i.ytimg.com/vi/ZLe5YDO7Ssc/hqdefault.jpg',
+    category: 'Ceremony',
+    speakerOrGroup: 'Dr. Titus M. Kangangi, PhD · Spokesperson',
+    description:
+      'Address by the Kilifi Kamba Community Spokesperson Dr. Titus M. Kangangi during the installation gathering.',
+  },
+  {
+    id: 'yt-patron-wambua-kilonzo',
+    title: 'Advocate Geoffrey Wambua Kilonzo — Patron Address',
+    url: 'https://www.youtube.com/watch?v=9YJAehbEs9k',
+    publishedAt: 'Patron',
+    thumbnailUrl: 'https://i.ytimg.com/vi/9YJAehbEs9k/hqdefault.jpg',
+    category: 'Leadership',
+    speakerOrGroup: 'Adv. Geoffrey Wambua Kilonzo · Patron',
+    description:
+      'Unity message and guidance for Kamba households across Kilifi County from Patron Advocate Geoffrey Wambua Kilonzo.',
+  },
+  {
+    id: 'yt-chairman-ndambuki',
+    title: 'Mr. Emmanuel Ndambuki — Chairman Remarks',
+    url: 'https://www.youtube.com/watch?v=dPFFt0GHQpg',
+    publishedAt: 'Leadership',
+    thumbnailUrl: 'https://i.ytimg.com/vi/dPFFt0GHQpg/hqdefault.jpg',
+    category: 'Leadership',
+    speakerOrGroup: 'Mr. Emmanuel Ndambuki · Chairman',
+    description:
+      'Remarks by Chairman Mr. Emmanuel Ndambuki on ward coordination and community solidarity.',
+  },
+  {
+    id: 'yt-chairman-mulwa',
+    title: 'Mr. Augustus Munyoki Mulwa — Chairman Remarks',
+    url: 'https://www.youtube.com/watch?v=OdsMdoKColc',
+    publishedAt: 'Leadership',
+    thumbnailUrl: 'https://i.ytimg.com/vi/OdsMdoKColc/hqdefault.jpg',
+    category: 'Leadership',
+    speakerOrGroup: 'Mr. Augustus Munyoki Mulwa · Chairman',
+    description:
+      'Community organizing remarks and unity call from Chairman Mr. Augustus Munyoki Mulwa.',
+  },
+  {
+    id: 'yt-muthangya-address',
+    title: 'Dr. Augustus Muthangya, PhD — Community Address',
+    url: 'https://www.youtube.com/watch?v=08IaNBQVTpU',
+    publishedAt: 'Leadership',
+    thumbnailUrl: 'https://i.ytimg.com/vi/08IaNBQVTpU/hqdefault.jpg',
+    category: 'Leadership',
+    speakerOrGroup: 'Dr. Augustus Muthangya, PhD',
+    description:
+      'Community leadership remarks shared with Kilifi County residents by Dr. Augustus Muthangya, PhD.',
+  },
+  {
+    id: 'yt-sammy-musyoka',
+    title: 'Mr. Sammy M. Musyoka — Community Remarks',
+    url: 'https://www.youtube.com/watch?v=DEGnVm4ltgY',
+    publishedAt: 'Leadership',
+    thumbnailUrl: 'https://i.ytimg.com/vi/DEGnVm4ltgY/hqdefault.jpg',
+    category: 'Leadership',
+    speakerOrGroup: 'Mr. Sammy M. Musyoka',
+    description:
+      'Speech by Mr. Sammy M. Musyoka encouraging family unity and local participation across Kilifi.',
+  },
+  {
+    id: 'yt-community-dance-1',
+    title: 'Kilifi Kamba Community Dance Group — Ceremony Celebration',
+    url: 'https://www.youtube.com/watch?v=QRbrNvXHSpU',
+    publishedAt: 'Culture',
+    thumbnailUrl: 'https://i.ytimg.com/vi/QRbrNvXHSpU/hqdefault.jpg',
+    category: 'Culture',
+    speakerOrGroup: 'Community Dance Group',
+    description:
+      'Traditional Kamba music and dance celebrating unity during the Kilifi community gathering.',
+  },
+  {
+    id: 'yt-community-dance-2',
+    title: 'Community Dance Group — Kilifi Gathering Performance',
+    url: 'https://www.youtube.com/watch?v=tp0fbVFMH1o',
+    publishedAt: 'Culture',
+    thumbnailUrl: 'https://i.ytimg.com/vi/tp0fbVFMH1o/hqdefault.jpg',
+    category: 'Culture',
+    speakerOrGroup: 'Community Dance Group',
+    description:
+      'Cultural dance performance recorded at the Kilifi Kamba Unity gathering.',
+  },
+];
+
+export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
+  {
+    id: 'photo-installation-poster',
+    title: 'Installation of the Kamba Spokesperson — Barani, Malindi',
+    caption:
+      'Official community poster from the inaugural ceremony and Spokesperson installation at Barani Secondary School, Malindi.',
+    category: 'Ceremony & Identity',
+    src: '/images/installation.webp',
+    fallbackSrc: '/images/installation.jpeg',
+    alt: 'Official poster for the installation of the Kilifi Kamba Community Spokesperson at Barani Secondary School in Malindi',
+    width: 760,
+    height: 1140,
+    objectFit: 'contain',
+    objectPosition: 'center',
+  },
+  {
+    id: 'photo-cap-crest',
+    title: 'Ngwatano Unity Cap — Handshake Crest',
+    caption:
+      'Official Ngwatano community cap featuring the golden handshake emblem worn at Kilifi ward barazas.',
+    category: 'Ceremony & Identity',
+    src: '/images/cap.webp',
+    fallbackSrc: '/images/cap.jpeg',
+    alt: 'Official Ngwatano cap with golden handshake community emblem',
+    width: 900,
+    height: 1200,
+    objectFit: 'cover',
+    objectPosition: 'center',
+  },
+  {
+    id: 'photo-cap-outreach',
+    title: 'Kilifi Ward Outreach Apparel',
+    caption:
+      'Close-up photograph of Ngwatano embroidered community caps prepared for constituency and ward gatherings.',
+    category: 'Ceremony & Identity',
+    src: '/images/cap-2.webp',
+    fallbackSrc: '/images/cap 2.jpeg',
+    alt: 'Close-up photograph of embroidered Ngwatano Kilifi Kamba community cap',
+    width: 900,
+    height: 1200,
+    objectFit: 'cover',
+    objectPosition: 'center',
+  },
+  {
+    id: 'photo-munyoki-1',
+    title: 'Hon. Joseph Munyoki Nzioka — Community Leadership',
+    caption:
+      'Hon. Joseph Munyoki Nzioka, Nominated MCA in the Kilifi County Assembly and 2027 Senatorial aspirant.',
+    category: 'Community Leaders',
+    src: '/assets/aistudio/joseph11_96a0adc7.webp',
+    fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
+    alt: 'Portrait of Hon. Joseph Munyoki Nzioka addressing community members',
+    width: 1024,
+    height: 1280,
+    objectFit: 'cover',
+    objectPosition: '50% 15%',
+  },
+  {
+    id: 'photo-munyoki-2',
+    title: 'Hon. Joseph Munyoki Nzioka — County Oversight',
+    caption:
+      'Hon. Joseph Munyoki Nzioka engaging residents on County Assembly accountability and stalled local projects.',
+    category: 'Community Leaders',
+    src: '/assets/aistudio/joseph111_feb3af32.webp',
+    fallbackSrc: '/assets/aistudio/joseph111_feb3af32.jpeg',
+    alt: 'Hon. Joseph Munyoki Nzioka in official public service attire',
+    width: 852,
+    height: 1280,
+    objectFit: 'cover',
+    objectPosition: '50% 14%',
+  },
+  {
+    id: 'photo-munyoki-3',
+    title: 'Hon. Joseph Munyoki Nzioka — Ward Outreach',
+    caption:
+      'Hon. Joseph Munyoki Nzioka meeting Kilifi families and traders during community outreach.',
+    category: 'Community Leaders',
+    src: '/assets/aistudio/joseph1_b778e2ce.webp',
+    fallbackSrc: '/assets/aistudio/joseph1_b778e2ce.jpeg',
+    alt: 'Hon. Joseph Munyoki Nzioka during Kilifi ward outreach',
+    width: 1012,
+    height: 1280,
+    objectFit: 'cover',
+    objectPosition: '50% 14%',
+  },
+];
 
 /**
  * Optional per-aspirant YouTube links keyed by aspirant slug.

@@ -10,6 +10,7 @@ import { useReadingComfort } from '../utils/displayPreferences';
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/aspirants', label: 'Aspirants', end: false },
+  { to: '/gallery', label: 'Gallery', end: false },
   { to: '/events', label: 'Events', end: false },
   { to: '/about', label: 'About', end: false },
   { to: '/admin', label: 'Admin', end: false },
@@ -157,7 +158,7 @@ export function Navbar() {
           {/* Zone 2: Primary Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center md:gap-4 lg:gap-7 text-sm font-medium"
+            className="hidden md:flex items-center md:gap-3.5 lg:gap-6 text-sm font-medium"
           >
             {NAV_LINKS.map((item) => (
               <NavLink

@@ -8,6 +8,7 @@ import {
   VMVO_SECTIONS,
 } from './communityLeadership.ts';
 import {
+  COMMUNITY_VIDEOS,
   FEATURED_COMMUNITY_VIDEO,
   NGWATANO_YOUTUBE_CHANNEL,
   resolveAspirantVideos,
@@ -23,6 +24,12 @@ test('NGWATANO YouTube channel and featured address video match client links', (
     extractYouTubeId(FEATURED_COMMUNITY_VIDEO.url),
     'KpIQFfWNcaQ'
   );
+  assert.equal(COMMUNITY_VIDEOS.length, 9);
+  for (const video of COMMUNITY_VIDEOS) {
+    const id = extractYouTubeId(video.url);
+    assert.ok(id, `Expected valid YouTube ID for ${video.id}`);
+    assert.notEqual(id, 'aqz-KE-bpKQ');
+  }
 });
 
 test('resolveAspirantVideos prioritizes saved videos and returns empty when none exist', () => {

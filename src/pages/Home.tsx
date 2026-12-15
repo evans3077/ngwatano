@@ -14,6 +14,7 @@ import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { OFFICIAL_TAGLINE } from '../data/communityLeadership';
 import {
+  COMMUNITY_VIDEOS,
   FEATURED_COMMUNITY_VIDEO,
   NGWATANO_YOUTUBE_CHANNEL,
   resolveAspirantVideos,
@@ -28,6 +29,7 @@ import {
 import { loadDatabase } from '../services/storageService';
 import type { Aspirant, CommunityEvent, SeatType } from '../types/ngwatano';
 import { formatShortDateRange, splitTimelineDateParts } from '../utils/calendarUtils';
+import { usePageSeo } from '../utils/seo';
 
 interface SeatLedgerMeta {
   seat: SeatType;
@@ -112,6 +114,13 @@ const CORE_PILLARS: FocusAreaItem[] = [
 ];
 
 export function Home() {
+  usePageSeo({
+    title: 'NGWATANO — The Kilifi Kamba Community',
+    description:
+      'Official community website for The Kilifi Kamba Community (Ngwatano), connecting Kilifi County residents with candidates, gallery videos, baraza dates, and ward chapters.',
+    path: '/',
+  });
+
   const [aspirants, setAspirants] = useState<Aspirant[]>([]);
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [leadImageError, setLeadImageError] = useState(false);
@@ -250,6 +259,10 @@ export function Home() {
                 <img
                   src={HERO_COMMUNITY_IMAGE}
                   alt="Kilifi County community meeting"
+                  width={1200}
+                  height={670}
+                  fetchPriority="high"
+                  decoding="sync"
                   referrerPolicy="no-referrer"
                   data-visible={heroMediaVisible}
                   className="ngwatano-media-settle w-full h-full object-cover object-center"
@@ -338,6 +351,8 @@ export function Home() {
                   <img
                     src={leadAspirant.portraitUrl}
                     alt={`${leadAspirant.fullName} — ${leadAspirant.seat}`}
+                    width={1024}
+                    height={1280}
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     decoding="async"
@@ -668,16 +683,25 @@ export function Home() {
                   )}
                 </div>
 
-                <a
-                  href={NGWATANO_YOUTUBE_CHANNEL.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-md bg-white border border-[#B5AA94] hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-colors w-full sm:w-auto justify-center sm:justify-start"
-                >
-                  <YouTubeIcon className="w-4 h-4 shrink-0" />
-                  <span>Watch on YouTube</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#363F4F] shrink-0" />
-                </a>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Link
+                    to="/gallery"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md bg-[#0D1524] text-[#F7D154] hover:bg-[#152033] text-xs font-semibold transition-colors w-full sm:w-auto"
+                  >
+                    <span>See all {COMMUNITY_VIDEOS.length} videos &amp; photos</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </Link>
+                  <a
+                    href={NGWATANO_YOUTUBE_CHANNEL.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center sm:justify-start gap-2 px-3 py-2 min-h-[40px] rounded-md bg-white border border-[#B5AA94] hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-colors w-full sm:w-auto"
+                  >
+                    <YouTubeIcon className="w-4 h-4 shrink-0" />
+                    <span>YouTube Channel</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#363F4F] shrink-0" />
+                  </a>
+                </div>
               </div>
 
               <div className="hidden lg:block pt-2 border-t border-[#6B6252] space-y-2">

@@ -25,6 +25,7 @@ import {
 } from '../hooks/useScrollEditorial';
 import { loadDatabase } from '../services/storageService';
 import type { CommitteeMember } from '../types/ngwatano';
+import { usePageSeo } from '../utils/seo';
 
 type CommitteeFilter = 'All' | CommitteeMember['category'];
 
@@ -98,6 +99,13 @@ const CHARTER_GUIDELINES = [
 ];
 
 export function About() {
+  usePageSeo({
+    title: 'About & Leadership — NGWATANO (The Kilifi Kamba Community)',
+    description:
+      'Meet Kilifi Kamba Unity Patron, Spokesperson, Chairman, and ward coordinators, and read our Vision, Mission, Values, and Objectives.',
+    path: '/about',
+  });
+
   const [committee, setCommittee] = useState<CommitteeMember[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<CommitteeFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -819,13 +827,22 @@ export function About() {
       {/* 8. Community Heritage & Mobilization Gallery + Action Bar */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-5 sm:space-y-12">
         <div ref={galleryRef}>
-          <div className="max-w-2xl space-y-0.5 sm:space-y-1 mb-3.5 sm:mb-8">
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-              Community Photos
-            </h2>
-            <p className="text-xs sm:text-sm text-[#1F2735]">
-              Photos from ward visits and Ngwatano gatherings in Kilifi.
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-3.5 sm:mb-8">
+            <div className="max-w-2xl space-y-0.5 sm:space-y-1">
+              <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
+                Community Photos
+              </h2>
+              <p className="text-xs sm:text-sm text-[#1F2735]">
+                Photos from ward visits and Ngwatano gatherings in Kilifi.
+              </p>
+            </div>
+            <Link
+              to="/gallery"
+              className="inline-flex items-center gap-1.5 min-h-[36px] text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0"
+            >
+              <span>Open Gallery &amp; Videos</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
 
           <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-6 no-scrollbar">
@@ -834,14 +851,20 @@ export function About() {
               className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
               <div className="overflow-hidden bg-[#F1EAD9]">
-                <img
-                  src="/images/cap.jpeg"
-                  alt="Official Ngwatano handshake emblem cap"
-                  referrerPolicy="no-referrer"
-                  decoding="async"
-                  data-visible={galleryVisible}
-                  className="ngwatano-media-settle w-full aspect-[4/5] object-cover object-center"
-                />
+                <picture>
+                  <source srcSet="/images/cap.webp" type="image/webp" />
+                  <img
+                    src="/images/cap.jpeg"
+                    alt="Official Ngwatano handshake emblem cap"
+                    width={900}
+                    height={1200}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    data-visible={galleryVisible}
+                    className="ngwatano-media-settle w-full aspect-[4/5] object-cover object-center"
+                  />
+                </picture>
               </div>
               <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
                 Ngwatano cap featuring the monochrome handshake crest.
@@ -854,14 +877,20 @@ export function About() {
               className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
               <div className="overflow-hidden bg-[#F1EAD9]">
-                <img
-                  src="/images/cap 2.jpeg"
-                  alt="Close-up of Ngwatano embroidered cap"
-                  referrerPolicy="no-referrer"
-                  decoding="async"
-                  data-visible={galleryVisible}
-                  className="ngwatano-media-settle w-full aspect-[4/5] object-cover object-center"
-                />
+                <picture>
+                  <source srcSet="/images/cap-2.webp" type="image/webp" />
+                  <img
+                    src="/images/cap 2.jpeg"
+                    alt="Close-up of Ngwatano embroidered cap"
+                    width={900}
+                    height={1200}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    data-visible={galleryVisible}
+                    className="ngwatano-media-settle w-full aspect-[4/5] object-cover object-center"
+                  />
+                </picture>
               </div>
               <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
                 Outreach apparel worn during Kilifi ward barazas.
@@ -874,14 +903,20 @@ export function About() {
               className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
             >
               <div className="overflow-hidden bg-[#F1EAD9] p-2">
-                <img
-                  src="/images/installation.jpeg"
-                  alt="Installation of the Kamba Spokesperson poster"
-                  referrerPolicy="no-referrer"
-                  decoding="async"
-                  data-visible={galleryVisible}
-                  className="ngwatano-media-settle w-full aspect-[4/5] object-contain"
-                />
+                <picture>
+                  <source srcSet="/images/installation.webp" type="image/webp" />
+                  <img
+                    src="/images/installation.jpeg"
+                    alt="Installation of the Kamba Spokesperson poster"
+                    width={760}
+                    height={1140}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    decoding="async"
+                    data-visible={galleryVisible}
+                    className="ngwatano-media-settle w-full aspect-[4/5] object-contain"
+                  />
+                </picture>
               </div>
               <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
                 Barani Secondary School, Malindi — Spokesperson Installation notice.

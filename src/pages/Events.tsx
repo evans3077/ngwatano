@@ -33,6 +33,7 @@ import {
   getTodayIsoDate,
   splitTimelineDateParts,
 } from '../utils/calendarUtils';
+import { usePageSeo } from '../utils/seo';
 
 type HorizonFilter = 'upcoming' | 'archive' | 'all';
 
@@ -43,6 +44,13 @@ interface RoadMonthGroup {
 }
 
 export function Events() {
+  usePageSeo({
+    title: 'Meetings & Baraza Dates — NGWATANO (The Kilifi Kamba Community)',
+    description:
+      'View upcoming delegates barazas, bursary registration clinics, chama summits, and past meeting summaries across all 7 Kilifi constituencies.',
+    path: '/events',
+  });
+
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [horizon, setHorizon] = useState<HorizonFilter>('upcoming');
   const [selectedMonth, setSelectedMonth] = useState<string>('All');

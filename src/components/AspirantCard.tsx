@@ -72,6 +72,8 @@ export function AspirantCard({
             <img
               src={aspirant.portraitUrl}
               alt={`${aspirant.fullName} — ${aspirant.seat}`}
+              width={840}
+              height={627}
               referrerPolicy="no-referrer"
               loading="lazy"
               decoding="async"

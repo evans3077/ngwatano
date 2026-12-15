@@ -15,6 +15,7 @@ import type {
   MemberParticipationRole,
   MemberRegistration,
 } from '../types/ngwatano';
+import { usePageSeo } from '../utils/seo';
 
 interface ParticipationOption {
   role: MemberParticipationRole;
@@ -45,6 +46,13 @@ const PARTICIPATION_OPTIONS: ParticipationOption[] = [
 ];
 
 export function Join() {
+  usePageSeo({
+    title: 'Join Your Ward Group — NGWATANO (The Kilifi Kamba Community)',
+    description:
+      'Register your name under your Kilifi County constituency and ward chapter to get baraza meeting dates, bursary notices, and chama updates.',
+    path: '/join',
+  });
+
   const [searchParams] = useSearchParams();
   const paramConstituency = searchParams.get('constituency') || '';
   const initialConstituency = ALL_CONSTITUENCY_NAMES.includes(paramConstituency)

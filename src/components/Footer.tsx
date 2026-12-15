@@ -66,9 +66,9 @@ export function Footer() {
           {/* Mobile: Compact 2-Column Directory + Chapters | Desktop: Side-by-side 3 + 4 Cols */}
           <div className="md:col-span-7 grid grid-cols-2 md:grid-cols-7 gap-4 md:gap-6">
             <div className="md:col-span-3 space-y-1.5">
-              <h3 className="font-display text-xs sm:text-sm font-semibold text-white">
+              <h2 className="font-display text-xs sm:text-sm font-semibold text-white">
                 Directory
-              </h3>
+              </h2>
               <ul className="space-y-0.5 text-xs sm:text-sm">
                 <li>
                   <Link
@@ -76,6 +76,14 @@ export function Footer() {
                     className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
                   >
                     Aspirants
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/gallery"
+                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
+                  >
+                    Gallery &amp; Videos
                   </Link>
                 </li>
                 <li>
@@ -114,9 +122,9 @@ export function Footer() {
             </div>
 
             <div className="md:col-span-4 space-y-1.5">
-              <h3 className="font-display text-xs sm:text-sm font-semibold text-white">
+              <h2 className="font-display text-xs sm:text-sm font-semibold text-white">
                 Kilifi Chapters
-              </h3>
+              </h2>
               <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-x-2.5 gap-y-0 sm:gap-y-1.5 text-xs sm:text-sm">
                 {KILIFI_CONSTITUENCIES.map((c, i) => (
                   <span key={c.name} className="inline-flex items-center gap-2.5">

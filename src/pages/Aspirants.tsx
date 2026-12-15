@@ -32,6 +32,7 @@ import {
   isValidWardForConstituency,
   type SeatFilter,
 } from '../utils/areaNavigation';
+import { usePageSeo } from '../utils/seo';
 
 type ViewMode = 'grid' | 'grouped' | 'matrix';
 
@@ -55,6 +56,13 @@ function plainAlignmentLabel(level: AlignmentLevel): string {
 }
 
 export function Aspirants() {
+  usePageSeo({
+    title: 'Candidates Directory — NGWATANO (The Kilifi Kamba Community)',
+    description:
+      'Browse Kilifi County community candidates by ward, constituency, or seat—Governor, Senator, Women Representative, MP, and MCA—and ask questions.',
+    path: '/aspirants',
+  });
+
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSeat = (searchParams.get('seat') as SeatFilter) || 'All';
   const initialConstituency = searchParams.get('constituency') || 'All';

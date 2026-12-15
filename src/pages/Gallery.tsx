@@ -1,0 +1,455 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Film,
+  Maximize2,
+  X,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { YouTubeIcon } from '../components/BrandIcons';
+import { VideoPlayer } from '../components/VideoPlayer';
+import { OFFICIAL_TAGLINE } from '../data/communityLeadership';
+import {
+  COMMUNITY_PHOTOS,
+  COMMUNITY_VIDEOS,
+  NGWATANO_YOUTUBE_CHANNEL,
+  type CommunityPhotoEntry,
+  type CommunityVideoCategory,
+} from '../data/communityMedia';
+import { buildGalleryJsonLd, usePageSeo } from '../utils/seo';
+
+type VideoFilter = 'All' | CommunityVideoCategory;
+type PhotoFilter = 'All' | CommunityPhotoEntry['category'];
+
+const VIDEO_FILTERS: VideoFilter[] = ['All', 'Ceremony', 'Leadership', 'Culture'];
+const PHOTO_FILTERS: PhotoFilter[] = ['All', 'Ceremony & Identity', 'Community Leaders'];
+
+export function Gallery() {
+  const [videoFilter, setVideoFilter] = useState<VideoFilter>('All');
+  const [photoFilter, setPhotoFilter] = useState<PhotoFilter>('All');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://ngwatano-kilifi.org';
+
+  const galleryJsonLd = useMemo(
+    () => buildGalleryJsonLd(origin, COMMUNITY_VIDEOS, COMMUNITY_PHOTOS),
+    [origin]
+  );
+
+  usePageSeo({
+    title: 'Gallery & Videos — NGWATANO (The Kilifi Kamba Community)',
+    description:
+      'Watch all 9 real YouTube videos from Kilifi Kamba Unity including the installation ceremony, patron, spokesperson, and chairman remarks, plus real community photos.',
+    path: '/gallery',
+    jsonLd: galleryJsonLd,
+  });
+
+  const filteredVideos = useMemo(
+    () =>
+      videoFilter === 'All'
+        ? COMMUNITY_VIDEOS
+        : COMMUNITY_VIDEOS.filter((v) => v.category === videoFilter),
+    [videoFilter]
+  );
+
+  const filteredPhotos = useMemo(
+    () =>
+      photoFilter === 'All'
+        ? COMMUNITY_PHOTOS
+        : COMMUNITY_PHOTOS.filter((p) => p.category === photoFilter),
+    [photoFilter]
+  );
+
+  const activePhoto =
+    lightboxIndex !== null && filteredPhotos[lightboxIndex]
+      ? filteredPhotos[lightboxIndex]
+      : null;
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % filteredPhotos.length
+        );
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + filteredPhotos.length) % filteredPhotos.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, filteredPhotos.length]);
+
+  useEffect(() => {
+    setLightboxIndex(null);
+  }, [photoFilter]);
+
+  return (
+    <div className="bg-[#FBF8F1]">
+      {/* 1. Clean Editorial Header Band */}
+      <section className="bg-white border-b border-[#B5AA94]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            <div className="lg:col-span-6 space-y-3 sm:space-y-4">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
+                <span
+                  aria-hidden="true"
+                  className="h-[2px] w-5 bg-[#8E6300] shrink-0"
+                />
+                <span>{NGWATANO_YOUTUBE_CHANNEL.name} · Official Media</span>
+              </p>
+
+              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#0B111C] leading-[1.1] [text-wrap:balance]">
+                Community Gallery &amp; Videos
+              </h1>
+
+              <p className="text-sm sm:text-base text-[#1F2735] leading-relaxed max-w-xl">
+                Watch every recording from our Kilifi Kamba Unity YouTube channel
+                right on this page and browse real community photographs from
+                inaugural ceremonies and ward outreach.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a
+                  href="#videos"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md bg-[#E2AD24] border border-[#8E6300] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                >
+                  <Film className="w-4 h-4 shrink-0" />
+                  <span>{COMMUNITY_VIDEOS.length} YouTube Videos</span>
+                </a>
+                <a
+                  href="#photos"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                >
+                  <Camera className="w-4 h-4 text-[#0D3456] shrink-0" />
+                  <span>{COMMUNITY_PHOTOS.length} Community Photos</span>
+                </a>
+                <a
+                  href={NGWATANO_YOUTUBE_CHANNEL.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-md border border-[#B5AA94] bg-white text-xs sm:text-sm font-semibold text-[#0D3456] hover:border-[#8E6300] hover:text-[#0B111C] transition-colors whitespace-nowrap"
+                >
+                  <YouTubeIcon className="w-4 h-4 shrink-0" />
+                  <span>{NGWATANO_YOUTUBE_CHANNEL.handle}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <VideoPlayer
+                video={COMMUNITY_VIDEOS[0]}
+                headingAs="h2"
+                badgeLabel={COMMUNITY_VIDEOS[0].speakerOrGroup}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. All Embedded Community YouTube Videos */}
+      <section
+        id="videos"
+        aria-labelledby="videos-heading"
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-5 sm:space-y-7"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-[#5B3D00]">
+              Embedded YouTube Recordings
+            </p>
+            <h2
+              id="videos-heading"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]"
+            >
+              Ceremony, Leadership &amp; Cultural Videos
+            </h2>
+            <p className="text-xs sm:text-sm text-[#1F2735]">
+              Tap any video below to play it right inside this page.
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filter videos by topic"
+            className="flex flex-wrap items-center gap-1.5 bg-[#F1EAD9] p-1 rounded-md border border-[#B5AA94]"
+          >
+            {VIDEO_FILTERS.map((cat) => {
+              const count =
+                cat === 'All'
+                  ? COMMUNITY_VIDEOS.length
+                  : COMMUNITY_VIDEOS.filter((v) => v.category === cat).length;
+              const isSelected = videoFilter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setVideoFilter(cat)}
+                  aria-pressed={isSelected}
+                  className={`px-3 py-1.5 min-h-[40px] rounded text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    isSelected
+                      ? 'bg-[#0D1524] text-[#F7D154]'
+                      : 'text-[#0B111C] hover:bg-white'
+                  }`}
+                >
+                  {cat} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {filteredVideos.map((video) => (
+            <VideoPlayer
+              key={video.id}
+              video={video}
+              compact
+              headingAs="h3"
+              badgeLabel={video.speakerOrGroup}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Real Community Photographs Grid + Accessible Lightbox */}
+      <section
+        id="photos"
+        aria-labelledby="photos-heading"
+        className="bg-white border-y border-[#B5AA94]"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-5 sm:space-y-7">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-[#5B3D00]">
+                Real Community Photography
+              </p>
+              <h2
+                id="photos-heading"
+                className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]"
+              >
+                Ceremonies, Outreach &amp; Leadership Photos
+              </h2>
+              <p className="text-xs sm:text-sm text-[#1F2735]">
+                Tap any photograph to open a larger view.
+              </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filter photos by album"
+              className="flex flex-wrap items-center gap-1.5 bg-[#F1EAD9] p-1 rounded-md border border-[#B5AA94]"
+            >
+              {PHOTO_FILTERS.map((cat) => {
+                const count =
+                  cat === 'All'
+                    ? COMMUNITY_PHOTOS.length
+                    : COMMUNITY_PHOTOS.filter((p) => p.category === cat).length;
+                const isSelected = photoFilter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setPhotoFilter(cat)}
+                    aria-pressed={isSelected}
+                    className={`px-3 py-1.5 min-h-[40px] rounded text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      isSelected
+                        ? 'bg-[#0D1524] text-[#F7D154]'
+                        : 'text-[#0B111C] hover:bg-white'
+                    }`}
+                  >
+                    {cat} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {filteredPhotos.map((photo, idx) => (
+              <figure
+                key={photo.id}
+                className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(idx)}
+                  aria-label={`Open full photograph: ${photo.title}`}
+                  className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
+                >
+                  <picture>
+                    <source srcSet={photo.src} type="image/webp" />
+                    <img
+                      src={photo.fallbackSrc}
+                      alt={photo.alt}
+                      width={photo.width}
+                      height={photo.height}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      style={{ objectPosition: photo.objectPosition ?? 'center' }}
+                      className={`w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+                        photo.objectFit === 'contain'
+                          ? 'object-contain p-2'
+                          : 'object-cover'
+                      }`}
+                    />
+                  </picture>
+                  <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Enlarge</span>
+                  </span>
+                </button>
+
+                <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
+                  <p className="text-xs font-semibold text-[#5B3D00]">
+                    {photo.category}
+                  </p>
+                  <h3 className="font-display text-base font-bold text-[#0B111C] leading-snug">
+                    {photo.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                    {photo.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Bottom Action Strip */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="bg-[#0D1524] text-white rounded-lg p-5 sm:p-8 border border-[#F7D154]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1 max-w-xl">
+            <p className="text-xs font-semibold tracking-[0.06em] text-[#F7D154]">
+              {OFFICIAL_TAGLINE}
+            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+              Join your Kilifi ward chapter or subscribe on YouTube
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              to="/join"
+              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+            >
+              Join Ngwatano
+            </Link>
+            <a
+              href={NGWATANO_YOUTUBE_CHANNEL.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              <YouTubeIcon className="w-4 h-4 shrink-0" />
+              <span>YouTube Channel</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Accessible Fullscreen Photo Lightbox */}
+      {activePhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lightbox-title"
+          className="fixed inset-0 z-50 bg-[#0B111C]/92 flex items-center justify-center p-4 sm:p-6"
+          onClick={() => setLightboxIndex(null)}
+        >
+          <div
+            className="bg-white border border-[#B5AA94] rounded-lg max-w-3xl w-full overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#0D1524] text-white">
+              <div className="min-w-0">
+                <p className="text-xs text-[#F7D154] font-semibold">
+                  {activePhoto.category} · {(lightboxIndex ?? 0) + 1} /{' '}
+                  {filteredPhotos.length}
+                </p>
+                <h2
+                  id="lightbox-title"
+                  className="font-display text-sm sm:text-base font-bold text-white truncate"
+                >
+                  {activePhoto.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(null)}
+                aria-label="Close photograph viewer"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-white/40 text-white hover:bg-white/15 shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="bg-[#0B111C] flex items-center justify-center max-h-[65dvh] overflow-hidden p-2 sm:p-4">
+              <picture>
+                <source srcSet={activePhoto.src} type="image/webp" />
+                <img
+                  src={activePhoto.fallbackSrc}
+                  alt={activePhoto.alt}
+                  width={activePhoto.width}
+                  height={activePhoto.height}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[60dvh] w-auto h-auto object-contain rounded"
+                />
+              </picture>
+            </div>
+
+            <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border-t border-[#B5AA94]">
+              <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                {activePhoto.caption}
+              </p>
+
+              <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIndex((prev) =>
+                      prev === null
+                        ? 0
+                        : (prev - 1 + filteredPhotos.length) %
+                          filteredPhotos.length
+                    )
+                  }
+                  aria-label="Previous photograph"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#6B6252] text-[#0B111C] hover:bg-[#F1EAD9]"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIndex((prev) =>
+                      prev === null ? 0 : (prev + 1) % filteredPhotos.length
+                    )
+                  }
+                  aria-label="Next photograph"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#6B6252] text-[#0B111C] hover:bg-[#F1EAD9]"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
