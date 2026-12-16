@@ -15,7 +15,7 @@ export interface CommitteeWithOrder extends CommitteeMember {
 export interface PublicDatabaseSnapshot {
   database: NgwatanoDatabase;
   isCatalogSeeded: boolean;
-  firestoreInquiryIds: Set<string>;
+  persistedInquiryIds: Set<string>;
 }
 
 export interface RawDocumentRecord {
@@ -73,12 +73,8 @@ export const LEGACY_DEMO_COMMITTEE_IDS = new Set([
 ]);
 
 export function toIsoString(value: unknown, fallback?: string): string {
-  if (
-    value &&
-    typeof value === 'object' &&
-    typeof (value as { toDate?: () => Date }).toDate === 'function'
-  ) {
-    return (value as { toDate: () => Date }).toDate().toISOString();
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString();
   }
   if (typeof value === 'string' && value.trim()) {
     return value;
@@ -260,21 +256,21 @@ export function buildPublicDatabaseSnapshot(params: {
     params.eventsDocs.length > 0 ||
     params.committeeDocs.length > 0;
 
-  const firestoreInquiryIds = new Set<string>();
+  const persistedInquiryIds = new Set<string>();
   const cloudInquiries = params.inquiriesDocs.map((d) => {
-    firestoreInquiryIds.add(d.id);
+    persistedInquiryIds.add(d.id);
     return normalizePublicInquiryDoc(d.data, d.id);
   });
 
   if (!hasCloudCatalog) {
     const mergedInquiries = [
       ...cloudInquiries,
-      ...SEED_DATABASE.inquiries.filter((s) => !firestoreInquiryIds.has(s.id)),
+      ...SEED_DATABASE.inquiries.filter((s) => !persistedInquiryIds.has(s.id)),
     ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
     return {
       isCatalogSeeded: false,
-      firestoreInquiryIds,
+      persistedInquiryIds,
       database: {
         version: SEED_DATABASE.version,
         announcement,
@@ -332,7 +328,7 @@ export function buildPublicDatabaseSnapshot(params: {
 
   return {
     isCatalogSeeded: true,
-    firestoreInquiryIds,
+    persistedInquiryIds,
     database: {
       version: SEED_DATABASE.version,
       announcement,

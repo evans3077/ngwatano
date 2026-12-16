@@ -16,6 +16,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"],
-  "exclude": ["src/**/*.test.ts"]
+  "include": ["src", "server", "server.ts"],
+  "exclude": ["src/**/*.test.ts", "server/**/*.test.ts"]
 }

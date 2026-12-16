@@ -7,8 +7,10 @@ import {
   Check,
   Cloud,
   Copy,
+  Database,
   Download,
   ExternalLink,
+  KeyRound,
   LogIn,
   LogOut,
   Megaphone,
@@ -28,7 +30,6 @@ import {
   getWardsForConstituency,
 } from '../data/kilifiGeography';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
-import { ALLOWED_ADMIN_EMAIL } from '../firebase';
 import {
   downloadTextFile,
   exportInquiriesCsv,
@@ -83,17 +84,19 @@ export function Admin() {
 
   const {
     database: db,
-    user,
     authReady,
     isAdmin,
     authChecking,
+    setupRequired,
+    passcodeConfiguredByEnv,
+    dbConnected,
     cloudSyncing,
     cloudError,
     isCatalogSeeded,
     hasSeedMeta,
-    rejectedAdminEmail,
     enableAdminAuth,
-    signInWithGoogle,
+    signInWithPasscode,
+    setupInitialPasscode,
     signOutAdmin,
     refreshPublicData,
     refreshAdminData,
@@ -121,6 +124,8 @@ export function Admin() {
     enableAdminAuth();
   }, [enableAdminAuth]);
 
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [confirmPasscodeInput, setConfirmPasscodeInput] = useState('');
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
@@ -249,7 +254,7 @@ export function Admin() {
       setActionError(
         err instanceof Error
           ? err.message
-          : 'Unable to save update to cloud database.'
+          : 'Unable to save update to the database.'
       );
     } finally {
       setActionBusy(false);
@@ -307,16 +312,41 @@ export function Admin() {
     });
   }, [db.inquiries, inquirySearch, inquiryStatusFilter]);
 
-  const handleGoogleSignIn = async () => {
+  const handlePasscodeSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (signingIn) return;
     setAuthError('');
+
+    if (!passcodeInput.trim()) {
+      setAuthError('Please enter your admin passcode.');
+      return;
+    }
+
+    if (setupRequired) {
+      if (passcodeInput.length < 8) {
+        setAuthError('Please choose a passcode of at least 8 characters.');
+        return;
+      }
+      if (passcodeInput !== confirmPasscodeInput) {
+        setAuthError('Passcodes do not match. Please re-enter and confirm.');
+        return;
+      }
+    }
+
     setSigningIn(true);
     try {
-      await signInWithGoogle();
+      if (setupRequired) {
+        await setupInitialPasscode(passcodeInput);
+      } else {
+        await signInWithPasscode(passcodeInput);
+      }
+      setPasscodeInput('');
+      setConfirmPasscodeInput('');
     } catch (err) {
       setAuthError(
         err instanceof Error
           ? err.message
-          : 'Google sign-in could not be completed. Please try again.'
+          : 'Sign-in could not be completed. Please try again.'
       );
     } finally {
       setSigningIn(false);
@@ -332,70 +362,8 @@ export function Admin() {
             Checking Ngwatano Admin Session
           </h1>
           <p className="text-sm text-[#1F2735]">
-            Verifying Google sign-in permissions and cloud connection...
+            Verifying admin session with the server...
           </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    const displayedAuthError =
-      authError ||
-      (rejectedAdminEmail
-        ? `Access denied for ${rejectedAdminEmail}. Only ${ALLOWED_ADMIN_EMAIL} is authorized to access Ngwatano Admin.`
-        : '');
-
-    return (
-      <div className="bg-[#F8FAFC] py-10 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-md mx-auto bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
-          <div className="bg-[#EEF2F6] text-[#0B111C] border-b border-[#CBD5E1] p-5 sm:p-8 space-y-3">
-            <div className="w-11 h-11 rounded-lg bg-[#0D1524] text-[#F7D154] flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <p className="text-xs font-semibold text-[#5B3D00]">
-              Official Single-Account Access
-            </p>
-            <h1 className="font-display text-2xl font-bold text-[#0B111C]">
-              Sign in to Ngwatano Admin
-            </h1>
-            <p className="text-sm text-[#1F2735] leading-relaxed">
-              Sign in with the official verified{' '}
-              <span className="font-semibold text-[#0B111C]">{ALLOWED_ADMIN_EMAIL}</span>{' '}
-              Google account to manage candidate profiles, videos, Kilifi barazas,
-              registered members, and voter inquiries.
-            </p>
-          </div>
-
-          <div className="p-5 sm:p-8 space-y-4">
-            {displayedAuthError && (
-              <div
-                role="alert"
-                className="p-3 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
-              >
-                {displayedAuthError}
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={signingIn}
-              onClick={() => void handleGoogleSignIn()}
-              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] disabled:opacity-60 transition-colors"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>
-                {signingIn
-                  ? 'Opening Google Sign-In...'
-                  : `Sign in with ${ALLOWED_ADMIN_EMAIL}`}
-              </span>
-            </button>
-
-            <p className="text-xs text-[#363F4F] leading-relaxed">
-              Access is locked strictly to <strong>{ALLOWED_ADMIN_EMAIL}</strong>.
-              Any other Gmail account will be signed out immediately.
-            </p>
-          </div>
         </div>
       </div>
     );
@@ -404,37 +372,107 @@ export function Admin() {
   if (!isAdmin) {
     return (
       <div className="bg-[#F8FAFC] py-10 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-lg mx-auto bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
-          <div className="bg-[#EEF2F6] border-b border-[#CBD5E1] p-5 sm:p-8 space-y-2.5">
-            <div className="w-11 h-11 rounded-lg bg-red-800 text-white flex items-center justify-center">
-              <AlertCircle className="w-5 h-5" />
+        <div className="max-w-md mx-auto bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
+          <div className="bg-[#EEF2F6] text-[#0B111C] border-b border-[#CBD5E1] p-5 sm:p-8 space-y-3">
+            <div className="w-11 h-11 rounded-lg bg-[#0D1524] text-[#F7D154] flex items-center justify-center">
+              <KeyRound className="w-5 h-5" />
             </div>
+            <p className="text-xs font-semibold text-[#5B3D00]">
+              {setupRequired
+                ? 'First-Run Admin Setup'
+                : 'Server-Verified Secretariat Access'}
+            </p>
             <h1 className="font-display text-2xl font-bold text-[#0B111C]">
-              Access Restricted
+              {setupRequired
+                ? 'Set Ngwatano Admin Passcode'
+                : 'Sign in to Ngwatano Admin'}
             </h1>
             <p className="text-sm text-[#1F2735] leading-relaxed">
-              Only the verified <strong>{ALLOWED_ADMIN_EMAIL}</strong> Google
-              account is permitted to access Ngwatano Admin records.
+              {setupRequired
+                ? 'No ADMIN_PASSCODE environment variable is configured yet. Create an initial passcode below (minimum 8 characters) to claim admin access for this server.'
+                : 'Enter the Ngwatano admin passcode to manage candidate profiles, videos, Kilifi barazas, registered members, and resident inquiries.'}
             </p>
           </div>
 
-          <div className="p-5 sm:p-8 space-y-4 text-sm text-[#1F2735]">
-            <div className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg p-3.5 space-y-1 text-xs">
-              <div>
-                <span className="font-semibold text-[#0B111C]">Signed-in Email:</span>{' '}
-                <span>{user.email ?? 'No email available'}</span>
+          <form onSubmit={(e) => void handlePasscodeSubmit(e)} className="p-5 sm:p-8 space-y-4">
+            {authError && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-red-50 border border-red-700 text-xs text-red-900"
+              >
+                {authError}
               </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="admin-passcode"
+                className="block text-xs font-semibold text-[#0B111C] mb-1.5"
+              >
+                {setupRequired ? 'New Admin Passcode' : 'Admin Passcode'}
+              </label>
+              <input
+                id="admin-passcode"
+                type="password"
+                autoComplete={setupRequired ? 'new-password' : 'current-password'}
+                required
+                minLength={setupRequired ? 8 : 1}
+                value={passcodeInput}
+                onChange={(e) => setPasscodeInput(e.target.value)}
+                placeholder={
+                  setupRequired
+                    ? 'At least 8 characters'
+                    : 'Enter server admin passcode'
+                }
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
+              />
             </div>
 
+            {setupRequired && (
+              <div>
+                <label
+                  htmlFor="admin-passcode-confirm"
+                  className="block text-xs font-semibold text-[#0B111C] mb-1.5"
+                >
+                  Confirm Admin Passcode
+                </label>
+                <input
+                  id="admin-passcode-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  value={confirmPasscodeInput}
+                  onChange={(e) => setConfirmPasscodeInput(e.target.value)}
+                  placeholder="Re-enter passcode"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                />
+              </div>
+            )}
+
             <button
-              type="button"
-              onClick={() => void signOutAdmin()}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#0D1524] text-[#F7D154] text-sm font-semibold hover:bg-[#152033] transition-colors"
+              type="submit"
+              disabled={signingIn}
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] disabled:opacity-60 transition-colors"
             >
-              <LogOut className="w-4 h-4" />
-              <span>Sign Out &amp; Use {ALLOWED_ADMIN_EMAIL}</span>
+              <LogIn className="w-4 h-4" />
+              <span>
+                {signingIn
+                  ? setupRequired
+                    ? 'Saving Passcode...'
+                    : 'Verifying Passcode...'
+                  : setupRequired
+                  ? 'Save Passcode & Open Admin'
+                  : 'Sign In to Admin'}
+              </span>
             </button>
-          </div>
+
+            <p className="text-xs text-[#363F4F] leading-relaxed">
+              {setupRequired
+                ? 'For production on HostAfrica, set ADMIN_PASSCODE in your server environment variables — it always takes precedence over this initial setup.'
+                : 'Passcodes are verified strictly on the server and unlock a signed HTTP-only admin session.'}
+            </p>
+          </form>
         </div>
       </div>
     );
@@ -696,7 +734,7 @@ export function Admin() {
         try {
           setActionBusy(true);
           await importDatabaseJsonToCloud(text);
-          notify('Full JSON backup restored to cloud database');
+          notify('Full JSON backup restored to MySQL database');
         } catch (err) {
           setBackupError(
             err instanceof Error ? err.message : 'Failed to restore JSON backup file.'
@@ -729,16 +767,18 @@ export function Admin() {
             <div className="space-y-1.5">
               <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#5B3D00]">
                 <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
-                <span>Official Cloud Records &amp; Updates</span>
+                <span>Official Secretariat Records &amp; Updates</span>
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]">
                 Ngwatano Admin
               </h1>
               <p className="text-sm text-[#1F2735] max-w-2xl">
-                Signed in as{' '}
-                <span className="font-semibold text-[#0B111C]">{user.email}</span>.
-                Updates save directly to the shared cloud database across all phones
-                and computers.
+                Signed in via{' '}
+                <span className="font-semibold text-[#0B111C]">
+                  server-verified admin session
+                </span>
+                . Updates save directly to the MySQL database via the Ngwatano API
+                and appear across all phones and computers.
               </p>
             </div>
 
@@ -750,7 +790,7 @@ export function Admin() {
                   void runAdminAction(async () => {
                     await refreshPublicData();
                     await refreshAdminData();
-                    notify('Synced latest records from cloud');
+                    notify('Synced latest records from database');
                   })
                 }
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#5E697B] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#EEF2F6] disabled:opacity-60 transition-colors whitespace-nowrap"
@@ -760,7 +800,7 @@ export function Admin() {
                     cloudSyncing || actionBusy ? 'animate-spin' : ''
                   }`}
                 />
-                <span>Refresh Cloud</span>
+                <span>Refresh Data</span>
               </button>
 
               <button
@@ -835,15 +875,30 @@ export function Admin() {
             </div>
           )}
 
-          {(!isCatalogSeeded || !hasSeedMeta) ? (
+          {!dbConnected ? (
+            <div className="flex items-start gap-2.5 text-xs text-[#1F2735] bg-[#FFFBEB] border border-[#8E6300] rounded-lg px-4 py-3">
+              <Database className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
+              <p>
+                <strong>Read-Only Preview Mode (MySQL Not Connected):</strong> Public
+                pages are displaying bundled initial records. Configure{' '}
+                <code className="font-mono text-[11px]">DB_HOST</code>,{' '}
+                <code className="font-mono text-[11px]">DB_NAME</code>,{' '}
+                <code className="font-mono text-[11px]">DB_USER</code>, and{' '}
+                <code className="font-mono text-[11px]">DB_PASSWORD</code> on the
+                server and import{' '}
+                <code className="font-mono text-[11px]">server/schema.sql</code> in
+                HostAfrica phpMyAdmin to enable saving changes.
+              </p>
+            </div>
+          ) : (!isCatalogSeeded || !hasSeedMeta) ? (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8FAFC] border border-[#8E6300] rounded-lg px-4 py-3">
               <div className="flex items-start gap-2.5 text-xs text-[#1F2735]">
-                <Cloud className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
+                <Database className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
                 <p>
-                  <strong>Cloud Catalog Not Initialized Yet:</strong> Public pages are
-                  currently showing the built-in Ngwatano starter records. Publish the
-                  initial candidates, events, and committee list to Firebase so
-                  changes sync everywhere.
+                  <strong>Database Catalog Not Initialized Yet:</strong> Public pages
+                  are currently showing the built-in Ngwatano starter records. Publish
+                  the initial candidates, events, and announcement to MySQL so changes
+                  sync everywhere.
                 </p>
               </div>
               <button
@@ -852,21 +907,21 @@ export function Admin() {
                 onClick={() =>
                   void runAdminAction(async () => {
                     await seedInitialCatalog();
-                    notify('Initialized community catalog in cloud database');
+                    notify('Initialized community catalog in MySQL database');
                   })
                 }
                 className="px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-xs font-bold hover:bg-[#152033] disabled:opacity-60 shrink-0 whitespace-nowrap"
               >
-                {actionBusy ? 'Initializing...' : 'Initialize Catalog in Cloud Database'}
+                {actionBusy ? 'Initializing...' : 'Initialize Catalog in MySQL'}
               </button>
             </div>
           ) : (
             <div className="flex items-start gap-2.5 text-xs text-[#1F2735] bg-[#EEF2F6] border border-[#CBD5E1] rounded-lg px-3.5 sm:px-4 py-2">
               <ShieldCheck className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
               <p className="text-xs">
-                <strong>Shared Cloud Storage Active:</strong> Every update you publish
-                is stored in Firebase Firestore and appears live on every visitor&apos;s
-                device. Download a <strong>JSON Backup</strong> anytime for offline records.
+                <strong>MySQL Database Connected:</strong> Every update you publish is
+                stored on the server and appears live on every visitor&apos;s device.
+                Download a <strong>JSON Backup</strong> anytime for offline records.
               </p>
             </div>
           )}
@@ -2971,7 +3026,7 @@ export function Admin() {
                 </h2>
                 <p className="text-sm text-[#1F2735] leading-relaxed">
                   Upload a previously exported JSON backup file to restore records to
-                  the cloud database, or reset to the initial Ngwatano dataset.
+                  the MySQL database, or reset to the initial Ngwatano dataset.
                 </p>
 
                 {backupError && (
@@ -3004,7 +3059,7 @@ export function Admin() {
                           void runAdminAction(async () => {
                             await resetCatalogToSeed();
                             setConfirmReset(false);
-                            notify('Restored initial Ngwatano dataset in cloud');
+                            notify('Restored initial Ngwatano dataset in MySQL');
                           })
                         }
                         className="px-4 py-2.5 min-h-[44px] rounded-lg bg-red-700 text-white text-sm font-semibold hover:bg-red-800 disabled:opacity-60"
@@ -3033,32 +3088,35 @@ export function Admin() {
               </div>
             </div>
 
-            {/* Exclusive Single-Account Access Policy */}
+            {/* Server-Side Passcode & Session Policy */}
             <div className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-[#5B3D00]" />
                 <h2 className="font-display text-lg font-bold text-[#0B111C]">
-                  Admin Access Lock
+                  Admin Access &amp; Database Security
                 </h2>
               </div>
               <p className="text-sm text-[#1F2735] max-w-2xl leading-relaxed">
-                For community privacy and strict security, Ngwatano Admin access
-                is locked exclusively to the verified Google account below. Other
-                Gmail accounts cannot connect or view protected member and contact
-                records.
+                Database credentials (<code className="font-mono text-xs">DB_HOST</code>,{' '}
+                <code className="font-mono text-xs">DB_USER</code>,{' '}
+                <code className="font-mono text-xs">DB_PASSWORD</code>) and the admin
+                passcode stay strictly on the server and are never bundled into the
+                browser app.
               </p>
 
               <div className="border border-[#CBD5E1] rounded-lg p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#F8FAFC]">
                 <div>
                   <div className="text-sm font-semibold text-[#0B111C]">
-                    {ALLOWED_ADMIN_EMAIL}
+                    {passcodeConfiguredByEnv
+                      ? 'Configured via ADMIN_PASSCODE environment variable'
+                      : 'Claimed via first-run setup (set ADMIN_PASSCODE in production)'}
                   </div>
                   <div className="text-xs text-[#363F4F]">
-                    Sole authorized administrator (verified Google Sign-In enforced)
+                    Verified server-side via POST /api/admin/login with signed HTTP-only session
                   </div>
                 </div>
                 <span className="text-xs font-semibold text-[#5B3D00] bg-[#F8FAFC] border border-[#8E6300] px-2.5 py-1 rounded self-start sm:self-auto">
-                  Exclusive Owner
+                  {passcodeConfiguredByEnv ? 'Env Protected' : 'Setup Claimed'}
                 </span>
               </div>
             </div>

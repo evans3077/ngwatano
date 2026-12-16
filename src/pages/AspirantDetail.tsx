@@ -170,6 +170,7 @@ export function AspirantDetail() {
   const [senderEmail, setSenderEmail] = useState('');
   const [senderWard, setSenderWard] = useState('');
   const [question, setQuestion] = useState('');
+  const [websiteHoneypot, setWebsiteHoneypot] = useState('');
   const [deskTopicHint, setDeskTopicHint] = useState('');
   const [deskHighlight, setDeskHighlight] = useState(false);
   const [formError, setFormError] = useState('');
@@ -335,20 +336,23 @@ export function AspirantDetail() {
     setFormError('');
     setSubmittingInquiry(true);
     try {
-      await submitPublicInquiry({
-        aspirantId: aspirant.id,
-        aspirantName: aspirant.fullName,
-        inquiryType,
-        senderName: senderName.trim(),
-        senderRole:
-          inquiryType === 'Endorsement Note' && senderRole.trim()
-            ? senderRole.trim()
-            : undefined,
-        senderPhone: senderPhone.trim() || 'Not provided',
-        senderEmail: senderEmail.trim() || undefined,
-        senderWard: senderWard.trim(),
-        question: question.trim(),
-      });
+      await submitPublicInquiry(
+        {
+          aspirantId: aspirant.id,
+          aspirantName: aspirant.fullName,
+          inquiryType,
+          senderName: senderName.trim(),
+          senderRole:
+            inquiryType === 'Endorsement Note' && senderRole.trim()
+              ? senderRole.trim()
+              : undefined,
+          senderPhone: senderPhone.trim() || 'Not provided',
+          senderEmail: senderEmail.trim() || undefined,
+          senderWard: senderWard.trim(),
+          question: question.trim(),
+        },
+        websiteHoneypot
+      );
 
       setSenderName('');
       setSenderRole('');
@@ -356,10 +360,15 @@ export function AspirantDetail() {
       setSenderEmail('');
       setSenderWard('');
       setQuestion('');
+      setWebsiteHoneypot('');
       setDeskTopicHint('');
       setSubmittedType(inquiryType);
-    } catch {
-      setFormError('Could not send your message right now. Please try again.');
+    } catch (err) {
+      setFormError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not send your message right now. Please try again.'
+      );
     } finally {
       setSubmittingInquiry(false);
     }
@@ -1374,6 +1383,18 @@ export function AspirantDetail() {
               )}
 
               <form onSubmit={handleInquirySubmit} className="space-y-2.5 lg:space-y-2">
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="inq-website">Leave this field empty</label>
+                  <input
+                    id="inq-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={websiteHoneypot}
+                    onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:gap-2">
                   <div>
                     <label

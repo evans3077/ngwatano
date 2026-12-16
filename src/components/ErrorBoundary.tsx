@@ -22,15 +22,9 @@ export class ErrorBoundary extends Component<
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     let readable = 'Something interrupted loading this section.';
     try {
-      const parsed = JSON.parse(error.message) as {
-        error?: string;
-        operationType?: string;
-        path?: string;
-      };
-      if (parsed && typeof parsed.error === 'string') {
-        readable = parsed.error.includes('Missing or insufficient permissions')
-          ? 'You do not have permission for this action, or the signed-in account is not listed as an admin.'
-          : parsed.error;
+      const parsed = JSON.parse(error.message) as { error?: string };
+      if (parsed && typeof parsed.error === 'string' && parsed.error.trim()) {
+        readable = parsed.error.trim();
       }
     } catch {
       if (error.message) {

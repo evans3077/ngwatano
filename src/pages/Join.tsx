@@ -80,6 +80,7 @@ export function Join() {
   const [groupName, setGroupName] = useState('');
   const { submitMemberRegistration } = useNgwatanoData();
   const [notes, setNotes] = useState('');
+  const [websiteHoneypot, setWebsiteHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [registeredMember, setRegisteredMember] =
@@ -126,15 +127,18 @@ export function Join() {
 
     setSubmitting(true);
     try {
-      const saved = await submitMemberRegistration({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        email: email.trim() || undefined,
-        constituency,
-        ward,
-        interest,
-        notes: formatRegistrationNotes(),
-      });
+      const saved = await submitMemberRegistration(
+        {
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          email: email.trim() || undefined,
+          constituency,
+          ward,
+          interest,
+          notes: formatRegistrationNotes(),
+        },
+        websiteHoneypot
+      );
 
       setRegisteredMember(saved);
       setFullName('');
@@ -142,8 +146,13 @@ export function Join() {
       setEmail('');
       setGroupName('');
       setNotes('');
-    } catch {
-      setError('Could not save your registration right now. Please check your connection and try again.');
+      setWebsiteHoneypot('');
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not save your registration right now. Please check your connection and try again, or send via WhatsApp below.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -275,6 +284,18 @@ export function Join() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-8">
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="join-website">Leave this field empty</label>
+                <input
+                  id="join-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={websiteHoneypot}
+                  onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                />
+              </div>
               {/* Section 1: Contact & Kilifi Ward Details */}
               <div className="space-y-3 sm:space-y-4">
                 <div className="border-b border-[#CBD5E1] pb-2 sm:pb-2.5">

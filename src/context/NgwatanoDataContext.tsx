@@ -8,10 +8,38 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { User } from 'firebase/auth';
 import { SEED_DATABASE } from '../data/seedData';
-import type { SanitizedInquiryContact } from '../services/firestoreValidation';
-import { getCoSignedInquiryIds } from '../services/storageService';
+import {
+  ApiError,
+  coSignInquiryApi,
+  createVideoApi,
+  deleteAspirantApi,
+  deleteCommitteeApi,
+  deleteEventApi,
+  deleteVideoApi,
+  fetchAdminData,
+  fetchAdminSession,
+  fetchPublicBootstrap,
+  loginAdmin,
+  logoutAdmin,
+  reorderCommitteeApi,
+  restoreBackupApi,
+  saveAnnouncementApi,
+  seedCatalogApi,
+  setupAdminPasscode,
+  submitInquiryApi,
+  submitRegistrationApi,
+  updateInquiryStatusApi,
+  updateVideoApi,
+  upsertAspirantApi,
+  upsertCommitteeApi,
+  upsertEventApi,
+} from '../services/apiClient';
+import { buildPublicDatabaseSnapshot } from '../services/publicSnapshotNormalizer';
+import {
+  getCoSignedInquiryIds,
+  toggleLocalCoSignList,
+} from '../services/storageService';
 import type {
   Aspirant,
   AspirantInquiry,
@@ -30,27 +58,33 @@ function cloneSeed(): NgwatanoDatabase {
 
 interface NgwatanoDataContextValue {
   database: NgwatanoDatabase;
-  user: User | null;
   authReady: boolean;
   isAdmin: boolean;
   authChecking: boolean;
+  setupRequired: boolean;
+  passcodeConfiguredByEnv: boolean;
+  dbConfigured: boolean;
+  dbConnected: boolean;
+  isReadOnlyFallback: boolean;
   cloudLoaded: boolean;
   cloudSyncing: boolean;
   cloudError: string;
   isCatalogSeeded: boolean;
   hasSeedMeta: boolean;
-  rejectedAdminEmail: string;
   coSignedIds: string[];
   enableAdminAuth: () => void;
-  signInWithGoogle: () => Promise<User>;
+  signInWithPasscode: (passcode: string) => Promise<void>;
+  setupInitialPasscode: (passcode: string) => Promise<void>;
   signOutAdmin: () => Promise<void>;
   refreshPublicData: () => Promise<void>;
   refreshAdminData: () => Promise<void>;
   submitMemberRegistration: (
-    member: Omit<MemberRegistration, 'id' | 'createdAt'>
+    member: Omit<MemberRegistration, 'id' | 'createdAt'>,
+    honeypot?: string
   ) => Promise<MemberRegistration>;
   submitPublicInquiry: (
-    inquiry: Omit<AspirantInquiry, 'id' | 'status' | 'createdAt'>
+    inquiry: Omit<AspirantInquiry, 'id' | 'status' | 'createdAt'>,
+    honeypot?: string
   ) => Promise<AspirantInquiry>;
   toggleCoSign: (
     inquiryId: string
@@ -94,11 +128,14 @@ const NgwatanoDataContext = createContext<NgwatanoDataContextValue | null>(null)
 
 export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const [database, setDatabase] = useState<NgwatanoDatabase>(() => cloneSeed());
-  const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authChecking, setAuthChecking] = useState(false);
-  const [rejectedAdminEmail, setRejectedAdminEmail] = useState('');
+  const [setupRequired, setSetupRequired] = useState(false);
+  const [passcodeConfiguredByEnv, setPasscodeConfiguredByEnv] = useState(false);
+  const [dbConfigured, setDbConfigured] = useState(false);
+  const [dbConnected, setDbConnected] = useState(false);
+  const [isReadOnlyFallback, setIsReadOnlyFallback] = useState(false);
 
   const [cloudLoaded, setCloudLoaded] = useState(false);
   const [cloudSyncing, setCloudSyncing] = useState(false);
@@ -109,74 +146,91 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     getCoSignedInquiryIds()
   );
 
-  const firestoreInquiryIdsRef = useRef<Set<string>>(new Set());
-  const contactsMapRef = useRef<Map<string, SanitizedInquiryContact>>(
-    new Map()
-  );
-  const adminAuthStartedRef = useRef(false);
-  const authUnsubRef = useRef<(() => void) | null>(null);
+  const persistedInquiryIdsRef = useRef<Set<string>>(new Set());
+  const adminSessionCheckedRef = useRef(false);
   const isAdminRef = useRef(false);
   isAdminRef.current = isAdmin;
-
-  const mergeContactsIntoInquiries = useCallback(
-    (inquiries: AspirantInquiry[]): AspirantInquiry[] => {
-      const contacts = contactsMapRef.current;
-      return inquiries.map((inq) => {
-        const contact = contacts.get(inq.id);
-        if (!contact) return inq;
-        return {
-          ...inq,
-          senderPhone: contact.senderPhone || inq.senderPhone,
-          senderEmail: contact.senderEmail ?? inq.senderEmail,
-        };
-      });
-    },
-    []
-  );
 
   const refreshPublicData = useCallback(async () => {
     setCloudSyncing(true);
     try {
-      const snap = isAdminRef.current
-        ? await (await import('../services/firebaseDatabase')).fetchPublicDatabase()
-        : await (
-            await import('../services/firestoreRestClient')
-          ).fetchPublicDatabaseViaRest();
+      const payload = await fetchPublicBootstrap();
+      const snap = buildPublicDatabaseSnapshot({
+        announcementData: payload.announcement
+          ? (payload.announcement as unknown as Record<string, unknown>)
+          : null,
+        aspirantsDocs: payload.aspirants.map((a) => ({
+          id: a.id,
+          data: a as unknown as Record<string, unknown>,
+        })),
+        eventsDocs: payload.events.map((e) => ({
+          id: e.id,
+          data: e as unknown as Record<string, unknown>,
+        })),
+        committeeDocs: payload.committee.map((c) => ({
+          id: c.id,
+          data: c as unknown as Record<string, unknown>,
+        })),
+        inquiriesDocs: payload.inquiries.map((i) => ({
+          id: i.id,
+          data: i as unknown as Record<string, unknown>,
+        })),
+      });
 
-      firestoreInquiryIdsRef.current = snap.firestoreInquiryIds;
+      persistedInquiryIdsRef.current = snap.persistedInquiryIds;
       setIsCatalogSeeded(snap.isCatalogSeeded);
+      setDbConfigured(true);
+      setDbConnected(true);
+      setIsReadOnlyFallback(false);
       setDatabase((prev) => ({
         ...snap.database,
-        members: prev.members,
-        inquiries: mergeContactsIntoInquiries(snap.database.inquiries),
+        members: isAdminRef.current ? prev.members : [],
+        inquiries: isAdminRef.current ? prev.inquiries : snap.database.inquiries,
       }));
       setCloudError('');
       setCloudLoaded(true);
     } catch (err) {
-      setCloudError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to sync community updates from cloud storage.'
-      );
+      setIsReadOnlyFallback(true);
+      setDbConnected(false);
+      if (err instanceof ApiError && err.code === 'DB_UNAVAILABLE') {
+        setCloudError(err.message);
+      } else {
+        setCloudError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to reach the server API. Showing bundled read-only data.'
+        );
+      }
+      setCloudLoaded(true);
     } finally {
       setCloudSyncing(false);
     }
-  }, [mergeContactsIntoInquiries]);
+  }, []);
 
   const refreshAdminData = useCallback(async () => {
     setCloudSyncing(true);
     try {
-      const { fetchAdminDatabase } = await import('../services/firebaseDatabase');
-      const adminSnap = await fetchAdminDatabase();
-      contactsMapRef.current = adminSnap.contactsMap;
+      const adminSnap = await fetchAdminData();
       setHasSeedMeta(adminSnap.hasSeedMeta);
+      setDbConfigured(true);
+      setDbConnected(true);
+      setIsReadOnlyFallback(false);
       setDatabase((prev) => ({
         ...prev,
         members: adminSnap.members,
-        inquiries: mergeContactsIntoInquiries(prev.inquiries),
+        inquiries: adminSnap.inquiries,
       }));
       setCloudError('');
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setIsAdmin(false);
+        setDatabase((prev) => ({ ...prev, members: [] }));
+        return;
+      }
+      if (err instanceof ApiError && err.code === 'DB_UNAVAILABLE') {
+        setDbConnected(false);
+        setIsReadOnlyFallback(true);
+      }
       setCloudError(
         err instanceof Error
           ? err.message
@@ -185,9 +239,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     } finally {
       setCloudSyncing(false);
     }
-  }, [mergeContactsIntoInquiries]);
+  }, []);
 
-  // Schedule initial public cloud sync without blocking first paint / LCP
+  // Load initial public catalog from API without blocking first paint
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let idleHandle: number | null = null;
@@ -217,118 +271,153 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     };
   }, [refreshPublicData]);
 
-  // Only initialize Firebase Auth SDK + WebChannel when /admin mounts (or sign-in runs)
-  const enableAdminAuth = useCallback(() => {
-    if (adminAuthStartedRef.current || typeof window === 'undefined') return;
-    adminAuthStartedRef.current = true;
+  const checkAdminSession = useCallback(async () => {
     setAuthChecking(true);
-
-    void (async () => {
-      try {
-        const [{ onAuthStateChanged }, fb] = await Promise.all([
-          import('firebase/auth'),
-          import('../firebase'),
-        ]);
-
-        const unsubscribe = onAuthStateChanged(fb.auth, (nextUser) => {
-          if (!nextUser) {
-            setUser(null);
-            setIsAdmin(false);
-            contactsMapRef.current = new Map();
-            setDatabase((prev) => ({ ...prev, members: [] }));
-            setAuthChecking(false);
-            setAuthReady(true);
-            return;
-          }
-
-          if (fb.isAllowedAdminUser(nextUser)) {
-            setRejectedAdminEmail('');
-            setUser(nextUser);
-            setIsAdmin(true);
-            setAuthChecking(false);
-            setAuthReady(true);
-            void refreshAdminData();
-            return;
-          }
-
-          // Immediately revoke any non-authorized Google session so only verified kilifingwatano@gmail.com stays connected
-          setRejectedAdminEmail(
-            nextUser.email ?? 'unauthorized Google account'
-          );
-          setUser(null);
-          setIsAdmin(false);
-          contactsMapRef.current = new Map();
-          setDatabase((prev) => ({ ...prev, members: [] }));
-          setAuthChecking(false);
-          setAuthReady(true);
-          void fb.signOutFirebaseUser();
-        });
-
-        authUnsubRef.current = unsubscribe;
-      } catch {
-        setAuthChecking(false);
-        setAuthReady(true);
+    try {
+      const session = await fetchAdminSession();
+      setSetupRequired(session.setupRequired);
+      setPasscodeConfiguredByEnv(session.passcodeConfiguredByEnv);
+      setDbConfigured(session.dbConfigured);
+      setDbConnected(session.dbConnected);
+      setHasSeedMeta(session.hasSeedMeta);
+      setIsAdmin(session.authenticated);
+      if (session.authenticated && session.dbConnected) {
+        await refreshPublicData();
+        await refreshAdminData();
+      } else if (!session.dbConnected) {
+        setIsReadOnlyFallback(true);
       }
-    })();
-  }, [refreshAdminData]);
+    } catch {
+      setIsAdmin(false);
+      setDbConnected(false);
+      setIsReadOnlyFallback(true);
+    } finally {
+      setAuthChecking(false);
+      setAuthReady(true);
+    }
+  }, [refreshAdminData, refreshPublicData]);
 
-  useEffect(() => {
-    return () => {
-      authUnsubRef.current?.();
-      authUnsubRef.current = null;
-    };
-  }, []);
+  const enableAdminAuth = useCallback(() => {
+    if (adminSessionCheckedRef.current || typeof window === 'undefined') return;
+    adminSessionCheckedRef.current = true;
+    void checkAdminSession();
+  }, [checkAdminSession]);
 
-  const signInWithGoogle = useCallback(async () => {
-    setRejectedAdminEmail('');
-    enableAdminAuth();
-    const fb = await import('../firebase');
-    return fb.signInAdminWithGoogle();
-  }, [enableAdminAuth]);
+  const signInWithPasscode = useCallback(
+    async (passcode: string) => {
+      await loginAdmin(passcode);
+      setIsAdmin(true);
+      setSetupRequired(false);
+      setAuthReady(true);
+      const session = await fetchAdminSession().catch(() => null);
+      if (session) {
+        setDbConfigured(session.dbConfigured);
+        setDbConnected(session.dbConnected);
+        setPasscodeConfiguredByEnv(session.passcodeConfiguredByEnv);
+        setHasSeedMeta(session.hasSeedMeta);
+      }
+      if (!session || session.dbConnected) {
+        await refreshPublicData();
+        await refreshAdminData();
+      }
+    },
+    [refreshAdminData, refreshPublicData]
+  );
+
+  const setupInitialPasscode = useCallback(
+    async (passcode: string) => {
+      await setupAdminPasscode(passcode);
+      setIsAdmin(true);
+      setSetupRequired(false);
+      setAuthReady(true);
+      const session = await fetchAdminSession().catch(() => null);
+      if (session) {
+        setDbConfigured(session.dbConfigured);
+        setDbConnected(session.dbConnected);
+        setPasscodeConfiguredByEnv(session.passcodeConfiguredByEnv);
+        setHasSeedMeta(session.hasSeedMeta);
+      }
+      if (!session || session.dbConnected) {
+        await refreshPublicData();
+        await refreshAdminData();
+      }
+    },
+    [refreshAdminData, refreshPublicData]
+  );
 
   const signOutAdmin = useCallback(async () => {
-    setRejectedAdminEmail('');
-    const fb = await import('../firebase');
-    await fb.signOutFirebaseUser();
+    try {
+      await logoutAdmin();
+    } finally {
+      setIsAdmin(false);
+      setDatabase((prev) => ({
+        ...prev,
+        members: [],
+        inquiries: prev.inquiries
+          .filter((i) => i.inquiryType === 'Endorsement Note')
+          .map((i) => ({ ...i, senderPhone: '', senderEmail: undefined })),
+      }));
+    }
   }, []);
 
   const submitMemberRegistration = useCallback(
-    async (member: Omit<MemberRegistration, 'id' | 'createdAt'>) => {
-      const { registerMemberInFirestore } = await import(
-        '../services/firebaseDatabase'
-      );
-      const saved = await registerMemberInFirestore(member);
-      setDatabase((prev) => ({
-        ...prev,
-        members: [saved, ...prev.members],
-      }));
+    async (
+      member: Omit<MemberRegistration, 'id' | 'createdAt'>,
+      honeypot = ''
+    ) => {
+      const saved = await submitRegistrationApi(member, honeypot);
+      if (isAdminRef.current) {
+        setDatabase((prev) => ({
+          ...prev,
+          members: [saved, ...prev.members],
+        }));
+      }
       return saved;
     },
     []
   );
 
   const submitPublicInquiry = useCallback(
-    async (inquiry: Omit<AspirantInquiry, 'id' | 'status' | 'createdAt'>) => {
-      const { submitPublicInquiryInFirestore } = await import(
-        '../services/firebaseDatabase'
-      );
-      const saved = await submitPublicInquiryInFirestore(inquiry);
-      firestoreInquiryIdsRef.current.add(saved.id);
-      setDatabase((prev) => ({
-        ...prev,
-        inquiries: [saved, ...prev.inquiries],
-      }));
+    async (
+      inquiry: Omit<AspirantInquiry, 'id' | 'status' | 'createdAt'>,
+      honeypot = ''
+    ) => {
+      const saved = await submitInquiryApi(inquiry, honeypot);
+      if (!honeypot.trim()) {
+        persistedInquiryIdsRef.current.add(saved.id);
+      }
+      if (saved.inquiryType === 'Endorsement Note' || isAdminRef.current) {
+        setDatabase((prev) => ({
+          ...prev,
+          inquiries: [saved, ...prev.inquiries],
+        }));
+      }
       return saved;
     },
     []
   );
 
   const toggleCoSign = useCallback(async (inquiryId: string) => {
-    const existsInFirestore = firestoreInquiryIdsRef.current.has(inquiryId);
-    const { toggleCoSignInFirestore } = await import(
-      '../services/firebaseDatabase'
-    );
-    const result = await toggleCoSignInFirestore(inquiryId, existsInFirestore);
+    const result = toggleLocalCoSignList(inquiryId);
+    const existsInDb = persistedInquiryIdsRef.current.has(inquiryId);
+    const delta: 1 | -1 = result.coSigned ? 1 : -1;
+    let serverCount: number | undefined;
+
+    if (existsInDb) {
+      try {
+        const res = await coSignInquiryApi(inquiryId, delta);
+        serverCount = res.coSignCount;
+      } catch (err) {
+        if (
+          !(err instanceof ApiError) ||
+          (err.code !== 'NETWORK_ERROR' && err.code !== 'DB_UNAVAILABLE')
+        ) {
+          toggleLocalCoSignList(inquiryId);
+          throw err;
+        }
+      }
+    }
+
     setCoSignedIds(result.coSignedIds);
     setDatabase((prev) => ({
       ...prev,
@@ -337,7 +426,10 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         const base = inq.coSignCount ?? 0;
         return {
           ...inq,
-          coSignCount: Math.max(0, base + (result.coSigned ? 1 : -1)),
+          coSignCount:
+            typeof serverCount === 'number'
+              ? serverCount
+              : Math.max(0, base + delta),
         };
       }),
     }));
@@ -346,10 +438,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const saveAnnouncement = useCallback(
     async (announcement: CommunityAnnouncement) => {
-      const { saveAnnouncementInFirestore } = await import(
-        '../services/firebaseDatabase'
-      );
-      const saved = await saveAnnouncementInFirestore(announcement);
+      const saved = await saveAnnouncementApi(announcement);
       setDatabase((prev) => ({
         ...prev,
         announcement: saved,
@@ -359,10 +448,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const upsertAspirant = useCallback(async (aspirant: Aspirant) => {
-    const { upsertAspirantInFirestore } = await import(
-      '../services/firebaseDatabase'
-    );
-    const saved = await upsertAspirantInFirestore(aspirant);
+    const saved = await upsertAspirantApi(aspirant);
     setDatabase((prev) => {
       const exists = prev.aspirants.some((a) => a.id === saved.id);
       return {
@@ -376,10 +462,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteAspirant = useCallback(async (aspirantId: string) => {
-    const { deleteAspirantInFirestore } = await import(
-      '../services/firebaseDatabase'
-    );
-    await deleteAspirantInFirestore(aspirantId);
+    await deleteAspirantApi(aspirantId);
     setDatabase((prev) => ({
       ...prev,
       aspirants: prev.aspirants.filter((a) => a.id !== aspirantId),
@@ -388,48 +471,55 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const addVideoToAspirant = useCallback(
     async (aspirantId: string, video: CampaignVideo) => {
-      const target = database.aspirants.find((a) => a.id === aspirantId);
-      if (!target) return;
-      const updated: Aspirant = {
-        ...target,
-        videos: [video, ...target.videos],
-      };
-      await upsertAspirant(updated);
+      const saved = await createVideoApi(aspirantId, video);
+      setDatabase((prev) => ({
+        ...prev,
+        aspirants: prev.aspirants.map((a) =>
+          a.id === aspirantId ? { ...a, videos: [saved, ...a.videos] } : a
+        ),
+      }));
     },
-    [database.aspirants, upsertAspirant]
+    []
   );
 
   const updateVideoOnAspirant = useCallback(
     async (aspirantId: string, video: CampaignVideo) => {
-      const target = database.aspirants.find((a) => a.id === aspirantId);
-      if (!target) return;
-      const updated: Aspirant = {
-        ...target,
-        videos: target.videos.map((v) => (v.id === video.id ? video : v)),
-      };
-      await upsertAspirant(updated);
+      const saved = await updateVideoApi(aspirantId, video);
+      setDatabase((prev) => ({
+        ...prev,
+        aspirants: prev.aspirants.map((a) => {
+          const without = a.videos.filter((v) => v.id !== saved.id);
+          if (a.id !== aspirantId) return { ...a, videos: without };
+          const hadVideo = a.videos.some((v) => v.id === saved.id);
+          return {
+            ...a,
+            videos: hadVideo
+              ? a.videos.map((v) => (v.id === saved.id ? saved : v))
+              : [saved, ...without],
+          };
+        }),
+      }));
     },
-    [database.aspirants, upsertAspirant]
+    []
   );
 
   const removeVideoFromAspirant = useCallback(
     async (aspirantId: string, videoId: string) => {
-      const target = database.aspirants.find((a) => a.id === aspirantId);
-      if (!target) return;
-      const updated: Aspirant = {
-        ...target,
-        videos: target.videos.filter((v) => v.id !== videoId),
-      };
-      await upsertAspirant(updated);
+      await deleteVideoApi(videoId);
+      setDatabase((prev) => ({
+        ...prev,
+        aspirants: prev.aspirants.map((a) =>
+          a.id === aspirantId
+            ? { ...a, videos: a.videos.filter((v) => v.id !== videoId) }
+            : a
+        ),
+      }));
     },
-    [database.aspirants, upsertAspirant]
+    []
   );
 
   const upsertEvent = useCallback(async (event: CommunityEvent) => {
-    const { upsertEventInFirestore } = await import(
-      '../services/firebaseDatabase'
-    );
-    const saved = await upsertEventInFirestore(event);
+    const saved = await upsertEventApi(event);
     setDatabase((prev) => {
       const exists = prev.events.some((e) => e.id === saved.id);
       return {
@@ -443,10 +533,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteEvent = useCallback(async (eventId: string) => {
-    const { deleteEventInFirestore } = await import(
-      '../services/firebaseDatabase'
-    );
-    await deleteEventInFirestore(eventId);
+    await deleteEventApi(eventId);
     setDatabase((prev) => ({
       ...prev,
       events: prev.events.filter((e) => e.id !== eventId),
@@ -483,10 +570,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         (c) => c.id === member.id
       );
       const order = existingIdx >= 0 ? existingIdx : database.committee.length;
-      const { upsertCommitteeMemberInFirestore } = await import(
-        '../services/firebaseDatabase'
-      );
-      const saved = await upsertCommitteeMemberInFirestore(member, order);
+      const saved = await upsertCommitteeApi(member, order);
       setDatabase((prev) => ({
         ...prev,
         committee:
@@ -500,10 +584,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteCommitteeMember = useCallback(async (memberId: string) => {
-    const { deleteCommitteeMemberInFirestore } = await import(
-      '../services/firebaseDatabase'
-    );
-    await deleteCommitteeMemberInFirestore(memberId);
+    await deleteCommitteeApi(memberId);
     setDatabase((prev) => ({
       ...prev,
       committee: prev.committee.filter((c) => c.id !== memberId),
@@ -518,14 +599,12 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       if (targetIdx < 0 || targetIdx >= database.committee.length) return;
       const nextList = [...database.committee];
       const [moved] = nextList.splice(idx, 1);
+      if (!moved) return;
       nextList.splice(targetIdx, 0, moved);
-      const { reorderCommitteeInFirestore } = await import(
-        '../services/firebaseDatabase'
-      );
-      await reorderCommitteeInFirestore(nextList);
+      const ordered = await reorderCommitteeApi(nextList.map((c) => c.id));
       setDatabase((prev) => ({
         ...prev,
-        committee: nextList,
+        committee: ordered.length > 0 ? ordered : nextList,
       }));
     },
     [database.committee]
@@ -534,11 +613,8 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const setInquiryStatus = useCallback(
     async (inquiryId: string, status: AspirantInquiry['status']) => {
       const target = database.inquiries.find((i) => i.id === inquiryId);
-      const { setInquiryStatusInFirestore } = await import(
-        '../services/firebaseDatabase'
-      );
-      await setInquiryStatusInFirestore(inquiryId, status, target);
-      firestoreInquiryIdsRef.current.add(inquiryId);
+      await updateInquiryStatusApi(inquiryId, status, target);
+      persistedInquiryIdsRef.current.add(inquiryId);
       setDatabase((prev) => ({
         ...prev,
         inquiries: prev.inquiries.map((inq) =>
@@ -550,19 +626,13 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const seedInitialCatalog = useCallback(async () => {
-    const { seedInitialCatalogToFirestore } = await import(
-      '../services/firebaseDatabase'
-    );
-    await seedInitialCatalogToFirestore();
+    await seedCatalogApi('missing');
     await refreshPublicData();
     await refreshAdminData();
   }, [refreshAdminData, refreshPublicData]);
 
   const resetCatalogToSeed = useCallback(async () => {
-    const { resetFirestoreCatalogToSeed } = await import(
-      '../services/firebaseDatabase'
-    );
-    await resetFirestoreCatalogToSeed();
+    await seedCatalogApi('reset');
     await refreshPublicData();
     await refreshAdminData();
   }, [refreshAdminData, refreshPublicData]);
@@ -593,12 +663,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
           ? parsed.committee
           : SEED_DATABASE.committee,
       };
-      const { syncDatabaseSnapshotToFirestore } = await import(
-        '../services/firebaseDatabase'
-      );
-      await syncDatabaseSnapshotToFirestore(normalized, {
-        replaceMissingOnly: false,
-      });
+      await restoreBackupApi(normalized);
       await refreshPublicData();
       await refreshAdminData();
     },
@@ -612,19 +677,23 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const value = useMemo<NgwatanoDataContextValue>(
     () => ({
       database,
-      user,
       authReady,
       isAdmin,
       authChecking,
+      setupRequired,
+      passcodeConfiguredByEnv,
+      dbConfigured,
+      dbConnected,
+      isReadOnlyFallback,
       cloudLoaded,
       cloudSyncing,
       cloudError,
       isCatalogSeeded,
       hasSeedMeta,
-      rejectedAdminEmail,
       coSignedIds,
       enableAdminAuth,
-      signInWithGoogle,
+      signInWithPasscode,
+      setupInitialPasscode,
       signOutAdmin,
       refreshPublicData,
       refreshAdminData,
@@ -652,19 +721,23 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     }),
     [
       database,
-      user,
       authReady,
       isAdmin,
       authChecking,
+      setupRequired,
+      passcodeConfiguredByEnv,
+      dbConfigured,
+      dbConnected,
+      isReadOnlyFallback,
       cloudLoaded,
       cloudSyncing,
       cloudError,
       isCatalogSeeded,
       hasSeedMeta,
-      rejectedAdminEmail,
       coSignedIds,
       enableAdminAuth,
-      signInWithGoogle,
+      signInWithPasscode,
+      setupInitialPasscode,
       signOutAdmin,
       refreshPublicData,
       refreshAdminData,
