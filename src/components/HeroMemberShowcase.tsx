@@ -10,6 +10,7 @@ import {
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Pause,
@@ -52,6 +53,7 @@ export function HeroMemberShowcase({
 }: HeroMemberShowcaseProps) {
   const slideCount = slides.length;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isTextCollapsed, setIsTextCollapsed] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
@@ -185,8 +187,31 @@ export function HeroMemberShowcase({
         }
       }}
       onKeyDown={handleKeyDown}
-      className="relative w-full overflow-hidden bg-[#0D1524] border-b border-[#CBD5E1] focus:outline-none"
+      className="group/hero relative w-full overflow-hidden bg-[#0D1524] border-b border-[#CBD5E1] focus:outline-none"
     >
+      {/* Subtle Floating Side Arrows on Left & Right Edges */}
+      {slideCount > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous hero slide"
+            className="absolute left-2.5 sm:left-5 top-[28%] sm:top-1/2 -translate-y-1/2 z-30 inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 bg-[#0D1524]/40 backdrop-blur-md text-white/90 hover:bg-[#0D1524]/85 hover:border-[#F7D154] hover:text-[#F7D154] lg:opacity-70 lg:group-hover/hero:opacity-100 focus-visible:opacity-100 transition-all duration-200 cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next hero slide"
+            className="absolute right-2.5 sm:right-5 top-[28%] sm:top-1/2 -translate-y-1/2 z-30 inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 bg-[#0D1524]/40 backdrop-blur-md text-white/90 hover:bg-[#0D1524]/85 hover:border-[#F7D154] hover:text-[#F7D154] lg:opacity-70 lg:group-hover/hero:opacity-100 focus-visible:opacity-100 transition-all duration-200 cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </>
+      )}
+
       {/* Full-Bleed Horizontal Slide Track (height grows gracefully if text zooms) */}
       <div
         onTouchStart={handleTouchStart}
@@ -219,7 +244,7 @@ export function HeroMemberShowcase({
                 aria-roledescription="slide"
                 aria-label={`Slide ${idx + 1} of ${slideCount}: ${slide.title}`}
                 aria-hidden={!isActive}
-                className="relative w-full shrink-0 flex flex-col justify-end min-h-[540px] sm:min-h-[600px] lg:min-h-[clamp(500px,calc(100svh-104px),680px)] bg-[#0D1524]"
+                className="relative w-full shrink-0 flex flex-col justify-end min-h-[520px] sm:min-h-[580px] lg:min-h-[clamp(520px,calc(100svh-104px),700px)] bg-[#0D1524]"
               >
                 {/* Full-Bleed Background Photograph */}
                 {!hasFailed ? (
@@ -256,46 +281,68 @@ export function HeroMemberShowcase({
                   </div>
                 )}
 
-                {/* Measured Contrast Scrims (deeper on lead text slide, lighter on pure photo slides) */}
-                {isLeadSlide ? (
-                  <>
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(13,21,36,0.97)_0%,rgba(13,21,36,0.88)_36%,rgba(13,21,36,0.44)_62%,rgba(13,21,36,0.14)_100%)]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none hidden md:block absolute inset-0 bg-[linear-gradient(to_right,rgba(13,21,36,0.72)_0%,rgba(13,21,36,0.34)_52%,rgba(13,21,36,0)_82%)]"
-                    />
-                  </>
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(13,21,36,0.94)_0%,rgba(13,21,36,0.58)_28%,rgba(13,21,36,0.1)_54%,rgba(13,21,36,0)_100%)]"
-                  />
-                )}
-
-                {/* Slide Content anchored cleanly above the bottom control bar */}
-                <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-36 sm:pt-44 lg:pt-28 pb-[106px] sm:pb-[112px]">
+                {/* Velvet Contrast Scrims — dissolve smoothly when text is collapsed */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 ${
+                    reducedMotion
+                      ? 'transition-none'
+                      : 'transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                  } ${isTextCollapsed ? 'opacity-0' : 'opacity-100'}`}
+                >
                   {isLeadSlide ? (
-                    <div ref={leadOverlayRef}>{renderLeadOverlay?.(isActive)}</div>
+                    <>
+                      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(13,21,36,0.95)_0%,rgba(13,21,36,0.82)_34%,rgba(13,21,36,0.28)_58%,rgba(13,21,36,0)_80%)]" />
+                      <div className="hidden md:block absolute inset-0 bg-[radial-gradient(ellipse_75%_85%_at_18%_92%,rgba(13,21,36,0.72)_0%,rgba(13,21,36,0.28)_55%,rgba(13,21,36,0)_100%)]" />
+                    </>
                   ) : (
-                    <div className="max-w-2xl space-y-1.5 sm:space-y-2">
-                      <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#F7D154]">
-                        <span
-                          aria-hidden="true"
-                          className="h-[2px] w-5 bg-[#F7D154] shrink-0"
-                        />
-                        <span>Ngwatano Community Gathering</span>
-                      </p>
-                      <h2 className="font-display text-xl sm:text-3xl font-bold text-white leading-tight [text-wrap:balance] drop-shadow-[0_2px_10px_rgba(11,17,28,0.5)]">
-                        {slide.title}
-                      </h2>
-                      <p className="text-xs sm:text-sm text-[#EEF2F6] leading-relaxed max-w-xl">
-                        {slide.caption}
-                      </p>
-                    </div>
+                    <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(13,21,36,0.88)_0%,rgba(13,21,36,0.44)_24%,rgba(13,21,36,0)_48%)]" />
                   )}
+                </div>
+
+                {/* Collapsible Slide Content (padded clear of side arrows & bottom bar) */}
+                <div
+                  className={`relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-16 xl:px-6 pb-[80px] sm:pb-[86px] ${
+                    isTextCollapsed ? 'pointer-events-none' : ''
+                  }`}
+                >
+                  <div
+                    id={`hero-slide-content-${idx}`}
+                    aria-hidden={isTextCollapsed}
+                    className={`grid ${
+                      reducedMotion
+                        ? 'transition-none'
+                        : 'transition-[grid-template-rows,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                    } ${
+                      isTextCollapsed
+                        ? 'grid-rows-[0fr] opacity-0 translate-y-3'
+                        : 'grid-rows-[1fr] opacity-100 translate-y-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden -mx-2 px-2">
+                      {isLeadSlide ? (
+                        <div ref={leadOverlayRef} className="pt-32 sm:pt-40 lg:pt-24 pb-2">
+                          {renderLeadOverlay?.(isActive && !isTextCollapsed)}
+                        </div>
+                      ) : (
+                        <div className="max-w-2xl space-y-1.5 sm:space-y-2 pt-32 sm:pt-40 lg:pt-24 pb-2">
+                          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#F7D154]">
+                            <span
+                              aria-hidden="true"
+                              className="h-[2px] w-5 bg-[#F7D154] shrink-0"
+                            />
+                            <span>Ngwatano Community Gathering</span>
+                          </p>
+                          <h2 className="font-display text-xl sm:text-3xl font-bold text-white leading-tight [text-wrap:balance] drop-shadow-[0_2px_10px_rgba(11,17,28,0.55)]">
+                            {slide.title}
+                          </h2>
+                          <p className="text-xs sm:text-sm text-[#EEF2F6] leading-relaxed max-w-xl">
+                            {slide.caption}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             );
@@ -303,9 +350,69 @@ export function HeroMemberShowcase({
         </div>
       </div>
 
-      {/* Unified Bottom Progress Rail & Carousel Controls */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
-        <div className="pointer-events-auto max-w-6xl mx-auto px-4 sm:px-6 pt-2 pb-4 sm:pb-5">
+      {/* Minimal Bottom Bar: Text Toggle, Counter/Pause, Gallery Link & Hairline Progress Rail */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-[linear-gradient(to_top,rgba(13,21,36,0.78)_0%,rgba(13,21,36,0.34)_62%,rgba(13,21,36,0)_100%)]">
+        <div className="pointer-events-auto max-w-6xl mx-auto px-4 sm:px-16 xl:px-6 pt-8 pb-3 sm:pb-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setIsTextCollapsed((c) => !c)}
+                aria-expanded={!isTextCollapsed}
+                aria-controls={`hero-slide-content-${activeIndex}`}
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-md border border-white/25 bg-[#0D1524]/50 backdrop-blur-sm text-xs font-medium text-white/95 hover:border-[#F7D154] hover:text-[#F7D154] hover:bg-[#0D1524]/80 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#F7D154] transition-transform duration-300 ${
+                    isTextCollapsed ? 'rotate-180' : 'rotate-0'
+                  }`}
+                />
+                <span>
+                  {isTextCollapsed
+                    ? activeIndex === 0 && renderLeadOverlay
+                      ? 'Show intro'
+                      : 'Show caption'
+                    : 'Hide text'}
+                </span>
+              </button>
+
+              {slideCount > 1 && (
+                <div className="flex items-center gap-0.5 text-[#EEF2F6]/85">
+                  <span className="font-mono tabular-nums text-[11px] font-medium pl-0.5">
+                    {String(activeIndex + 1).padStart(2, '0')} /{' '}
+                    {String(slideCount).padStart(2, '0')}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setUserPaused((p) => !p)}
+                    aria-label={
+                      userPaused
+                        ? 'Resume hero slideshow'
+                        : 'Pause hero slideshow'
+                    }
+                    aria-pressed={userPaused}
+                    className="inline-flex items-center justify-center w-9 h-9 -my-1 rounded-md text-white/80 hover:text-[#F7D154] transition-colors cursor-pointer"
+                  >
+                    {userPaused ? (
+                      <Play className="w-3.5 h-3.5" />
+                    ) : (
+                      <Pause className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <Link
+              to="/gallery"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-1 text-xs font-semibold text-[#F7D154] hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Full gallery</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
           {slideCount > 1 && (
             <div
               role="tablist"
@@ -335,9 +442,9 @@ export function HeroMemberShowcase({
                     onClick={() => goToSlide(idx)}
                     className="group py-2 focus-visible:rounded-sm cursor-pointer"
                   >
-                    <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-white/25">
+                    <span className="relative block h-[2.5px] w-full overflow-hidden rounded-full bg-white/25">
                       {isCompleted && (
-                        <span className="absolute inset-0 bg-white/85" />
+                        <span className="absolute inset-0 bg-white/80" />
                       )}
                       {isCurrent && isPlaying && (
                         <span
@@ -358,65 +465,6 @@ export function HeroMemberShowcase({
               })}
             </div>
           )}
-
-          <div className="flex items-center justify-between gap-3 pt-1.5">
-            {slideCount > 1 ? (
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono tabular-nums text-xs font-semibold text-[#EEF2F6] pr-1.5">
-                  {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                  {String(slideCount).padStart(2, '0')}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setUserPaused((p) => !p)}
-                  aria-label={
-                    userPaused
-                      ? 'Resume hero slideshow'
-                      : 'Pause hero slideshow'
-                  }
-                  aria-pressed={userPaused}
-                  className="inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-md border border-white/30 bg-[#0D1524]/70 text-white hover:border-[#F7D154] hover:bg-[#0D1524]/95 transition-colors cursor-pointer"
-                >
-                  {userPaused ? (
-                    <Play className="w-4 h-4" />
-                  ) : (
-                    <Pause className="w-4 h-4" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  aria-label="Previous hero slide"
-                  className="inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-md border border-white/30 bg-[#0D1524]/70 text-white hover:border-[#F7D154] hover:bg-[#0D1524]/95 transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  aria-label="Next hero slide"
-                  className="inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-md border border-white/30 bg-[#0D1524]/70 text-white hover:border-[#F7D154] hover:bg-[#0D1524]/95 transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <span className="text-xs font-semibold text-[#F7D154]">
-                Official Organization Archive
-              </span>
-            )}
-
-            <Link
-              to="/gallery"
-              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-1 text-xs font-semibold text-[#F7D154] hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Full gallery</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
         </div>
       </div>
     </section>

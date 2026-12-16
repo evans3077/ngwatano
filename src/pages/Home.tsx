@@ -209,14 +209,14 @@ export function Home() {
 
   return (
     <div className="bg-[#F8FAFC]">
-      {/* 1. Full-Bleed Image Hero Carousel (lead copy overlaid on slide 1) */}
+      {/* 1. Full-Bleed Image Hero Carousel (collapsible lead copy on slide 1) */}
       <HeroMemberShowcase
         slides={HERO_MEMBER_SLIDES}
-        renderLeadOverlay={(isActive) => {
-          const linkTabIndex = isActive ? 0 : -1;
+        renderLeadOverlay={(isInteractive) => {
+          const linkTabIndex = isInteractive ? 0 : -1;
           return (
-            <div className="space-y-3 sm:space-y-4">
-              <div className="max-w-[44rem] space-y-2.5 sm:space-y-3.5">
+            <div className="space-y-2.5 sm:space-y-3.5">
+              <div className="max-w-[44rem] space-y-2 sm:space-y-3">
                 <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#F7D154]">
                   <span
                     aria-hidden="true"
@@ -225,11 +225,11 @@ export function Home() {
                   <span>The Kilifi Kamba Community</span>
                 </p>
 
-                <h1 className="font-display text-[1.75rem] sm:text-[2.5rem] lg:text-[2.85rem] font-bold tracking-tight text-white leading-[1.08] [text-wrap:balance] drop-shadow-[0_2px_10px_rgba(11,17,28,0.55)]">
+                <h1 className="font-display text-[1.65rem] sm:text-[2.35rem] lg:text-[2.7rem] font-bold tracking-tight text-white leading-[1.08] [text-wrap:balance] drop-shadow-[0_2px_12px_rgba(11,17,28,0.65)]">
                   One Community. One Voice. Accountable Leadership in Kilifi.
                 </h1>
 
-                <p className="text-sm sm:text-base lg:text-[1.0625rem] text-[#EEF2F6] leading-relaxed max-w-xl">
+                <p className="text-sm sm:text-base text-[#EEF2F6] leading-relaxed max-w-xl drop-shadow-[0_1px_6px_rgba(11,17,28,0.45)]">
                   {COMMUNITY_HOME_STATEMENT}
                 </p>
 
@@ -237,7 +237,7 @@ export function Home() {
                   <Link
                     to="/aspirants"
                     tabIndex={linkTabIndex}
-                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md bg-[#F7D154] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#FFE066] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 min-h-[44px] rounded-md bg-[#F7D154] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#FFE066] transition-colors whitespace-nowrap shrink-0"
                   >
                     <span className="sm:hidden">Candidates</span>
                     <span className="hidden sm:inline">Meet the Candidates</span>
@@ -247,14 +247,14 @@ export function Home() {
                   <Link
                     to="/join"
                     tabIndex={linkTabIndex}
-                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-white/80 bg-[#0D1524]/70 text-white text-xs sm:text-sm font-semibold hover:bg-[#0D1524]/95 hover:border-[#F7D154] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 min-h-[44px] rounded-md border border-white/75 bg-[#0D1524]/55 backdrop-blur-sm text-white text-xs sm:text-sm font-semibold hover:bg-[#0D1524]/90 hover:border-[#F7D154] transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>Join / Link Group</span>
                   </Link>
                 </div>
               </div>
 
-              <div className="pt-2.5 border-t border-white/20 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 text-xs">
+              <div className="pt-2.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 text-xs">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[#E2E8F0]">
                   <span className="font-semibold text-white whitespace-nowrap">
                     7 Kilifi Constituencies · 35 Wards
