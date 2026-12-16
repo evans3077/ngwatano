@@ -1641,6 +1641,7 @@ export function Admin() {
                   >
                     <option value="/events">Events (/events)</option>
                     <option value="/aspirants">Aspirants (/aspirants)</option>
+                    <option value="/gallery">Gallery &amp; Videos (/gallery)</option>
                     <option value="/join">Join Ngwatano (/join)</option>
                     <option value="/about">About (/about)</option>
                   </select>

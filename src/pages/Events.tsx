@@ -17,7 +17,10 @@ import {
 import { ShareIcon, WhatsAppIcon, YouTubeIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
-import { NGWATANO_YOUTUBE_CHANNEL } from '../data/communityMedia';
+import {
+  NGWATANO_YOUTUBE_CHANNEL,
+  resolveOptimizedMediaSrc,
+} from '../data/communityMedia';
 import { ALL_CONSTITUENCY_NAMES } from '../data/kilifiGeography';
 import { useStickySectionSpy } from '../hooks/useScrollEditorial';
 import type { CommunityEvent } from '../types/ngwatano';
@@ -31,6 +34,7 @@ import {
   getMonthKey,
   getRelativeDayLabel,
   getTodayIsoDate,
+  isEventPast,
   splitTimelineDateParts,
 } from '../utils/calendarUtils';
 import { usePageSeo } from '../utils/seo';
@@ -80,20 +84,20 @@ export function Events() {
   }, [posterPreview]);
 
   const upcomingCount = useMemo(
-    () => events.filter((e) => e.status !== 'Recap').length,
-    [events]
+    () => events.filter((e) => !isEventPast(e, todayIso)).length,
+    [events, todayIso]
   );
   const archiveCount = useMemo(
-    () => events.filter((e) => e.status === 'Recap').length,
-    [events]
+    () => events.filter((e) => isEventPast(e, todayIso)).length,
+    [events, todayIso]
   );
 
   // Scope by Upcoming vs Archive vs All
   const horizonEvents = useMemo(() => {
     return events
       .filter((evt) => {
-        if (horizon === 'upcoming') return evt.status !== 'Recap';
-        if (horizon === 'archive') return evt.status === 'Recap';
+        if (horizon === 'upcoming') return !isEventPast(evt, todayIso);
+        if (horizon === 'archive') return isEventPast(evt, todayIso);
         return true;
       })
       .sort((a, b) =>
@@ -101,7 +105,7 @@ export function Events() {
           ? b.date.localeCompare(a.date)
           : a.date.localeCompare(b.date)
       );
-  }, [events, horizon]);
+  }, [events, horizon, todayIso]);
 
   const availableMonths = useMemo(() => {
     const set = new Set<string>();
@@ -423,7 +427,7 @@ export function Events() {
               </select>
             </div>
 
-            <div className="relative col-span-2 sm:col-span-1 sm:flex-1 lg:flex-initial lg:w-52 min-w-0">
+            <div className="relative col-span-2 sm:col-span-1 sm:flex-1 lg:flex-initial lg:w-64 min-w-0">
               <label htmlFor="road-search" className="sr-only">
                 Search events
               </label>
@@ -735,29 +739,43 @@ export function Events() {
                       )}
                     </dl>
 
-                    {spotlightEvent.posterUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setPosterPreview(spotlightEvent)}
-                        className="w-full flex items-center gap-3 text-left p-2 rounded-md border border-[#6B6252] bg-[#FBF8F1] hover:border-[#8E6300] transition-colors"
-                      >
-                        <img
-                          src={spotlightEvent.posterUrl}
-                          alt={spotlightEvent.title}
-                          referrerPolicy="no-referrer"
-                          decoding="async"
-                          className="w-11 h-11 rounded object-cover object-top shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#0B111C]">
-                            View Official Event Poster
-                          </p>
-                          <p className="text-xs text-[#363F4F]">
-                            Open full notice poster
-                          </p>
-                        </div>
-                      </button>
-                    )}
+                    {spotlightEvent.posterUrl && (() => {
+                      const posterAsset = resolveOptimizedMediaSrc(spotlightEvent.posterUrl);
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => setPosterPreview(spotlightEvent)}
+                          className="w-full flex items-center gap-3 text-left p-2 rounded-md border border-[#6B6252] bg-[#FBF8F1] hover:border-[#8E6300] transition-colors"
+                        >
+                          <picture className="shrink-0">
+                            {posterAsset.webpSrc && (
+                              <source
+                                srcSet={posterAsset.webpSrcSet ?? posterAsset.webpSrc}
+                                sizes="44px"
+                                type="image/webp"
+                              />
+                            )}
+                            <img
+                              src={posterAsset.fallbackSrc}
+                              alt={spotlightEvent.title}
+                              width={posterAsset.width}
+                              height={posterAsset.height}
+                              referrerPolicy="no-referrer"
+                              decoding="async"
+                              className="w-11 h-11 rounded object-cover object-top shrink-0"
+                            />
+                          </picture>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[#0B111C]">
+                              View Official Event Poster
+                            </p>
+                            <p className="text-xs text-[#363F4F]">
+                              Open full notice poster
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })()}
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <button
@@ -856,13 +874,25 @@ export function Events() {
               </button>
             </div>
             <div className="max-h-[80dvh] overflow-auto flex justify-center bg-[#152033] p-3 sm:p-4">
-              <img
-                src={posterPreview.posterUrl}
-                alt={posterPreview.title}
-                referrerPolicy="no-referrer"
-                decoding="async"
-                className="max-h-[74dvh] w-auto object-contain rounded"
-              />
+              {(() => {
+                const modalAsset = resolveOptimizedMediaSrc(posterPreview.posterUrl);
+                return (
+                  <picture>
+                    {modalAsset.webpSrc && (
+                      <source srcSet={modalAsset.webpSrc} type="image/webp" />
+                    )}
+                    <img
+                      src={modalAsset.fallbackSrc}
+                      alt={posterPreview.title}
+                      width={modalAsset.width}
+                      height={modalAsset.height}
+                      referrerPolicy="no-referrer"
+                      decoding="async"
+                      className="max-h-[74dvh] w-auto object-contain rounded"
+                    />
+                  </picture>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -914,7 +944,7 @@ function RoadStopItem({
   registerRef,
 }: RoadStopItemProps) {
   const dateParts = splitTimelineDateParts(evt.date, evt.endDate);
-  const isRecap = evt.status === 'Recap';
+  const isRecap = isEventPast(evt, todayIso);
   const isMajor = evt.isMajorAnnouncement && !isRecap;
   const relativeLabel = getRelativeDayLabel(evt.date, todayIso, evt.endDate);
 
@@ -964,7 +994,7 @@ function RoadStopItem({
             : isHighlighted
             ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300] shadow-[0_10px_28px_-14px_rgba(20,28,43,0.14)] sm:translate-x-1.5 opacity-100'
             : hasAnyFocus
-            ? 'bg-white border-[#B5AA94] border-[#B5AA94] opacity-100 hover:bg-white hover:border-[#8E6300] sm:hover:translate-x-1.5'
+            ? 'bg-white border-[#B5AA94] opacity-100 hover:bg-white hover:border-[#8E6300] sm:hover:translate-x-1.5'
             : 'bg-white border-[#B5AA94] hover:bg-white hover:border-[#8E6300] sm:hover:translate-x-1.5'
         }`}
       >
@@ -972,7 +1002,7 @@ function RoadStopItem({
           type="button"
           onClick={onToggle}
           aria-expanded={isExpanded}
-          className="w-full text-left px-3 sm:px-5 py-3 sm:py-3.5 min-h-[44px]  rounded-lg space-y-1.5"
+          className="w-full text-left px-3 sm:px-5 py-3 sm:py-3.5 min-h-[44px] rounded-lg space-y-1.5"
         >
           {/* Top Metadata Line: Date · Relative Time · Location · Notice Status */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -983,7 +1013,7 @@ function RoadStopItem({
                     ? 'text-[#5B3D00]'
                     : isRecap
                     ? 'text-[#363F4F] group-hover:text-[#0B111C]'
-                    : 'text-[#0B111C] group-hover:text-[#F7D154]'
+                    : 'text-[#0B111C] group-hover:text-[#5B3D00]'
                 }`}
               >
                 {dateParts.dayDisplay} {dateParts.monthShort}
@@ -1026,7 +1056,7 @@ function RoadStopItem({
                     ? 'rotate-180 text-[#0B111C]'
                     : isHighlighted
                     ? 'text-[#5B3D00]'
-                    : 'text-[#363F4F] group-hover:text-[#F7D154] sm:group-hover:translate-y-0.5'
+                    : 'text-[#363F4F] group-hover:text-[#0B111C] sm:group-hover:translate-y-0.5'
                 }`}
               />
             </span>
@@ -1103,28 +1133,42 @@ function RoadStopItem({
                 )}
               </div>
 
-              {evt.posterUrl && (
-                <div>
-                  <button
-                    type="button"
-                    tabIndex={isExpanded ? 0 : -1}
-                    onClick={() => onOpenPoster(evt)}
-                    className="inline-flex items-center gap-3 text-left p-2 min-h-[44px] rounded-md border border-[#6B6252] bg-[#FBF8F1] hover:border-[#8E6300] ngwatano-gpu-glide"
-                  >
-                    <img
-                      src={evt.posterUrl}
-                      alt={evt.title}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      decoding="async"
-                      className="w-11 h-11 rounded object-cover object-top shrink-0"
-                    />
-                    <span className="text-xs font-semibold text-[#0D3456] pr-2">
-                      View Event Poster
-                    </span>
-                  </button>
-                </div>
-              )}
+              {evt.posterUrl && (() => {
+                const stopPosterAsset = resolveOptimizedMediaSrc(evt.posterUrl);
+                return (
+                  <div>
+                    <button
+                      type="button"
+                      tabIndex={isExpanded ? 0 : -1}
+                      onClick={() => onOpenPoster(evt)}
+                      className="inline-flex items-center gap-3 text-left p-2 min-h-[44px] rounded-md border border-[#6B6252] bg-[#FBF8F1] hover:border-[#8E6300] ngwatano-gpu-glide"
+                    >
+                      <picture className="shrink-0">
+                        {stopPosterAsset.webpSrc && (
+                          <source
+                            srcSet={stopPosterAsset.webpSrcSet ?? stopPosterAsset.webpSrc}
+                            sizes="44px"
+                            type="image/webp"
+                          />
+                        )}
+                        <img
+                          src={stopPosterAsset.fallbackSrc}
+                          alt={evt.title}
+                          width={stopPosterAsset.width}
+                          height={stopPosterAsset.height}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
+                          className="w-11 h-11 rounded object-cover object-top shrink-0"
+                        />
+                      </picture>
+                      <span className="text-xs font-semibold text-[#0D3456] pr-2">
+                        View Event Poster
+                      </span>
+                    </button>
+                  </div>
+                );
+              })()}
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
                 <button

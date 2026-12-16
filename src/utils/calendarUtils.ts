@@ -326,12 +326,25 @@ export function findNearestEventForDate(
   return sortedAsc[sortedAsc.length - 1];
 }
 
-export function sortEventsForAgenda(events: CommunityEvent[]): {
+export function isEventPast(
+  evt: CommunityEvent,
+  todayIso: string = getTodayIsoDate()
+): boolean {
+  if (evt.status === 'Recap') return true;
+  const effectiveEnd =
+    evt.endDate && evt.endDate >= evt.date ? evt.endDate : evt.date;
+  return effectiveEnd < todayIso;
+}
+
+export function sortEventsForAgenda(
+  events: CommunityEvent[],
+  todayIso: string = getTodayIsoDate()
+): {
   active: CommunityEvent[];
   recaps: CommunityEvent[];
 } {
   const active = events
-    .filter((e) => e.status !== 'Recap')
+    .filter((e) => !isEventPast(e, todayIso))
     .sort((a, b) => {
       if (a.isMajorAnnouncement !== b.isMajorAnnouncement) {
         return a.isMajorAnnouncement ? -1 : 1;
@@ -340,7 +353,7 @@ export function sortEventsForAgenda(events: CommunityEvent[]): {
     });
 
   const recaps = events
-    .filter((e) => e.status === 'Recap')
+    .filter((e) => isEventPast(e, todayIso))
     .sort((a, b) => b.date.localeCompare(a.date));
 
   return { active, recaps };

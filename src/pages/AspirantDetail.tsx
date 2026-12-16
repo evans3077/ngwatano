@@ -516,47 +516,6 @@ export function AspirantDetail() {
                   </span>
                 </div>
               )}
-
-              <div className="min-w-0 space-y-1 pt-0.5">
-                {(showDecisionStatus || aspirant.partyOrCoalition) && (
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    {showDecisionStatus && (
-                      <span className="font-semibold text-[#5B3D00]">
-                        {aspirant.endorsedStatus}
-                      </span>
-                    )}
-                    {showDecisionStatus && aspirant.partyOrCoalition && (
-                      <span aria-hidden="true" className="text-[#6B6252]">
-                        ·
-                      </span>
-                    )}
-                    {aspirant.partyOrCoalition && (
-                      <span className="font-medium text-[#1F2735]">
-                        {aspirant.partyOrCoalition}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <h1 className="font-display text-2xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
-                  {aspirant.fullName}
-                </h1>
-
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-[#1F2735]">
-                  <span>{aspirant.seat}</span>
-                  <span aria-hidden="true" className="text-[#6B6252]">
-                    ·
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#5B3D00] shrink-0" />
-                    <span>
-                      {aspirant.homeRoots
-                        ? `${locationLabel} · ${aspirant.homeRoots}`
-                        : locationLabel}
-                    </span>
-                  </span>
-                </div>
-              </div>
             </div>
 
             {/* Tablet & Desktop Portrait + Optional Gallery Switcher */}
@@ -652,9 +611,9 @@ export function AspirantDetail() {
             </div>
 
             <div className="md:col-span-7 flex flex-col justify-between space-y-2.5 md:space-y-5">
-              <div className="hidden md:block ngwatano-panel-enter space-y-3.5">
+              <div className="ngwatano-panel-enter space-y-1.5 md:space-y-3.5">
                 {(showDecisionStatus || aspirant.partyOrCoalition) && (
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-1.5 md:gap-2 text-xs md:text-sm">
                     {showDecisionStatus && (
                       <>
                         <span className="font-semibold text-[#5B3D00]">
@@ -675,20 +634,25 @@ export function AspirantDetail() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#1F2735]">
+                <h1 className="font-display text-2xl md:text-4xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
+                  {aspirant.fullName}
+                </h1>
+
+                <div className="flex flex-wrap items-center gap-x-1.5 md:gap-2 gap-y-0.5 text-xs md:text-sm font-medium text-[#1F2735]">
                   <span>{aspirant.seat}</span>
                   <span aria-hidden="true" className="text-[#6B6252]">
                     ·
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#5B3D00] shrink-0" />
-                    <span>{locationLabel}</span>
+                  <span className="inline-flex items-center gap-1 md:gap-1.5">
+                    <MapPin className="w-3 h-3 md:w-4 md:h-4 text-[#5B3D00] shrink-0" />
+                    <span className="md:hidden">
+                      {aspirant.homeRoots
+                        ? `${locationLabel} · ${aspirant.homeRoots}`
+                        : locationLabel}
+                    </span>
+                    <span className="hidden md:inline">{locationLabel}</span>
                   </span>
                 </div>
-
-                <h1 className="font-display text-4xl font-bold text-[#0B111C] [text-wrap:balance]">
-                  {aspirant.fullName}
-                </h1>
               </div>
 
               <p className="text-xs sm:text-lg text-[#1F2735] leading-relaxed max-w-2xl">

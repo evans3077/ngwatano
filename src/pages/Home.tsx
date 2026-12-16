@@ -37,7 +37,12 @@ import {
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
 import type { SeatType } from '../types/ngwatano';
-import { formatShortDateRange, splitTimelineDateParts } from '../utils/calendarUtils';
+import {
+  formatShortDateRange,
+  getTodayIsoDate,
+  isEventPast,
+  splitTimelineDateParts,
+} from '../utils/calendarUtils';
 import { usePageSeo } from '../utils/seo';
 
 interface SeatLedgerMeta {
@@ -181,10 +186,11 @@ export function Home() {
     homeLayoutKey
   );
 
+  const todayIso = getTodayIsoDate();
   const upcomingEvents = [...events]
     .sort((a, b) => {
-      const aActive = a.status !== 'Recap' ? 0 : 1;
-      const bActive = b.status !== 'Recap' ? 0 : 1;
+      const aActive = !isEventPast(a, todayIso) ? 0 : 1;
+      const bActive = !isEventPast(b, todayIso) ? 0 : 1;
       if (aActive !== bActive) return aActive - bActive;
       if (a.isMajorAnnouncement !== b.isMajorAnnouncement) {
         return a.isMajorAnnouncement ? -1 : 1;

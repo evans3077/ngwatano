@@ -140,7 +140,10 @@ export function normalizeEventDoc(
     id: String(raw.id ?? id),
     title: String(raw.title ?? ''),
     category: (raw.category as CommunityEvent['category']) ?? 'Baraza',
-    date: String(raw.date ?? '2026-12-19'),
+    date:
+      typeof raw.date === 'string' && raw.date.trim()
+        ? raw.date.trim()
+        : new Date().toISOString().slice(0, 10),
     endDate:
       typeof raw.endDate === 'string' && raw.endDate ? raw.endDate : undefined,
     timeLabel: String(raw.timeLabel ?? '10:00 A.M.'),
@@ -307,14 +310,17 @@ export function buildPublicDatabaseSnapshot(params: {
       !LEGACY_DEMO_ASPIRANT_IDS.has(inq.aspirantId)
   );
 
-  const cloudEvents = params.eventsDocs
-    .map((d) => normalizeEventDoc(d.data, d.id))
-    .sort((a, b) => {
-      const aSeed = SEED_EVENT_ORDER.get(a.id);
-      const bSeed = SEED_EVENT_ORDER.get(b.id);
-      if (aSeed !== undefined && bSeed !== undefined) return aSeed - bSeed;
-      return a.date.localeCompare(b.date);
-    });
+  const cloudEvents =
+    params.eventsDocs.length === 0
+      ? (JSON.parse(JSON.stringify(SEED_DATABASE.events)) as CommunityEvent[])
+      : params.eventsDocs
+          .map((d) => normalizeEventDoc(d.data, d.id))
+          .sort((a, b) => {
+            const aSeed = SEED_EVENT_ORDER.get(a.id);
+            const bSeed = SEED_EVENT_ORDER.get(b.id);
+            if (aSeed !== undefined && bSeed !== undefined) return aSeed - bSeed;
+            return a.date.localeCompare(b.date);
+          });
 
   const cloudCommittee = sortCommittee(
     params.committeeDocs

@@ -80,13 +80,15 @@ export function Navbar() {
               announcement.text.trim() &&
               announcement.linkLabel &&
               announcement.linkTo && (
-                <Link
-                  to={announcement.linkTo}
-                  className="sm:hidden inline-flex items-center gap-1 py-1 px-1.5 text-[#0D3456] font-bold underline decoration-[#0D3456]/60 underline-offset-2 whitespace-nowrap shrink-0"
-                >
-                  <span>Dates</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
+              <Link
+                to={announcement.linkTo}
+                className="sm:hidden inline-flex items-center gap-1 py-1 px-1.5 text-[#0D3456] font-bold underline decoration-[#0D3456]/60 underline-offset-2 whitespace-nowrap shrink-0"
+              >
+                <span className="max-w-[112px] truncate">
+                  {announcement.linkLabel}
+                </span>
+                <ArrowRight className="w-3 h-3 shrink-0" />
+              </Link>
               )}
 
             <button

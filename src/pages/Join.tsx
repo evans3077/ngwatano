@@ -149,6 +149,12 @@ export function Join() {
     }
   };
 
+  const configuredWhatsappDigits = String(
+    import.meta.env.VITE_NGWATANO_WHATSAPP_NUMBER ?? ''
+  ).replace(/\D/g, '');
+
+  const hasEnteredDetails = Boolean(fullName.trim() && phone.trim());
+
   const buildJoinWhatsAppUrl = (entry?: {
     fullName: string;
     phone: string;
@@ -157,9 +163,26 @@ export function Join() {
     interest: string;
     notes?: string;
   }) => {
+    const shareBase = configuredWhatsappDigits
+      ? `https://wa.me/${configuredWhatsappDigits}?text=`
+      : 'https://wa.me/?text=';
+
+    if (!entry && !hasEnteredDetails) {
+      const joinUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/join`
+          : '/join';
+      const inviteLines = [
+        '*NGWATANO — The Kilifi Kamba Community*',
+        `Register your household or link your chama/SACCO under your Kilifi ward (${ward}, ${constituency}):`,
+        joinUrl,
+      ];
+      return `${shareBase}${encodeURIComponent(inviteLines.join('\n'))}`;
+    }
+
     const data = entry ?? {
-      fullName: fullName.trim() || 'Community Member',
-      phone: phone.trim() || 'Not provided',
+      fullName: fullName.trim(),
+      phone: phone.trim(),
       constituency,
       ward,
       interest,
@@ -173,7 +196,7 @@ export function Join() {
       `Role: ${data.interest}`,
       data.notes ? `Group / Notes: ${data.notes}` : '',
     ].filter(Boolean);
-    return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+    return `${shareBase}${encodeURIComponent(lines.join('\n'))}`;
   };
 
   return (
@@ -392,8 +415,8 @@ export function Join() {
                         onClick={() => setInterest(option.role)}
                         className={`text-left p-2.5 sm:p-4 rounded-lg border transition-[background-color,border-color,color] duration-200 ease-out space-y-0.5 sm:space-y-1 min-h-[56px] sm:min-h-[76px] ${
                           selected
-                            ? 'bg-[#0D1524] text-white border-[#0D1524]'
-                            : 'bg-[#FBF8F1] text-[#0B111C] border-[#B5AA94] hover:bg-[#F1EAD9] hover:border-[#8E6300] ring-1 ring-[#8E6300]'
+                            ? 'bg-[#0D1524] text-white border-[#0D1524] ring-1 ring-[#8E6300]'
+                            : 'bg-[#FBF8F1] text-[#0B111C] border-[#B5AA94] hover:bg-[#F1EAD9] hover:border-[#8E6300]'
                         }`}
                       >
                         <span
@@ -508,7 +531,11 @@ export function Join() {
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
-                  <span>Register via WhatsApp</span>
+                  <span>
+                    {hasEnteredDetails
+                      ? 'Share Summary on WhatsApp'
+                      : 'Share Invite on WhatsApp'}
+                  </span>
                 </a>
               </div>
             </form>
