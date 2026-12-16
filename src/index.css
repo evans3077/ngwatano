@@ -46,13 +46,14 @@
     opacity: 1;
   }
 
-  /* High-visibility dual-ring keyboard focus across both light and dark surfaces */
+  /* High-visibility dual-ring keyboard focus for links, buttons, and discrete controls */
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible,
+  input[type="checkbox"]:focus-visible,
+  input[type="radio"]:focus-visible,
+  input[type="range"]:focus-visible,
+  input[type="file"]:focus-visible,
   [role="button"]:focus-visible,
   [role="tab"]:focus-visible,
   [role="radio"]:focus-visible,
@@ -62,14 +63,35 @@
     box-shadow: 0 0 0 3px #FFE066;
   }
 
+  /* Clean single-border hover and subtle focus glow for text inputs, selects, and textareas */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea {
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):hover:not(:disabled):not(:focus),
+  select:hover:not(:disabled):not(:focus),
+  textarea:hover:not(:disabled):not(:focus) {
+    border-color: #0D3456;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #0B111C;
+    box-shadow: 0 0 0 2px rgba(13, 52, 86, 0.16);
+  }
+
   html[data-reading-comfort="enhanced"] a:focus-visible,
   html[data-reading-comfort="enhanced"] button:focus-visible,
   html[data-reading-comfort="enhanced"] input:focus-visible,
   html[data-reading-comfort="enhanced"] select:focus-visible,
   html[data-reading-comfort="enhanced"] textarea:focus-visible {
-    outline: 3px solid #000000;
-    outline-offset: 3px;
-    box-shadow: 0 0 0 4px #FFE066;
+    outline: 2px solid #000000;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px #FFE066;
   }
 
   /* Enhanced Reading Comfort overrides (pure max-contrast ink + clearer borders + underlined text links) */

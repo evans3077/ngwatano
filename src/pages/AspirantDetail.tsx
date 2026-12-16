@@ -1399,7 +1399,7 @@ export function AspirantDetail() {
                   <div>
                     <label
                       htmlFor="inq-name"
-                      className="block text-xs font-semibold text-[#0B111C] mb-0.5"
+                      className="block text-xs font-semibold text-[#0B111C] mb-1"
                     >
                       Your Full Name
                     </label>
@@ -1418,7 +1418,7 @@ export function AspirantDetail() {
                   <div>
                     <label
                       htmlFor="inq-ward"
-                      className="block text-xs font-semibold text-[#0B111C] mb-0.5"
+                      className="block text-xs font-semibold text-[#0B111C] mb-1"
                     >
                       Your Kilifi Ward
                     </label>
@@ -1444,11 +1444,11 @@ export function AspirantDetail() {
                   className="ngwatano-accordion-body"
                   data-open={inquiryType === 'Endorsement Note'}
                 >
-                  <div className="ngwatano-accordion-inner">
-                    <div className="pt-0.5">
+                  <div className="ngwatano-accordion-inner -mx-0.5 px-0.5">
+                    <div className="pt-0.5 pb-1">
                       <label
                         htmlFor="inq-role"
-                        className="block text-xs font-semibold text-[#0B111C] mb-0.5"
+                        className="block text-xs font-semibold text-[#0B111C] mb-1"
                       >
                         Your Group or Role (Optional)
                       </label>
@@ -1469,7 +1469,7 @@ export function AspirantDetail() {
                   <div>
                     <label
                       htmlFor="inq-phone"
-                      className="block text-xs font-semibold text-[#0B111C] mb-0.5"
+                      className="block text-xs font-semibold text-[#0B111C] mb-1"
                     >
                       Phone / WhatsApp
                     </label>
@@ -1486,7 +1486,7 @@ export function AspirantDetail() {
                   <div>
                     <label
                       htmlFor="inq-email"
-                      className="block text-xs font-semibold text-[#0B111C] mb-0.5"
+                      className="block text-xs font-semibold text-[#0B111C] mb-1"
                     >
                       Email (Optional)
                     </label>
@@ -1504,7 +1504,7 @@ export function AspirantDetail() {
                 <div>
                   <label
                     htmlFor="inq-question"
-                    className="block text-xs font-semibold text-[#0B111C] mb-0.5"
+                    className="block text-xs font-semibold text-[#0B111C] mb-1"
                   >
                     {inquiryType === 'Endorsement Note'
                       ? 'Your Support Note'

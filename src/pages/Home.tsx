@@ -341,10 +341,10 @@ export function Home() {
             >
               <div
                 style={{ viewTransitionName: `aspirant-portrait-${leadAspirant.id}` }}
-                className="md:col-span-5 lg:col-span-4 relative aspect-[10/9] max-h-[300px] md:aspect-auto md:max-h-none md:min-h-[250px] bg-[#EEF2F6] overflow-hidden"
+                className="md:col-span-4 relative aspect-[10/9] max-h-[300px] md:aspect-auto md:max-h-none md:min-h-[290px] bg-[#EEF2F6] overflow-hidden"
               >
                 {!leadImageError && leadMediaAsset ? (
-                  <picture className="block w-full h-full">
+                  <picture className="block w-full h-full md:absolute md:inset-0">
                     {leadMediaAsset.webpSrc && (
                       <source
                         srcSet={leadMediaAsset.webpSrcSet ?? leadMediaAsset.webpSrc}
@@ -378,8 +378,8 @@ export function Home() {
                 )}
               </div>
 
-              <div className="md:col-span-7 lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between gap-3">
-                <div className="space-y-1.5 sm:space-y-2">
+              <div className="md:col-span-8 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 sm:gap-5">
+                <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#1F2735]">
                     <span className="font-semibold text-[#5B3D00]">
                       {leadAspirant.seat}
@@ -388,22 +388,63 @@ export function Home() {
                       ·
                     </span>
                     <span>{leadAreaLabel}</span>
+                    {leadAspirant.endorsedStatus && (
+                      <>
+                        <span aria-hidden="true" className="text-[#5E697B]">
+                          ·
+                        </span>
+                        <span className="font-medium text-[#0D3456]">
+                          {leadAspirant.endorsedStatus}
+                        </span>
+                      </>
+                    )}
                   </div>
 
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] group-hover:text-[#0D3456] leading-tight transition-colors">
+                  <h3 className="font-display text-xl sm:text-2xl lg:text-[1.75rem] font-bold text-[#0B111C] group-hover:text-[#0D3456] leading-tight transition-colors">
                     {leadAspirant.fullName}
                   </h3>
 
-                  <p className="text-sm sm:text-base text-[#1F2735] leading-relaxed max-w-prose">
+                  <p className="text-sm sm:text-[15px] font-medium text-[#1F2735] leading-snug max-w-2xl">
                     {leadAspirant.tagline}
                   </p>
+
+                  {(leadAspirant.messageToKilifi || leadAspirant.bio) && (
+                    <p className="text-xs sm:text-sm text-[#363F4F] leading-relaxed line-clamp-2 sm:line-clamp-3 max-w-2xl pt-0.5">
+                      {leadAspirant.messageToKilifi || leadAspirant.bio}
+                    </p>
+                  )}
                 </div>
 
-                <div>
+                {leadAspirant.manifestoPillars.length > 0 && (
+                  <div className="hidden sm:block border-t border-[#E2E8F0] pt-3.5 space-y-2">
+                    <p className="text-[11px] font-semibold tracking-wide text-[#5B3D00]">
+                      Key Priorities
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 lg:gap-4">
+                      {leadAspirant.manifestoPillars.slice(0, 3).map((pillar, idx) => (
+                        <div key={pillar.id} className="flex items-start gap-2 min-w-0">
+                          <span className="font-mono tabular-nums text-[11px] font-semibold text-[#5B3D00] pt-0.5 shrink-0">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="text-xs font-medium text-[#0B111C] leading-snug line-clamp-2">
+                            {pillar.title}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <span className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] rounded-md bg-[#0D1524] text-white text-xs sm:text-sm font-semibold group-hover:bg-[#152033] transition-colors">
                     <span>Read Profile</span>
                     <ArrowRight className="w-4 h-4 text-[#F7D154]" />
                   </span>
+                  {leadAspirant.partyOrCoalition && (
+                    <span className="text-xs text-[#363F4F] font-medium">
+                      {leadAspirant.partyOrCoalition}
+                    </span>
+                  )}
                 </div>
               </div>
             </Link>
