@@ -573,7 +573,11 @@ export function Aspirants() {
                       {!leadImageError && leadMediaAsset ? (
                         <picture className="block w-full h-full">
                           {leadMediaAsset.webpSrc && (
-                            <source srcSet={leadMediaAsset.webpSrc} type="image/webp" />
+                            <source
+                              srcSet={leadMediaAsset.webpSrcSet ?? leadMediaAsset.webpSrc}
+                              sizes="(max-width: 767px) calc(100vw - 2rem), 380px"
+                              type="image/webp"
+                            />
                           )}
                           <img
                             src={leadMediaAsset.fallbackSrc}

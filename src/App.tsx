@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
@@ -59,8 +59,17 @@ function ScrollToTop() {
 
 function RoutePageWrapper() {
   const { pathname } = useLocation();
+  const initialPathnameRef = useRef(pathname);
+  const hasNavigatedRef = useRef(false);
+  if (pathname !== initialPathnameRef.current) {
+    hasNavigatedRef.current = true;
+  }
+
   return (
-    <div key={pathname} className="ngwatano-page-enter">
+    <div
+      key={pathname}
+      className={hasNavigatedRef.current ? 'ngwatano-page-enter' : undefined}
+    >
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />

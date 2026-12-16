@@ -8,36 +8,10 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { SEED_DATABASE } from '../data/seedData';
-import {
-  auth,
-  isAllowedAdminUser,
-  signInAdminWithGoogle,
-  signOutFirebaseUser,
-  testConnection,
-} from '../firebase';
-import {
-  deleteAspirantInFirestore,
-  deleteCommitteeMemberInFirestore,
-  deleteEventInFirestore,
-  fetchAdminDatabase,
-  fetchPublicDatabase,
-  getCoSignedInquiryIds,
-  registerMemberInFirestore,
-  reorderCommitteeInFirestore,
-  resetFirestoreCatalogToSeed,
-  saveAnnouncementInFirestore,
-  seedInitialCatalogToFirestore,
-  setInquiryStatusInFirestore,
-  submitPublicInquiryInFirestore,
-  syncDatabaseSnapshotToFirestore,
-  toggleCoSignInFirestore,
-  upsertAspirantInFirestore,
-  upsertCommitteeMemberInFirestore,
-  upsertEventInFirestore,
-} from '../services/firebaseDatabase';
 import type { SanitizedInquiryContact } from '../services/firestoreValidation';
+import { getCoSignedInquiryIds } from '../services/storageService';
 import type {
   Aspirant,
   AspirantInquiry,
@@ -67,6 +41,7 @@ interface NgwatanoDataContextValue {
   hasSeedMeta: boolean;
   rejectedAdminEmail: string;
   coSignedIds: string[];
+  enableAdminAuth: () => void;
   signInWithGoogle: () => Promise<User>;
   signOutAdmin: () => Promise<void>;
   refreshPublicData: () => Promise<void>;
@@ -138,6 +113,10 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const contactsMapRef = useRef<Map<string, SanitizedInquiryContact>>(
     new Map()
   );
+  const adminAuthStartedRef = useRef(false);
+  const authUnsubRef = useRef<(() => void) | null>(null);
+  const isAdminRef = useRef(false);
+  isAdminRef.current = isAdmin;
 
   const mergeContactsIntoInquiries = useCallback(
     (inquiries: AspirantInquiry[]): AspirantInquiry[] => {
@@ -158,7 +137,12 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const refreshPublicData = useCallback(async () => {
     setCloudSyncing(true);
     try {
-      const snap = await fetchPublicDatabase();
+      const snap = isAdminRef.current
+        ? await (await import('../services/firebaseDatabase')).fetchPublicDatabase()
+        : await (
+            await import('../services/firestoreRestClient')
+          ).fetchPublicDatabaseViaRest();
+
       firestoreInquiryIdsRef.current = snap.firestoreInquiryIds;
       setIsCatalogSeeded(snap.isCatalogSeeded);
       setDatabase((prev) => ({
@@ -182,6 +166,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const refreshAdminData = useCallback(async () => {
     setCloudSyncing(true);
     try {
+      const { fetchAdminDatabase } = await import('../services/firebaseDatabase');
       const adminSnap = await fetchAdminDatabase();
       contactsMapRef.current = adminSnap.contactsMap;
       setHasSeedMeta(adminSnap.hasSeedMeta);
@@ -202,59 +187,116 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     }
   }, [mergeContactsIntoInquiries]);
 
+  // Schedule initial public cloud sync without blocking first paint / LCP
   useEffect(() => {
-    void testConnection();
-    void refreshPublicData();
+    if (typeof window === 'undefined') return;
+    let idleHandle: number | null = null;
+    let timerHandle: number | null = null;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const runSync = () => {
+      void refreshPublicData();
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      idleHandle = win.requestIdleCallback(runSync, { timeout: 1200 });
+    } else {
+      timerHandle = window.setTimeout(runSync, 120);
+    }
+
+    return () => {
+      if (idleHandle !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleHandle);
+      }
+      if (timerHandle !== null) {
+        window.clearTimeout(timerHandle);
+      }
+    };
   }, [refreshPublicData]);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      if (!nextUser) {
-        setUser(null);
-        setIsAdmin(false);
-        contactsMapRef.current = new Map();
-        setDatabase((prev) => ({ ...prev, members: [] }));
+  // Only initialize Firebase Auth SDK + WebChannel when /admin mounts (or sign-in runs)
+  const enableAdminAuth = useCallback(() => {
+    if (adminAuthStartedRef.current || typeof window === 'undefined') return;
+    adminAuthStartedRef.current = true;
+    setAuthChecking(true);
+
+    void (async () => {
+      try {
+        const [{ onAuthStateChanged }, fb] = await Promise.all([
+          import('firebase/auth'),
+          import('../firebase'),
+        ]);
+
+        const unsubscribe = onAuthStateChanged(fb.auth, (nextUser) => {
+          if (!nextUser) {
+            setUser(null);
+            setIsAdmin(false);
+            contactsMapRef.current = new Map();
+            setDatabase((prev) => ({ ...prev, members: [] }));
+            setAuthChecking(false);
+            setAuthReady(true);
+            return;
+          }
+
+          if (fb.isAllowedAdminUser(nextUser)) {
+            setRejectedAdminEmail('');
+            setUser(nextUser);
+            setIsAdmin(true);
+            setAuthChecking(false);
+            setAuthReady(true);
+            void refreshAdminData();
+            return;
+          }
+
+          // Immediately revoke any non-authorized Google session so only verified kilifingwatano@gmail.com stays connected
+          setRejectedAdminEmail(
+            nextUser.email ?? 'unauthorized Google account'
+          );
+          setUser(null);
+          setIsAdmin(false);
+          contactsMapRef.current = new Map();
+          setDatabase((prev) => ({ ...prev, members: [] }));
+          setAuthChecking(false);
+          setAuthReady(true);
+          void fb.signOutFirebaseUser();
+        });
+
+        authUnsubRef.current = unsubscribe;
+      } catch {
         setAuthChecking(false);
         setAuthReady(true);
-        return;
       }
-
-      if (isAllowedAdminUser(nextUser)) {
-        setRejectedAdminEmail('');
-        setUser(nextUser);
-        setIsAdmin(true);
-        setAuthChecking(false);
-        setAuthReady(true);
-        void refreshAdminData();
-        return;
-      }
-
-      // Immediately revoke any non-authorized Google session so only verified kilifingwatano@gmail.com stays connected
-      setRejectedAdminEmail(nextUser.email ?? 'unauthorized Google account');
-      setUser(null);
-      setIsAdmin(false);
-      contactsMapRef.current = new Map();
-      setDatabase((prev) => ({ ...prev, members: [] }));
-      setAuthChecking(false);
-      setAuthReady(true);
-      void signOutFirebaseUser();
-    });
-
-    return () => unsubscribe();
+    })();
   }, [refreshAdminData]);
+
+  useEffect(() => {
+    return () => {
+      authUnsubRef.current?.();
+      authUnsubRef.current = null;
+    };
+  }, []);
 
   const signInWithGoogle = useCallback(async () => {
     setRejectedAdminEmail('');
-    return signInAdminWithGoogle();
-  }, []);
+    enableAdminAuth();
+    const fb = await import('../firebase');
+    return fb.signInAdminWithGoogle();
+  }, [enableAdminAuth]);
 
   const signOutAdmin = useCallback(async () => {
     setRejectedAdminEmail('');
-    await signOutFirebaseUser();
+    const fb = await import('../firebase');
+    await fb.signOutFirebaseUser();
   }, []);
 
   const submitMemberRegistration = useCallback(
     async (member: Omit<MemberRegistration, 'id' | 'createdAt'>) => {
+      const { registerMemberInFirestore } = await import(
+        '../services/firebaseDatabase'
+      );
       const saved = await registerMemberInFirestore(member);
       setDatabase((prev) => ({
         ...prev,
@@ -267,6 +309,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const submitPublicInquiry = useCallback(
     async (inquiry: Omit<AspirantInquiry, 'id' | 'status' | 'createdAt'>) => {
+      const { submitPublicInquiryInFirestore } = await import(
+        '../services/firebaseDatabase'
+      );
       const saved = await submitPublicInquiryInFirestore(inquiry);
       firestoreInquiryIdsRef.current.add(saved.id);
       setDatabase((prev) => ({
@@ -280,6 +325,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const toggleCoSign = useCallback(async (inquiryId: string) => {
     const existsInFirestore = firestoreInquiryIdsRef.current.has(inquiryId);
+    const { toggleCoSignInFirestore } = await import(
+      '../services/firebaseDatabase'
+    );
     const result = await toggleCoSignInFirestore(inquiryId, existsInFirestore);
     setCoSignedIds(result.coSignedIds);
     setDatabase((prev) => ({
@@ -298,6 +346,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const saveAnnouncement = useCallback(
     async (announcement: CommunityAnnouncement) => {
+      const { saveAnnouncementInFirestore } = await import(
+        '../services/firebaseDatabase'
+      );
       const saved = await saveAnnouncementInFirestore(announcement);
       setDatabase((prev) => ({
         ...prev,
@@ -308,6 +359,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const upsertAspirant = useCallback(async (aspirant: Aspirant) => {
+    const { upsertAspirantInFirestore } = await import(
+      '../services/firebaseDatabase'
+    );
     const saved = await upsertAspirantInFirestore(aspirant);
     setDatabase((prev) => {
       const exists = prev.aspirants.some((a) => a.id === saved.id);
@@ -322,6 +376,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteAspirant = useCallback(async (aspirantId: string) => {
+    const { deleteAspirantInFirestore } = await import(
+      '../services/firebaseDatabase'
+    );
     await deleteAspirantInFirestore(aspirantId);
     setDatabase((prev) => ({
       ...prev,
@@ -369,6 +426,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const upsertEvent = useCallback(async (event: CommunityEvent) => {
+    const { upsertEventInFirestore } = await import(
+      '../services/firebaseDatabase'
+    );
     const saved = await upsertEventInFirestore(event);
     setDatabase((prev) => {
       const exists = prev.events.some((e) => e.id === saved.id);
@@ -383,6 +443,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteEvent = useCallback(async (eventId: string) => {
+    const { deleteEventInFirestore } = await import(
+      '../services/firebaseDatabase'
+    );
     await deleteEventInFirestore(eventId);
     setDatabase((prev) => ({
       ...prev,
@@ -420,6 +483,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         (c) => c.id === member.id
       );
       const order = existingIdx >= 0 ? existingIdx : database.committee.length;
+      const { upsertCommitteeMemberInFirestore } = await import(
+        '../services/firebaseDatabase'
+      );
       const saved = await upsertCommitteeMemberInFirestore(member, order);
       setDatabase((prev) => ({
         ...prev,
@@ -434,6 +500,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteCommitteeMember = useCallback(async (memberId: string) => {
+    const { deleteCommitteeMemberInFirestore } = await import(
+      '../services/firebaseDatabase'
+    );
     await deleteCommitteeMemberInFirestore(memberId);
     setDatabase((prev) => ({
       ...prev,
@@ -450,6 +519,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       const nextList = [...database.committee];
       const [moved] = nextList.splice(idx, 1);
       nextList.splice(targetIdx, 0, moved);
+      const { reorderCommitteeInFirestore } = await import(
+        '../services/firebaseDatabase'
+      );
       await reorderCommitteeInFirestore(nextList);
       setDatabase((prev) => ({
         ...prev,
@@ -462,6 +534,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const setInquiryStatus = useCallback(
     async (inquiryId: string, status: AspirantInquiry['status']) => {
       const target = database.inquiries.find((i) => i.id === inquiryId);
+      const { setInquiryStatusInFirestore } = await import(
+        '../services/firebaseDatabase'
+      );
       await setInquiryStatusInFirestore(inquiryId, status, target);
       firestoreInquiryIdsRef.current.add(inquiryId);
       setDatabase((prev) => ({
@@ -475,12 +550,18 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const seedInitialCatalog = useCallback(async () => {
+    const { seedInitialCatalogToFirestore } = await import(
+      '../services/firebaseDatabase'
+    );
     await seedInitialCatalogToFirestore();
     await refreshPublicData();
     await refreshAdminData();
   }, [refreshAdminData, refreshPublicData]);
 
   const resetCatalogToSeed = useCallback(async () => {
+    const { resetFirestoreCatalogToSeed } = await import(
+      '../services/firebaseDatabase'
+    );
     await resetFirestoreCatalogToSeed();
     await refreshPublicData();
     await refreshAdminData();
@@ -512,6 +593,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
           ? parsed.committee
           : SEED_DATABASE.committee,
       };
+      const { syncDatabaseSnapshotToFirestore } = await import(
+        '../services/firebaseDatabase'
+      );
       await syncDatabaseSnapshotToFirestore(normalized, {
         replaceMissingOnly: false,
       });
@@ -539,6 +623,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       hasSeedMeta,
       rejectedAdminEmail,
       coSignedIds,
+      enableAdminAuth,
       signInWithGoogle,
       signOutAdmin,
       refreshPublicData,
@@ -578,6 +663,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       hasSeedMeta,
       rejectedAdminEmail,
       coSignedIds,
+      enableAdminAuth,
       signInWithGoogle,
       signOutAdmin,
       refreshPublicData,

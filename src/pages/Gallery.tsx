@@ -466,7 +466,11 @@ export function Gallery() {
                                   >
                                     <picture className="block w-full h-full">
                                       {isWebp && (
-                                        <source srcSet={photo.src} type="image/webp" />
+                                        <source
+                                          srcSet={photo.webpSrcSet ?? photo.src}
+                                          sizes="(max-width: 639px) calc(100vw - 4rem), (max-width: 1023px) 44vw, 340px"
+                                          type="image/webp"
+                                        />
                                       )}
                                       <img
                                         src={photo.fallbackSrc}
@@ -537,7 +541,13 @@ export function Gallery() {
                             className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/3] cursor-pointer"
                           >
                             <picture>
-                              {isWebp && <source srcSet={photo.src} type="image/webp" />}
+                              {isWebp && (
+                                <source
+                                  srcSet={photo.webpSrcSet ?? photo.src}
+                                  sizes="(max-width: 767px) calc(100vw - 2rem), 540px"
+                                  type="image/webp"
+                                />
+                              )}
                               <img
                                 src={photo.fallbackSrc}
                                 alt={photo.alt}
@@ -604,7 +614,13 @@ export function Gallery() {
                             className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
                           >
                             <picture>
-                              {isWebp && <source srcSet={photo.src} type="image/webp" />}
+                              {isWebp && (
+                                <source
+                                  srcSet={photo.webpSrcSet ?? photo.src}
+                                  sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 360px"
+                                  type="image/webp"
+                                />
+                              )}
                               <img
                                 src={photo.fallbackSrc}
                                 alt={photo.alt}

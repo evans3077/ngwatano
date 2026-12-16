@@ -64,7 +64,11 @@ export function MobileSectionSubmenu({
     (instant: boolean) => {
       const wrap = scrollWrapRef.current;
       const activeBtn = itemRefs.current[activeIndex];
-      if (!wrap || !activeBtn) return;
+      if (!wrap || !activeBtn || (typeof window !== 'undefined' && window.innerWidth >= 1024)) {
+        return;
+      }
+
+      if (wrap.clientWidth <= 0) return;
 
       if (wrap.scrollWidth <= wrap.clientWidth + 2) {
         if (wrap.scrollLeft !== 0) {
@@ -134,7 +138,13 @@ export function MobileSectionSubmenu({
 
   const measureAndReportRanges = useCallback(() => {
     const track = trackRef.current;
-    if (!track || items.length === 0) return;
+    if (
+      !track ||
+      items.length === 0 ||
+      (typeof window !== 'undefined' && window.innerWidth >= 1024)
+    ) {
+      return;
+    }
 
     const trackRect = track.getBoundingClientRect();
     if (trackRect.width <= 0) return;
@@ -157,9 +167,12 @@ export function MobileSectionSubmenu({
     onMeasureTabs?.(ranges);
   }, [items, onMeasureTabs]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     itemRefs.current.length = items.length;
-    measureAndReportRanges();
+    const rafId = window.requestAnimationFrame(() => {
+      measureAndReportRanges();
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, [items.length, measureAndReportRanges]);
 
   useLayoutEffect(() => {
@@ -179,9 +192,16 @@ export function MobileSectionSubmenu({
     const track = trackRef.current;
     if (!track) return;
 
+    let geoRafId = 0;
     const handleGeometryChange = () => {
-      measureAndReportRanges();
-      alignActiveTab(true);
+      if (geoRafId) {
+        window.cancelAnimationFrame(geoRafId);
+      }
+      geoRafId = window.requestAnimationFrame(() => {
+        geoRafId = 0;
+        measureAndReportRanges();
+        alignActiveTab(true);
+      });
     };
 
     const ro =
@@ -203,16 +223,22 @@ export function MobileSectionSubmenu({
     window.addEventListener('resize', handleGeometryChange, { passive: true });
     return () => {
       cancelled = true;
+      if (geoRafId) {
+        window.cancelAnimationFrame(geoRafId);
+      }
       ro?.disconnect();
       window.removeEventListener('resize', handleGeometryChange);
     };
   }, [measureAndReportRanges, alignActiveTab]);
 
   // Keep active tab clearly visible on overflowing narrow viewports (instant on mount/filter change, smooth on scroll)
-  useLayoutEffect(() => {
+  useEffect(() => {
     const itemsChanged = prevItemsRef.current !== items;
     prevItemsRef.current = items;
-    alignActiveTab(itemsChanged);
+    const rafId = window.requestAnimationFrame(() => {
+      alignActiveTab(itemsChanged);
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, [items, activeIndex, alignActiveTab]);
 
   useEffect(() => {

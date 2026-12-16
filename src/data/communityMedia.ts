@@ -29,6 +29,7 @@ export interface CommunityPhotoEntry {
   caption: string;
   category: CommunityPhotoCategory;
   src: string;
+  webpSrcSet?: string;
   fallbackSrc: string;
   alt: string;
   width: number;
@@ -49,6 +50,8 @@ export const HERO_GROUP_PHOTO: CommunityPhotoEntry = {
     'Nineteen Ngwatano chapter leaders, women representatives, and elders in official white handshake polo shirts and caps at a coastal garden gathering.',
   category: 'Group Photos',
   src: '/assets/aistudio/ngwatano_group_official_portrait.webp',
+  webpSrcSet:
+    '/assets/aistudio/ngwatano_group_official_portrait-480.webp 480w, /assets/aistudio/ngwatano_group_official_portrait-640.webp 640w, /assets/aistudio/ngwatano_group_official_portrait-768.webp 768w, /assets/aistudio/ngwatano_group_official_portrait.webp 1280w',
   fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_21.35.43_0c1a4c17.jpeg',
   alt: 'Nineteen Ngwatano Kilifi Kamba Community chapter leaders, women representatives, and elders gathered in official white Ngwatano polo shirts and caps',
   width: 1280,
@@ -170,6 +173,8 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
       'Closer view of seated women leaders and standing committee members displaying the embroidered Ngwatano unity crest.',
     category: 'Group Photos',
     src: '/assets/aistudio/ngwatano_group_courtyard_closeup.webp',
+    webpSrcSet:
+      '/assets/aistudio/ngwatano_group_courtyard_closeup-480.webp 480w, /assets/aistudio/ngwatano_group_courtyard_closeup-640.webp 640w, /assets/aistudio/ngwatano_group_courtyard_closeup-768.webp 768w, /assets/aistudio/ngwatano_group_courtyard_closeup.webp 1280w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_22.39.08_d9e42438.jpeg',
     alt: 'Closer group photograph of Ngwatano women representatives seated in front of committee officials in branded white polo shirts and caps',
     width: 1280,
@@ -184,6 +189,8 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
       'Full community delegation photographed together in warm coastal late-afternoon light following consultative deliberations.',
     category: 'Group Photos',
     src: '/assets/aistudio/ngwatano_group_golden_hour.webp',
+    webpSrcSet:
+      '/assets/aistudio/ngwatano_group_golden_hour-480.webp 480w, /assets/aistudio/ngwatano_group_golden_hour-640.webp 640w, /assets/aistudio/ngwatano_group_golden_hour-768.webp 768w, /assets/aistudio/ngwatano_group_golden_hour.webp 1280w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_23.05.52_f6333ab1.jpeg',
     alt: 'Full Ngwatano community group standing and seated together in golden afternoon light on the stone courtyard',
     width: 1280,
@@ -198,6 +205,8 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
       'Candid moment among Kilifi Kamba elders, women leaders, and chapter coordinators under the outdoor garden canopy.',
     category: 'Group Photos',
     src: '/assets/aistudio/ngwatano_group_candid_garden.webp',
+    webpSrcSet:
+      '/assets/aistudio/ngwatano_group_candid_garden-480.webp 480w, /assets/aistudio/ngwatano_group_candid_garden-640.webp 640w, /assets/aistudio/ngwatano_group_candid_garden-768.webp 768w, /assets/aistudio/ngwatano_group_candid_garden.webp 1280w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_21.35.50_98367a6f.jpeg',
     alt: 'Ngwatano delegates and elders gathered outdoors under coastal garden trees during a chapter coordination session',
     width: 1280,
@@ -212,6 +221,8 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
       'Official community poster from the inaugural ceremony and Spokesperson installation at Barani Secondary School, Malindi.',
     category: 'Ceremony & Identity',
     src: '/images/installation.webp',
+    webpSrcSet:
+      '/images/installation-480.webp 480w, /images/installation.webp 760w',
     fallbackSrc: '/images/installation.jpeg',
     alt: 'Official poster for the installation of the Kilifi Kamba Community Spokesperson at Barani Secondary School in Malindi',
     width: 760,
@@ -226,6 +237,7 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
       'Official Ngwatano community cap featuring the golden handshake emblem worn at Kilifi ward barazas.',
     category: 'Ceremony & Identity',
     src: '/images/cap.webp',
+    webpSrcSet: '/images/cap-480.webp 480w, /images/cap.webp 900w',
     fallbackSrc: '/images/cap.jpeg',
     alt: 'Official Ngwatano cap with golden handshake community emblem',
     width: 900,
@@ -240,6 +252,7 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
       'Close-up photograph of Ngwatano embroidered community caps prepared for constituency and ward gatherings.',
     category: 'Ceremony & Identity',
     src: '/images/cap-2.webp',
+    webpSrcSet: '/images/cap-2-480.webp 480w, /images/cap-2.webp 900w',
     fallbackSrc: '/images/cap 2.jpeg',
     alt: 'Close-up photograph of embroidered Ngwatano Kilifi Kamba community cap',
     width: 900,
@@ -251,6 +264,7 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
 
 export interface OptimizedMediaAsset {
   webpSrc?: string;
+  webpSrcSet?: string;
   fallbackSrc: string;
   width: number;
   height: number;
@@ -259,78 +273,102 @@ export interface OptimizedMediaAsset {
 const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
   '/assets/aistudio/joseph11_96a0adc7.jpeg': {
     webpSrc: '/assets/aistudio/joseph11_96a0adc7.webp',
+    webpSrcSet:
+      '/assets/aistudio/joseph11_96a0adc7-320.webp 320w, /assets/aistudio/joseph11_96a0adc7-640.webp 640w, /assets/aistudio/joseph11_96a0adc7.webp 1024w',
     fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
     width: 1024,
     height: 1280,
   },
   '/assets/aistudio/joseph11_96a0adc7.webp': {
     webpSrc: '/assets/aistudio/joseph11_96a0adc7.webp',
+    webpSrcSet:
+      '/assets/aistudio/joseph11_96a0adc7-320.webp 320w, /assets/aistudio/joseph11_96a0adc7-640.webp 640w, /assets/aistudio/joseph11_96a0adc7.webp 1024w',
     fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
     width: 1024,
     height: 1280,
   },
   '/assets/aistudio/joseph111_feb3af32.jpeg': {
     webpSrc: '/assets/aistudio/joseph111_feb3af32.webp',
+    webpSrcSet:
+      '/assets/aistudio/joseph111_feb3af32-320.webp 320w, /assets/aistudio/joseph111_feb3af32-640.webp 640w, /assets/aistudio/joseph111_feb3af32.webp 852w',
     fallbackSrc: '/assets/aistudio/joseph111_feb3af32.jpeg',
     width: 852,
     height: 1280,
   },
   '/assets/aistudio/joseph111_feb3af32.webp': {
     webpSrc: '/assets/aistudio/joseph111_feb3af32.webp',
+    webpSrcSet:
+      '/assets/aistudio/joseph111_feb3af32-320.webp 320w, /assets/aistudio/joseph111_feb3af32-640.webp 640w, /assets/aistudio/joseph111_feb3af32.webp 852w',
     fallbackSrc: '/assets/aistudio/joseph111_feb3af32.jpeg',
     width: 852,
     height: 1280,
   },
   '/assets/aistudio/joseph1_b778e2ce.jpeg': {
     webpSrc: '/assets/aistudio/joseph1_b778e2ce.webp',
+    webpSrcSet:
+      '/assets/aistudio/joseph1_b778e2ce-320.webp 320w, /assets/aistudio/joseph1_b778e2ce-640.webp 640w, /assets/aistudio/joseph1_b778e2ce.webp 1012w',
     fallbackSrc: '/assets/aistudio/joseph1_b778e2ce.jpeg',
     width: 1012,
     height: 1280,
   },
   '/assets/aistudio/joseph1_b778e2ce.webp': {
     webpSrc: '/assets/aistudio/joseph1_b778e2ce.webp',
+    webpSrcSet:
+      '/assets/aistudio/joseph1_b778e2ce-320.webp 320w, /assets/aistudio/joseph1_b778e2ce-640.webp 640w, /assets/aistudio/joseph1_b778e2ce.webp 1012w',
     fallbackSrc: '/assets/aistudio/joseph1_b778e2ce.jpeg',
     width: 1012,
     height: 1280,
   },
   '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg': {
     webpSrc: '/assets/aistudio/priscillah_kissangi_sokoni.webp',
+    webpSrcSet:
+      '/assets/aistudio/priscillah_kissangi_sokoni-320.webp 320w, /assets/aistudio/priscillah_kissangi_sokoni-640.webp 640w, /assets/aistudio/priscillah_kissangi_sokoni.webp 1086w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
     width: 1086,
     height: 1448,
   },
   '/assets/aistudio/priscillah_kissangi_sokoni.webp': {
     webpSrc: '/assets/aistudio/priscillah_kissangi_sokoni.webp',
+    webpSrcSet:
+      '/assets/aistudio/priscillah_kissangi_sokoni-320.webp 320w, /assets/aistudio/priscillah_kissangi_sokoni-640.webp 640w, /assets/aistudio/priscillah_kissangi_sokoni.webp 1086w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
     width: 1086,
     height: 1448,
   },
   '/assets/aistudio/irene_221c663e.jpeg': {
     webpSrc: '/assets/aistudio/irene_221c663e.webp',
+    webpSrcSet:
+      '/assets/aistudio/irene_221c663e-320.webp 320w, /assets/aistudio/irene_221c663e-640.webp 640w, /assets/aistudio/irene_221c663e.webp 1600w',
     fallbackSrc: '/assets/aistudio/irene_221c663e.jpeg',
     width: 1600,
     height: 1066,
   },
   '/assets/aistudio/irene_221c663e.webp': {
     webpSrc: '/assets/aistudio/irene_221c663e.webp',
+    webpSrcSet:
+      '/assets/aistudio/irene_221c663e-320.webp 320w, /assets/aistudio/irene_221c663e-640.webp 640w, /assets/aistudio/irene_221c663e.webp 1600w',
     fallbackSrc: '/assets/aistudio/irene_221c663e.jpeg',
     width: 1600,
     height: 1066,
   },
   '/images/cap.jpeg': {
     webpSrc: '/images/cap.webp',
+    webpSrcSet: '/images/cap-480.webp 480w, /images/cap.webp 900w',
     fallbackSrc: '/images/cap.jpeg',
     width: 900,
     height: 1200,
   },
   '/images/cap 2.jpeg': {
     webpSrc: '/images/cap-2.webp',
+    webpSrcSet: '/images/cap-2-480.webp 480w, /images/cap-2.webp 900w',
     fallbackSrc: '/images/cap 2.jpeg',
     width: 900,
     height: 1200,
   },
   '/images/installation.jpeg': {
     webpSrc: '/images/installation.webp',
+    webpSrcSet:
+      '/images/installation-480.webp 480w, /images/installation.webp 760w',
     fallbackSrc: '/images/installation.jpeg',
     width: 760,
     height: 1140,
@@ -396,6 +434,7 @@ export function buildAspirantPhotoGroups(
           caption: `${aspirant.fullName} (${aspirant.seat}, ${areaLabel}) — ${aspirant.tagline}`,
           category: 'Aspirants',
           src: asset.webpSrc ?? asset.fallbackSrc,
+          webpSrcSet: asset.webpSrcSet,
           fallbackSrc: asset.fallbackSrc,
           alt: `${aspirant.fullName}, ${aspirant.seat} aspirant (${areaLabel}), photograph ${idx + 1}`,
           width: asset.width,

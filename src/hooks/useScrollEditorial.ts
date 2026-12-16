@@ -49,7 +49,7 @@ export function useRootReadingProgress(
       rafId = window.requestAnimationFrame(update);
     };
 
-    update();
+    schedule();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
 
@@ -74,37 +74,43 @@ export function useStickySafe(
   const [canStick, setCanStick] = useState(true);
 
   useEffect(() => {
+    let rafId = 0;
+
     const checkFit = () => {
+      rafId = 0;
       const el = ref.current;
-      if (!el || typeof window === 'undefined') {
+      if (!el || typeof window === 'undefined' || window.innerWidth < 1024) {
         setCanStick(false);
         return;
       }
-      const isDesktop = window.innerWidth >= 1024;
       const fitsHeight = el.offsetHeight + topClearancePx <= window.innerHeight;
-      setCanStick(isDesktop && fitsHeight);
+      setCanStick(fitsHeight);
     };
 
-    checkFit();
-    const rafId = window.requestAnimationFrame(checkFit);
+    const scheduleCheck = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(checkFit);
+    };
+
+    scheduleCheck();
 
     const ro =
       typeof ResizeObserver !== 'undefined' && ref.current
-        ? new ResizeObserver(checkFit)
+        ? new ResizeObserver(scheduleCheck)
         : null;
     if (ro && ref.current) {
       ro.observe(ref.current);
     }
 
     if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(checkFit).catch(() => {});
+      document.fonts.ready.then(scheduleCheck).catch(() => {});
     }
 
-    window.addEventListener('resize', checkFit, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
-      window.removeEventListener('resize', checkFit);
+      window.removeEventListener('resize', scheduleCheck);
     };
   }, [ref, topClearancePx, recheckKey]);
 
@@ -131,14 +137,9 @@ export function useSplitScrollProgress(itemCount: number, recheckKey?: unknown) 
       const viewportH = window.innerHeight;
       const focalY = viewportH * 0.4;
 
-      if (container && filamentRef.current) {
-        const rect = container.getBoundingClientRect();
-        const travel = Math.max(1, rect.height - viewportH * 0.32);
-        const raw = (focalY - rect.top) / travel;
-        const clamped = Math.max(0.06, Math.min(1, raw));
-        const mode = filamentRef.current.dataset.axis === 'x' ? 'scaleX' : 'scaleY';
-        filamentRef.current.style.transform = `${mode}(${clamped})`;
-      }
+      // Batch all DOM geometry reads before writing styles
+      const containerRect =
+        container && filamentRef.current ? container.getBoundingClientRect() : null;
 
       let bestIdx = 0;
       let bestDist = Infinity;
@@ -155,6 +156,14 @@ export function useSplitScrollProgress(itemCount: number, recheckKey?: unknown) 
         }
       }
 
+      if (containerRect && filamentRef.current) {
+        const travel = Math.max(1, containerRect.height - viewportH * 0.32);
+        const raw = (focalY - containerRect.top) / travel;
+        const clamped = Math.max(0.06, Math.min(1, raw));
+        const mode = filamentRef.current.dataset.axis === 'x' ? 'scaleX' : 'scaleY';
+        filamentRef.current.style.transform = `${mode}(${clamped})`;
+      }
+
       setActiveIndex((prev) => (prev === bestIdx ? prev : bestIdx));
     };
 
@@ -163,7 +172,7 @@ export function useSplitScrollProgress(itemCount: number, recheckKey?: unknown) 
       rafId = window.requestAnimationFrame(update);
     };
 
-    update();
+    schedule();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
 
@@ -316,7 +325,7 @@ export function useStickySectionSpy(
 
   const setTabRanges = useCallback((ranges: TabRange[]) => {
     tabRangesRef.current = ranges;
-    updateRef.current();
+    scheduleRef.current();
   }, []);
 
   useEffect(() => {
@@ -414,7 +423,6 @@ export function useStickySectionSpy(
     updateRef.current = computeAndEmit;
     scheduleRef.current = schedule;
 
-    computeAndEmit();
     const postLayoutRaf1 = window.requestAnimationFrame(() => {
       computeAndEmit();
     });

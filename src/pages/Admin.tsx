@@ -83,6 +83,7 @@ export function Admin() {
     isCatalogSeeded,
     hasSeedMeta,
     rejectedAdminEmail,
+    enableAdminAuth,
     signInWithGoogle,
     signOutAdmin,
     refreshPublicData,
@@ -106,6 +107,10 @@ export function Admin() {
     importDatabaseJsonToCloud,
     exportFullSnapshotJson,
   } = useNgwatanoData();
+
+  useEffect(() => {
+    enableAdminAuth();
+  }, [enableAdminAuth]);
 
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);

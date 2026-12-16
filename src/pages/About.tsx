@@ -1010,7 +1010,11 @@ export function About() {
                 >
                   <div className="overflow-hidden bg-[#F1EAD9]">
                     <picture>
-                      <source srcSet={photo.src} type="image/webp" />
+                      <source
+                        srcSet={photo.webpSrcSet ?? photo.src}
+                        sizes="(max-width: 767px) calc(100vw - 2rem), 540px"
+                        type="image/webp"
+                      />
                       <img
                         src={photo.fallbackSrc}
                         alt={photo.alt}
@@ -1042,7 +1046,11 @@ export function About() {
             >
               <div className="overflow-hidden bg-[#F1EAD9]">
                 <picture>
-                  <source srcSet="/images/cap.webp" type="image/webp" />
+                  <source
+                    srcSet="/images/cap-480.webp 480w, /images/cap.webp 900w"
+                    sizes="(max-width: 767px) 72vw, 360px"
+                    type="image/webp"
+                  />
                   <img
                     src="/images/cap.jpeg"
                     alt="Official Ngwatano handshake emblem cap"
@@ -1068,7 +1076,11 @@ export function About() {
             >
               <div className="overflow-hidden bg-[#F1EAD9]">
                 <picture>
-                  <source srcSet="/images/cap-2.webp" type="image/webp" />
+                  <source
+                    srcSet="/images/cap-2-480.webp 480w, /images/cap-2.webp 900w"
+                    sizes="(max-width: 767px) 72vw, 360px"
+                    type="image/webp"
+                  />
                   <img
                     src="/images/cap 2.jpeg"
                     alt="Close-up of Ngwatano embroidered cap"
@@ -1094,7 +1106,11 @@ export function About() {
             >
               <div className="overflow-hidden bg-[#F1EAD9] p-2">
                 <picture>
-                  <source srcSet="/images/installation.webp" type="image/webp" />
+                  <source
+                    srcSet="/images/installation-480.webp 480w, /images/installation.webp 760w"
+                    sizes="(max-width: 767px) 72vw, 360px"
+                    type="image/webp"
+                  />
                   <img
                     src="/images/installation.jpeg"
                     alt="Installation of the Kamba Spokesperson poster"

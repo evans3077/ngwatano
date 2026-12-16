@@ -446,7 +446,11 @@ export function AspirantDetail() {
                   >
                     <picture className="block w-full h-full">
                       {activePortraitAsset.webpSrc && (
-                        <source srcSet={activePortraitAsset.webpSrc} type="image/webp" />
+                        <source
+                          srcSet={activePortraitAsset.webpSrcSet ?? activePortraitAsset.webpSrc}
+                          sizes="(max-width: 639px) calc(100vw - 2rem), 480px"
+                          type="image/webp"
+                        />
                       )}
                       <img
                         src={activePortraitAsset.fallbackSrc}
@@ -490,7 +494,11 @@ export function AspirantDetail() {
                       >
                         <picture className="block w-full h-full">
                           {thumbAsset.webpSrc && (
-                            <source srcSet={thumbAsset.webpSrc} type="image/webp" />
+                            <source
+                              srcSet={thumbAsset.webpSrcSet ?? thumbAsset.webpSrc}
+                              sizes="56px"
+                              type="image/webp"
+                            />
                           )}
                           <img
                             src={thumbAsset.fallbackSrc}
@@ -567,7 +575,11 @@ export function AspirantDetail() {
                   >
                     <picture className="block w-full h-full">
                       {activePortraitAsset.webpSrc && (
-                        <source srcSet={activePortraitAsset.webpSrc} type="image/webp" />
+                        <source
+                          srcSet={activePortraitAsset.webpSrcSet ?? activePortraitAsset.webpSrc}
+                          sizes="(max-width: 1023px) 42vw, 460px"
+                          type="image/webp"
+                        />
                       )}
                       <img
                         src={activePortraitAsset.fallbackSrc}
@@ -615,7 +627,11 @@ export function AspirantDetail() {
                       >
                         <picture className="block w-full h-full">
                           {thumbAsset.webpSrc && (
-                            <source srcSet={thumbAsset.webpSrc} type="image/webp" />
+                            <source
+                              srcSet={thumbAsset.webpSrcSet ?? thumbAsset.webpSrc}
+                              sizes="80px"
+                              type="image/webp"
+                            />
                           )}
                           <img
                             src={thumbAsset.fallbackSrc}
@@ -795,7 +811,11 @@ export function AspirantDetail() {
                     {otherAsset ? (
                       <picture className="shrink-0">
                         {otherAsset.webpSrc && (
-                          <source srcSet={otherAsset.webpSrc} type="image/webp" />
+                          <source
+                            srcSet={otherAsset.webpSrcSet ?? otherAsset.webpSrc}
+                            sizes="32px"
+                            type="image/webp"
+                          />
                         )}
                         <img
                           src={otherAsset.fallbackSrc}

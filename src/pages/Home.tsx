@@ -138,9 +138,6 @@ export function Home() {
   const events = database.events;
   const [leadImageError, setLeadImageError] = useState(false);
 
-  const heroMediaRef = useRef<HTMLDivElement | null>(null);
-  const heroMediaVisible = useRevealOnce(heroMediaRef, 0.1);
-
   const leadSectionRef = useRef<HTMLElement | null>(null);
   const leadVisible = useRevealOnce(leadSectionRef, 0.1);
 
@@ -257,12 +254,13 @@ export function Home() {
             </div>
 
             <div className="lg:col-span-6 flex flex-col gap-2">
-              <div
-                ref={heroMediaRef}
-                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] aspect-[4/3] lg:min-h-[340px]"
-              >
-                <picture>
-                  <source srcSet={HERO_GROUP_PHOTO.src} type="image/webp" />
+              <div className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] aspect-[4/3] lg:min-h-[340px]">
+                <picture className="block w-full h-full">
+                  <source
+                    srcSet={HERO_GROUP_PHOTO.webpSrcSet ?? HERO_GROUP_PHOTO.src}
+                    sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 540px"
+                    type="image/webp"
+                  />
                   <img
                     src={HERO_GROUP_PHOTO.fallbackSrc}
                     alt={HERO_GROUP_PHOTO.alt}
@@ -271,9 +269,8 @@ export function Home() {
                     fetchPriority="high"
                     decoding="sync"
                     referrerPolicy="no-referrer"
-                    data-visible={heroMediaVisible}
                     style={{ objectPosition: HERO_GROUP_PHOTO.objectPosition }}
-                    className="ngwatano-media-settle w-full h-full object-cover"
+                    className="w-full h-full object-cover"
                   />
                 </picture>
               </div>
@@ -361,7 +358,11 @@ export function Home() {
                 {!leadImageError && leadMediaAsset ? (
                   <picture className="block w-full h-full">
                     {leadMediaAsset.webpSrc && (
-                      <source srcSet={leadMediaAsset.webpSrc} type="image/webp" />
+                      <source
+                        srcSet={leadMediaAsset.webpSrcSet ?? leadMediaAsset.webpSrc}
+                        sizes="(max-width: 767px) calc(100vw - 2rem), 380px"
+                        type="image/webp"
+                      />
                     )}
                     <img
                       src={leadMediaAsset.fallbackSrc}

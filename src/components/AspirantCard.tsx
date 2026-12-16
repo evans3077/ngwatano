@@ -79,7 +79,15 @@ export function AspirantCard({
           {!imageError && mediaAsset ? (
             <picture className="block w-full h-full">
               {mediaAsset.webpSrc && (
-                <source srcSet={mediaAsset.webpSrc} type="image/webp" />
+                <source
+                  srcSet={mediaAsset.webpSrcSet ?? mediaAsset.webpSrc}
+                  sizes={
+                    isHorizontal
+                      ? '(max-width: 639px) 96px, 176px'
+                      : '(max-width: 639px) 96px, (max-width: 1023px) 45vw, 360px'
+                  }
+                  type="image/webp"
+                />
               )}
               <img
                 src={mediaAsset.fallbackSrc}
