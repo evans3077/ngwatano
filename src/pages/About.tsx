@@ -231,9 +231,15 @@ export function About() {
               </div>
               <div>
                 <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
-                  {committee.length}
+                  {committee.length > 0
+                    ? committee.length
+                    : COMMUNITY_LEADERSHIP.length}
                 </p>
-                <p className="text-xs text-[#1F2735]">Committee Leads</p>
+                <p className="text-xs text-[#1F2735]">
+                  {committee.length > 0
+                    ? 'Committee Leads'
+                    : 'Community Leaders'}
+                </p>
               </div>
             </div>
           </div>
@@ -729,6 +735,7 @@ export function About() {
       </section>
 
       {/* 6. Leadership Committee & Ward Coordination Directory */}
+      {committee.length > 0 && (
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-1.5 sm:gap-4 mb-3.5 sm:mb-6">
           <div className="space-y-0.5 sm:space-y-1">
@@ -915,6 +922,7 @@ export function About() {
           )}
         </div>
       </section>
+      )}
 
       {/* 7. Handover & Governance Transparency Accordion */}
       <section className="bg-white border-y border-[#B5AA94]">

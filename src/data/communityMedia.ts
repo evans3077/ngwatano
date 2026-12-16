@@ -305,6 +305,18 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     width: 1086,
     height: 1448,
   },
+  '/assets/aistudio/irene_221c663e.jpeg': {
+    webpSrc: '/assets/aistudio/irene_221c663e.webp',
+    fallbackSrc: '/assets/aistudio/irene_221c663e.jpeg',
+    width: 1600,
+    height: 1066,
+  },
+  '/assets/aistudio/irene_221c663e.webp': {
+    webpSrc: '/assets/aistudio/irene_221c663e.webp',
+    fallbackSrc: '/assets/aistudio/irene_221c663e.jpeg',
+    width: 1600,
+    height: 1066,
+  },
   '/images/cap.jpeg': {
     webpSrc: '/images/cap.webp',
     fallbackSrc: '/images/cap.jpeg',

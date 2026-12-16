@@ -3,7 +3,7 @@ import type { NgwatanoDatabase } from '../types/ngwatano';
 export const HERO_COMMUNITY_IMAGE = '/assets/aistudio/ngwatano_group_official_portrait.webp';
 
 export const SEED_DATABASE: NgwatanoDatabase = {
-  version: 8,
+  version: 10,
   announcement: {
     enabled: true,
     text: 'Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall · Saturday, Dec 19, 2026',
@@ -279,8 +279,10 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       bio: `My name is Irene Kitala. I am a trained teacher by profession, currently active in farming and the hardware business, bringing practical experience in education, agriculture, entrepreneurship, financial responsibility, and everyday household realities.\n\nMy aspiration to become the Member of County Assembly (MCA) for Sabaki Ward in 2027 is driven by my desire to serve, represent, and empower the people with leadership that listens, understands, and acts responsibly.\n\nI envision a Sabaki where every child has access to quality early childhood education; young people have opportunities to develop skills and earn a livelihood; farmers receive support to improve agricultural productivity; women have opportunities to grow economically; small businesses operate in a supportive environment; public resources are managed transparently; and every resident enjoys equal representation and dignity.\n\nI commit to listening to residents before making decisions, representing all communities without discrimination, demanding accountability in the use of public resources, promoting fairness in development allocation, following up on community concerns, and encouraging women and young people to participate in development.`,
       messageToKilifi:
         'I am not aspiring to leadership for personal recognition. I aspire to serve because I believe our community deserves effective representation, responsible oversight, and a strong voice in county decision-making. Together, let us build a Sabaki where opportunities are shared, leadership is accountable, and development reaches every community. ONE PEOPLE. ONE SABAKI. ONE FUTURE. Leadership through service. Development through accountability.',
-      portraitUrl: '',
-      galleryUrls: [],
+      portraitUrl: '/assets/aistudio/irene_221c663e.jpeg',
+      galleryUrls: [
+        '/assets/aistudio/irene_221c663e.jpeg',
+      ],
       credentials: [
         {
           label: 'Target Office',
@@ -392,9 +394,9 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       venue: 'Kilifi Township Hall, Sokoni',
       constituency: 'Kilifi North',
       ward: 'Sokoni',
-      chairpersonOrHost: 'Elder Jonathan Mwangangi',
+      chairpersonOrHost: 'Ngwatano Kilifi North Chapter',
       summary:
-        'Consultative founding session aligning Kilifi North ward coordinators on family welfare records, hospital benevolence response, and youth bursary clinics.',
+        'Consultative founding session aligning Kilifi North elders on family welfare records, hospital benevolence response, and youth bursary clinics.',
       featured: false,
       isMajorAnnouncement: false,
       status: 'Recap',
@@ -408,7 +410,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       venue: 'Rabai Social Hall, Ruruma',
       constituency: 'Rabai',
       ward: 'Ruruma',
-      chairpersonOrHost: 'Stephen Wambua Kyalo',
+      chairpersonOrHost: 'Ngwatano Rabai Chapter',
       summary:
         'Joint meeting with produce vendors and bodaboda representatives along the Mazeras–Rabai corridor to establish ward chama sign-up desks.',
       featured: false,
@@ -424,7 +426,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       venue: 'Barani Secondary School, Malindi',
       constituency: 'Malindi',
       ward: 'Malindi Town',
-      chairpersonOrHost: 'Chairman: Malindi Bodabodas',
+      chairpersonOrHost: 'Malindi Chapter & Installation Committee',
       summary:
         'Historic installation ceremony bringing together members of the Kamba community across Kilifi County under one voice and one future.',
       posterUrl: '/images/installation.jpeg',
@@ -505,7 +507,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       venue: 'Marafa Trading Centre Pavilion',
       constituency: 'Magarini',
       ward: 'Marafa',
-      chairpersonOrHost: 'Peter Kioko Ndeti',
+      chairpersonOrHost: 'Ngwatano Magarini Chapter',
       summary:
         'Open dialogue with mango and cassava smallholders on Sabaki water extensions, feeder road grading, and county agribusiness grants.',
       featured: false,
@@ -521,7 +523,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       venue: 'Watamu Youth Polytechnic Grounds',
       constituency: 'Kilifi North',
       ward: 'Watamu',
-      chairpersonOrHost: 'Brian Mutuku Nzioka',
+      chairpersonOrHost: 'Ngwatano Youth & Skills Desk',
       summary:
         'Vocational bursary guidance, coastal tourism employment linkages, and youth enterprise registration clinic for Kilifi North wards.',
       featured: false,
@@ -552,7 +554,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       timeLabel: '10:00 A.M.',
       venue: 'Kilifi Bay Hall, Sokoni',
       constituency: 'Countywide',
-      chairpersonOrHost: 'Joyce Ndunge Kasyoka',
+      chairpersonOrHost: 'Ngwatano Women & Chamas Desk',
       summary:
         'Countywide gathering uniting 85+ table-banking chamas and women market committees to review NGAAF grant timelines and market shelter plans.',
       featured: true,
@@ -600,7 +602,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       venue: 'Mtwapa Main Stage Hall, Mtepeni',
       constituency: 'Kilifi South',
       ward: 'Mtepeni',
-      chairpersonOrHost: 'Agnes Kavata Musyoki',
+      chairpersonOrHost: 'Ngwatano Kilifi South Chapter',
       summary:
         'Door-to-door ward member sign-up, storm drainage petition review, and coordination with Mtwapa trader and transport associations.',
       featured: false,
@@ -648,7 +650,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       venue: 'Alaskan Grounds, Malindi Town',
       constituency: 'Malindi',
       ward: 'Malindi Town',
-      chairpersonOrHost: 'Hon. Meshack Mulwa Nzomo & Executive',
+      chairpersonOrHost: 'Ngwatano County Executive',
       summary:
         'Countywide assembly presenting the endorsed Ngwatano leadership charter, ward priorities, and cultural performances.',
       featured: true,
@@ -663,7 +665,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       timeLabel: '10:00 A.M.',
       venue: 'Kilifi County Hall, Sokoni',
       constituency: 'Countywide',
-      chairpersonOrHost: 'David Kilonzo Muli & Miriam Mwikali Mutiso',
+      chairpersonOrHost: 'Ngwatano Treasury & Secretariat',
       summary:
         'Quarterly open review of chapter welfare funds, benevolence disbursements, and updated 35-ward membership registers.',
       featured: false,
@@ -709,8 +711,8 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       aspirantId: 'asp-sen-1',
       aspirantName: 'Hon. Joseph Munyoki Nzioka',
       inquiryType: 'Endorsement Note',
-      senderName: 'Stephen Wambua Kyalo',
-      senderRole: 'Kaloleni & Rabai Chapter Coordinator',
+      senderName: 'Ngwatano Mariakani Chapter',
+      senderRole: 'Kaloleni & Rabai Chapter Desk',
       senderPhone: '+254 721 774 305',
       senderWard: 'Mariakani',
       question:
@@ -720,106 +722,5 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       createdAt: '2026-12-05T15:10:00.000Z',
     },
   ],
-  committee: [
-    {
-      id: 'com-exec-1',
-      name: 'Hon. Meshack Mulwa Nzomo',
-      role: 'Chairperson',
-      category: 'Executive',
-      chapter: 'Kilifi Countywide',
-      contact: '+254 722 410 118',
-      responsibility:
-        'Chairs Ngwatano county executive sessions, leads inter-community dialogue across Kilifi County, and oversees institutional governance.',
-    },
-    {
-      id: 'com-exec-2',
-      name: 'Miriam Mwikali Mutiso',
-      role: 'Secretary-General',
-      category: 'Executive',
-      chapter: 'Kilifi Countywide',
-      contact: '+254 714 882 309',
-      responsibility:
-        'Maintains official membership registers, baraza minutes, handover backups, and community correspondence across all 35 wards.',
-    },
-    {
-      id: 'com-exec-3',
-      name: 'David Kilonzo Muli',
-      role: 'Treasurer',
-      category: 'Executive',
-      chapter: 'Kilifi Countywide',
-      contact: '+254 733 509 421',
-      responsibility:
-        'Stewards welfare benevolence contributions, bereavement solidarity funds, and transparent financial reporting to chapter delegates.',
-    },
-    {
-      id: 'com-exec-4',
-      name: 'Malindi Bodabodas Chairman',
-      role: 'Organizing Secretary & Installation Host',
-      category: 'Executive',
-      chapter: 'Malindi Sub-County',
-      contact: '+254 720 671 540',
-      responsibility:
-        'Coordinates transport stage networks, community baraza logistics, and major cultural installations across Malindi and coastal towns.',
-    },
-    {
-      id: 'com-exec-5',
-      name: 'Joyce Ndunge Kasyoka',
-      role: 'Women League & Chama Lead',
-      category: 'Executive',
-      chapter: 'Kilifi North & South',
-      contact: '+254 711 940 202',
-      responsibility:
-        'Champions women table-banking cooperatives, market trader protections, and girls’ education bursary advocacy.',
-    },
-    {
-      id: 'com-exec-6',
-      name: 'Brian Mutuku Nzioka',
-      role: 'Youth Wing & Communications Lead',
-      category: 'Executive',
-      chapter: 'Kilifi Countywide',
-      contact: '+254 792 318 650',
-      responsibility:
-        'Drives youth vocational mobilization, digital communications, and aspirant town-hall documentation.',
-    },
-    {
-      id: 'com-coord-1',
-      name: 'Elder Jonathan Mwangangi',
-      role: 'Council of Elders & Kilifi North Coordinator',
-      category: 'Constituency & Ward Coordinators',
-      chapter: 'Kilifi North (Sokoni, Watamu, Tezo)',
-      contact: '+254 725 119 840',
-      responsibility:
-        'Guides consensus among Kilifi North elders and coordinates ward welfare meetings across Sokoni, Watamu, and Mnarani.',
-    },
-    {
-      id: 'com-coord-2',
-      name: 'Agnes Kavata Musyoki',
-      role: 'Kilifi South Constituency Coordinator',
-      category: 'Constituency & Ward Coordinators',
-      chapter: 'Kilifi South (Shimo La Tewa, Mtepeni, Junju)',
-      contact: '+254 717 604 712',
-      responsibility:
-        'Coordinates Mtwapa and Shimo La Tewa member registration, women chamas, and rapid family emergency support.',
-    },
-    {
-      id: 'com-coord-3',
-      name: 'Peter Kioko Ndeti',
-      role: 'Magarini & Ganze Coordinator',
-      category: 'Constituency & Ward Coordinators',
-      chapter: 'Magarini & Ganze Wards',
-      contact: '+254 728 450 933',
-      responsibility:
-        'Connects farming households and rural traders in Marafa, Gongoni, Bamba, and Ganze with county bursary and water advocacy.',
-    },
-    {
-      id: 'com-coord-4',
-      name: 'Stephen Wambua Kyalo',
-      role: 'Kaloleni & Rabai Coordinator',
-      category: 'Constituency & Ward Coordinators',
-      chapter: 'Kaloleni & Rabai (Mariakani, Mwanamwinga, Ruruma)',
-      contact: '+254 721 774 305',
-      responsibility:
-        'Oversees Mariakani corridor mobilization, small-business associations, and ward-level voter civic education.',
-    },
-  ],
+  committee: [],
 };

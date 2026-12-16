@@ -97,6 +97,19 @@ const LEGACY_DEMO_INQUIRY_IDS = new Set([
   'end-mca3-1',
 ]);
 
+const LEGACY_DEMO_COMMITTEE_IDS = new Set([
+  'com-exec-1',
+  'com-exec-2',
+  'com-exec-3',
+  'com-exec-4',
+  'com-exec-5',
+  'com-exec-6',
+  'com-coord-1',
+  'com-coord-2',
+  'com-coord-3',
+  'com-coord-4',
+]);
+
 function toIsoString(value: unknown, fallback?: string): string {
   if (
     value &&
@@ -411,7 +424,9 @@ export async function fetchPublicDatabase(): Promise<PublicDatabaseSnapshot> {
       return a.date.localeCompare(b.date);
     });
   const cloudCommittee = sortCommittee(
-    comSnap.docs.map((d) => normalizeCommitteeDoc(d.data(), d.id))
+    comSnap.docs
+      .filter((d) => !LEGACY_DEMO_COMMITTEE_IDS.has(d.id))
+      .map((d) => normalizeCommitteeDoc(d.data(), d.id))
   );
 
   filteredCloudInquiries.sort((a, b) => b.createdAt.localeCompare(a.createdAt));

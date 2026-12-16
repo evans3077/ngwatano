@@ -116,6 +116,8 @@ test('Hon. Joseph Munyoki Nzioka and Priscillah Kissangi dossiers and portrait a
     'public/assets/aistudio/joseph1_b778e2ce.jpeg',
     'public/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
     'public/assets/aistudio/priscillah_kissangi_sokoni.webp',
+    'public/assets/aistudio/irene_221c663e.jpeg',
+    'public/assets/aistudio/irene_221c663e.webp',
   ];
   for (const rel of portraitFiles) {
     assert.equal(existsSync(resolve(process.cwd(), rel)), true, `Missing asset: ${rel}`);
@@ -209,7 +211,15 @@ test('each aspirant gets strictly their own unique images and dedicated gallery 
   );
 
   assert.equal(groups[2].aspirant.id, 'asp-mca-sabaki-1');
-  assert.equal(groups[2].photos.length, 0);
+  assert.equal(groups[2].photos.length, 1);
+  assert.equal(
+    groups[2].photos[0]?.fallbackSrc,
+    '/assets/aistudio/irene_221c663e.jpeg'
+  );
+  assert.equal(
+    groups[2].photos[0]?.src,
+    '/assets/aistudio/irene_221c663e.webp'
+  );
 
   const imagelessAspirant = {
     ...SEED_DATABASE.aspirants[0],
@@ -243,3 +253,25 @@ test('curated Ngwatano group photos are arranged cleanly with landscape dimensio
     );
   }
 });
+
+test('demo committee members and fabricated names are removed while real stewards remain intact', () => {
+  assert.deepEqual(SEED_DATABASE.committee, []);
+  const seedText = readFileSync(resolve(process.cwd(), 'src/data/seedData.ts'), 'utf8');
+  const removedDemoNames = [
+    'Meshack Mulwa',
+    'Miriam Mwikali',
+    'David Kilonzo',
+    'Malindi Bodabodas Chairman',
+    'Joyce Ndunge',
+    'Brian Mutuku',
+    'Jonathan Mwangangi',
+    'Agnes Kavata',
+    'Peter Kioko',
+    'Stephen Wambua',
+  ];
+  for (const name of removedDemoNames) {
+    assert.equal(seedText.includes(name), false, `Demo committee name should be removed: ${name}`);
+  }
+  assert.equal(COMMUNITY_LEADERSHIP.length, 3);
+});
+

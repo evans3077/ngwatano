@@ -2278,7 +2278,7 @@ export function Admin() {
                       required
                       value={comName}
                       onChange={(e) => setComName(e.target.value)}
-                      placeholder="e.g. Hon. Meshack Mulwa"
+                      placeholder="e.g. Mr. Augustus Munyoki Mulwa"
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
@@ -2373,6 +2373,17 @@ export function Admin() {
             )}
 
             <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
+              {db.committee.length === 0 ? (
+                <div className="p-8 text-center space-y-2">
+                  <p className="font-display text-base font-bold text-[#0B111C]">
+                    No additional committee members added yet
+                  </p>
+                  <p className="text-sm text-[#1F2735] max-w-md mx-auto">
+                    Patron, Spokesperson, and Chairman appear under Community Leaders on the About page. Click &ldquo;Add Committee Leader&rdquo; above to add Executive officials or Ward Coordinators.
+                  </p>
+                </div>
+              ) : (
+                <>
               {/* Mobile/Tablet Card List */}
               <div className="lg:hidden divide-y divide-[#C7BCA7]">
                 {db.committee.map((c, idx) => (
@@ -2572,6 +2583,8 @@ export function Admin() {
                   </tbody>
                 </table>
               </div>
+                </>
+              )}
             </div>
           </div>
         )}
