@@ -11,7 +11,7 @@ import {
 
 const MOCK_ASPIRANTS: Aspirant[] = [
   {
-    id: 'asp-gov-1',
+    id: 'test-gov-1',
     slug: 'sample-gov',
     fullName: 'Hon. Joseph Munyoki Nzioka',
     seat: 'Governor',
@@ -28,7 +28,7 @@ const MOCK_ASPIRANTS: Aspirant[] = [
     ],
   },
   {
-    id: 'asp-mca-1',
+    id: 'test-mca-1',
     slug: 'sample-watamu',
     fullName: 'Faith Kavesu',
     seat: 'MCA',

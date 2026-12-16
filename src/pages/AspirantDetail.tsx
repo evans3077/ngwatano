@@ -28,7 +28,9 @@ import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
   FEATURED_COMMUNITY_VIDEO,
   NGWATANO_YOUTUBE_CHANNEL,
+  getAspirantImages,
   resolveAspirantVideos,
+  resolveOptimizedMediaSrc,
 } from '../data/communityMedia';
 import { getAllWards } from '../data/kilifiGeography';
 import {
@@ -366,18 +368,15 @@ export function AspirantDetail() {
       : 0;
   const activeVideo = resolvedVideos[safeVideoIdx];
 
-  const portraitGallery =
-    aspirant.galleryUrls && aspirant.galleryUrls.length > 0
-      ? aspirant.galleryUrls
-      : aspirant.portraitUrl
-      ? [aspirant.portraitUrl]
-      : [];
+  const portraitGallery = getAspirantImages(aspirant);
   const safePortraitIdx =
     portraitGallery.length > 0
       ? Math.min(activePortraitIdx, portraitGallery.length - 1)
       : 0;
-  const activePortraitUrl =
-    portraitGallery[safePortraitIdx] ?? aspirant.portraitUrl;
+  const activePortraitUrl = portraitGallery[safePortraitIdx] ?? '';
+  const activePortraitAsset = activePortraitUrl
+    ? resolveOptimizedMediaSrc(activePortraitUrl)
+    : null;
   const bioParagraphs = aspirant.bio
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -438,21 +437,28 @@ export function AspirantDetail() {
                 className="w-full aspect-[10/9] max-h-[320px] rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9]"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}-mobile` }}
               >
-                {!imageError && activePortraitUrl ? (
+                {!imageError && activePortraitAsset ? (
                   <button
                     type="button"
                     onClick={() => setPortraitLightboxOpen(true)}
                     aria-label={`View full portrait of ${aspirant.fullName}`}
                     className="w-full h-full block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#8E6300]"
                   >
-                    <img
-                      src={activePortraitUrl}
-                      alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
-                      referrerPolicy="no-referrer"
-                      decoding="async"
-                      onError={() => setImageError(true)}
-                      className="w-full h-full object-cover object-[50%_14%]"
-                    />
+                    <picture className="block w-full h-full">
+                      {activePortraitAsset.webpSrc && (
+                        <source srcSet={activePortraitAsset.webpSrc} type="image/webp" />
+                      )}
+                      <img
+                        src={activePortraitAsset.fallbackSrc}
+                        alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
+                        width={activePortraitAsset.width}
+                        height={activePortraitAsset.height}
+                        referrerPolicy="no-referrer"
+                        decoding="async"
+                        onError={() => setImageError(true)}
+                        className="w-full h-full object-cover object-[50%_14%]"
+                      />
+                    </picture>
                   </button>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
@@ -465,6 +471,7 @@ export function AspirantDetail() {
                 <div className="flex items-center gap-2">
                   {portraitGallery.map((imgUrl, idx) => {
                     const selected = idx === safePortraitIdx;
+                    const thumbAsset = resolveOptimizedMediaSrc(imgUrl);
                     return (
                       <button
                         key={imgUrl}
@@ -481,11 +488,18 @@ export function AspirantDetail() {
                             : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
                         }`}
                       >
-                        <img
-                          src={imgUrl}
-                          alt=""
-                          className="w-full h-full object-cover object-[50%_14%]"
-                        />
+                        <picture className="block w-full h-full">
+                          {thumbAsset.webpSrc && (
+                            <source srcSet={thumbAsset.webpSrc} type="image/webp" />
+                          )}
+                          <img
+                            src={thumbAsset.fallbackSrc}
+                            alt=""
+                            width={thumbAsset.width}
+                            height={thumbAsset.height}
+                            className="w-full h-full object-cover object-[50%_14%]"
+                          />
+                        </picture>
                       </button>
                     );
                   })}
@@ -544,22 +558,29 @@ export function AspirantDetail() {
                 className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] min-h-[320px] max-h-[410px] flex-1"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
               >
-                {!imageError && activePortraitUrl ? (
+                {!imageError && activePortraitAsset ? (
                   <button
                     type="button"
                     onClick={() => setPortraitLightboxOpen(true)}
                     aria-label={`View full portrait of ${aspirant.fullName}`}
                     className="w-full h-full block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-[#8E6300]"
                   >
-                    <img
-                      src={activePortraitUrl}
-                      alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
-                      referrerPolicy="no-referrer"
-                      decoding="async"
-                      data-visible={heroPortraitVisible}
-                      onError={() => setImageError(true)}
-                      className="ngwatano-media-settle w-full h-full object-cover object-[50%_14%]"
-                    />
+                    <picture className="block w-full h-full">
+                      {activePortraitAsset.webpSrc && (
+                        <source srcSet={activePortraitAsset.webpSrc} type="image/webp" />
+                      )}
+                      <img
+                        src={activePortraitAsset.fallbackSrc}
+                        alt={`${aspirant.fullName} portrait ${safePortraitIdx + 1}`}
+                        width={activePortraitAsset.width}
+                        height={activePortraitAsset.height}
+                        referrerPolicy="no-referrer"
+                        decoding="async"
+                        data-visible={heroPortraitVisible}
+                        onError={() => setImageError(true)}
+                        className="ngwatano-media-settle w-full h-full object-cover object-[50%_14%]"
+                      />
+                    </picture>
                   </button>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
@@ -575,6 +596,7 @@ export function AspirantDetail() {
                 <div className="flex items-center gap-2">
                   {portraitGallery.map((imgUrl, idx) => {
                     const selected = idx === safePortraitIdx;
+                    const thumbAsset = resolveOptimizedMediaSrc(imgUrl);
                     return (
                       <button
                         key={imgUrl}
@@ -591,11 +613,18 @@ export function AspirantDetail() {
                             : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
                         }`}
                       >
-                        <img
-                          src={imgUrl}
-                          alt=""
-                          className="w-full h-full object-cover object-[50%_14%]"
-                        />
+                        <picture className="block w-full h-full">
+                          {thumbAsset.webpSrc && (
+                            <source srcSet={thumbAsset.webpSrc} type="image/webp" />
+                          )}
+                          <img
+                            src={thumbAsset.fallbackSrc}
+                            alt=""
+                            width={thumbAsset.width}
+                            height={thumbAsset.height}
+                            className="w-full h-full object-cover object-[50%_14%]"
+                          />
+                        </picture>
                       </button>
                     );
                   })}
@@ -751,25 +780,37 @@ export function AspirantDetail() {
               Others Running for {aspirant.seat}:
             </p>
             <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
-              {sameSeatContenders.map((other) => (
-                <Link
-                  key={other.id}
-                  to={`/aspirants/${other.slug}`}
-                  viewTransition
-                  className="group inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 min-h-[38px] shrink-0 rounded-lg border border-[#B5AA94] bg-white hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-[border-color,transform] duration-150 active:scale-[0.98]"
-                >
-                  {other.portraitUrl ? (
-                    <img
-                      src={other.portraitUrl}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover object-top shrink-0 border border-[#B5AA94]"
-                    />
-                  ) : (
-                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#F1EAD9] flex items-center justify-center shrink-0">
-                      <User className="w-3.5 h-3.5 text-[#0D3456]" />
-                    </span>
-                  )}
+              {sameSeatContenders.map((other) => {
+                const otherImg = getAspirantImages(other)[0] ?? '';
+                const otherAsset = otherImg
+                  ? resolveOptimizedMediaSrc(otherImg)
+                  : null;
+                return (
+                  <Link
+                    key={other.id}
+                    to={`/aspirants/${other.slug}`}
+                    viewTransition
+                    className="group inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 min-h-[38px] shrink-0 rounded-lg border border-[#B5AA94] bg-white hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-[border-color,transform] duration-150 active:scale-[0.98]"
+                  >
+                    {otherAsset ? (
+                      <picture className="shrink-0">
+                        {otherAsset.webpSrc && (
+                          <source srcSet={otherAsset.webpSrc} type="image/webp" />
+                        )}
+                        <img
+                          src={otherAsset.fallbackSrc}
+                          alt=""
+                          width={28}
+                          height={28}
+                          referrerPolicy="no-referrer"
+                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover object-top shrink-0 border border-[#B5AA94]"
+                        />
+                      </picture>
+                    ) : (
+                      <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#F1EAD9] flex items-center justify-center shrink-0">
+                        <User className="w-3.5 h-3.5 text-[#0D3456]" />
+                      </span>
+                    )}
                   <span className="whitespace-nowrap">
                     {other.fullName}{' '}
                     <span className="text-[#363F4F] font-normal">
@@ -778,7 +819,8 @@ export function AspirantDetail() {
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 text-[#363F4F] group-hover:text-[#5B3D00] group-hover:translate-x-0.5 transition-[transform,color] duration-150 shrink-0" />
                 </Link>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -1430,7 +1472,7 @@ export function AspirantDetail() {
       </section>
 
       {/* Uncropped Full-Portrait Lightbox Viewer */}
-      {portraitLightboxOpen && activePortraitUrl && !imageError && (
+      {portraitLightboxOpen && activePortraitAsset && !imageError && (
         <div
           role="dialog"
           aria-modal="true"
@@ -1465,12 +1507,19 @@ export function AspirantDetail() {
             </div>
 
             <div className="bg-[#FBF8F1] rounded-md p-2 flex items-center justify-center">
-              <img
-                src={activePortraitUrl}
-                alt={`${aspirant.fullName} full portrait ${safePortraitIdx + 1}`}
-                referrerPolicy="no-referrer"
-                className="max-h-[72dvh] w-auto max-w-full object-contain rounded"
-              />
+              <picture>
+                {activePortraitAsset.webpSrc && (
+                  <source srcSet={activePortraitAsset.webpSrc} type="image/webp" />
+                )}
+                <img
+                  src={activePortraitAsset.fallbackSrc}
+                  alt={`${aspirant.fullName} full portrait ${safePortraitIdx + 1}`}
+                  width={activePortraitAsset.width}
+                  height={activePortraitAsset.height}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[72dvh] w-auto max-w-full object-contain rounded"
+                />
+              </picture>
             </div>
 
             {portraitGallery.length > 1 && (

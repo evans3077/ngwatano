@@ -19,7 +19,9 @@ import {
   FEATURED_COMMUNITY_VIDEO,
   HERO_GROUP_PHOTO,
   NGWATANO_YOUTUBE_CHANNEL,
+  getAspirantImages,
   resolveAspirantVideos,
+  resolveOptimizedMediaSrc,
 } from '../data/communityMedia';
 import {
   useRevealOnce,
@@ -192,6 +194,10 @@ export function Home() {
       ? `${leadAspirant.ward}, ${leadAspirant.constituency}`
       : leadAspirant.constituency
     : '';
+  const leadPrimaryUrl = leadAspirant ? getAspirantImages(leadAspirant)[0] ?? '' : '';
+  const leadMediaAsset = leadPrimaryUrl
+    ? resolveOptimizedMediaSrc(leadPrimaryUrl)
+    : null;
 
   return (
     <div className="bg-[#FBF8F1]">
@@ -325,7 +331,9 @@ export function Home() {
               to="/aspirants"
               className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors whitespace-nowrap shrink-0"
             >
-              <span>See all {aspirants.length} profiles</span>
+              <span>
+                See all {aspirants.length} {aspirants.length === 1 ? 'profile' : 'profiles'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -344,19 +352,24 @@ export function Home() {
                 style={{ viewTransitionName: `aspirant-portrait-${leadAspirant.id}` }}
                 className="md:col-span-5 lg:col-span-4 relative aspect-[10/9] max-h-[300px] md:aspect-auto md:max-h-none md:min-h-[250px] bg-[#F1EAD9] overflow-hidden"
               >
-                {!leadImageError && leadAspirant.portraitUrl ? (
-                  <img
-                    src={leadAspirant.portraitUrl}
-                    alt={`${leadAspirant.fullName} — ${leadAspirant.seat}`}
-                    width={1024}
-                    height={1280}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    data-visible={leadVisible}
-                    onError={() => setLeadImageError(true)}
-                    className="ngwatano-media-settle w-full h-full object-cover object-[50%_14%] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                  />
+                {!leadImageError && leadMediaAsset ? (
+                  <picture className="block w-full h-full">
+                    {leadMediaAsset.webpSrc && (
+                      <source srcSet={leadMediaAsset.webpSrc} type="image/webp" />
+                    )}
+                    <img
+                      src={leadMediaAsset.fallbackSrc}
+                      alt={`${leadAspirant.fullName} — ${leadAspirant.seat}`}
+                      width={leadMediaAsset.width}
+                      height={leadMediaAsset.height}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                      data-visible={leadVisible}
+                      onError={() => setLeadImageError(true)}
+                      className="ngwatano-media-settle w-full h-full object-cover object-[50%_14%] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                    />
+                  </picture>
                 ) : (
                   <div className="w-full h-full min-h-[200px] bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-6 text-center">
                     <User className="w-10 h-10 text-[#F7D154] mb-2" />

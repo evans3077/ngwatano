@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin, User } from 'lucide-react';
+import {
+  getAspirantImages,
+  resolveOptimizedMediaSrc,
+} from '../data/communityMedia';
 import type { Aspirant } from '../types/ngwatano';
 
 interface AspirantCardProps {
@@ -43,6 +47,10 @@ export function AspirantCard({
     : aspirant.constituency;
 
   const isHorizontal = layout === 'horizontal';
+  const primaryImageUrl = getAspirantImages(aspirant)[0] ?? '';
+  const mediaAsset = primaryImageUrl
+    ? resolveOptimizedMediaSrc(primaryImageUrl)
+    : null;
 
   return (
     <article
@@ -68,18 +76,23 @@ export function AspirantCard({
               : 'w-24 aspect-[4/5] rounded-md sm:w-full sm:h-auto sm:aspect-[10/9] sm:rounded-none'
           }`}
         >
-          {!imageError && aspirant.portraitUrl ? (
-            <img
-              src={aspirant.portraitUrl}
-              alt={`${aspirant.fullName} — ${aspirant.seat}`}
-              width={840}
-              height={627}
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              decoding="async"
-              onError={() => setImageError(true)}
-              className="w-full h-full object-cover object-[50%_14%] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-            />
+          {!imageError && mediaAsset ? (
+            <picture className="block w-full h-full">
+              {mediaAsset.webpSrc && (
+                <source srcSet={mediaAsset.webpSrc} type="image/webp" />
+              )}
+              <img
+                src={mediaAsset.fallbackSrc}
+                alt={`${aspirant.fullName} — ${aspirant.seat}`}
+                width={mediaAsset.width}
+                height={mediaAsset.height}
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
+                onError={() => setImageError(true)}
+                className="w-full h-full object-cover object-[50%_14%] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+              />
+            </picture>
           ) : (
             <div className="w-full h-full bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-3 sm:p-5 text-center">
               <User className="w-7 h-7 sm:w-9 sm:h-9 text-[#F7D154] mb-1.5 sm:mb-2" />

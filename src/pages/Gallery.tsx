@@ -1,23 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Camera,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
   Film,
   Maximize2,
+  User,
   X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { YouTubeIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { VideoPlayer } from '../components/VideoPlayer';
+import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import { OFFICIAL_TAGLINE } from '../data/communityLeadership';
 import {
   COMMUNITY_PHOTOS,
   COMMUNITY_VIDEOS,
   NGWATANO_YOUTUBE_CHANNEL,
+  buildAspirantPhotoGroups,
+  flattenAspirantPhotoGroups,
   type CommunityPhotoCategory,
+  type CommunityPhotoEntry,
   type CommunityVideoCategory,
 } from '../data/communityMedia';
 import {
@@ -32,18 +38,13 @@ type PhotoFilter = 'All' | CommunityPhotoCategory;
 const VIDEO_FILTERS: VideoFilter[] = ['All', 'Ceremony', 'Leadership', 'Culture'];
 const PHOTO_FILTERS: PhotoFilter[] = [
   'All',
+  'Aspirants',
   'Group Photos',
   'Ceremony & Identity',
-  'Community Leaders',
-];
-
-const GALLERY_SUBMENU_SECTIONS = [
-  { id: 'videos', label: `Videos (${COMMUNITY_VIDEOS.length})` },
-  { id: 'photos', label: `Photos (${COMMUNITY_PHOTOS.length})` },
-  { id: 'join', label: 'Join & YouTube' },
 ];
 
 export function Gallery() {
+  const { database } = useNgwatanoData();
   const [videoFilter, setVideoFilter] = useState<VideoFilter>('All');
   const [photoFilter, setPhotoFilter] = useState<PhotoFilter>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -53,24 +54,53 @@ export function Gallery() {
   useHorizontalTabCenter(videoTablistRef, videoFilter);
   useHorizontalTabCenter(photoTablistRef, photoFilter);
 
+  const activeAspirants = useMemo(
+    () => database.aspirants.filter((a) => a.endorsedStatus !== 'Archived'),
+    [database.aspirants]
+  );
+
+  const aspirantPhotoGroups = useMemo(
+    () => buildAspirantPhotoGroups(activeAspirants),
+    [activeAspirants]
+  );
+
+  const aspirantPhotos = useMemo(
+    () => flattenAspirantPhotoGroups(aspirantPhotoGroups),
+    [aspirantPhotoGroups]
+  );
+
+  const allPhotos = useMemo<CommunityPhotoEntry[]>(
+    () => [...aspirantPhotos, ...COMMUNITY_PHOTOS],
+    [aspirantPhotos]
+  );
+
+  const submenuSections = useMemo(
+    () => [
+      { id: 'videos', label: `Videos (${COMMUNITY_VIDEOS.length})` },
+      { id: 'photos', label: `Photos (${allPhotos.length})` },
+      { id: 'join', label: 'Join & YouTube' },
+    ],
+    [allPhotos.length]
+  );
+
   const gallerySpy = useStickySectionSpy(
-    GALLERY_SUBMENU_SECTIONS.length,
+    submenuSections.length,
     106,
-    `${videoFilter}-${photoFilter}`
+    `${videoFilter}-${photoFilter}-${allPhotos.length}`
   );
 
   const origin =
     typeof window !== 'undefined' ? window.location.origin : 'https://ngwatano-kilifi.org';
 
   const galleryJsonLd = useMemo(
-    () => buildGalleryJsonLd(origin, COMMUNITY_VIDEOS, COMMUNITY_PHOTOS),
-    [origin]
+    () => buildGalleryJsonLd(origin, COMMUNITY_VIDEOS, allPhotos),
+    [origin, allPhotos]
   );
 
   usePageSeo({
     title: 'Gallery & Videos — NGWATANO (The Kilifi Kamba Community)',
     description:
-      'Watch all 9 real YouTube videos from Kilifi Kamba Unity and browse arranged community group portraits, ceremony photos, and leadership portraits.',
+      'Watch all 9 real YouTube videos from Kilifi Kamba Unity and browse each aspirant’s own photo gallery, group delegation portraits, and ceremony photos.',
     path: '/gallery',
     jsonLd: galleryJsonLd,
   });
@@ -86,26 +116,36 @@ export function Gallery() {
   const filteredPhotos = useMemo(
     () =>
       photoFilter === 'All'
-        ? COMMUNITY_PHOTOS
-        : COMMUNITY_PHOTOS.filter((p) => p.category === photoFilter),
+        ? allPhotos
+        : allPhotos.filter((p) => p.category === photoFilter),
+    [allPhotos, photoFilter]
+  );
+
+  const photoIndexById = useMemo(() => {
+    const map = new Map<string, number>();
+    filteredPhotos.forEach((p, idx) => map.set(p.id, idx));
+    return map;
+  }, [filteredPhotos]);
+
+  const groupPhotos = useMemo(
+    () =>
+      photoFilter === 'All' || photoFilter === 'Group Photos'
+        ? COMMUNITY_PHOTOS.filter((p) => p.category === 'Group Photos')
+        : [],
     [photoFilter]
   );
 
-  const landscapePhotos = useMemo(
+  const ceremonyPhotos = useMemo(
     () =>
-      filteredPhotos
-        .map((photo, index) => ({ photo, index }))
-        .filter(({ photo }) => photo.width > photo.height),
-    [filteredPhotos]
+      photoFilter === 'All' || photoFilter === 'Ceremony & Identity'
+        ? COMMUNITY_PHOTOS.filter((p) => p.category === 'Ceremony & Identity')
+        : [],
+    [photoFilter]
   );
 
-  const portraitPhotos = useMemo(
-    () =>
-      filteredPhotos
-        .map((photo, index) => ({ photo, index }))
-        .filter(({ photo }) => photo.height >= photo.width),
-    [filteredPhotos]
-  );
+  const showAspirantGalleries =
+    (photoFilter === 'All' || photoFilter === 'Aspirants') &&
+    aspirantPhotoGroups.length > 0;
 
   const activePhoto =
     lightboxIndex !== null && filteredPhotos[lightboxIndex]
@@ -158,8 +198,8 @@ export function Gallery() {
 
               <p className="text-sm sm:text-base text-[#1F2735] leading-relaxed max-w-xl">
                 Watch every recording from our Kilifi Kamba Unity YouTube channel
-                right on this page and browse real community photographs from
-                inaugural ceremonies and ward outreach.
+                right on this page and browse dedicated photographs for each
+                aspirant alongside inaugural ceremonies and group portraits.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -175,7 +215,7 @@ export function Gallery() {
                   className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                 >
                   <Camera className="w-4 h-4 text-[#0D3456] shrink-0" />
-                  <span>{COMMUNITY_PHOTOS.length} Community Photos</span>
+                  <span>{allPhotos.length} Gallery Photos</span>
                 </a>
                 <a
                   href={NGWATANO_YOUTUBE_CHANNEL.url}
@@ -207,7 +247,7 @@ export function Gallery() {
             sticky
             surface="cream"
             ariaLabel="Jump to gallery section"
-            items={GALLERY_SUBMENU_SECTIONS}
+            items={submenuSections}
             activeIndex={gallerySpy.activeIndex}
             subscribeProgress={gallerySpy.subscribeProgress}
             onMeasureTabs={gallerySpy.setTabRanges}
@@ -286,27 +326,28 @@ export function Gallery() {
           </div>
         </section>
 
-        {/* 3. Real Community Photographs Grid + Accessible Lightbox */}
+        {/* 3. Real Community & Per-Aspirant Photography Grid + Accessible Lightbox */}
         <section
           id="photos"
           ref={gallerySpy.getItemRef(1)}
           aria-labelledby="photos-heading"
           className="scroll-mt-28 lg:scroll-mt-24 bg-white border-y border-[#B5AA94]"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-5 sm:space-y-7">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-6 sm:space-y-8">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-[#5B3D00]">
-                  Real Community Photography
+                  Real Community &amp; Candidate Photography
                 </p>
                 <h2
                   id="photos-heading"
                   className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]"
                 >
-                  Ceremonies, Outreach &amp; Leadership Photos
+                  Aspirant Portfolios, Group &amp; Ceremony Photos
                 </h2>
                 <p className="text-xs sm:text-sm text-[#1F2735]">
-                  Tap any photograph to open a larger view.
+                  Every aspirant has their own dedicated photo album below. Tap any
+                  photograph to open a larger view.
                 </p>
               </div>
 
@@ -319,8 +360,8 @@ export function Gallery() {
                 {PHOTO_FILTERS.map((cat) => {
                   const count =
                     cat === 'All'
-                      ? COMMUNITY_PHOTOS.length
-                      : COMMUNITY_PHOTOS.filter((p) => p.category === cat).length;
+                      ? allPhotos.length
+                      : allPhotos.filter((p) => p.category === cat).length;
                   const isSelected = photoFilter === cat;
                   return (
                     <button
@@ -342,131 +383,264 @@ export function Gallery() {
               </div>
             </div>
 
-            <div key={photoFilter} className="ngwatano-panel-enter space-y-8">
-              {landscapePhotos.length > 0 && (
-                <div className="space-y-3 sm:space-y-4">
-                  {photoFilter === 'All' && (
-                    <div className="flex items-baseline justify-between gap-2">
+            <div key={photoFilter} className="ngwatano-panel-enter space-y-10">
+              {/* Per-Aspirant Individual Albums */}
+              {showAspirantGalleries && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="space-y-0.5">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
-                        Group Delegation Portraits
+                        Aspirant Photo Galleries
                       </h3>
-                      <span className="text-xs font-semibold text-[#5B3D00] tabular-nums">
-                        {landscapePhotos.length} photos
-                      </span>
+                      <p className="text-xs text-[#1F2735]">
+                        Each candidate is presented strictly with their own photographs.
+                      </p>
                     </div>
-                  )}
+                    <span className="text-xs font-semibold text-[#5B3D00] tabular-nums">
+                      {aspirantPhotoGroups.length}{' '}
+                      {aspirantPhotoGroups.length === 1 ? 'aspirant' : 'aspirants'} ·{' '}
+                      {aspirantPhotos.length}{' '}
+                      {aspirantPhotos.length === 1 ? 'photo' : 'photos'}
+                    </span>
+                  </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                    {landscapePhotos.map(({ photo, index }) => (
-                      <figure
-                        key={photo.id}
-                        className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+                  <div className="space-y-6">
+                    {aspirantPhotoGroups.map((group) => (
+                      <article
+                        key={group.aspirant.id}
+                        aria-label={`${group.aspirant.fullName} photo gallery`}
+                        className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-4 sm:p-6 space-y-4"
                       >
-                        <button
-                          type="button"
-                          onClick={() => setLightboxIndex(index)}
-                          aria-label={`Open full photograph: ${photo.title}`}
-                          className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/3] cursor-pointer"
-                        >
-                          <picture>
-                            <source srcSet={photo.src} type="image/webp" />
-                            <img
-                              src={photo.fallbackSrc}
-                              alt={photo.alt}
-                              width={photo.width}
-                              height={photo.height}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              style={{ objectPosition: photo.objectPosition ?? 'center' }}
-                              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                            />
-                          </picture>
-                          <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
-                            <Maximize2 className="w-3.5 h-3.5" />
-                            <span>Enlarge</span>
-                          </span>
-                        </button>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#B5AA94]/70 pb-3">
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-semibold text-[#5B3D00]">
+                              {group.aspirant.seat} · {group.areaLabel}
+                            </p>
+                            <h4 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
+                              {group.aspirant.fullName}
+                            </h4>
+                          </div>
 
-                        <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
-                          <p className="text-xs font-semibold text-[#5B3D00]">
-                            {photo.category}
-                          </p>
-                          <h4 className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
-                            {photo.title}
-                          </h4>
-                          <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-                            {photo.caption}
-                          </p>
-                        </figcaption>
-                      </figure>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <span className="font-mono tabular-nums text-xs font-semibold text-[#363F4F]">
+                              {group.photos.length}{' '}
+                              {group.photos.length === 1 ? 'photo' : 'photos'}
+                            </span>
+                            <Link
+                              to={`/aspirants/${group.aspirant.slug}`}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap min-h-[36px]"
+                            >
+                              <span>View Profile</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                          </div>
+                        </div>
+
+                        {group.photos.length === 0 ? (
+                          <div className="bg-white border border-dashed border-[#B5AA94] rounded-lg p-6 text-center space-y-1.5">
+                            <User className="w-8 h-8 text-[#5B3D00] mx-auto" />
+                            <p className="text-sm font-medium text-[#0B111C]">
+                              No personal photographs uploaded for{' '}
+                              {group.aspirant.fullName} yet.
+                            </p>
+                            <p className="text-xs text-[#363F4F]">
+                              Add this aspirant&apos;s own portrait URLs from the Admin panel
+                              to display them here.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                            {group.photos.map((photo, idx) => {
+                              const globalIdx = photoIndexById.get(photo.id) ?? 0;
+                              const isWebp = photo.src.toLowerCase().endsWith('.webp');
+                              return (
+                                <figure
+                                  key={photo.id}
+                                  className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setLightboxIndex(globalIdx)}
+                                    aria-label={`Open full photograph: ${photo.title}`}
+                                    className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
+                                  >
+                                    <picture className="block w-full h-full">
+                                      {isWebp && (
+                                        <source srcSet={photo.src} type="image/webp" />
+                                      )}
+                                      <img
+                                        src={photo.fallbackSrc}
+                                        alt={photo.alt}
+                                        width={photo.width}
+                                        height={photo.height}
+                                        loading="lazy"
+                                        decoding="async"
+                                        referrerPolicy="no-referrer"
+                                        style={{
+                                          objectPosition: photo.objectPosition ?? '50% 14%',
+                                        }}
+                                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                                      />
+                                    </picture>
+                                    <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                                      <Maximize2 className="w-3.5 h-3.5" />
+                                      <span>Enlarge</span>
+                                    </span>
+                                  </button>
+
+                                  <figcaption className="px-3.5 py-3 bg-white border-t border-[#B5AA94]/60 flex items-center justify-between gap-2 text-xs">
+                                    <span className="font-semibold text-[#0B111C] truncate">
+                                      {group.aspirant.fullName}
+                                    </span>
+                                    <span className="font-mono tabular-nums text-[#5B3D00] shrink-0">
+                                      {idx + 1} / {group.photos.length}
+                                    </span>
+                                  </figcaption>
+                                </figure>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </article>
                     ))}
                   </div>
                 </div>
               )}
 
-              {portraitPhotos.length > 0 && (
+              {/* Curated Group Delegation Portraits */}
+              {groupPhotos.length > 0 && (
                 <div className="space-y-3 sm:space-y-4">
                   {photoFilter === 'All' && (
                     <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#B5AA94]/60">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
-                        Ceremony, Outreach &amp; Leadership
+                        Group Delegation Portraits
                       </h3>
                       <span className="text-xs font-semibold text-[#5B3D00] tabular-nums">
-                        {portraitPhotos.length} photos
+                        {groupPhotos.length} photos
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                    {groupPhotos.map((photo) => {
+                      const globalIdx = photoIndexById.get(photo.id) ?? 0;
+                      const isWebp = photo.src.toLowerCase().endsWith('.webp');
+                      return (
+                        <figure
+                          key={photo.id}
+                          className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setLightboxIndex(globalIdx)}
+                            aria-label={`Open full photograph: ${photo.title}`}
+                            className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/3] cursor-pointer"
+                          >
+                            <picture>
+                              {isWebp && <source srcSet={photo.src} type="image/webp" />}
+                              <img
+                                src={photo.fallbackSrc}
+                                alt={photo.alt}
+                                width={photo.width}
+                                height={photo.height}
+                                loading="lazy"
+                                decoding="async"
+                                referrerPolicy="no-referrer"
+                                style={{ objectPosition: photo.objectPosition ?? 'center' }}
+                                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                              />
+                            </picture>
+                            <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                              <Maximize2 className="w-3.5 h-3.5" />
+                              <span>Enlarge</span>
+                            </span>
+                          </button>
+
+                          <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
+                            <p className="text-xs font-semibold text-[#5B3D00]">
+                              {photo.category}
+                            </p>
+                            <h4 className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
+                              {photo.title}
+                            </h4>
+                            <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                              {photo.caption}
+                            </p>
+                          </figcaption>
+                        </figure>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Ceremony & Identity Photography */}
+              {ceremonyPhotos.length > 0 && (
+                <div className="space-y-3 sm:space-y-4">
+                  {photoFilter === 'All' && (
+                    <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#B5AA94]/60">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
+                        Ceremony &amp; Community Identity
+                      </h3>
+                      <span className="text-xs font-semibold text-[#5B3D00] tabular-nums">
+                        {ceremonyPhotos.length} photos
                       </span>
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                    {portraitPhotos.map(({ photo, index }) => (
-                      <figure
-                        key={photo.id}
-                        className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setLightboxIndex(index)}
-                          aria-label={`Open full photograph: ${photo.title}`}
-                          className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
+                    {ceremonyPhotos.map((photo) => {
+                      const globalIdx = photoIndexById.get(photo.id) ?? 0;
+                      const isWebp = photo.src.toLowerCase().endsWith('.webp');
+                      return (
+                        <figure
+                          key={photo.id}
+                          className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
                         >
-                          <picture>
-                            <source srcSet={photo.src} type="image/webp" />
-                            <img
-                              src={photo.fallbackSrc}
-                              alt={photo.alt}
-                              width={photo.width}
-                              height={photo.height}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              style={{ objectPosition: photo.objectPosition ?? 'center' }}
-                              className={`w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
-                                photo.objectFit === 'contain'
-                                  ? 'object-contain p-2'
-                                  : 'object-cover'
-                              }`}
-                            />
-                          </picture>
-                          <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
-                            <Maximize2 className="w-3.5 h-3.5" />
-                            <span>Enlarge</span>
-                          </span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => setLightboxIndex(globalIdx)}
+                            aria-label={`Open full photograph: ${photo.title}`}
+                            className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
+                          >
+                            <picture>
+                              {isWebp && <source srcSet={photo.src} type="image/webp" />}
+                              <img
+                                src={photo.fallbackSrc}
+                                alt={photo.alt}
+                                width={photo.width}
+                                height={photo.height}
+                                loading="lazy"
+                                decoding="async"
+                                referrerPolicy="no-referrer"
+                                style={{ objectPosition: photo.objectPosition ?? 'center' }}
+                                className={`w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+                                  photo.objectFit === 'contain'
+                                    ? 'object-contain p-2'
+                                    : 'object-cover'
+                                }`}
+                              />
+                            </picture>
+                            <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                              <Maximize2 className="w-3.5 h-3.5" />
+                              <span>Enlarge</span>
+                            </span>
+                          </button>
 
-                        <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
-                          <p className="text-xs font-semibold text-[#5B3D00]">
-                            {photo.category}
-                          </p>
-                          <h4 className="font-display text-base font-bold text-[#0B111C] leading-snug">
-                            {photo.title}
-                          </h4>
-                          <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-                            {photo.caption}
-                          </p>
-                        </figcaption>
-                      </figure>
-                    ))}
+                          <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
+                            <p className="text-xs font-semibold text-[#5B3D00]">
+                              {photo.category}
+                            </p>
+                            <h4 className="font-display text-base font-bold text-[#0B111C] leading-snug">
+                              {photo.title}
+                            </h4>
+                            <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                              {photo.caption}
+                            </p>
+                          </figcaption>
+                        </figure>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -527,8 +701,10 @@ export function Gallery() {
             <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#0D1524] text-white">
               <div className="min-w-0">
                 <p className="text-xs text-[#F7D154] font-semibold">
-                  {activePhoto.category} · {(lightboxIndex ?? 0) + 1} /{' '}
-                  {filteredPhotos.length}
+                  {activePhoto.aspirantSeat
+                    ? `${activePhoto.aspirantSeat} · ${activePhoto.aspirantArea}`
+                    : activePhoto.category}{' '}
+                  · {(lightboxIndex ?? 0) + 1} / {filteredPhotos.length}
                 </p>
                 <h2
                   id="lightbox-title"
@@ -549,7 +725,9 @@ export function Gallery() {
 
             <div className="bg-[#0B111C] flex items-center justify-center max-h-[65dvh] overflow-hidden p-2 sm:p-4">
               <picture>
-                <source srcSet={activePhoto.src} type="image/webp" />
+                {activePhoto.src.toLowerCase().endsWith('.webp') && (
+                  <source srcSet={activePhoto.src} type="image/webp" />
+                )}
                 <img
                   src={activePhoto.fallbackSrc}
                   alt={activePhoto.alt}
@@ -562,9 +740,20 @@ export function Gallery() {
             </div>
 
             <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border-t border-[#B5AA94]">
-              <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-                {activePhoto.caption}
-              </p>
+              <div className="space-y-1 min-w-0">
+                <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                  {activePhoto.caption}
+                </p>
+                {activePhoto.aspirantSlug && (
+                  <Link
+                    to={`/aspirants/${activePhoto.aspirantSlug}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C]"
+                  >
+                    <span>Open {activePhoto.aspirantName} Profile</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
 
               <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                 <button

@@ -1,4 +1,4 @@
-import type { CampaignVideo, SeatType } from '../types/ngwatano';
+import type { Aspirant, CampaignVideo, SeatType } from '../types/ngwatano';
 
 /**
  * Central YouTube & real community photo configuration for NGWATANO.
@@ -19,9 +19,9 @@ export interface CommunityVideoEntry extends CampaignVideo {
 }
 
 export type CommunityPhotoCategory =
+  | 'Aspirants'
   | 'Group Photos'
-  | 'Ceremony & Identity'
-  | 'Community Leaders';
+  | 'Ceremony & Identity';
 
 export interface CommunityPhotoEntry {
   id: string;
@@ -35,6 +35,11 @@ export interface CommunityPhotoEntry {
   height: number;
   objectFit?: 'cover' | 'contain';
   objectPosition?: string;
+  aspirantId?: string;
+  aspirantSlug?: string;
+  aspirantName?: string;
+  aspirantSeat?: string;
+  aspirantArea?: string;
 }
 
 export const HERO_GROUP_PHOTO: CommunityPhotoEntry = {
@@ -242,49 +247,158 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
     objectFit: 'cover',
     objectPosition: 'center',
   },
-  {
-    id: 'photo-munyoki-1',
-    title: 'Hon. Joseph Munyoki Nzioka — Community Leadership',
-    caption:
-      'Hon. Joseph Munyoki Nzioka, Nominated MCA in the Kilifi County Assembly and 2027 Senatorial aspirant.',
-    category: 'Community Leaders',
-    src: '/assets/aistudio/joseph11_96a0adc7.webp',
+];
+
+export interface OptimizedMediaAsset {
+  webpSrc?: string;
+  fallbackSrc: string;
+  width: number;
+  height: number;
+}
+
+const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
+  '/assets/aistudio/joseph11_96a0adc7.jpeg': {
+    webpSrc: '/assets/aistudio/joseph11_96a0adc7.webp',
     fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
-    alt: 'Portrait of Hon. Joseph Munyoki Nzioka addressing community members',
     width: 1024,
     height: 1280,
-    objectFit: 'cover',
-    objectPosition: '50% 15%',
   },
-  {
-    id: 'photo-munyoki-2',
-    title: 'Hon. Joseph Munyoki Nzioka — County Oversight',
-    caption:
-      'Hon. Joseph Munyoki Nzioka engaging residents on County Assembly accountability and stalled local projects.',
-    category: 'Community Leaders',
-    src: '/assets/aistudio/joseph111_feb3af32.webp',
+  '/assets/aistudio/joseph11_96a0adc7.webp': {
+    webpSrc: '/assets/aistudio/joseph11_96a0adc7.webp',
+    fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
+    width: 1024,
+    height: 1280,
+  },
+  '/assets/aistudio/joseph111_feb3af32.jpeg': {
+    webpSrc: '/assets/aistudio/joseph111_feb3af32.webp',
     fallbackSrc: '/assets/aistudio/joseph111_feb3af32.jpeg',
-    alt: 'Hon. Joseph Munyoki Nzioka in official public service attire',
     width: 852,
     height: 1280,
-    objectFit: 'cover',
-    objectPosition: '50% 14%',
   },
-  {
-    id: 'photo-munyoki-3',
-    title: 'Hon. Joseph Munyoki Nzioka — Ward Outreach',
-    caption:
-      'Hon. Joseph Munyoki Nzioka meeting Kilifi families and traders during community outreach.',
-    category: 'Community Leaders',
-    src: '/assets/aistudio/joseph1_b778e2ce.webp',
+  '/assets/aistudio/joseph111_feb3af32.webp': {
+    webpSrc: '/assets/aistudio/joseph111_feb3af32.webp',
+    fallbackSrc: '/assets/aistudio/joseph111_feb3af32.jpeg',
+    width: 852,
+    height: 1280,
+  },
+  '/assets/aistudio/joseph1_b778e2ce.jpeg': {
+    webpSrc: '/assets/aistudio/joseph1_b778e2ce.webp',
     fallbackSrc: '/assets/aistudio/joseph1_b778e2ce.jpeg',
-    alt: 'Hon. Joseph Munyoki Nzioka during Kilifi ward outreach',
     width: 1012,
     height: 1280,
-    objectFit: 'cover',
-    objectPosition: '50% 14%',
   },
-];
+  '/assets/aistudio/joseph1_b778e2ce.webp': {
+    webpSrc: '/assets/aistudio/joseph1_b778e2ce.webp',
+    fallbackSrc: '/assets/aistudio/joseph1_b778e2ce.jpeg',
+    width: 1012,
+    height: 1280,
+  },
+  '/images/cap.jpeg': {
+    webpSrc: '/images/cap.webp',
+    fallbackSrc: '/images/cap.jpeg',
+    width: 900,
+    height: 1200,
+  },
+  '/images/cap 2.jpeg': {
+    webpSrc: '/images/cap-2.webp',
+    fallbackSrc: '/images/cap 2.jpeg',
+    width: 900,
+    height: 1200,
+  },
+  '/images/installation.jpeg': {
+    webpSrc: '/images/installation.webp',
+    fallbackSrc: '/images/installation.jpeg',
+    width: 760,
+    height: 1140,
+  },
+};
+
+export function resolveOptimizedMediaSrc(url: string): OptimizedMediaAsset {
+  const trimmed = url.trim();
+  const known = KNOWN_LOCAL_MEDIA_ASSETS[trimmed];
+  if (known) return known;
+  return {
+    fallbackSrc: trimmed,
+    width: 960,
+    height: 1200,
+  };
+}
+
+/**
+ * Returns every unique image URL owned exclusively by a given aspirant.
+ * Never borrows or falls back to another candidate's portrait.
+ */
+export function getAspirantImages(aspirant: Aspirant): string[] {
+  const seen = new Set<string>();
+  const ordered: string[] = [];
+  const candidates = [
+    aspirant.portraitUrl,
+    ...(aspirant.galleryUrls ?? []),
+  ];
+  for (const raw of candidates) {
+    const trimmed = (raw ?? '').trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    ordered.push(trimmed);
+  }
+  return ordered;
+}
+
+export interface AspirantPhotoGroup {
+  aspirant: Aspirant;
+  areaLabel: string;
+  photos: CommunityPhotoEntry[];
+}
+
+export function buildAspirantPhotoGroups(
+  aspirants: Aspirant[]
+): AspirantPhotoGroup[] {
+  return aspirants
+    .filter((a) => a.endorsedStatus !== 'Archived')
+    .map((aspirant) => {
+      const areaLabel = aspirant.ward
+        ? `${aspirant.ward} Ward, ${aspirant.constituency}`
+        : aspirant.constituency;
+      const urls = getAspirantImages(aspirant);
+      const photos: CommunityPhotoEntry[] = urls.map((url, idx) => {
+        const asset = resolveOptimizedMediaSrc(url);
+        const total = urls.length;
+        return {
+          id: `photo-asp-${aspirant.id}-${idx + 1}`,
+          title:
+            total > 1
+              ? `${aspirant.fullName} — Photo ${idx + 1} of ${total}`
+              : `${aspirant.fullName} — Official Portrait`,
+          caption: `${aspirant.fullName} (${aspirant.seat}, ${areaLabel}) — ${aspirant.tagline}`,
+          category: 'Aspirants',
+          src: asset.webpSrc ?? asset.fallbackSrc,
+          fallbackSrc: asset.fallbackSrc,
+          alt: `${aspirant.fullName}, ${aspirant.seat} aspirant (${areaLabel}), photograph ${idx + 1}`,
+          width: asset.width,
+          height: asset.height,
+          objectFit: 'cover',
+          objectPosition: '50% 14%',
+          aspirantId: aspirant.id,
+          aspirantSlug: aspirant.slug,
+          aspirantName: aspirant.fullName,
+          aspirantSeat: aspirant.seat,
+          aspirantArea: areaLabel,
+        };
+      });
+
+      return {
+        aspirant,
+        areaLabel,
+        photos,
+      };
+    });
+}
+
+export function flattenAspirantPhotoGroups(
+  groups: AspirantPhotoGroup[]
+): CommunityPhotoEntry[] {
+  return groups.flatMap((group) => group.photos);
+}
 
 /**
  * Optional per-aspirant YouTube links keyed by aspirant slug.

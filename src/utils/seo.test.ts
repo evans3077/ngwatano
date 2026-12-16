@@ -5,7 +5,10 @@ import { resolve } from 'node:path';
 import {
   COMMUNITY_PHOTOS,
   COMMUNITY_VIDEOS,
+  buildAspirantPhotoGroups,
+  flattenAspirantPhotoGroups,
 } from '../data/communityMedia.ts';
+import { SEED_DATABASE } from '../data/seedData.ts';
 import { buildCanonicalUrl, buildGalleryJsonLd } from './seo.ts';
 
 test('buildCanonicalUrl normalizes origin and path', () => {
@@ -20,10 +23,14 @@ test('buildCanonicalUrl normalizes origin and path', () => {
 });
 
 test('buildGalleryJsonLd outputs VideoObject and ImageObject Schema.org entries', () => {
+  const allGalleryPhotos = [
+    ...flattenAspirantPhotoGroups(buildAspirantPhotoGroups(SEED_DATABASE.aspirants)),
+    ...COMMUNITY_PHOTOS,
+  ];
   const schema = buildGalleryJsonLd(
     'https://ngwatano.example',
     COMMUNITY_VIDEOS,
-    COMMUNITY_PHOTOS
+    allGalleryPhotos
   ) as {
     '@type': string;
     mainEntity: {
@@ -35,7 +42,7 @@ test('buildGalleryJsonLd outputs VideoObject and ImageObject Schema.org entries'
   assert.equal(schema['@type'], 'CollectionPage');
   assert.equal(
     schema.mainEntity.numberOfItems,
-    COMMUNITY_VIDEOS.length + COMMUNITY_PHOTOS.length
+    COMMUNITY_VIDEOS.length + allGalleryPhotos.length
   );
   assert.equal(
     schema.mainEntity.itemListElement[0].item['@type'],

@@ -13,8 +13,11 @@ import {
   FEATURED_COMMUNITY_VIDEO,
   HERO_GROUP_PHOTO,
   NGWATANO_YOUTUBE_CHANNEL,
+  buildAspirantPhotoGroups,
+  getAspirantImages,
   resolveAspirantVideos,
 } from './communityMedia.ts';
+import { SEED_DATABASE } from './seedData.ts';
 import { extractYouTubeId } from '../utils/videoUtils.ts';
 
 test('NGWATANO YouTube channel and featured address video match client links', () => {
@@ -44,11 +47,11 @@ test('resolveAspirantVideos prioritizes saved videos and returns empty when none
     },
   ];
   assert.deepEqual(
-    resolveAspirantVideos('dr-peter-mutua-kilifi-governor', 'Governor', saved),
+    resolveAspirantVideos('hon-joseph-munyoki-nzioka-senator', 'Senator', saved),
     saved
   );
   assert.deepEqual(
-    resolveAspirantVideos('dr-peter-mutua-kilifi-governor', 'Governor', []),
+    resolveAspirantVideos('hon-joseph-munyoki-nzioka-senator', 'Senator', []),
     []
   );
 });
@@ -71,7 +74,7 @@ test('official tagline, leadership roles, and VMVO charter sections match stakeh
   );
 });
 
-test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are complete', () => {
+test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are complete and demo aspirants are removed', () => {
   const portraitFiles = [
     'public/assets/aistudio/joseph11_96a0adc7.jpeg',
     'public/assets/aistudio/joseph111_feb3af32.jpeg',
@@ -82,6 +85,24 @@ test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are 
   }
 
   const seedText = readFileSync(resolve(process.cwd(), 'src/data/seedData.ts'), 'utf8');
+  assert.equal(seedText.includes('assets/images'), false, 'Expected zero AI-generated demo image imports');
+
+  const removedDemoIds = [
+    'asp-gov-1',
+    'asp-wrep-1',
+    'asp-mp-1',
+    'asp-mp-2',
+    'asp-mp-3',
+    'asp-mca-1',
+    'asp-mca-2',
+    'asp-mca-3',
+  ];
+  const seedIds = SEED_DATABASE.aspirants.map((a) => a.id);
+  for (const demoId of removedDemoIds) {
+    assert.equal(seedIds.includes(demoId), false, `Demo aspirant should be removed: ${demoId}`);
+  }
+  assert.deepEqual(seedIds, ['asp-sen-1']);
+
   const requiredFacts = [
     'Hon. Joseph Munyoki Nzioka',
     'hon-joseph-munyoki-nzioka-senator',
@@ -105,10 +126,33 @@ test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are 
   }
 });
 
+test('each aspirant gets strictly their own unique images and dedicated gallery album', () => {
+  const groups = buildAspirantPhotoGroups(SEED_DATABASE.aspirants);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].aspirant.id, 'asp-sen-1');
+  assert.equal(groups[0].photos.length, 3);
+  assert.equal(
+    groups[0].photos.every((p) => p.category === 'Aspirants' && p.aspirantId === 'asp-sen-1'),
+    true
+  );
+
+  const imagelessAspirant = {
+    ...SEED_DATABASE.aspirants[0],
+    id: 'test-empty',
+    slug: 'test-empty',
+    fullName: 'Test Candidate Without Photos',
+    portraitUrl: '',
+    galleryUrls: [],
+  };
+  assert.deepEqual(getAspirantImages(imagelessAspirant), []);
+});
+
 test('curated Ngwatano group photos are arranged cleanly with landscape dimensions and WebP + JPEG assets', () => {
-  assert.equal(COMMUNITY_PHOTOS.length, 10);
+  assert.equal(COMMUNITY_PHOTOS.length, 7);
   const groupPhotos = COMMUNITY_PHOTOS.filter((p) => p.category === 'Group Photos');
+  const ceremonyPhotos = COMMUNITY_PHOTOS.filter((p) => p.category === 'Ceremony & Identity');
   assert.equal(groupPhotos.length, 4);
+  assert.equal(ceremonyPhotos.length, 3);
   assert.equal(groupPhotos[0].id, HERO_GROUP_PHOTO.id);
   for (const photo of groupPhotos) {
     assert.equal(photo.width > photo.height, true, `Expected landscape width > height for ${photo.id}`);

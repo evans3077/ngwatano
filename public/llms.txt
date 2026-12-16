@@ -5,7 +5,7 @@
 ## Key Public Pages
 - [Home](/) — Overview, 2-step Constituency & Ward Finder, Unity Slate leaders, and featured inaugural ceremony video.
 - [Candidates Directory](/aspirants) — Filterable listing of Countywide, MP, and MCA aspirants with plain-language commitments and direct resident Q&A.
-- [Gallery & Videos](/gallery) — Arranged Ngwatano group delegation portraits, ceremony and leadership photographs, and all 9 embedded YouTube recordings from the Kilifi Kamba Unity channel.
+- [Gallery & Videos](/gallery) — Per-aspirant photo galleries (each candidate presented exclusively with their own images), arranged Ngwatano group delegation portraits, ceremony photographs, and all 9 embedded YouTube recordings from the Kilifi Kamba Unity channel.
 - [Meetings & Baraza Dates](/events) — Upcoming delegates barazas, bursary clinics, chama summits, and past meeting recaps.
 - [Community Leaders & Charter](/about) — Leadership committee (Patron Adv. Geoffrey Wambua Kilonzo, Spokesperson Dr. Titus Mutua Kangangi PhD, Chairman Mr. Augustus Munyoki Mulwa) and Vision/Mission/Values/Objectives.
 - [Join Your Ward Chapter](/join) — Online membership and ward group registration.

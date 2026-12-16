@@ -133,6 +133,7 @@ export function Admin() {
   const [aspBio, setAspBio] = useState('');
   const [aspMessage, setAspMessage] = useState('');
   const [aspPortrait, setAspPortrait] = useState('');
+  const [aspGalleryUrlsText, setAspGalleryUrlsText] = useState('');
   const [aspWhatsapp, setAspWhatsapp] = useState('');
   const [aspPillarsText, setAspPillarsText] = useState('');
   const [confirmDeleteAspId, setConfirmDeleteAspId] = useState<string | null>(null);
@@ -438,6 +439,7 @@ export function Admin() {
     setAspBio('');
     setAspMessage('');
     setAspPortrait('');
+    setAspGalleryUrlsText('');
     setAspWhatsapp('');
     setAspPillarsText('Clean Water Access | Expand reliable piped water across wards.');
     setShowAspirantForm(true);
@@ -456,6 +458,10 @@ export function Admin() {
     setAspBio(a.bio);
     setAspMessage(a.messageToKilifi);
     setAspPortrait(a.portraitUrl);
+    const extraGalleryUrls = (a.galleryUrls ?? []).filter(
+      (u) => u.trim() && u.trim() !== a.portraitUrl.trim()
+    );
+    setAspGalleryUrlsText(extraGalleryUrls.join('\n'));
     setAspWhatsapp(a.whatsappNumber ?? '');
     setAspPillarsText(
       a.manifestoPillars.map((p) => `${p.title} | ${p.summary}`).join('\n')
@@ -470,6 +476,8 @@ export function Admin() {
       slug: `${slugifyName(a.fullName)}-copy-${Date.now().toString().slice(-4)}`,
       fullName: `${a.fullName} (Copy)`,
       featured: false,
+      portraitUrl: '',
+      galleryUrls: [],
       createdAt: new Date().toISOString(),
       manifestoPillars: a.manifestoPillars.map((p, idx) => ({
         ...p,
@@ -483,7 +491,7 @@ export function Admin() {
     void runAdminAction(async () => {
       await upsertAspirant(duplicate);
       openEditAspirantForm(duplicate);
-      notify(`Duplicated ${a.fullName} — edit details below`);
+      notify(`Duplicated ${a.fullName} — add this candidate's own photo URLs below`);
     });
   };
 
@@ -513,6 +521,15 @@ export function Admin() {
       aspSeat === 'Senator' ||
       aspSeat === 'Women Representative';
 
+    const parsedExtras = aspGalleryUrlsText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const primaryUrl = aspPortrait.trim() || parsedExtras[0] || '';
+    const combinedGallery = Array.from(
+      new Set([primaryUrl, ...parsedExtras].filter(Boolean))
+    ).slice(0, 10);
+
     const record: Aspirant = {
       id: existing?.id ?? `asp-${Date.now()}`,
       slug: existing?.slug ?? `${slugifyName(aspName)}-${Date.now().toString().slice(-4)}`,
@@ -528,8 +545,8 @@ export function Admin() {
       bio: aspBio.trim() || `${aspName.trim()} is a community leader in Kilifi County.`,
       messageToKilifi:
         aspMessage.trim() || 'Working together for a united and prosperous Kilifi County.',
-      portraitUrl: aspPortrait.trim(),
-      galleryUrls: existing?.galleryUrls,
+      portraitUrl: primaryUrl,
+      galleryUrls: combinedGallery.length > 0 ? combinedGallery : undefined,
       credentials: existing?.credentials,
       whatsappNumber: aspWhatsapp.trim() || undefined,
       manifestoPillars: parsedPillars,
@@ -1063,13 +1080,13 @@ export function Admin() {
 
                   <div>
                     <label className="block text-xs font-semibold text-[#0B111C] mb-1">
-                      Portrait Image URL (Optional)
+                      Primary Portrait URL (This Aspirant Only)
                     </label>
                     <input
                       type="text"
                       value={aspPortrait}
                       onChange={(e) => setAspPortrait(e.target.value)}
-                      placeholder="/images/logo.svg or https://..."
+                      placeholder="/assets/aistudio/... or https://..."
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
@@ -1086,6 +1103,19 @@ export function Admin() {
                       className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B111C] mb-1">
+                    Additional Gallery Photo URLs for This Aspirant (Optional — one URL per line)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={aspGalleryUrlsText}
+                    onChange={(e) => setAspGalleryUrlsText(e.target.value)}
+                    placeholder="https://... (up to 10 own photos displayed on their profile & gallery)"
+                    className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm font-mono"
+                  />
                 </div>
 
                 <div>

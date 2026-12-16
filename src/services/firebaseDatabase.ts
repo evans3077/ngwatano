@@ -71,6 +71,32 @@ const SEED_COMMITTEE_ORDER = new Map(
   SEED_DATABASE.committee.map((c, idx) => [c.id, idx])
 );
 
+const LEGACY_DEMO_ASPIRANT_IDS = new Set([
+  'asp-gov-1',
+  'asp-wrep-1',
+  'asp-mp-1',
+  'asp-mp-2',
+  'asp-mp-3',
+  'asp-mca-1',
+  'asp-mca-2',
+  'asp-mca-3',
+]);
+
+const LEGACY_DEMO_INQUIRY_IDS = new Set([
+  'inq-1',
+  'inq-2',
+  'end-gov-1',
+  'end-gov-2',
+  'end-gov-3',
+  'end-wrep-1',
+  'end-mp-1',
+  'end-mp-2',
+  'end-mp3-1',
+  'end-mca1-1',
+  'end-mca2-1',
+  'end-mca3-1',
+]);
+
 function toIsoString(value: unknown, fallback?: string): string {
   if (
     value &&
@@ -358,7 +384,14 @@ export async function fetchPublicDatabase(): Promise<PublicDatabaseSnapshot> {
   }
 
   const cloudAspirants = sortAspirants(
-    aspSnap.docs.map((d) => normalizeAspirantDoc(d.data(), d.id))
+    aspSnap.docs
+      .filter((d) => !LEGACY_DEMO_ASPIRANT_IDS.has(d.id))
+      .map((d) => normalizeAspirantDoc(d.data(), d.id))
+  );
+  const filteredCloudInquiries = cloudInquiries.filter(
+    (inq) =>
+      !LEGACY_DEMO_INQUIRY_IDS.has(inq.id) &&
+      !LEGACY_DEMO_ASPIRANT_IDS.has(inq.aspirantId)
   );
   const cloudEvents = evtSnap.docs
     .map((d) => normalizeEventDoc(d.data(), d.id))
@@ -372,7 +405,7 @@ export async function fetchPublicDatabase(): Promise<PublicDatabaseSnapshot> {
     comSnap.docs.map((d) => normalizeCommitteeDoc(d.data(), d.id))
   );
 
-  cloudInquiries.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  filteredCloudInquiries.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return {
     isCatalogSeeded: true,
@@ -384,7 +417,7 @@ export async function fetchPublicDatabase(): Promise<PublicDatabaseSnapshot> {
       events: cloudEvents,
       committee: cloudCommittee,
       members: [],
-      inquiries: cloudInquiries,
+      inquiries: filteredCloudInquiries,
     },
   };
 }
@@ -749,7 +782,7 @@ async function commitBatchOperations(
 
 export async function syncDatabaseSnapshotToFirestore(
   source: NgwatanoDatabase,
-  options: { replaceMissingOnly?: boolean } = {}
+  options: { replaceMissingOnly?: boolean; pruneRemovedCatalogDocs?: boolean } = {}
 ): Promise<void> {
   const currentUid = auth.currentUser?.uid;
   if (!currentUid || !isAllowedAdminUser(auth.currentUser)) {
@@ -894,6 +927,47 @@ export async function syncDatabaseSnapshotToFirestore(
       }
     });
 
+    if (options.pruneRemovedCatalogDocs) {
+      const targetAspIds = new Set(source.aspirants.map((a) => a.id));
+      const targetEvtIds = new Set(source.events.map((e) => e.id));
+      const targetComIds = new Set(source.committee.map((c) => c.id));
+      const targetInqIds = new Set(source.inquiries.map((i) => i.id));
+
+      existingAspIds.forEach((id) => {
+        if (!targetAspIds.has(id) && isValidFirestoreId(id)) {
+          ops.push((batch) => batch.delete(doc(db, 'aspirants', id)));
+        }
+      });
+
+      existingEvtIds.forEach((id) => {
+        if (!targetEvtIds.has(id) && isValidFirestoreId(id)) {
+          ops.push((batch) => batch.delete(doc(db, 'events', id)));
+        }
+      });
+
+      existingComIds.forEach((id) => {
+        if (!targetComIds.has(id) && isValidFirestoreId(id)) {
+          ops.push((batch) => batch.delete(doc(db, 'committee', id)));
+        }
+      });
+
+      inqSnap.docs.forEach((d) => {
+        const aspId = String(d.data().aspirantId ?? '');
+        const shouldRemove = !targetAspIds.has(aspId) && !targetInqIds.has(d.id);
+        if (shouldRemove && isValidFirestoreId(d.id)) {
+          ops.push((batch) => batch.delete(doc(db, 'inquiries', d.id)));
+        }
+      });
+
+      conSnap.docs.forEach((d) => {
+        const aspId = String(d.data().aspirantId ?? '');
+        const shouldRemove = !targetAspIds.has(aspId) && !targetInqIds.has(d.id);
+        if (shouldRemove && isValidFirestoreId(d.id)) {
+          ops.push((batch) => batch.delete(doc(db, 'inquiryContacts', d.id)));
+        }
+      });
+    }
+
     ops.push((batch) =>
       batch.set(doc(db, 'settings', 'seedMeta'), {
         version: SEED_DATABASE.version,
@@ -919,6 +993,7 @@ export async function resetFirestoreCatalogToSeed(): Promise<void> {
   const seedClone = JSON.parse(JSON.stringify(SEED_DATABASE)) as NgwatanoDatabase;
   await syncDatabaseSnapshotToFirestore(seedClone, {
     replaceMissingOnly: false,
+    pruneRemovedCatalogDocs: true,
   });
 }
 

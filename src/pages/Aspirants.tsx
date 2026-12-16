@@ -12,6 +12,10 @@ import { AreaWardFinder } from '../components/AreaWardFinder';
 import { AspirantCard } from '../components/AspirantCard';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
+import {
+  getAspirantImages,
+  resolveOptimizedMediaSrc,
+} from '../data/communityMedia';
 import { POLICY_DOMAINS, getAspirantPolicyCommitments } from '../data/policyAlignment';
 import {
   useHorizontalTabCenter,
@@ -299,6 +303,10 @@ export function Aspirants() {
       ? `${leadAspirant.ward}, ${leadAspirant.constituency}`
       : leadAspirant.constituency
     : '';
+  const leadPrimaryUrl = leadAspirant ? getAspirantImages(leadAspirant)[0] ?? '' : '';
+  const leadMediaAsset = leadPrimaryUrl
+    ? resolveOptimizedMediaSrc(leadPrimaryUrl)
+    : null;
 
   return (
     <div className="bg-[#FBF8F1]">
@@ -562,15 +570,22 @@ export function Aspirants() {
                       }}
                       className="md:col-span-5 lg:col-span-4 relative aspect-[10/9] max-h-[300px] md:aspect-auto md:max-h-none md:min-h-[240px] bg-[#F1EAD9] overflow-hidden"
                     >
-                      {!leadImageError && leadAspirant.portraitUrl ? (
-                        <img
-                          src={leadAspirant.portraitUrl}
-                          alt={`${leadAspirant.fullName} — ${leadAspirant.seat}`}
-                          referrerPolicy="no-referrer"
-                          decoding="async"
-                          onError={() => setLeadImageError(true)}
-                          className="w-full h-full object-cover object-[50%_14%] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                        />
+                      {!leadImageError && leadMediaAsset ? (
+                        <picture className="block w-full h-full">
+                          {leadMediaAsset.webpSrc && (
+                            <source srcSet={leadMediaAsset.webpSrc} type="image/webp" />
+                          )}
+                          <img
+                            src={leadMediaAsset.fallbackSrc}
+                            alt={`${leadAspirant.fullName} — ${leadAspirant.seat}`}
+                            width={leadMediaAsset.width}
+                            height={leadMediaAsset.height}
+                            referrerPolicy="no-referrer"
+                            decoding="async"
+                            onError={() => setLeadImageError(true)}
+                            className="w-full h-full object-cover object-[50%_14%] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                          />
+                        </picture>
                       ) : (
                         <div className="w-full h-full min-h-[200px] bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-6 text-center">
                           <User className="w-10 h-10 text-[#F7D154] mb-2" />
