@@ -125,6 +125,10 @@ test('Hon. Joseph Munyoki Nzioka and Priscillah Kissangi dossiers and portrait a
     'public/assets/aistudio/priscillah_kissangi_sokoni.webp',
     'public/assets/aistudio/irene_221c663e.jpeg',
     'public/assets/aistudio/irene_221c663e.webp',
+    'public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02_9771586d.jpeg',
+    'public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02__1__8da5dabd.jpeg',
+    'public/assets/aistudio/stephen_kimanthi_musyoka_adu.webp',
+    'public/assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp',
   ];
   for (const rel of portraitFiles) {
     assert.equal(existsSync(resolve(process.cwd(), rel)), true, `Missing asset: ${rel}`);
@@ -147,7 +151,12 @@ test('Hon. Joseph Munyoki Nzioka and Priscillah Kissangi dossiers and portrait a
   for (const demoId of removedDemoIds) {
     assert.equal(seedIds.includes(demoId), false, `Demo aspirant should be removed: ${demoId}`);
   }
-  assert.deepEqual(seedIds, ['asp-sen-1', 'asp-mca-sokoni-1', 'asp-mca-sabaki-1']);
+  assert.deepEqual(seedIds, [
+    'asp-sen-1',
+    'asp-mca-sokoni-1',
+    'asp-mca-sabaki-1',
+    'asp-mca-adu-1',
+  ]);
 
   const requiredFacts = [
     'Hon. Joseph Munyoki Nzioka',
@@ -190,6 +199,13 @@ test('Hon. Joseph Munyoki Nzioka and Priscillah Kissangi dossiers and portrait a
     'ECDE',
     'ONE PEOPLE. ONE SABAKI. ONE FUTURE.',
     'Leadership through service. Development through accountability.',
+    'Stephen Kimanthi Musyoka',
+    'stephen-kimanthi-musyoka-adu-mca',
+    'Marereni Location, Adu Ward',
+    'Advanced Diploma in Theology, Divinity and Ministry',
+    'Resource Mobilisation',
+    'Representation, Oversight & Legislation',
+    'Mwananchi Kwanza. Adu Ward Kwanza.',
   ];
   for (const fact of requiredFacts) {
     assert.equal(seedText.includes(fact), true, `Missing required candidate detail: ${fact}`);
@@ -198,7 +214,7 @@ test('Hon. Joseph Munyoki Nzioka and Priscillah Kissangi dossiers and portrait a
 
 test('each aspirant gets strictly their own unique images and dedicated gallery album', () => {
   const groups = buildAspirantPhotoGroups(SEED_DATABASE.aspirants);
-  assert.equal(groups.length, 3);
+  assert.equal(groups.length, 4);
   assert.equal(groups[0].aspirant.id, 'asp-sen-1');
   assert.equal(groups[0].photos.length, 3);
   assert.equal(groups[0].photos[0]?.objectPosition, '50% 10%');
@@ -229,6 +245,22 @@ test('each aspirant gets strictly their own unique images and dedicated gallery 
   assert.equal(
     groups[2].photos[0]?.src,
     '/assets/aistudio/irene_221c663e.webp'
+  );
+
+  assert.equal(groups[3].aspirant.id, 'asp-mca-adu-1');
+  assert.equal(groups[3].photos.length, 2);
+  assert.equal(groups[3].photos[0]?.objectPosition, '50% 0%');
+  assert.equal(
+    groups[3].photos[0]?.fallbackSrc,
+    '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02__1__8da5dabd.jpeg'
+  );
+  assert.equal(
+    groups[3].photos[0]?.src,
+    '/assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp'
+  );
+  assert.equal(
+    groups[3].photos[1]?.src,
+    '/assets/aistudio/stephen_kimanthi_musyoka_adu.webp'
   );
 
   const imagelessAspirant = {

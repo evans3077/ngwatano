@@ -366,6 +366,42 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     height: 1066,
     objectPosition: '60% 5%',
   },
+  '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02_9771586d.jpeg': {
+    webpSrc: '/assets/aistudio/stephen_kimanthi_musyoka_adu.webp',
+    webpSrcSet:
+      '/assets/aistudio/stephen_kimanthi_musyoka_adu-320.webp 320w, /assets/aistudio/stephen_kimanthi_musyoka_adu-640.webp 640w, /assets/aistudio/stephen_kimanthi_musyoka_adu.webp 990w',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02_9771586d.jpeg',
+    width: 990,
+    height: 1026,
+    objectPosition: '50% 0%',
+  },
+  '/assets/aistudio/stephen_kimanthi_musyoka_adu.webp': {
+    webpSrc: '/assets/aistudio/stephen_kimanthi_musyoka_adu.webp',
+    webpSrcSet:
+      '/assets/aistudio/stephen_kimanthi_musyoka_adu-320.webp 320w, /assets/aistudio/stephen_kimanthi_musyoka_adu-640.webp 640w, /assets/aistudio/stephen_kimanthi_musyoka_adu.webp 990w',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02_9771586d.jpeg',
+    width: 990,
+    height: 1026,
+    objectPosition: '50% 0%',
+  },
+  '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02__1__8da5dabd.jpeg': {
+    webpSrc: '/assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp',
+    webpSrcSet:
+      '/assets/aistudio/stephen_kimanthi_musyoka_adu_2-320.webp 320w, /assets/aistudio/stephen_kimanthi_musyoka_adu_2-640.webp 640w, /assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp 954w',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02__1__8da5dabd.jpeg',
+    width: 954,
+    height: 1328,
+    objectPosition: '50% 0%',
+  },
+  '/assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp': {
+    webpSrc: '/assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp',
+    webpSrcSet:
+      '/assets/aistudio/stephen_kimanthi_musyoka_adu_2-320.webp 320w, /assets/aistudio/stephen_kimanthi_musyoka_adu_2-640.webp 640w, /assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp 954w',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02__1__8da5dabd.jpeg',
+    width: 954,
+    height: 1328,
+    objectPosition: '50% 0%',
+  },
   '/images/cap.jpeg': {
     webpSrc: '/images/cap.webp',
     webpSrcSet: '/images/cap-480.webp 480w, /images/cap.webp 900w',

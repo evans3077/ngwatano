@@ -3,7 +3,7 @@ import type { NgwatanoDatabase } from '../types/ngwatano';
 export const HERO_COMMUNITY_IMAGE = '/assets/aistudio/ngwatano_group_official_portrait.webp';
 
 export const SEED_DATABASE: NgwatanoDatabase = {
-  version: 10,
+  version: 11,
   announcement: {
     enabled: true,
     text: 'Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall · Saturday, Dec 19, 2026',
@@ -382,6 +382,138 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       ],
       videos: [],
       createdAt: '2026-12-15T23:23:00.000Z',
+    },
+    {
+      id: 'asp-mca-adu-1',
+      slug: 'stephen-kimanthi-musyoka-adu-mca',
+      fullName: 'Stephen Kimanthi Musyoka',
+      seat: 'MCA',
+      constituency: 'Magarini',
+      ward: 'Adu',
+      homeRoots: 'Marereni Location, Adu Ward, Magarini Constituency',
+      partyOrCoalition: '2027 Adu Ward Aspirant',
+      endorsedStatus: 'Community Candidate',
+      featured: true,
+      tagline:
+        'Pastor, Businessman & 2027 Adu Ward MCA Aspirant — Mwananchi Kwanza. Adu Ward Kwanza.',
+      bio: `My name is Stephen Kimanthi Musyoka. I am not a stranger to you — I am one of you. I was born, raised, and educated in the Coastal region of Kenya, from Class 1 to 8 and Form 1 to Form 4, and later pursued an Advanced Diploma in Theology, Divinity and Ministry.\n\nIn 2001, I relocated to Marereni Location, Adu Ward. For 25 years now, I have lived among you — not as a visitor, but as your neighbour, your Pastor, and a Businessman. I am married, blessed with 4 children, and Adu Ward is my home. I have buried our loved ones with you, prayed with you, celebrated with you, and suffered with you. I know Adu Ward, because Adu Ward made me who I am.\n\nI am running because I love Adu Ward, and I refuse to watch our people continue to suffer in silence while leaders enrich themselves. I am coming to liberate our people from 4 enemies:\n\n1. Poverty — Our people work hard, yet remain poor. This must end.\n2. Sicknesses — Our people die from diseases we can prevent and treat. This must end.\n3. Ignorance — Lack of knowledge and poor education have kept our people behind. This must end.\n4. Lack of Employment — Our youth are energetic, talented, and educated, yet jobless. This must end.`,
+      messageToKilifi:
+        'I am a Pastor. I am a Businessman. I am a Father. I am a Son of Adu Ward. I am not coming to be served — I am coming to serve. Give me your trust, and I will give you honest, God-fearing, and hardworking leadership. Mwananchi Kwanza. Adu Ward Kwanza.',
+      portraitUrl:
+        '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02__1__8da5dabd.jpeg',
+      galleryUrls: [
+        '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02__1__8da5dabd.jpeg',
+        '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.10.02_9771586d.jpeg',
+      ],
+      credentials: [
+        {
+          label: 'Target Office',
+          value: 'Member of County Assembly (MCA), Adu Ward — 2027 General Election',
+        },
+        {
+          label: 'Ward & Constituency',
+          value: 'Adu Ward, Magarini Constituency, Kilifi County',
+        },
+        {
+          label: 'Home Roots & Residency',
+          value:
+            'Born, raised & educated in Kenya’s Coastal region (Class 1–8, Form 1–4); resident of Marereni Location, Adu Ward since 2001 (25 years)',
+        },
+        {
+          label: 'Education',
+          value: 'Advanced Diploma in Theology, Divinity and Ministry',
+        },
+        {
+          label: 'Vocation & Family',
+          value: 'Pastor & Businessman; married and blessed with 4 children',
+        },
+        {
+          label: 'Motto',
+          value: 'Mwananchi Kwanza. Adu Ward Kwanza.',
+        },
+      ],
+      manifestoPillars: [
+        {
+          id: 'skm1',
+          title: 'Transparency',
+          summary:
+            'Every shilling for Adu Ward will be known to Adu Ward. No secret deals — regular public reports on the Ward Development Fund and bursaries.',
+        },
+        {
+          id: 'skm2',
+          title: 'Accountability',
+          summary:
+            'I will answer to you, not hide from you. I will hold open barazas and account for every project and every promise.',
+        },
+        {
+          id: 'skm3',
+          title: 'Inclusivity',
+          summary:
+            'No village and no community will be left behind. Marereni, Adu, Chakama, and every corner will be included — majorities, minorities, marginalized groups, youth, women, elders, and persons living with disability.',
+        },
+        {
+          id: 'skm4',
+          title: 'Excellence',
+          summary:
+            'No half-done projects and no shoddy work. What we build for Adu Ward — schools, water, roads, and dispensaries — will be done with quality.',
+        },
+        {
+          id: 'skm5',
+          title: 'Resource Mobilisation',
+          summary:
+            'I will not wait only for county money. I will lobby NGOs, the national government, partners, and investors to bring water, health, education, roads, modern markets, street lighting, and jobs to Adu Ward.',
+        },
+        {
+          id: 'skm6',
+          title: 'Representation, Oversight & Legislation',
+          summary:
+            'I will be your true voice in the County Assembly — making laws that protect our farmers, fishermen, traders, and youth, and exercising oversight over the executive so Adu Ward gets its fair share.',
+        },
+      ],
+      policyCommitments: [
+        {
+          domainId: 'water',
+          level: 'Primary Mandate',
+          pledge:
+            'Deliver quality water projects with zero shoddy work and lobby NGOs, national government, partners, and investors to expand clean water across Adu Ward.',
+          wardScope: 'Marereni, Adu, Chakama & all Adu Ward villages',
+          deliveryMechanism: 'Quality Project Delivery & External Resource Mobilisation',
+        },
+        {
+          domainId: 'bursaries',
+          level: 'Primary Mandate',
+          pledge:
+            'Fight ignorance and poor education through quality-built schools, transparent regular public reports on bursaries, and partner-backed learning support.',
+          wardScope: 'Adu Ward Schools, Students & Families',
+          deliveryMechanism: 'Open Bursary Reporting & Education Partner Lobbying',
+        },
+        {
+          domainId: 'enterprise',
+          level: 'Primary Mandate',
+          pledge:
+            'Confront poverty and youth unemployment by passing laws protecting farmers, fishermen, traders, and youth while bringing modern markets, roads, street lighting, and jobs.',
+          wardScope: 'Farmers, Fishermen, Traders & Youth in Adu Ward',
+          deliveryMechanism: 'County Assembly Legislation & Investor Mobilisation',
+        },
+        {
+          domainId: 'health_land',
+          level: 'Active Backing',
+          pledge:
+            'Address preventable and treatable sicknesses by insisting on quality-built dispensaries, lobbying health partners, and serving every community including marginalized groups and persons with disability.',
+          wardScope: 'Adu Ward Dispensaries & All Ward Communities',
+          deliveryMechanism: 'Dispensary Quality Oversight & Inclusive Ward Representation',
+        },
+        {
+          domainId: 'accountability',
+          level: 'Primary Mandate',
+          pledge:
+            'Ensure every shilling for Adu Ward is publicly known with no secret deals, backed by open accountability barazas and firm executive oversight in the County Assembly.',
+          wardScope: 'Adu Ward & Kilifi County Assembly',
+          deliveryMechanism: 'Regular Public WDF Reports, Open Barazas & Oversight',
+        },
+      ],
+      videos: [],
+      createdAt: '2026-12-16T12:10:00.000Z',
     },
   ],
   events: [
