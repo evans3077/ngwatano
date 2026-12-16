@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   COMMUNITY_PHOTOS,
@@ -74,4 +74,42 @@ test('all gallery photos reference real existing local asset files', () => {
       `Missing fallback photo: ${fallbackPath}`
     );
   }
+});
+
+test('ARD manifest at public/.well-known/ard.json is valid JSON and wired in HTML and vercel.json', () => {
+  const ardPath = resolve(process.cwd(), 'public/.well-known/ard.json');
+  assert.equal(existsSync(ardPath), true, 'Missing public/.well-known/ard.json');
+
+  const ard = JSON.parse(readFileSync(ardPath, 'utf8')) as {
+    specVersion: string;
+    host?: { displayName?: string };
+    entries: unknown[];
+  };
+  assert.equal(typeof ard.specVersion, 'string');
+  assert.ok(ard.specVersion.length > 0);
+  assert.equal(Array.isArray(ard.entries), true);
+  assert.equal(typeof ard.host?.displayName, 'string');
+
+  const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+  assert.match(html, /rel="ard"/);
+  assert.match(html, /href="\/\.well-known\/ard\.json"/);
+
+  const vercel = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'vercel.json'), 'utf8')
+  ) as {
+    headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    rewrites: Array<{ source: string; destination: string }>;
+  };
+
+  const ardHeaders = vercel.headers.find((h) => h.source === '/.well-known/ard.json');
+  assert.ok(ardHeaders, 'vercel.json must configure headers for /.well-known/ard.json');
+  assert.ok(
+    ardHeaders.headers.some(
+      (h) => h.key === 'Content-Type' && h.value.includes('application/json')
+    )
+  );
+  assert.ok(
+    vercel.rewrites[0].source.includes('\\.well-known/'),
+    'SPA fallback rewrite must exclude /.well-known/'
+  );
 });
