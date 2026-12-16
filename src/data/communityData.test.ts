@@ -19,6 +19,7 @@ import {
   COMMUNITY_VIDEOS,
   FEATURED_COMMUNITY_VIDEO,
   HERO_GROUP_PHOTO,
+  HERO_MEMBER_SLIDES,
   NGWATANO_YOUTUBE_CHANNEL,
   buildAspirantPhotoGroups,
   getAspirantImages,
@@ -239,6 +240,7 @@ test('curated Ngwatano group photos are arranged cleanly with landscape dimensio
   assert.equal(groupPhotos.length, 4);
   assert.equal(ceremonyPhotos.length, 3);
   assert.equal(groupPhotos[0].id, HERO_GROUP_PHOTO.id);
+  assert.equal(HERO_MEMBER_SLIDES.length, 4);
   for (const photo of groupPhotos) {
     assert.equal(photo.width > photo.height, true, `Expected landscape width > height for ${photo.id}`);
     assert.equal(
@@ -251,6 +253,11 @@ test('curated Ngwatano group photos are arranged cleanly with landscape dimensio
       true,
       `Missing group JPEG fallback: ${photo.fallbackSrc}`
     );
+  }
+  for (const slide of HERO_MEMBER_SLIDES) {
+    assert.equal(slide.category, 'Group Photos');
+    assert.equal(slide.aspirantId, undefined);
+    assert.equal(slide.aspirantSlug, undefined);
   }
 });
 

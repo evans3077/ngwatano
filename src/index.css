@@ -294,4 +294,20 @@
       animation-iteration-count: 1 !important;
     }
   }
+
+  @keyframes ngwatanoSlideFill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .ngwatano-slide-progress {
+    transform-origin: left center;
+    animation-name: ngwatanoSlideFill;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
 }

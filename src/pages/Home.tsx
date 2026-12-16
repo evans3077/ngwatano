@@ -10,6 +10,7 @@ import {
 import { AreaWardFinder } from '../components/AreaWardFinder';
 import { AspirantCard } from '../components/AspirantCard';
 import { YouTubeIcon } from '../components/BrandIcons';
+import { HeroMemberShowcase } from '../components/HeroMemberShowcase';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
@@ -18,13 +19,12 @@ import {
   CORE_VALUES,
   OFFICIAL_MISSION,
   OFFICIAL_PURPOSE,
-  OFFICIAL_TAGLINE,
   OFFICIAL_VISION,
 } from '../data/communityLeadership';
 import {
   COMMUNITY_VIDEOS,
   FEATURED_COMMUNITY_VIDEO,
-  HERO_GROUP_PHOTO,
+  HERO_MEMBER_SLIDES,
   NGWATANO_YOUTUBE_CHANNEL,
   getAspirantImages,
   resolveAspirantVideos,
@@ -205,11 +205,11 @@ export function Home() {
 
   return (
     <div className="bg-[#FBF8F1]">
-      {/* 1. Clean Daylight Hero */}
+      {/* 1. Clean Daylight Editorial Hero with Organization Members Showcase */}
       <section className="bg-white border-b border-[#B5AA94]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-6 lg:pt-12 lg:pb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-6 space-y-3 sm:space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-3.5 sm:space-y-5">
               <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
                 <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300] shrink-0" />
                 <span>The Kilifi Kamba Community</span>
@@ -238,8 +238,7 @@ export function Home() {
                     to="/join"
                     className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                   >
-                    <span className="sm:hidden">Join / Link Group</span>
-                    <span className="hidden sm:inline">Join / Link Group</span>
+                    <span>Join / Link Group</span>
                   </Link>
                 </div>
 
@@ -251,35 +250,20 @@ export function Home() {
                   <ArrowRight className="w-3.5 h-3.5 text-[#5B3D00]" />
                 </Link>
               </div>
+
+              <div className="pt-3 border-t border-[#D8CFBC] flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#363F4F]">
+                <span className="font-semibold text-[#0B111C] whitespace-nowrap">
+                  7 Kilifi Constituencies · 35 Wards
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline text-[#6B6252]">
+                  ·
+                </span>
+                <span>Social, Economic &amp; Political Unity</span>
+              </div>
             </div>
 
-            <div className="lg:col-span-6 flex flex-col gap-2">
-              <div className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] aspect-[4/3] lg:min-h-[340px]">
-                <picture className="block w-full h-full">
-                  <source
-                    srcSet={HERO_GROUP_PHOTO.webpSrcSet ?? HERO_GROUP_PHOTO.src}
-                    sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 540px"
-                    type="image/webp"
-                  />
-                  <img
-                    src={HERO_GROUP_PHOTO.fallbackSrc}
-                    alt={HERO_GROUP_PHOTO.alt}
-                    width={HERO_GROUP_PHOTO.width}
-                    height={HERO_GROUP_PHOTO.height}
-                    fetchPriority="high"
-                    decoding="sync"
-                    referrerPolicy="no-referrer"
-                    style={{ objectPosition: HERO_GROUP_PHOTO.objectPosition }}
-                    className="w-full h-full object-cover"
-                  />
-                </picture>
-              </div>
-              <p className="text-xs text-[#1F2735] flex flex-wrap items-center justify-between gap-2">
-                <span>Ngwatano Chapter Leaders &amp; Members</span>
-                <span className="text-[#5B3D00] font-semibold tracking-[0.04em]">
-                  {OFFICIAL_TAGLINE}
-                </span>
-              </p>
+            <div className="lg:col-span-6">
+              <HeroMemberShowcase slides={HERO_MEMBER_SLIDES} />
             </div>
           </div>
         </div>

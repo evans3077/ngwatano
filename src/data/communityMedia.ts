@@ -262,6 +262,10 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
   },
 ];
 
+export const HERO_MEMBER_SLIDES: CommunityPhotoEntry[] = COMMUNITY_PHOTOS.filter(
+  (photo) => photo.category === 'Group Photos'
+);
+
 export interface OptimizedMediaAsset {
   webpSrc?: string;
   webpSrcSet?: string;
