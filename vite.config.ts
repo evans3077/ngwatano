@@ -7,7 +7,7 @@ export default defineConfig({
   appType: 'spa',
   plugins: [react(), tailwindcss()],
   build: {
-    sourcemap: true,
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {

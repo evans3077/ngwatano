@@ -673,38 +673,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       status: 'Upcoming',
     },
   ],
-  members: [
-    {
-      id: 'mem-1',
-      fullName: 'Patrick Mutinda Ndeti',
-      phone: '+254 712 408 219',
-      constituency: 'Malindi',
-      ward: 'Malindi Town',
-      interest: 'Volunteer Mobilizer',
-      notes: 'Active in Malindi Bodaboda welfare association.',
-      createdAt: '2026-11-10T09:15:00.000Z',
-    },
-    {
-      id: 'mem-2',
-      fullName: 'Esther Mwikali Musembi',
-      phone: '+254 721 904 112',
-      constituency: 'Kilifi North',
-      ward: 'Sokoni',
-      interest: 'Women League',
-      notes: 'Treasurer for Kilifi Town Umoja Women Group.',
-      createdAt: '2026-11-15T14:30:00.000Z',
-    },
-    {
-      id: 'mem-3',
-      fullName: 'Kelvin Mwendwa Kituku',
-      phone: '+254 790 331 870',
-      constituency: 'Kilifi South',
-      ward: 'Shimo La Tewa',
-      interest: 'Youth Wing',
-      notes: 'Available for digital outreach and weekend barazas.',
-      createdAt: '2026-11-22T11:05:00.000Z',
-    },
-  ],
+  members: [],
   inquiries: [
     {
       id: 'end-sen-1',
@@ -713,7 +682,7 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       inquiryType: 'Endorsement Note',
       senderName: 'Ngwatano Mariakani Chapter',
       senderRole: 'Kaloleni & Rabai Chapter Desk',
-      senderPhone: '+254 721 774 305',
+      senderPhone: 'Mariakani Chapter Desk',
       senderWard: 'Mariakani',
       question:
         'Raised right here in Mariakani, Hon. Munyoki has spoken fearlessly in the Kilifi County Assembly on stalled projects, investment conference accountability, GBV protection, and boy child empowerment. He carries that tested record into the 2027 Senate race.',

@@ -65,15 +65,24 @@ export function downloadTextFile(
   URL.revokeObjectURL(url);
 }
 
-function escapeCsvCell(value: string | undefined): string {
+const CSV_FORMULA_PREFIX_RE = /^[\s\u00A0]*[=+\-@]|^[\t\r]/;
+
+export function escapeCsvCell(value: string | undefined): string {
   const raw = value ?? '';
-  if (raw.includes(',') || raw.includes('"') || raw.includes('\n')) {
-    return `"${raw.replace(/"/g, '""')}"`;
+  const neutralized = CSV_FORMULA_PREFIX_RE.test(raw) ? `'${raw}` : raw;
+  if (
+    neutralized !== raw ||
+    neutralized.includes(',') ||
+    neutralized.includes('"') ||
+    neutralized.includes('\n') ||
+    neutralized.includes('\r')
+  ) {
+    return `"${neutralized.replace(/"/g, '""')}"`;
   }
-  return raw;
+  return neutralized;
 }
 
-export function exportMembersCsv(members: MemberRegistration[]): void {
+export function buildMembersCsv(members: MemberRegistration[]): string {
   const header = [
     'ID',
     'Full Name',
@@ -96,13 +105,20 @@ export function exportMembersCsv(members: MemberRegistration[]): void {
     m.notes ?? '',
     m.createdAt,
   ]);
-  const csv = [header, ...rows]
+  return [header, ...rows]
     .map((row) => row.map(escapeCsvCell).join(','))
     .join('\n');
-  downloadTextFile('ngwatano-members.csv', csv, 'text/csv;charset=utf-8');
 }
 
-export function exportInquiriesCsv(inquiries: AspirantInquiry[]): void {
+export function exportMembersCsv(members: MemberRegistration[]): void {
+  downloadTextFile(
+    'ngwatano-members.csv',
+    buildMembersCsv(members),
+    'text/csv;charset=utf-8'
+  );
+}
+
+export function buildInquiriesCsv(inquiries: AspirantInquiry[]): string {
   const header = [
     'ID',
     'Type',
@@ -127,8 +143,15 @@ export function exportInquiriesCsv(inquiries: AspirantInquiry[]): void {
     inq.status,
     inq.createdAt,
   ]);
-  const csv = [header, ...rows]
+  return [header, ...rows]
     .map((row) => row.map(escapeCsvCell).join(','))
     .join('\n');
-  downloadTextFile('ngwatano-inquiries.csv', csv, 'text/csv;charset=utf-8');
+}
+
+export function exportInquiriesCsv(inquiries: AspirantInquiry[]): void {
+  downloadTextFile(
+    'ngwatano-inquiries.csv',
+    buildInquiriesCsv(inquiries),
+    'text/csv;charset=utf-8'
+  );
 }

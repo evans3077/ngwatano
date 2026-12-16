@@ -19,6 +19,8 @@ export const BLUEPRINT_LIMITS = {
   slugMaxLength: 160,
   isoDatePattern: /^\d{4}-\d{2}-\d{2}$/,
   routePattern: /^\/[a-zA-Z0-9_\-/]*$/,
+  emailPattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  safeUrlPattern: /^(\/|https?:\/\/)/i,
   announcementTextMax: 280,
   announcementLinkLabelMax: 60,
   announcementLinkToMax: 120,
@@ -46,7 +48,7 @@ export const BLUEPRINT_LIMITS = {
   maxManifestoPillars: 12,
   maxPolicyCommitments: 10,
   maxVideos: 20,
-  maxCoSignCount: 1000000,
+  maxCoSignCount: 50000,
 } as const;
 
 const VALID_SEATS: SeatType[] = [
@@ -192,6 +194,12 @@ export function sanitizeMemberRegistration(
   if (constituency.length < 2 || ward.length < 2) {
     return { ok: false, error: 'Please choose your Kilifi constituency and ward.' };
   }
+  if (email && !BLUEPRINT_LIMITS.emailPattern.test(email)) {
+    return {
+      ok: false,
+      error: 'Please enter a valid email address or leave email blank.',
+    };
+  }
   if (!VALID_MEMBER_ROLES.includes(raw.interest)) {
     return { ok: false, error: 'Please choose a valid participation role.' };
   }
@@ -276,6 +284,12 @@ export function sanitizeInquiryPair(
   }
   if (senderPhone.length < 4 && !senderEmail) {
     return { ok: false, error: 'Please include a phone number or email address.' };
+  }
+  if (senderEmail && !BLUEPRINT_LIMITS.emailPattern.test(senderEmail)) {
+    return {
+      ok: false,
+      error: 'Please enter a valid email address or leave email blank.',
+    };
   }
 
   const status =
@@ -365,7 +379,12 @@ export function sanitizeAspirantPayload(
       messageToKilifi.length >= 2
         ? messageToKilifi
         : 'Working together for Kilifi County.',
-    portraitUrl: clampText(raw.portraitUrl, BLUEPRINT_LIMITS.urlMax),
+    portraitUrl: (() => {
+      const candidate = clampText(raw.portraitUrl, BLUEPRINT_LIMITS.urlMax);
+      return !candidate || BLUEPRINT_LIMITS.safeUrlPattern.test(candidate)
+        ? candidate
+        : '';
+    })(),
     manifestoPillars: (raw.manifestoPillars ?? [])
       .slice(0, BLUEPRINT_LIMITS.maxManifestoPillars)
       .map((p, idx) => ({
@@ -473,7 +492,8 @@ export function sanitizeEventPayload(
     ...(raw.chairpersonOrHost
       ? { chairpersonOrHost: clampText(raw.chairpersonOrHost, 140) }
       : {}),
-    ...(raw.posterUrl
+    ...(raw.posterUrl &&
+    BLUEPRINT_LIMITS.safeUrlPattern.test(clampText(raw.posterUrl, BLUEPRINT_LIMITS.urlMax))
       ? { posterUrl: clampText(raw.posterUrl, BLUEPRINT_LIMITS.urlMax) }
       : {}),
   };

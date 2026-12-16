@@ -15,6 +15,31 @@ import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 
+export function getConfiguredRecaptchaSiteKey(): string {
+  const envKey =
+    typeof import.meta !== 'undefined' && import.meta.env
+      ? (import.meta.env as Record<string, string | undefined>)
+          .VITE_FIREBASE_RECAPTCHA_SITE_KEY
+      : undefined;
+  return (envKey || firebaseConfig.recaptchaSiteKey || '').trim();
+}
+
+let appCheckInitialized = false;
+if (typeof window !== 'undefined') {
+  const siteKey = getConfiguredRecaptchaSiteKey();
+  if (siteKey && !appCheckInitialized) {
+    appCheckInitialized = true;
+    void import('firebase/app-check').then(
+      ({ initializeAppCheck, ReCaptchaV3Provider }) => {
+        initializeAppCheck(app, {
+          provider: new ReCaptchaV3Provider(siteKey),
+          isTokenAutoRefreshEnabled: true,
+        });
+      }
+    );
+  }
+}
+
 // CRITICAL: Pass the named Enterprise Firestore database ID explicitly.
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);

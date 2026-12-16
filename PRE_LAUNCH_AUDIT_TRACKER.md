@@ -39,29 +39,36 @@ This living document records every verified issue from the full pre-launch audit
 
 ## Phase 2 — Security, Privacy & Hosting Hardening
 **Priority**: High  
-**Status**: Next Up
+**Status**: Completed (2026-12-16)
 
-- [ ] **2.1 Firestore App Check & Co-Sign Abuse Hardening** (`firebase-applet-config.json`, `firestore.rules`, `firestore.rules.test.ts`)
-  - *Problem*: Empty `recaptchaSiteKey` leaves `/members`, `/inquiries`, and `/inquiryContacts` unprotected against bot spam; `isCoSignAction()` permits unbounded automated `+1`/`-1` increments/decrements via direct REST calls.
-  - *Remediation*: Configure App Check / reCAPTCHA Enterprise readiness guidance, harden co-sign validation / anti-abuse constraints, and verify with `firestore.rules.test.ts`.
-- [ ] **2.2 Strip Sample Member PII & Sourcemaps from Production JS** (`src/data/seedData.ts`, `vite.config.ts`)
-  - *Problem*: `SEED_DATABASE.members` (unused at runtime) and sample phone numbers are bundled into client JS, and `vite.config.ts` sets `sourcemap: true` exposing full TS source publicly.
-  - *Remediation*: Remove unused sample PII from `seedData.ts` (verify `end-sen-1` phone expectations with stakeholder) and disable public `sourcemap` in production builds.
-- [ ] **2.3 CSV Formula Injection Protection** (`src/services/storageService.ts`)
-  - *Problem*: `escapeCsvCell` does not neutralize leading `=`, `+`, `-`, `@`, `\t`, or `\r` characters before admin spreadsheet export.
-  - *Remediation*: Prefix dangerous leading formula characters safely and add unit tests.
-- [ ] **2.4 Vercel Caching Order & Security Headers** (`vercel.json`)
-  - *Problem*: `/assets/(.*)` (`immutable`) follows `/assets/aistudio/(.*)` and overwrites its cache header; CSP and `Permissions-Policy` headers are missing.
-  - *Remediation*: Scope Vite hashed bundle caching properly or reorder header rules so `/assets/aistudio/*` stays `max-age=2592000` (not `immutable`), and add `Permissions-Policy` + safe CSP headers.
-- [ ] **2.5 Admin Access Hygiene** (`src/components/Navbar.tsx`, `src/pages/About.tsx`, `src/pages/Admin.tsx`)
-  - *Problem*: `Admin` sits in main public top navigation alongside visitor pages, and `/about` displays a public `"Update Leaders in Admin →"` button when `committee` is empty.
-  - *Remediation*: Keep Admin discreetly linked in the footer only (not primary visitor nav), remove the public Admin CTA on `/about`, and verify clean admin sign-in flow.
+- [x] **2.1 Firestore App Check & Co-Sign Abuse Hardening** (`src/firebase.ts`, `src/services/firestoreValidation.ts`, `firestore.rules`, `DRAFT_firestore.rules`, `firestore.rules.test.ts`, `security_spec.md`, `.env.example`)
+  - *Problem*: Empty `recaptchaSiteKey` left `/members`, `/inquiries`, and `/inquiryContacts` without client App Check wiring; co-sign bounds, optional email validation, asset URL scheme filtering, and mutual atomic contact cross-checks could be tightened.
+  - *Remediation*: Wired lazy App Check initialization (`initializeAppCheck` + `ReCaptchaV3Provider`) in `src/firebase.ts` activated automatically via `recaptchaSiteKey` or `VITE_FIREBASE_RECAPTCHA_SITE_KEY`; hardened `firestore.rules` / `DRAFT_firestore.rules` & `firestoreValidation.ts` with `isSafeAssetOrHttpUrl`, `isValidEmailAddress`, co-sign status + `50000` cap, and `getAfter(...)` mutual `aspirantId`/`senderName` binding; documented variables in `.env.example` and expanded `firestore.rules.test.ts`.
+  - *Owner Console Action Before Go-Live*: Deploy updated `firestore.rules` to Firebase (`firebase deploy --only firestore:rules` or paste `firestore.rules` into Firebase Console) and add your reCAPTCHA v3 site key under Firebase App Check (`recaptchaSiteKey` in `firebase-applet-config.json` or `VITE_FIREBASE_RECAPTCHA_SITE_KEY` in Vercel). *(Agent rule deploy call returned permission denied on this runtime.)*
+- [x] **2.2 Strip Sample Member PII & Sourcemaps from Production JS** (`src/data/seedData.ts`, `vite.config.ts`)
+  - *Problem*: `SEED_DATABASE.members` (unused at runtime) and sample phone numbers were bundled into client JS, and `vite.config.ts` set `sourcemap: true` exposing full TS source publicly.
+  - *Remediation*: Cleared `SEED_DATABASE.members = []`, replaced the synthetic chapter phone in `end-sen-1` with `'Mariakani Chapter Desk'`, and set `sourcemap: false` in `vite.config.ts` (`0` `.map` files in `dist/` and zero sample PII strings verified).
+- [x] **2.3 CSV Formula Injection Protection** (`src/services/storageService.ts`, `src/services/storageService.test.ts`)
+  - *Problem*: `escapeCsvCell` did not neutralize leading `=`, `+`, `-`, `@`, `\t`, or `\r` characters before admin spreadsheet export.
+  - *Remediation*: Neutralized leading formula triggers (including leading-space formula prefixes) with leading single-quote escaping, extracted pure testable `buildMembersCsv`/`buildInquiriesCsv` helpers, and verified in `src/services/storageService.test.ts`.
+- [x] **2.4 Vercel Caching Order & Security Headers** (`vercel.json`, `index.html`, `src/main.tsx`)
+  - *Problem*: `/assets/(.*)` (`immutable`) followed `/assets/aistudio/(.*)` and overwrote its cache header; CSP and `Permissions-Policy` headers were missing.
+  - *Remediation*: Reordered `/assets/(.*)` before `/assets/aistudio/(.*)` so hashed bundles stay `immutable` while unhashed photos keep 30-day SWR caching; added `Permissions-Policy` and a strict `Content-Security-Policy` (without `script-src 'unsafe-inline'` by activating Google Fonts via `src/main.tsx` instead of an inline `onload` attribute).
+- [x] **2.5 Admin Access Hygiene** (`src/components/Navbar.tsx`, `src/pages/About.tsx`, `src/components/Footer.tsx`)
+  - *Problem*: `Admin` sat in main public top navigation alongside visitor pages, and `/about` displayed a public `"Update Leaders in Admin →"` button when committee data rendered.
+  - *Remediation*: Removed `Admin` from primary header navigation in `Navbar.tsx` (preserving the quiet `/admin` footer link and direct route) and removed the public `"Update Leaders in Admin →"` link from `About.tsx`.
+
+**Phase 2 Verification Log**:
+- `npx eslint .`: passed with `0` security-rules errors or warnings across `firestore.rules` & `DRAFT_firestore.rules`.
+- `npx --yes tsx --test`: **38/38 tests passing** across 9 suites (`firestore.rules.test.ts`, `storageService.test.ts`, `publicSnapshotNormalizer.test.ts`, `calendarUtils.test.ts`, `communityData.test.ts`, `areaNavigation.test.ts`, `contrastUtils.test.ts`, `seo.test.ts`, `videoUtils.test.ts`).
+- `compile_applet` (`npm run build`) & `npm run lint` (`tsc --noEmit`): passed with 0 errors (`0` `.map` files in `dist/`, `CLEAN_DIST` check confirmed zero sample PII in built assets).
+- Live Chromium check (`1440×900` desktop & `390×844` mobile): primary header links `Home / Aspirants / Gallery / Events / About` (no `Admin`), `Footer` keeps `Admin`, `/about` omits `"Update Leaders in Admin"`, `/admin` loads `"Sign in to Ngwatano Admin"`, `#ngwatano-google-fonts` loads cleanly (`media="all"`), `0` console errors, `0` horizontal overflow.
 
 ---
 
 ## Phase 3 — SEO, Social Sharing & Asset Performance
 **Priority**: Medium-High  
-**Status**: Pending
+**Status**: Next Up
 
 - [ ] **3.1 Canonical Domain Alignment & Sitemap Completeness** (`index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/.well-known/ard.json`, `src/utils/seo.ts`, `src/pages/Gallery.tsx`)
   - *Problem*: Metadata hardcodes `https://ngwatano-kilifi.org` while staging runs at `https://ngwatano-mye9.vercel.app/`; `sitemap.xml` lacks candidate `/aspirants/:slug` entries; `robots.txt` allows `/admin`.

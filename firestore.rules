@@ -35,6 +35,14 @@ service cloud.firestore {
       return slug is string && slug.size() >= 2 && slug.size() <= 160 && slug.matches('^[a-z0-9\\-]+$');
     }
 
+    function isSafeAssetOrHttpUrl(url) {
+      return url is string && url.size() <= 500 && (url.size() == 0 || url.matches('^(/|https?://).*'));
+    }
+
+    function isValidEmailAddress(email) {
+      return email is string && email.size() >= 3 && email.size() <= 160 && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
     // 3. Entity Validation Blueprints (Synced verbatim with firebase-blueprint.json)
 
     function isValidAnnouncement(data) {
@@ -81,7 +89,7 @@ service cloud.firestore {
         data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 280 &&
         data.bio is string && data.bio.size() >= 2 && data.bio.size() <= 6000 &&
         data.messageToKilifi is string && data.messageToKilifi.size() >= 2 && data.messageToKilifi.size() <= 1200 &&
-        data.portraitUrl is string && data.portraitUrl.size() <= 500 &&
+        isSafeAssetOrHttpUrl(data.portraitUrl) &&
         (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 32)) &&
         (!('galleryUrls' in data) || (data.galleryUrls is list && data.galleryUrls.size() <= 10 && (data.galleryUrls.size() == 0 || (data.galleryUrls[0] is string && data.galleryUrls[0].size() <= 500)))) &&
         (!('credentials' in data) || (data.credentials is list && data.credentials.size() <= 15 && (data.credentials.size() == 0 || data.credentials[0] is map))) &&
@@ -114,7 +122,7 @@ service cloud.firestore {
         (!('ward' in data) || (data.ward is string && data.ward.size() <= 80)) &&
         (!('chairpersonOrHost' in data) || (data.chairpersonOrHost is string && data.chairpersonOrHost.size() <= 140)) &&
         data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1200 &&
-        (!('posterUrl' in data) || (data.posterUrl is string && data.posterUrl.size() <= 500)) &&
+        (!('posterUrl' in data) || isSafeAssetOrHttpUrl(data.posterUrl)) &&
         data.featured is bool &&
         data.isMajorAnnouncement is bool &&
         data.status in ['Upcoming', 'Postponed / Updated', 'Recap'] &&
@@ -151,7 +159,7 @@ service cloud.firestore {
         isValidId(data.id) &&
         data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
         data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32 &&
-        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        (!('email' in data) || isValidEmailAddress(data.email)) &&
         data.constituency is string && data.constituency.size() >= 2 && data.constituency.size() <= 80 &&
         data.ward is string && data.ward.size() >= 2 && data.ward.size() <= 80 &&
         data.interest in [
@@ -181,7 +189,7 @@ service cloud.firestore {
         (!('senderRole' in data) || (data.senderRole is string && data.senderRole.size() <= 120)) &&
         data.senderWard is string && data.senderWard.size() >= 2 && data.senderWard.size() <= 80 &&
         data.question is string && data.question.size() >= 3 && data.question.size() <= 1000 &&
-        data.coSignCount is int && data.coSignCount >= 0 && data.coSignCount <= 1000000 &&
+        data.coSignCount is int && data.coSignCount >= 0 && data.coSignCount <= 50000 &&
         data.status in ['New', 'Reviewed', 'Replied/Resolved'] &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -198,13 +206,19 @@ service cloud.firestore {
         isValidId(data.aspirantId) &&
         data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120 &&
         data.senderPhone is string && data.senderPhone.size() >= 4 && data.senderPhone.size() <= 40 &&
-        (!('senderEmail' in data) || (data.senderEmail is string && data.senderEmail.size() <= 160)) &&
+        (!('senderEmail' in data) || isValidEmailAddress(data.senderEmail)) &&
         data.createdAt is timestamp;
     }
 
     function isCoSignAction() {
       return incoming().diff(existing()).affectedKeys().hasOnly(['coSignCount', 'updatedAt']) &&
         existing().inquiryType == 'Endorsement Note' &&
+        incoming().inquiryType == existing().inquiryType &&
+        existing().status in ['New', 'Reviewed'] &&
+        existing().coSignCount is int &&
+        existing().coSignCount >= 0 &&
+        incoming().coSignCount >= 0 &&
+        incoming().coSignCount <= 50000 &&
         incoming().updatedAt == request.time &&
         (
           incoming().coSignCount == existing().coSignCount + 1 ||
@@ -334,7 +348,9 @@ service cloud.firestore {
               (incoming().inquiryType == 'Endorsement Note' && incoming().coSignCount == 1) ||
               (incoming().inquiryType == 'Question' && incoming().coSignCount == 0)
             ) &&
-            existsAfter(/databases/$(database)/documents/inquiryContacts/$(inquiryId))
+            existsAfter(/databases/$(database)/documents/inquiryContacts/$(inquiryId)) &&
+            getAfter(/databases/$(database)/documents/inquiryContacts/$(inquiryId)).data.aspirantId == incoming().aspirantId &&
+            getAfter(/databases/$(database)/documents/inquiryContacts/$(inquiryId)).data.senderName == incoming().senderName
           )
         );
       allow update: if isValidId(inquiryId) && isValidPublicInquiry(incoming()) &&
@@ -352,7 +368,14 @@ service cloud.firestore {
       allow create: if isValidId(inquiryId) && isValidInquiryContact(incoming()) &&
         incoming().inquiryId == inquiryId &&
         incoming().createdAt == request.time &&
-        existsAfter(/databases/$(database)/documents/inquiries/$(inquiryId));
+        (
+          isAdmin() ||
+          (
+            existsAfter(/databases/$(database)/documents/inquiries/$(inquiryId)) &&
+            getAfter(/databases/$(database)/documents/inquiries/$(inquiryId)).data.aspirantId == incoming().aspirantId &&
+            getAfter(/databases/$(database)/documents/inquiries/$(inquiryId)).data.senderName == incoming().senderName
+          )
+        );
       allow update: if false;
       allow delete: if isAdmin() && isValidId(inquiryId);
     }

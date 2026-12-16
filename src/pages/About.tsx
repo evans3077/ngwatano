@@ -746,12 +746,6 @@ export function About() {
               Officials and ward coordinators serving families across Kilifi.
             </p>
           </div>
-          <Link
-            to="/admin"
-            className="inline-flex items-center min-h-[36px] sm:min-h-0 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap"
-          >
-            Update Leaders in Admin &rarr;
-          </Link>
         </div>
 
         {/* Filter & Search Bar */}

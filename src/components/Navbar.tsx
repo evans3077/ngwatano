@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { to: '/gallery', label: 'Gallery', end: false },
   { to: '/events', label: 'Events', end: false },
   { to: '/about', label: 'About', end: false },
-  { to: '/admin', label: 'Admin', end: false },
 ];
 
 export function Navbar() {

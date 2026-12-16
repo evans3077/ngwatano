@@ -203,6 +203,72 @@ test('firestore.rules enforces Eight-Pillar invariants against Dirty Dozen rules
   assert.match(rules, /match \/inquiryContacts\/\{inquiryId\}[\s\S]*allow list: if isAdmin\(\)/);
   assert.match(rules, /existsAfter\(\/databases\/\$\(database\)\/documents\/inquiryContacts\/\$\(inquiryId\)\)/);
   assert.match(rules, /existsAfter\(\/databases\/\$\(database\)\/documents\/inquiries\/\$\(inquiryId\)\)/);
+  assert.match(rules, /getAfter\(\/databases\/\$\(database\)\/documents\/inquiryContacts\/\$\(inquiryId\)\)\.data\.aspirantId == incoming\(\)\.aspirantId/);
   assert.match(rules, /affectedKeys\(\)\.hasOnly\(\['coSignCount', 'updatedAt'\]\)/);
+  assert.match(rules, /existing\(\)\.status in \['New', 'Reviewed'\]/);
+  assert.match(rules, /coSignCount <= 50000/);
+  assert.match(rules, /isSafeAssetOrHttpUrl/);
+  assert.match(rules, /isValidEmailAddress/);
   assert.match(rules, /request\.query\.limit != null && request\.query\.limit <= 200/);
+});
+
+test('validators reject malformed optional emails and unsafe non-HTTP URLs', () => {
+  const badEmailMember = sanitizeMemberRegistration({
+    fullName: 'Catherine Mutheu',
+    phone: '0712345678',
+    email: 'not-an-email',
+    constituency: 'Malindi',
+    ward: 'Malindi Town',
+    interest: 'General Member',
+  });
+  assert.equal(badEmailMember.ok, false);
+
+  const badEmailInquiry = sanitizeInquiryPair({
+    aspirantId: 'asp-sen-1',
+    aspirantName: 'Hon. Joseph Munyoki Nzioka',
+    inquiryType: 'Question',
+    senderName: 'Grace Kalekye',
+    senderPhone: '0733111222',
+    senderEmail: 'invalid@bad',
+    senderWard: 'Kakuyuni',
+    question: 'What is the timeline for borehole repairs?',
+  });
+  assert.equal(badEmailInquiry.ok, false);
+
+  const unsafeAsp = sanitizeAspirantPayload({
+    id: 'asp-unsafe-1',
+    slug: 'unsafe-test',
+    fullName: 'Test Leader',
+    seat: 'MP',
+    constituency: 'Malindi',
+    partyOrCoalition: 'Ngwatano Unity Slate',
+    endorsedStatus: 'Endorsed',
+    featured: false,
+    tagline: 'Serving Kilifi',
+    bio: 'Community record.',
+    messageToKilifi: 'Working together.',
+    portraitUrl: 'javascript:alert(1)',
+    manifestoPillars: [],
+    videos: [],
+    createdAt: '2026-12-14T00:00:00.000Z',
+  });
+  assert.equal(unsafeAsp.ok, true);
+  if (unsafeAsp.ok) {
+    assert.equal(unsafeAsp.data.portraitUrl, '');
+  }
+
+  const cappedEndorsement = sanitizeInquiryPair({
+    aspirantId: 'asp-sen-1',
+    aspirantName: 'Hon. Joseph Munyoki Nzioka',
+    inquiryType: 'Endorsement Note',
+    senderName: 'Samuel Nzau',
+    senderPhone: '0722000111',
+    senderWard: 'Shela',
+    question: 'Community support statement.',
+    coSignCount: 999999,
+  });
+  assert.equal(cappedEndorsement.ok, true);
+  if (cappedEndorsement.ok) {
+    assert.equal(cappedEndorsement.data.publicInquiry.coSignCount, 50000);
+  }
 });
