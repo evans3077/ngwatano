@@ -210,9 +210,9 @@ export function Home() {
     : null;
 
   return (
-    <div className="bg-[#FBF8F1]">
+    <div className="bg-[#F8FAFC]">
       {/* 1. Clean Daylight Editorial Hero with Organization Members Showcase */}
-      <section className="bg-white border-b border-[#B5AA94]">
+      <section className="bg-white border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-6 lg:pt-12 lg:pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-3.5 sm:space-y-5">
@@ -233,16 +233,16 @@ export function Home() {
                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                   <Link
                     to="/aspirants"
-                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] border border-[#8E6300] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md bg-[#0D1524] text-white text-xs sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap"
                   >
                     <span className="sm:hidden">Candidates</span>
                     <span className="hidden sm:inline">Meet the Candidates</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-[#F7D154] shrink-0" />
                   </Link>
 
                   <Link
                     to="/join"
-                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-[#0D1524] bg-[#F8FAFC] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
                   >
                     <span>Join / Link Group</span>
                   </Link>
@@ -257,11 +257,11 @@ export function Home() {
                 </Link>
               </div>
 
-              <div className="pt-3 border-t border-[#D8CFBC] flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#363F4F]">
+              <div className="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#363F4F]">
                 <span className="font-semibold text-[#0B111C] whitespace-nowrap">
                   7 Kilifi Constituencies · 35 Wards
                 </span>
-                <span aria-hidden="true" className="hidden sm:inline text-[#6B6252]">
+                <span aria-hidden="true" className="hidden sm:inline text-[#5E697B]">
                   ·
                 </span>
                 <span>Social, Economic &amp; Political Unity</span>
@@ -276,7 +276,7 @@ export function Home() {
       </section>
 
       {/* 2. Effortless 2-Step Area & Ward Finder (Zero Cards, Zero 35-Ward Dropdown) */}
-      <section className="bg-[#F1EAD9] border-b border-[#B5AA94]">
+      <section className="bg-[#EEF2F6] border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-12 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1 max-w-xl">
@@ -334,7 +334,7 @@ export function Home() {
           {/* Tier 1 Lead Profile: Photo, Seat & Area, Name, 1 Short Line */}
           <article
             data-visible={leadVisible}
-            className="ngwatano-reveal bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200"
+            className="ngwatano-reveal bg-white border border-[#CBD5E1] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200"
           >
             <Link
               to={`/aspirants/${leadAspirant.slug}`}
@@ -343,7 +343,7 @@ export function Home() {
             >
               <div
                 style={{ viewTransitionName: `aspirant-portrait-${leadAspirant.id}` }}
-                className="md:col-span-5 lg:col-span-4 relative aspect-[10/9] max-h-[300px] md:aspect-auto md:max-h-none md:min-h-[250px] bg-[#F1EAD9] overflow-hidden"
+                className="md:col-span-5 lg:col-span-4 relative aspect-[10/9] max-h-[300px] md:aspect-auto md:max-h-none md:min-h-[250px] bg-[#EEF2F6] overflow-hidden"
               >
                 {!leadImageError && leadMediaAsset ? (
                   <picture className="block w-full h-full">
@@ -371,7 +371,7 @@ export function Home() {
                     />
                   </picture>
                 ) : (
-                  <div className="w-full h-full min-h-[200px] bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-6 text-center">
+                  <div className="w-full h-full min-h-[200px] bg-[#152033] flex flex-col items-center justify-center text-[#E2E8F0] p-6 text-center">
                     <User className="w-10 h-10 text-[#F7D154] mb-2" />
                     <span className="text-sm font-medium text-white">
                       {leadAspirant.fullName}
@@ -386,7 +386,7 @@ export function Home() {
                     <span className="font-semibold text-[#5B3D00]">
                       {leadAspirant.seat}
                     </span>
-                    <span aria-hidden="true" className="text-[#6B6252]">
+                    <span aria-hidden="true" className="text-[#5E697B]">
                       ·
                     </span>
                     <span>{leadAreaLabel}</span>
@@ -427,7 +427,7 @@ export function Home() {
       )}
 
       {/* 4. 5 Kilifi Electoral Seats */}
-      <section className="bg-white border-y border-[#B5AA94]">
+      <section className="bg-white border-y border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-14">
           <div ref={seatMobileSpy.groupRef} className="lg:hidden">
             <div className="space-y-1 mb-2.5">
@@ -464,8 +464,8 @@ export function Home() {
                       to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
                       className={`group rounded-lg border p-3.5 sm:p-5 flex items-center justify-between gap-3 transition-colors duration-150 ${
                         isActive
-                          ? 'bg-[#FBF8F1] border-[#8E6300] ring-1 ring-[#8E6300]'
-                          : 'bg-white border-[#B5AA94] hover:bg-[#F1EAD9]'
+                          ? 'bg-[#F8FAFC] border-[#8E6300] ring-1 ring-[#8E6300]'
+                          : 'bg-white border-[#CBD5E1] hover:bg-[#EEF2F6]'
                       }`}
                     >
                       <div className="space-y-0.5 min-w-0">
@@ -473,7 +473,7 @@ export function Home() {
                           <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                             {String(idx + 1).padStart(2, '0')}
                           </span>
-                          <span aria-hidden="true" className="text-[#6B6252]">
+                          <span aria-hidden="true" className="text-[#5E697B]">
                             ·
                           </span>
                           <span className="font-mono tabular-nums text-[#363F4F]">
@@ -522,7 +522,7 @@ export function Home() {
               <nav aria-label="Jump to electoral seat" className="relative pl-5 py-1">
                 <span
                   aria-hidden="true"
-                  className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#C7BCA7]"
+                  className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#CBD5E1]"
                 />
                 <div
                   ref={seatScroll.filamentRef}
@@ -564,7 +564,7 @@ export function Home() {
               <div className="pt-1">
                 <Link
                   to="/aspirants"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#6B6252] text-sm font-semibold text-[#0B111C] hover:bg-[#FBF8F1] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#5E697B] text-sm font-semibold text-[#0B111C] hover:bg-[#F8FAFC] transition-colors"
                 >
                   <span>See all candidates</span>
                   <ArrowRight className="w-4 h-4 text-[#0D3456]" />
@@ -574,7 +574,7 @@ export function Home() {
 
             <div
               ref={seatScroll.containerRef}
-              className="lg:col-span-8 border-t border-[#B5AA94] divide-y divide-[#B5AA94]"
+              className="lg:col-span-8 border-t border-[#CBD5E1] divide-y divide-[#CBD5E1]"
             >
               {SEAT_SHOWCASE.map((item, idx) => {
                 const count = aspirants.filter((a) => a.seat === item.seat).length;
@@ -590,8 +590,8 @@ export function Home() {
                       to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
                       className={`group py-5 px-4 transition-[opacity,background-color] duration-200 ease-out flex items-center justify-between gap-3 ${
                         isFocal
-                          ? 'bg-[#FBF8F1] opacity-100'
-                          : 'bg-transparent opacity-100 hover:bg-[#F1EAD9]'
+                          ? 'bg-[#F8FAFC] opacity-100'
+                          : 'bg-transparent opacity-100 hover:bg-[#EEF2F6]'
                       }`}
                     >
                       <div
@@ -603,7 +603,7 @@ export function Home() {
                           <span
                             aria-hidden="true"
                             className={`h-[2px] w-5 transition-colors duration-200 ${
-                              isFocal ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
+                              isFocal ? 'bg-[#8E6300]' : 'bg-[#5E697B]'
                             }`}
                           />
                           <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
@@ -637,7 +637,7 @@ export function Home() {
       </section>
 
       {/* 5. Leaders Video + What Chapters Focus On (Trimmed & Plain) */}
-      <section className="bg-[#F1EAD9] border-b border-[#B5AA94]">
+      <section className="bg-[#EEF2F6] border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-14">
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-5 lg:gap-12 items-start">
             <div
@@ -705,7 +705,7 @@ export function Home() {
                     href={NGWATANO_YOUTUBE_CHANNEL.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center sm:justify-start gap-2 px-3 py-2 min-h-[40px] rounded-md bg-white border border-[#B5AA94] hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-colors w-full sm:w-auto"
+                    className="inline-flex items-center justify-center sm:justify-start gap-2 px-3 py-2 min-h-[40px] rounded-md bg-white border border-[#CBD5E1] hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-colors w-full sm:w-auto"
                   >
                     <YouTubeIcon className="w-4 h-4 shrink-0" />
                     <span>YouTube Channel</span>
@@ -714,7 +714,7 @@ export function Home() {
                 </div>
               </div>
 
-              <div className="hidden lg:block pt-2 border-t border-[#6B6252] space-y-2">
+              <div className="hidden lg:block pt-2 border-t border-[#5E697B] space-y-2">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="font-medium text-[#0B111C] truncate">
                     {CORE_PILLARS[pillarScroll.activeIndex]?.title}
@@ -725,7 +725,7 @@ export function Home() {
                   </span>
                 </div>
 
-                <div className="relative h-[3px] w-full bg-[#C7BCA7] overflow-hidden rounded-full">
+                <div className="relative h-[3px] w-full bg-[#CBD5E1] overflow-hidden rounded-full">
                   <div
                     ref={pillarScroll.filamentRef}
                     data-axis="x"
@@ -786,7 +786,7 @@ export function Home() {
                         key={pillar.id}
                         ref={pillarMobileSpy.getItemRef(idx)}
                         className={`bg-white border rounded-lg p-3.5 sm:p-5 space-y-2 transition-colors duration-200 ${
-                          isActive ? 'border-[#8E6300] ring-1 ring-[#8E6300]' : 'border-[#B5AA94]'
+                          isActive ? 'border-[#8E6300] ring-1 ring-[#8E6300]' : 'border-[#CBD5E1]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -827,7 +827,7 @@ export function Home() {
                       className={`rounded-lg border p-6 space-y-3 transition-[background-color,border-color] duration-200 ${
                         isFocal
                           ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300]'
-                          : 'bg-white border-[#B5AA94]'
+                          : 'bg-white border-[#CBD5E1]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
@@ -835,7 +835,7 @@ export function Home() {
                           <span
                             aria-hidden="true"
                             className={`h-[2px] w-6 transition-colors duration-200 ${
-                              isFocal ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
+                              isFocal ? 'bg-[#8E6300]' : 'bg-[#5E697B]'
                             }`}
                           />
                           <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
@@ -893,12 +893,12 @@ export function Home() {
         </div>
 
         {upcomingEvents.length === 0 ? (
-          <div className="bg-white border border-[#B5AA94] rounded-lg p-6 text-center text-sm text-[#1F2735]">
+          <div className="bg-white border border-[#CBD5E1] rounded-lg p-6 text-center text-sm text-[#1F2735]">
             No upcoming meetings listed yet. Check back soon for ward updates.
           </div>
         ) : (
           <>
-            <div className="md:hidden border-y border-[#B5AA94] divide-y divide-[#B5AA94] bg-white rounded-lg border-x px-3">
+            <div className="md:hidden border-y border-[#CBD5E1] divide-y divide-[#CBD5E1] bg-white rounded-lg border-x px-3">
               {upcomingEvents.map((evt) => {
                 const dateParts = splitTimelineDateParts(evt.date, evt.endDate);
                 const area =
@@ -911,7 +911,7 @@ export function Home() {
                     to="/events"
                     className="py-2.5 flex items-start gap-3 group"
                   >
-                    <div className="w-11 shrink-0 pt-0.5 text-center border-r border-[#B5AA94] pr-3">
+                    <div className="w-11 shrink-0 pt-0.5 text-center border-r border-[#CBD5E1] pr-3">
                       <span className="font-display text-xl font-bold tabular-nums text-[#0B111C] block leading-none">
                         {dateParts.dayDisplay}
                       </span>
@@ -980,7 +980,7 @@ export function Home() {
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#B5AA94] space-y-1 text-xs text-[#1F2735]">
+                    <div className="pt-3 border-t border-[#CBD5E1] space-y-1 text-xs text-[#1F2735]">
                       <div className="flex items-center gap-2">
                         <MapPin className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                         <span className="truncate">
@@ -1009,7 +1009,7 @@ export function Home() {
             <h2 className="font-display text-xl sm:text-3xl font-bold text-white [text-wrap:balance]">
               Join your Kilifi ward group
             </h2>
-            <p className="text-xs sm:text-base text-[#F4EFE4] leading-relaxed">
+            <p className="text-xs sm:text-base text-[#E2E8F0] leading-relaxed">
               Add your name under your ward to get meeting dates and community notices.
             </p>
           </div>
@@ -1023,7 +1023,7 @@ export function Home() {
             </Link>
             <Link
               to="/events"
-              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-white/55 text-[#F8FAFC] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
             >
               Meeting Dates
             </Link>

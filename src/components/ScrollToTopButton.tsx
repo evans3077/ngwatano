@@ -31,7 +31,7 @@ export function ScrollToTopButton() {
       title="Back to top"
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
-      className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 sm:right-5 z-40 w-11 h-11 rounded-full bg-white border-2 border-[#0B111C] text-[#0B111C] shadow-md hover:border-[#5B3D00] hover:bg-[#F1EAD9] inline-flex items-center justify-center transition-[opacity,transform,background-color,border-color] duration-200 ease-out ${
+      className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 sm:right-5 z-40 w-11 h-11 rounded-full bg-white border-2 border-[#0B111C] text-[#0B111C] shadow-md hover:border-[#5B3D00] hover:bg-[#EEF2F6] inline-flex items-center justify-center transition-[opacity,transform,background-color,border-color] duration-200 ease-out ${
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-2 pointer-events-none'

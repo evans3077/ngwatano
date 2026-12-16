@@ -54,7 +54,7 @@ export function AspirantCard({
 
   return (
     <article
-      className={`group bg-white border border-[#B5AA94] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200 ease-out flex flex-col justify-between ${
+      className={`group bg-white border border-[#CBD5E1] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200 ease-out flex flex-col justify-between ${
         isHorizontal ? 'sm:grid sm:grid-cols-[176px_minmax(0,1fr)] sm:items-stretch' : ''
       }`}
     >
@@ -70,7 +70,7 @@ export function AspirantCard({
         {/* 1. Photo */}
         <div
           style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
-          className={`relative bg-[#F1EAD9] overflow-hidden shrink-0 ${
+          className={`relative bg-[#EEF2F6] overflow-hidden shrink-0 ${
             isHorizontal
               ? 'w-24 aspect-[4/5] rounded-md sm:w-auto sm:aspect-auto sm:h-full sm:min-h-[180px] sm:rounded-none'
               : 'w-24 aspect-[4/5] rounded-md sm:w-full sm:h-auto sm:aspect-[10/9] sm:rounded-none'
@@ -103,7 +103,7 @@ export function AspirantCard({
               />
             </picture>
           ) : (
-            <div className="w-full h-full bg-[#152033] flex flex-col items-center justify-center text-[#F4EFE4] p-3 sm:p-5 text-center">
+            <div className="w-full h-full bg-[#152033] flex flex-col items-center justify-center text-[#E2E8F0] p-3 sm:p-5 text-center">
               <User className="w-7 h-7 sm:w-9 sm:h-9 text-[#F7D154] mb-1.5 sm:mb-2" />
               <span className="text-xs font-medium text-white line-clamp-2">
                 {aspirant.fullName}
@@ -117,7 +117,7 @@ export function AspirantCard({
           <div className="space-y-1 sm:space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#1F2735]">
               <span className="font-semibold text-[#5B3D00]">{aspirant.seat}</span>
-              <span aria-hidden="true" className="text-[#6B6252]">
+              <span aria-hidden="true" className="text-[#5E697B]">
                 ·
               </span>
               <span className="inline-flex items-center gap-1 min-w-0">

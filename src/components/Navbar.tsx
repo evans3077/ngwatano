@@ -50,7 +50,7 @@ export function Navbar() {
       </a>
 
       {/* Top Official Community Notice & Reading Comfort Strip (non-sticky so mobile chrome stays minimal) */}
-      <div className="bg-[#F1EAD9] text-[#0B111C] border-b border-[#B5AA94]">
+      <div className="bg-[#EEF2F6] text-[#0B111C] border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-4 text-xs">
           {announcement.enabled && announcement.text.trim() ? (
             <div className="flex items-center gap-2 min-w-0">
@@ -98,7 +98,7 @@ export function Navbar() {
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] sm:min-h-[32px] rounded border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isEnhanced
                   ? 'bg-[#0D1524] text-[#FFE066] border-[#0D1524]'
-                  : 'bg-white text-[#0B111C] border-[#6B6252] hover:border-[#0B111C] hover:bg-[#FBF8F1]'
+                  : 'bg-white text-[#0B111C] border-[#5E697B] hover:border-[#0B111C] hover:bg-[#F8FAFC]'
               }`}
             >
               <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -157,7 +157,7 @@ export function Navbar() {
                   `inline-flex items-center whitespace-nowrap shrink-0 py-2 min-h-[42px] lg:min-h-0 border-b-2 transition-colors duration-150 ${
                     isActive
                       ? 'text-[#F7D154] border-[#F7D154] font-semibold'
-                      : 'text-[#F4EFE4] border-transparent hover:text-white hover:border-white/60'
+                      : 'text-[#E2E8F0] border-transparent hover:text-white hover:border-white/60'
                   }`
                 }
               >
@@ -203,7 +203,7 @@ export function Navbar() {
                   `block px-3.5 py-3 rounded-md text-base font-semibold min-h-[44px] transition-colors ${
                     isActive
                       ? 'bg-[#0D1524] text-[#F7D154] border border-[#F7D154]/60'
-                      : 'text-[#F4EFE4] hover:bg-white/10 hover:text-white'
+                      : 'text-[#E2E8F0] hover:bg-white/10 hover:text-white'
                   }`
                 }
               >
@@ -218,7 +218,7 @@ export function Navbar() {
               className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-md border text-sm font-semibold min-h-[44px] transition-colors ${
                 isEnhanced
                   ? 'bg-[#FFE066] text-[#0B111C] border-[#FFE066]'
-                  : 'bg-[#0D1524] text-[#F4EFE4] border-white/40 hover:border-[#F7D154]'
+                  : 'bg-[#0D1524] text-[#E2E8F0] border-white/40 hover:border-[#F7D154]'
               }`}
             >
               <span className="inline-flex items-center gap-2">

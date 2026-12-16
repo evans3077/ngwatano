@@ -325,8 +325,8 @@ export function Admin() {
 
   if (!authReady || authChecking) {
     return (
-      <div className="bg-[#FBF8F1] py-12 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-md mx-auto bg-white border border-[#B5AA94] rounded-lg p-6 sm:p-8 text-center space-y-3">
+      <div className="bg-[#F8FAFC] py-12 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-md mx-auto bg-white border border-[#CBD5E1] rounded-lg p-6 sm:p-8 text-center space-y-3">
           <Cloud className="w-8 h-8 text-[#5B3D00] mx-auto animate-pulse" />
           <h1 className="font-display text-xl font-bold text-[#0B111C]">
             Checking Ngwatano Admin Session
@@ -347,9 +347,9 @@ export function Admin() {
         : '');
 
     return (
-      <div className="bg-[#FBF8F1] py-10 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-md mx-auto bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
-          <div className="bg-[#F1EAD9] text-[#0B111C] border-b border-[#B5AA94] p-5 sm:p-8 space-y-3">
+      <div className="bg-[#F8FAFC] py-10 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-md mx-auto bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
+          <div className="bg-[#EEF2F6] text-[#0B111C] border-b border-[#CBD5E1] p-5 sm:p-8 space-y-3">
             <div className="w-11 h-11 rounded-lg bg-[#0D1524] text-[#F7D154] flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
@@ -381,7 +381,7 @@ export function Admin() {
               type="button"
               disabled={signingIn}
               onClick={() => void handleGoogleSignIn()}
-              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] disabled:opacity-60 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] disabled:opacity-60 transition-colors"
             >
               <LogIn className="w-4 h-4" />
               <span>
@@ -403,9 +403,9 @@ export function Admin() {
 
   if (!isAdmin) {
     return (
-      <div className="bg-[#FBF8F1] py-10 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-lg mx-auto bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
-          <div className="bg-[#F1EAD9] border-b border-[#B5AA94] p-5 sm:p-8 space-y-2.5">
+      <div className="bg-[#F8FAFC] py-10 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-lg mx-auto bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
+          <div className="bg-[#EEF2F6] border-b border-[#CBD5E1] p-5 sm:p-8 space-y-2.5">
             <div className="w-11 h-11 rounded-lg bg-red-800 text-white flex items-center justify-center">
               <AlertCircle className="w-5 h-5" />
             </div>
@@ -419,7 +419,7 @@ export function Admin() {
           </div>
 
           <div className="p-5 sm:p-8 space-y-4 text-sm text-[#1F2735]">
-            <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-3.5 space-y-1 text-xs">
+            <div className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg p-3.5 space-y-1 text-xs">
               <div>
                 <span className="font-semibold text-[#0B111C]">Signed-in Email:</span>{' '}
                 <span>{user.email ?? 'No email available'}</span>
@@ -721,9 +721,9 @@ export function Admin() {
       : getWardsForConstituency(evtConstituency);
 
   return (
-    <div className="bg-[#FBF8F1]">
+    <div className="bg-[#F8FAFC]">
       {/* Admin Daylight Header + Cloud Database Status Strip */}
-      <section className="bg-[#FBF8F1] border-b border-[#B5AA94]">
+      <section className="bg-[#F8FAFC] border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="space-y-1.5">
@@ -753,7 +753,7 @@ export function Admin() {
                     notify('Synced latest records from cloud');
                   })
                 }
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#F1EAD9] disabled:opacity-60 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#5E697B] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#EEF2F6] disabled:opacity-60 transition-colors whitespace-nowrap"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 text-[#5B3D00] ${
@@ -774,7 +774,7 @@ export function Admin() {
                   );
                   notify('Downloaded full JSON backup');
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#5E697B] bg-white text-xs font-semibold text-[#0B111C] hover:border-[#0B111C] hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5 text-[#5B3D00]" />
                 <span>Quick JSON Backup</span>
@@ -783,7 +783,7 @@ export function Admin() {
               <button
                 type="button"
                 onClick={() => void signOutAdmin()}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg bg-white border border-[#0D1524] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-lg bg-white border border-[#0D1524] text-xs font-semibold text-[#0B111C] hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
               >
                 <LogOut className="w-3.5 h-3.5 text-[#5B3D00]" />
                 <span>Sign Out</span>
@@ -793,31 +793,31 @@ export function Admin() {
 
           {/* Data Status Summary Strip */}
           <div className="flex overflow-x-auto no-scrollbar gap-2.5 sm:grid sm:grid-cols-6 lg:grid-cols-5 sm:gap-3">
-            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[120px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[120px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
               <p className="text-xs text-[#363F4F]">Aspirants</p>
               <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B111C] mt-0.5">
                 {db.aspirants.length}
               </p>
             </div>
-            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
               <p className="text-xs text-[#363F4F]">Events &amp; Barazas</p>
               <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B111C] mt-0.5">
                 {db.events.length}
               </p>
             </div>
-            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-2 lg:col-span-1">
               <p className="text-xs text-[#363F4F]">Committee Leads</p>
               <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#0B111C] mt-0.5">
                 {db.committee.length}
               </p>
             </div>
-            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[115px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[115px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
               <p className="text-xs text-[#363F4F]">Members</p>
               <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#5B3D00] mt-0.5">
                 {db.members.length}
               </p>
             </div>
-            <div className="bg-white border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 min-w-[125px] sm:min-w-0 shrink-0 sm:col-span-3 lg:col-span-1">
               <p className="text-xs text-[#363F4F]">Voter Inquiries</p>
               <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#5B3D00] mt-0.5">
                 {db.inquiries.length}
@@ -836,7 +836,7 @@ export function Admin() {
           )}
 
           {(!isCatalogSeeded || !hasSeedMeta) ? (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFF8E1] border border-[#8E6300] rounded-lg px-4 py-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8FAFC] border border-[#8E6300] rounded-lg px-4 py-3">
               <div className="flex items-start gap-2.5 text-xs text-[#1F2735]">
                 <Cloud className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
                 <p>
@@ -855,13 +855,13 @@ export function Admin() {
                     notify('Initialized community catalog in cloud database');
                   })
                 }
-                className="px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-xs font-bold hover:bg-[#F0C042] disabled:opacity-60 shrink-0 whitespace-nowrap"
+                className="px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-xs font-bold hover:bg-[#152033] disabled:opacity-60 shrink-0 whitespace-nowrap"
               >
                 {actionBusy ? 'Initializing...' : 'Initialize Catalog in Cloud Database'}
               </button>
             </div>
           ) : (
-            <div className="flex items-start gap-2.5 text-xs text-[#1F2735] bg-[#F1EAD9] border border-[#B5AA94] rounded-lg px-3.5 sm:px-4 py-2">
+            <div className="flex items-start gap-2.5 text-xs text-[#1F2735] bg-[#EEF2F6] border border-[#CBD5E1] rounded-lg px-3.5 sm:px-4 py-2">
               <ShieldCheck className="w-4 h-4 text-[#5B3D00] shrink-0 mt-0.5" />
               <p className="text-xs">
                 <strong>Shared Cloud Storage Active:</strong> Every update you publish
@@ -874,13 +874,13 @@ export function Admin() {
       </section>
 
       {/* Desktop Tabs Bar (Mobile/Tablet uses sticky sitewide MobileSectionSubmenu below) */}
-      <section className="hidden lg:block bg-white border-b border-[#B5AA94]">
+      <section className="hidden lg:block bg-white border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div
             ref={adminTablistRef}
             role="tablist"
             aria-label="Admin workspace sections"
-            className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F1EAD9] rounded-lg"
+            className="flex flex-wrap items-center gap-1.5 p-1 bg-[#EEF2F6] rounded-lg"
           >
             {ADMIN_TABS.map((tab) => (
               <button
@@ -961,7 +961,7 @@ export function Admin() {
               <button
                 type="button"
                 onClick={openNewAspirantForm}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Aspirant</span>
@@ -971,9 +971,9 @@ export function Admin() {
             {showAspirantForm && (
               <form
                 onSubmit={handleSaveAspirant}
-                className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-5"
+                className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-5"
               >
-                <div className="flex items-center justify-between gap-4 border-b border-[#C7BCA7] pb-3">
+                <div className="flex items-center justify-between gap-4 border-b border-[#CBD5E1] pb-3">
                   <h3 className="font-display text-lg font-bold text-[#0B111C]">
                     {editingAspirantId ? 'Edit Aspirant Profile' : 'New Aspirant Profile'}
                   </h3>
@@ -997,7 +997,7 @@ export function Admin() {
                       value={aspName}
                       onChange={(e) => setAspName(e.target.value)}
                       placeholder="e.g. Hon. Mwangi Mutuku"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
 
@@ -1008,7 +1008,7 @@ export function Admin() {
                     <select
                       value={aspSeat}
                       onChange={(e) => setAspSeat(e.target.value as SeatType)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                     >
                       {SEAT_TYPES.map((s) => (
                         <option key={s} value={s}>
@@ -1027,7 +1027,7 @@ export function Admin() {
                       onChange={(e) =>
                         setAspStatus(e.target.value as Aspirant['endorsedStatus'])
                       }
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                     >
                       <option value="Official Flagbearer">Official Flagbearer</option>
                       <option value="Endorsed">Endorsed</option>
@@ -1049,7 +1049,7 @@ export function Admin() {
                           setAspConstituency(e.target.value);
                           setAspWard('');
                         }}
-                        className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                        className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                       >
                         {ALL_CONSTITUENCY_NAMES.map((c) => (
                           <option key={c} value={c}>
@@ -1068,7 +1068,7 @@ export function Admin() {
                       <select
                         value={aspWard}
                         onChange={(e) => setAspWard(e.target.value)}
-                        className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                        className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                       >
                         <option value="">Select Ward</option>
                         {availableAspirantWards.map((w) => (
@@ -1088,7 +1088,7 @@ export function Admin() {
                       type="text"
                       value={aspParty}
                       onChange={(e) => setAspParty(e.target.value)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
 
@@ -1101,7 +1101,7 @@ export function Admin() {
                       value={aspPortrait}
                       onChange={(e) => setAspPortrait(e.target.value)}
                       placeholder="/assets/aistudio/... or https://..."
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
 
@@ -1114,7 +1114,7 @@ export function Admin() {
                       value={aspWhatsapp}
                       onChange={(e) => setAspWhatsapp(e.target.value)}
                       placeholder="2547XXXXXXXX"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                 </div>
@@ -1128,7 +1128,7 @@ export function Admin() {
                     value={aspGalleryUrlsText}
                     onChange={(e) => setAspGalleryUrlsText(e.target.value)}
                     placeholder="https://... (up to 10 own photos displayed on their profile & gallery)"
-                    className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-[#5E697B] text-base sm:text-sm font-mono"
                   />
                 </div>
 
@@ -1142,7 +1142,7 @@ export function Admin() {
                     value={aspTagline}
                     onChange={(e) => setAspTagline(e.target.value)}
                     placeholder="Concise one-line platform summary"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
 
@@ -1155,7 +1155,7 @@ export function Admin() {
                       rows={3}
                       value={aspBio}
                       onChange={(e) => setAspBio(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2 rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1166,7 +1166,7 @@ export function Admin() {
                       rows={3}
                       value={aspMessage}
                       onChange={(e) => setAspMessage(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2 rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                 </div>
@@ -1179,7 +1179,7 @@ export function Admin() {
                     rows={3}
                     value={aspPillarsText}
                     onChange={(e) => setAspPillarsText(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm font-mono"
+                    className="w-full px-3 py-2 rounded-lg border border-[#5E697B] text-base sm:text-sm font-mono"
                   />
                 </div>
 
@@ -1188,7 +1188,7 @@ export function Admin() {
                     type="checkbox"
                     checked={aspFeatured}
                     onChange={(e) => setAspFeatured(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#6B6252]"
+                    className="w-4 h-4 rounded border-[#5E697B]"
                   />
                   <span>Feature on Home spotlight</span>
                 </label>
@@ -1203,7 +1203,7 @@ export function Admin() {
                   <button
                     type="button"
                     onClick={() => setShowAspirantForm(false)}
-                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
+                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-sm font-semibold text-[#1F2735] hover:bg-[#EEF2F6]"
                   >
                     Cancel
                   </button>
@@ -1212,8 +1212,8 @@ export function Admin() {
             )}
 
             {/* Aspirants List: Mobile/Tablet Stacked Cards + Desktop Table */}
-            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
-              <div className="lg:hidden divide-y divide-[#C7BCA7]">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
+              <div className="lg:hidden divide-y divide-[#CBD5E1]">
                 {db.aspirants.map((a) => (
                   <div key={a.id} className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-3">
@@ -1231,7 +1231,7 @@ export function Admin() {
 
                     <p className="text-xs text-[#363F4F] line-clamp-2">{a.tagline}</p>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#C7BCA7]">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#CBD5E1]">
                       <span className="font-mono tabular-nums text-xs text-[#363F4F]">
                         {a.videos.length} {a.videos.length === 1 ? 'video' : 'videos'}
                       </span>
@@ -1239,7 +1239,7 @@ export function Admin() {
                         <Link
                           to={`/aspirants/${a.slug}`}
                           aria-label={`View ${a.fullName}`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6] hover:text-[#0B111C]"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </Link>
@@ -1247,7 +1247,7 @@ export function Admin() {
                           type="button"
                           onClick={() => openEditAspirantForm(a)}
                           aria-label={`Edit ${a.fullName}`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6] hover:text-[#0B111C]"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -1255,7 +1255,7 @@ export function Admin() {
                           type="button"
                           onClick={() => handleDuplicateAspirant(a)}
                           aria-label={`Duplicate ${a.fullName}`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6] hover:text-[#0B111C]"
                         >
                           <Copy className="w-4 h-4" />
                         </button>
@@ -1292,7 +1292,7 @@ export function Admin() {
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
+                    <tr className="border-b border-[#CBD5E1] bg-[#EEF2F6] text-xs text-[#1F2735]">
                       <th className="py-3 px-4 font-semibold">Candidate</th>
                       <th className="py-3 px-4 font-semibold">Seat &amp; Area</th>
                       <th className="py-3 px-4 font-semibold">Status</th>
@@ -1300,9 +1300,9 @@ export function Admin() {
                       <th className="py-3 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#C7BCA7]">
+                  <tbody className="divide-y divide-[#CBD5E1]">
                     {db.aspirants.map((a) => (
-                      <tr key={a.id} className="hover:bg-[#FBF8F1]">
+                      <tr key={a.id} className="hover:bg-[#F8FAFC]">
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-[#0B111C]">{a.fullName}</div>
                           <div className="text-xs text-[#363F4F] line-clamp-1">
@@ -1323,7 +1323,7 @@ export function Admin() {
                           <div className="inline-flex items-center gap-1">
                             <Link
                               to={`/aspirants/${a.slug}`}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6] hover:text-[#0B111C]"
                               title="View public profile"
                             >
                               <ExternalLink className="w-4 h-4" />
@@ -1331,7 +1331,7 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => openEditAspirantForm(a)}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6] hover:text-[#0B111C]"
                               title="Edit aspirant"
                             >
                               <Pencil className="w-4 h-4" />
@@ -1339,7 +1339,7 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => handleDuplicateAspirant(a)}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6] hover:text-[#0B111C]"
                               title="Duplicate aspirant"
                             >
                               <Copy className="w-4 h-4" />
@@ -1378,7 +1378,7 @@ export function Admin() {
             </div>
 
             {/* Media & Video Publisher (Add / Edit / Remove) */}
-            <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-5">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="font-display text-lg font-bold text-[#0B111C] flex items-center gap-2">
@@ -1420,7 +1420,7 @@ export function Admin() {
                       setVideoTargetId(e.target.value);
                       resetVideoForm();
                     }}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm disabled:bg-[#F1EAD9]"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm disabled:bg-[#EEF2F6]"
                   >
                     {db.aspirants.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -1440,7 +1440,7 @@ export function Admin() {
                     value={videoTitle}
                     onChange={(e) => setVideoTitle(e.target.value)}
                     placeholder="e.g. Malindi Town Hall Remarks"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
 
@@ -1454,7 +1454,7 @@ export function Admin() {
                     value={videoUrl}
                     onChange={(e) => setVideoUrl(e.target.value)}
                     placeholder="https://www.youtube.com/watch?v=..."
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
 
@@ -1466,7 +1466,7 @@ export function Admin() {
                     type="date"
                     value={videoDate}
                     onChange={(e) => setVideoDate(e.target.value)}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
 
@@ -1479,7 +1479,7 @@ export function Admin() {
                     value={videoDuration}
                     onChange={(e) => setVideoDuration(e.target.value)}
                     placeholder="e.g. 4:30"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
 
@@ -1492,14 +1492,14 @@ export function Admin() {
                     value={videoDesc}
                     onChange={(e) => setVideoDesc(e.target.value)}
                     placeholder="Brief summary of the speech or ward tour"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-3 flex items-end">
                   <button
                     type="submit"
-                    className="w-full px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors"
+                    className="w-full px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] transition-colors"
                   >
                     {editingVideoId ? 'Save Video Changes' : 'Publish Video'}
                   </button>
@@ -1507,7 +1507,7 @@ export function Admin() {
               </form>
 
               {videoTargetId && (
-                <div className="pt-3 border-t border-[#C7BCA7] space-y-2">
+                <div className="pt-3 border-t border-[#CBD5E1] space-y-2">
                   <p className="text-xs font-semibold text-[#1F2735]">
                     Published Videos for Selected Aspirant:
                   </p>
@@ -1521,7 +1521,7 @@ export function Admin() {
                       );
                     }
                     return (
-                      <ul className="divide-y divide-[#C7BCA7]">
+                      <ul className="divide-y divide-[#CBD5E1]">
                         {target.videos.map((v) => (
                           <li
                             key={v.id}
@@ -1592,9 +1592,9 @@ export function Admin() {
                   notify('Updated top community announcement bar');
                 });
               }}
-              className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4"
+              className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-4"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#C7BCA7] pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#CBD5E1] pb-3">
                 <div>
                   <h2 className="font-display text-lg font-bold text-[#0B111C]">
                     Top Announcement Bar
@@ -1608,7 +1608,7 @@ export function Admin() {
                     type="checkbox"
                     checked={annEnabled}
                     onChange={(e) => setAnnEnabled(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#6B6252]"
+                    className="w-4 h-4 rounded border-[#5E697B]"
                   />
                   <span>Show Banner</span>
                 </label>
@@ -1624,7 +1624,7 @@ export function Admin() {
                     value={annText}
                     onChange={(e) => setAnnText(e.target.value)}
                     placeholder="Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
                 <div className="md:col-span-3">
@@ -1636,7 +1636,7 @@ export function Admin() {
                     value={annLinkLabel}
                     onChange={(e) => setAnnLinkLabel(e.target.value)}
                     placeholder="View Schedule"
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
                 <div className="md:col-span-3">
@@ -1646,7 +1646,7 @@ export function Admin() {
                   <select
                     value={annLinkTo}
                     onChange={(e) => setAnnLinkTo(e.target.value)}
-                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                    className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                   >
                     <option value="/events">Events (/events)</option>
                     <option value="/aspirants">Aspirants (/aspirants)</option>
@@ -1680,7 +1680,7 @@ export function Admin() {
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Link
                   to="/events"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] hover:border-[#8E6300] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] hover:border-[#8E6300] transition-colors whitespace-nowrap"
                 >
                   <span>Open Live Calendar</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1688,7 +1688,7 @@ export function Admin() {
                 <button
                   type="button"
                   onClick={openNewEventForm}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Event or Notice</span>
@@ -1699,7 +1699,7 @@ export function Admin() {
             {showEventForm && (
               <form
                 onSubmit={handleSaveEvent}
-                className="ngwatano-panel-enter bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-5"
+                className="ngwatano-panel-enter bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-5"
               >
                 <h3 className="font-display text-lg font-bold text-[#0B111C]">
                   {editingEventId
@@ -1718,7 +1718,7 @@ export function Admin() {
                       value={evtTitle}
                       onChange={(e) => setEvtTitle(e.target.value)}
                       placeholder="e.g. Malindi Ward Delegates Baraza"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1728,7 +1728,7 @@ export function Admin() {
                     <select
                       value={evtCategory}
                       onChange={(e) => setEvtCategory(e.target.value as EventCategory)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                     >
                       {EVENT_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -1744,7 +1744,7 @@ export function Admin() {
                     <select
                       value={evtStatus}
                       onChange={(e) => setEvtStatus(e.target.value as EventStatus)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                     >
                       {EVENT_STATUSES.map((st) => (
                         <option key={st} value={st}>
@@ -1763,7 +1763,7 @@ export function Admin() {
                       required
                       value={evtDate}
                       onChange={(e) => setEvtDate(e.target.value)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1775,7 +1775,7 @@ export function Admin() {
                       min={evtDate}
                       value={evtEndDate}
                       onChange={(e) => setEvtEndDate(e.target.value)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -1787,7 +1787,7 @@ export function Admin() {
                       value={evtTime}
                       onChange={(e) => setEvtTime(e.target.value)}
                       placeholder="10:00 A.M."
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
 
@@ -1801,7 +1801,7 @@ export function Admin() {
                         setEvtConstituency(e.target.value);
                         setEvtWard('');
                       }}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                     >
                       <option value="Countywide">Countywide</option>
                       {ALL_CONSTITUENCY_NAMES.map((c) => (
@@ -1820,7 +1820,7 @@ export function Admin() {
                       value={evtWard}
                       disabled={evtConstituency === 'Countywide'}
                       onChange={(e) => setEvtWard(e.target.value)}
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm disabled:bg-[#F1EAD9]"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm disabled:bg-[#EEF2F6]"
                     >
                       <option value="">All Wards</option>
                       {availableEventWards.map((w) => (
@@ -1841,7 +1841,7 @@ export function Admin() {
                       value={evtVenue}
                       onChange={(e) => setEvtVenue(e.target.value)}
                       placeholder="e.g. Malindi Town Hall"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
 
@@ -1854,7 +1854,7 @@ export function Admin() {
                       value={evtHost}
                       onChange={(e) => setEvtHost(e.target.value)}
                       placeholder="e.g. Ngwatano Malindi Chapter"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
 
@@ -1867,7 +1867,7 @@ export function Admin() {
                       value={evtPoster}
                       onChange={(e) => setEvtPoster(e.target.value)}
                       placeholder="/images/installation.jpeg"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                 </div>
@@ -1882,7 +1882,7 @@ export function Admin() {
                     value={evtSummary}
                     onChange={(e) => setEvtSummary(e.target.value)}
                     placeholder="Concise summary for Kilifi residents..."
-                    className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2 rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
 
@@ -1892,7 +1892,7 @@ export function Admin() {
                       type="checkbox"
                       checked={evtIsMajorAnnouncement}
                       onChange={(e) => setEvtIsMajorAnnouncement(e.target.checked)}
-                      className="w-4 h-4 rounded border-[#6B6252]"
+                      className="w-4 h-4 rounded border-[#5E697B]"
                     />
                     <span>Pin as Major Announcement on /events</span>
                   </label>
@@ -1902,14 +1902,14 @@ export function Admin() {
                       type="checkbox"
                       checked={evtFeatured}
                       onChange={(e) => setEvtFeatured(e.target.checked)}
-                      className="w-4 h-4 rounded border-[#6B6252]"
+                      className="w-4 h-4 rounded border-[#5E697B]"
                     />
                     <span>Feature in Home page baraza section</span>
                   </label>
                 </div>
 
                 {/* Live Calendar Card Preview */}
-                <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-4 space-y-2">
+                <div className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg p-4 space-y-2">
                   <p className="text-xs font-semibold text-[#0D3456]">
                     Live Calendar Preview
                   </p>
@@ -1961,7 +1961,7 @@ export function Admin() {
                   <button
                     type="button"
                     onClick={() => setShowEventForm(false)}
-                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
+                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-sm font-semibold text-[#1F2735] hover:bg-[#EEF2F6]"
                   >
                     Cancel
                   </button>
@@ -1969,9 +1969,9 @@ export function Admin() {
               </form>
             )}
 
-            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
               {/* Mobile/Tablet Card List */}
-              <div className="lg:hidden divide-y divide-[#C7BCA7]">
+              <div className="lg:hidden divide-y divide-[#CBD5E1]">
                 {db.events.map((evt) => (
                   <div key={evt.id} className="p-4 space-y-3">
                     <div className="space-y-1">
@@ -1999,7 +1999,7 @@ export function Admin() {
                       <p className="text-xs text-[#363F4F]">{evt.venue}</p>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C7BCA7]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#CBD5E1]">
                       <select
                         aria-label={`Status for ${evt.title}`}
                         value={evt.status}
@@ -2010,7 +2010,7 @@ export function Admin() {
                             notify(`Marked "${evt.title}" as ${nextStatus}`);
                           });
                         }}
-                        className="flex-1 min-w-[140px] px-3 py-2 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-xs font-medium text-[#0B111C]"
+                        className="flex-1 min-w-[140px] px-3 py-2 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-xs font-medium text-[#0B111C]"
                       >
                         {EVENT_STATUSES.map((st) => (
                           <option key={st} value={st}>
@@ -2041,7 +2041,7 @@ export function Admin() {
                           className={`w-11 h-11 inline-flex items-center justify-center rounded-lg border transition-colors ${
                             evt.isMajorAnnouncement
                               ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
-                              : 'border-[#B5AA94] text-[#363F4F] hover:bg-[#F1EAD9] hover:text-[#0B111C]'
+                              : 'border-[#CBD5E1] text-[#363F4F] hover:bg-[#EEF2F6] hover:text-[#0B111C]'
                           }`}
                         >
                           <Megaphone className="w-4 h-4" />
@@ -2050,7 +2050,7 @@ export function Admin() {
                           type="button"
                           aria-label={`Edit ${evt.title}`}
                           onClick={() => openEditEventForm(evt)}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9]"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6]"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -2088,16 +2088,16 @@ export function Admin() {
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
+                    <tr className="border-b border-[#CBD5E1] bg-[#EEF2F6] text-xs text-[#1F2735]">
                       <th className="py-3 px-4 font-semibold">Event / Notice</th>
                       <th className="py-3 px-4 font-semibold">Date &amp; Venue</th>
                       <th className="py-3 px-4 font-semibold">Status</th>
                       <th className="py-3 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#C7BCA7]">
+                  <tbody className="divide-y divide-[#CBD5E1]">
                     {db.events.map((evt) => (
-                      <tr key={evt.id} className="hover:bg-[#FBF8F1]">
+                      <tr key={evt.id} className="hover:bg-[#F8FAFC]">
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-[#0B111C]">{evt.title}</div>
                           <div className="text-xs text-[#363F4F] flex flex-wrap items-center gap-1.5 mt-0.5">
@@ -2139,7 +2139,7 @@ export function Admin() {
                                 notify(`Marked "${evt.title}" as ${nextStatus}`);
                               });
                             }}
-                            className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#6B6252] bg-white text-xs font-medium text-[#0B111C]"
+                            className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#5E697B] bg-white text-xs font-medium text-[#0B111C]"
                           >
                             {EVENT_STATUSES.map((st) => (
                               <option key={st} value={st}>
@@ -2171,7 +2171,7 @@ export function Admin() {
                               className={`w-10 h-10 inline-flex items-center justify-center rounded-lg border transition-colors ${
                                 evt.isMajorAnnouncement
                                   ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
-                                  : 'border-transparent text-[#363F4F] hover:bg-[#F1EAD9] hover:text-[#0B111C]'
+                                  : 'border-transparent text-[#363F4F] hover:bg-[#EEF2F6] hover:text-[#0B111C]'
                               }`}
                             >
                               <Megaphone className="w-4 h-4" />
@@ -2179,7 +2179,7 @@ export function Admin() {
                             <button
                               type="button"
                               onClick={() => openEditEventForm(evt)}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9]"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6]"
                               title="Edit event"
                             >
                               <Pencil className="w-4 h-4" />
@@ -2244,7 +2244,7 @@ export function Admin() {
                   setComResp('');
                   setShowComForm(true);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Committee Leader</span>
@@ -2277,7 +2277,7 @@ export function Admin() {
                     );
                   });
                 }}
-                className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4"
+                className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-4"
               >
                 <h3 className="font-display text-lg font-bold text-[#0B111C]">
                   {editingComId ? 'Edit Committee Leader' : 'New Committee Leader'}
@@ -2294,7 +2294,7 @@ export function Admin() {
                       value={comName}
                       onChange={(e) => setComName(e.target.value)}
                       placeholder="e.g. Mr. Augustus Munyoki Mulwa"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -2307,7 +2307,7 @@ export function Admin() {
                       value={comRole}
                       onChange={(e) => setComRole(e.target.value)}
                       placeholder="e.g. Chairperson or Malindi Coordinator"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -2321,7 +2321,7 @@ export function Admin() {
                           e.target.value as CommitteeMember['category']
                         )
                       }
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
                     >
                       <option value="Executive">Executive</option>
                       <option value="Constituency & Ward Coordinators">
@@ -2339,7 +2339,7 @@ export function Admin() {
                       value={comChapter}
                       onChange={(e) => setComChapter(e.target.value)}
                       placeholder="e.g. Kilifi North or Kilifi Countywide"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                   <div>
@@ -2351,7 +2351,7 @@ export function Admin() {
                       value={comContact}
                       onChange={(e) => setComContact(e.target.value)}
                       placeholder="+254 7XX XXX XXX"
-                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                      className="w-full px-3 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                     />
                   </div>
                 </div>
@@ -2365,7 +2365,7 @@ export function Admin() {
                     value={comResp}
                     onChange={(e) => setComResp(e.target.value)}
                     placeholder="Key community welfare or coordination responsibilities..."
-                    className="w-full px-3 py-2 rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                    className="w-full px-3 py-2 rounded-lg border border-[#5E697B] text-base sm:text-sm"
                   />
                 </div>
 
@@ -2379,7 +2379,7 @@ export function Admin() {
                   <button
                     type="button"
                     onClick={() => setShowComForm(false)}
-                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
+                    className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-sm font-semibold text-[#1F2735] hover:bg-[#EEF2F6]"
                   >
                     Cancel
                   </button>
@@ -2387,7 +2387,7 @@ export function Admin() {
               </form>
             )}
 
-            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
               {db.committee.length === 0 ? (
                 <div className="p-8 text-center space-y-2">
                   <p className="font-display text-base font-bold text-[#0B111C]">
@@ -2400,7 +2400,7 @@ export function Admin() {
               ) : (
                 <>
               {/* Mobile/Tablet Card List */}
-              <div className="lg:hidden divide-y divide-[#C7BCA7]">
+              <div className="lg:hidden divide-y divide-[#CBD5E1]">
                 {db.committee.map((c, idx) => (
                   <div key={c.id} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
@@ -2418,7 +2418,7 @@ export function Admin() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#C7BCA7]">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#CBD5E1]">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
@@ -2427,7 +2427,7 @@ export function Admin() {
                             void runAdminAction(() => moveCommitteeMember(c.id, 'up'))
                           }
                           aria-label={`Move ${c.name} up`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] text-[#1F2735] hover:bg-[#EEF2F6] disabled:opacity-50"
                         >
                           <ArrowUp className="w-4 h-4" />
                         </button>
@@ -2438,7 +2438,7 @@ export function Admin() {
                             void runAdminAction(() => moveCommitteeMember(c.id, 'down'))
                           }
                           aria-label={`Move ${c.name} down`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] text-[#1F2735] hover:bg-[#EEF2F6] disabled:opacity-50"
                         >
                           <ArrowDown className="w-4 h-4" />
                         </button>
@@ -2458,7 +2458,7 @@ export function Admin() {
                             setShowComForm(true);
                           }}
                           aria-label={`Edit ${c.name}`}
-                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9]"
+                          className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6]"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -2496,7 +2496,7 @@ export function Admin() {
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
+                    <tr className="border-b border-[#CBD5E1] bg-[#EEF2F6] text-xs text-[#1F2735]">
                       <th className="py-3 px-4 font-semibold">Order</th>
                       <th className="py-3 px-4 font-semibold">Leader</th>
                       <th className="py-3 px-4 font-semibold">Role &amp; Group</th>
@@ -2504,9 +2504,9 @@ export function Admin() {
                       <th className="py-3 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#C7BCA7]">
+                  <tbody className="divide-y divide-[#CBD5E1]">
                     {db.committee.map((c, idx) => (
-                      <tr key={c.id} className="hover:bg-[#FBF8F1]">
+                      <tr key={c.id} className="hover:bg-[#F8FAFC]">
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <button
@@ -2516,7 +2516,7 @@ export function Admin() {
                                 void runAdminAction(() => moveCommitteeMember(c.id, 'up'))
                               }
                               title="Move up"
-                              className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#CBD5E1] text-[#1F2735] hover:bg-[#EEF2F6] disabled:opacity-50"
                             >
                               <ArrowUp className="w-4 h-4" />
                             </button>
@@ -2529,7 +2529,7 @@ export function Admin() {
                                 )
                               }
                               title="Move down"
-                              className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#B5AA94] text-[#1F2735] hover:bg-[#F1EAD9] disabled:opacity-50"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded border border-[#CBD5E1] text-[#1F2735] hover:bg-[#EEF2F6] disabled:opacity-50"
                             >
                               <ArrowDown className="w-4 h-4" />
                             </button>
@@ -2562,7 +2562,7 @@ export function Admin() {
                                 setComResp(c.responsibility);
                                 setShowComForm(true);
                               }}
-                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#F1EAD9]"
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-[#1F2735] hover:bg-[#EEF2F6]"
                               title="Edit leader"
                             >
                               <Pencil className="w-4 h-4" />
@@ -2638,7 +2638,7 @@ export function Admin() {
             </div>
 
             {/* Member Search & Filters */}
-            <div className="bg-white border border-[#B5AA94] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="relative sm:col-span-2 lg:col-span-1">
                 <Search className="w-4 h-4 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -2646,13 +2646,13 @@ export function Admin() {
                   value={memberSearch}
                   onChange={(e) => setMemberSearch(e.target.value)}
                   placeholder="Search name, phone, ward, chama..."
-                  className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                  className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                 />
               </div>
               <select
                 value={memberConstituencyFilter}
                 onChange={(e) => setMemberConstituencyFilter(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
               >
                 <option value="All">All Constituencies</option>
                 {ALL_CONSTITUENCY_NAMES.map((c) => (
@@ -2664,7 +2664,7 @@ export function Admin() {
               <select
                 value={memberRoleFilter}
                 onChange={(e) => setMemberRoleFilter(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
               >
                 <option value="All">All Participation Roles</option>
                 <option value="General Member">General Member</option>
@@ -2680,7 +2680,7 @@ export function Admin() {
               </select>
             </div>
 
-            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
               {filteredMembers.length === 0 ? (
                 <p className="p-8 text-sm text-[#1F2735] text-center">
                   No matching member registrations found.
@@ -2688,7 +2688,7 @@ export function Admin() {
               ) : (
                 <>
                   {/* Mobile/Tablet Card List */}
-                  <div className="lg:hidden divide-y divide-[#C7BCA7]">
+                  <div className="lg:hidden divide-y divide-[#CBD5E1]">
                     {filteredMembers.map((m) => (
                       <div key={m.id} className="p-4 space-y-1.5">
                         <div className="flex items-baseline justify-between gap-2">
@@ -2715,7 +2715,7 @@ export function Admin() {
                   <div className="hidden lg:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
-                        <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
+                        <tr className="border-b border-[#CBD5E1] bg-[#EEF2F6] text-xs text-[#1F2735]">
                           <th className="py-3 px-4 font-semibold">Member</th>
                           <th className="py-3 px-4 font-semibold">Phone</th>
                           <th className="py-3 px-4 font-semibold">Constituency &amp; Ward</th>
@@ -2723,9 +2723,9 @@ export function Admin() {
                           <th className="py-3 px-4 font-semibold">Registered</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#C7BCA7]">
+                      <tbody className="divide-y divide-[#CBD5E1]">
                         {filteredMembers.map((m) => (
-                          <tr key={m.id} className="hover:bg-[#FBF8F1]">
+                          <tr key={m.id} className="hover:bg-[#F8FAFC]">
                             <td className="py-3.5 px-4">
                               <div className="font-semibold text-[#0B111C]">{m.fullName}</div>
                               {m.notes && (
@@ -2781,7 +2781,7 @@ export function Admin() {
               </button>
             </div>
 
-            <div className="bg-white border border-[#B5AA94] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="relative">
                 <Search className="w-4 h-4 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -2789,7 +2789,7 @@ export function Admin() {
                   value={inquirySearch}
                   onChange={(e) => setInquirySearch(e.target.value)}
                   placeholder="Search sender, aspirant, ward, or message..."
-                  className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] text-base sm:text-sm"
+                  className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#5E697B] text-base sm:text-sm"
                 />
               </div>
               <select
@@ -2799,7 +2799,7 @@ export function Admin() {
                     e.target.value as 'All' | AspirantInquiry['status']
                   )
                 }
-                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm"
               >
                 <option value="All">All Inquiry Statuses</option>
                 <option value="New">New</option>
@@ -2808,7 +2808,7 @@ export function Admin() {
               </select>
             </div>
 
-            <div className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg overflow-hidden">
               {filteredInquiries.length === 0 ? (
                 <p className="p-8 text-sm text-[#1F2735] text-center">
                   No matching voter inquiries found.
@@ -2816,7 +2816,7 @@ export function Admin() {
               ) : (
                 <>
                   {/* Mobile/Tablet Card List */}
-                  <div className="lg:hidden divide-y divide-[#C7BCA7]">
+                  <div className="lg:hidden divide-y divide-[#CBD5E1]">
                     {filteredInquiries.map((inq) => (
                       <div key={inq.id} className="p-4 space-y-2.5">
                         <div className="flex items-start justify-between gap-3">
@@ -2847,7 +2847,7 @@ export function Admin() {
                           {inq.question}
                         </p>
 
-                        <div className="pt-2 border-t border-[#C7BCA7]">
+                        <div className="pt-2 border-t border-[#CBD5E1]">
                           <select
                             aria-label={`Status for inquiry from ${inq.senderName}`}
                             value={inq.status}
@@ -2858,7 +2858,7 @@ export function Admin() {
                                 notify(`Inquiry marked ${nextStatus}`);
                               });
                             }}
-                            className="w-full px-3 py-2 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-xs font-semibold text-[#0B111C]"
+                            className="w-full px-3 py-2 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-xs font-semibold text-[#0B111C]"
                           >
                             <option value="New">New</option>
                             <option value="Reviewed">Reviewed</option>
@@ -2873,16 +2873,16 @@ export function Admin() {
                   <div className="hidden lg:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
-                        <tr className="border-b border-[#B5AA94] bg-[#F1EAD9] text-xs text-[#1F2735]">
+                        <tr className="border-b border-[#CBD5E1] bg-[#EEF2F6] text-xs text-[#1F2735]">
                           <th className="py-3 px-4 font-semibold">Voter</th>
                           <th className="py-3 px-4 font-semibold">Aspirant &amp; Type</th>
                           <th className="py-3 px-4 font-semibold">Message</th>
                           <th className="py-3 px-4 font-semibold text-right">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#C7BCA7]">
+                      <tbody className="divide-y divide-[#CBD5E1]">
                         {filteredInquiries.map((inq) => (
-                          <tr key={inq.id} className="hover:bg-[#FBF8F1]">
+                          <tr key={inq.id} className="hover:bg-[#F8FAFC]">
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <div className="font-semibold text-[#0B111C]">
                                 {inq.senderName}
@@ -2916,7 +2916,7 @@ export function Admin() {
                                     notify(`Inquiry marked ${nextStatus}`);
                                   });
                                 }}
-                                className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#6B6252] bg-white text-xs font-semibold text-[#0B111C]"
+                                className="px-2.5 py-1.5 min-h-[38px] rounded-lg border border-[#5E697B] bg-white text-xs font-semibold text-[#0B111C]"
                               >
                                 <option value="New">New</option>
                                 <option value="Reviewed">Reviewed</option>
@@ -2938,7 +2938,7 @@ export function Admin() {
         {activeTab === 'backup' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4">
+              <div className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-4">
                 <h2 className="font-display text-lg font-bold text-[#0B111C]">
                   Download Full JSON Backup
                 </h2>
@@ -2965,7 +2965,7 @@ export function Admin() {
                 </button>
               </div>
 
-              <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4">
+              <div className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-4">
                 <h2 className="font-display text-lg font-bold text-[#0B111C]">
                   Restore from JSON File or Reset
                 </h2>
@@ -2984,7 +2984,7 @@ export function Admin() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] cursor-pointer transition-colors">
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] cursor-pointer transition-colors">
                     <Upload className="w-4 h-4" />
                     <span>Restore from JSON File</span>
                     <input
@@ -3014,7 +3014,7 @@ export function Admin() {
                       <button
                         type="button"
                         onClick={() => setConfirmReset(false)}
-                        className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
+                        className="px-4 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-sm font-semibold text-[#1F2735] hover:bg-[#EEF2F6]"
                       >
                         Cancel
                       </button>
@@ -3023,7 +3023,7 @@ export function Admin() {
                     <button
                       type="button"
                       onClick={() => setConfirmReset(true)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] text-sm font-semibold text-[#1F2735] hover:bg-[#F1EAD9]"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] text-sm font-semibold text-[#1F2735] hover:bg-[#EEF2F6]"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Reset to Seed Data</span>
@@ -3034,7 +3034,7 @@ export function Admin() {
             </div>
 
             {/* Exclusive Single-Account Access Policy */}
-            <div className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 space-y-4">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-[#5B3D00]" />
                 <h2 className="font-display text-lg font-bold text-[#0B111C]">
@@ -3048,7 +3048,7 @@ export function Admin() {
                 records.
               </p>
 
-              <div className="border border-[#C7BCA7] rounded-lg p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#FBF8F1]">
+              <div className="border border-[#CBD5E1] rounded-lg p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#F8FAFC]">
                 <div>
                   <div className="text-sm font-semibold text-[#0B111C]">
                     {ALLOWED_ADMIN_EMAIL}
@@ -3057,7 +3057,7 @@ export function Admin() {
                     Sole authorized administrator (verified Google Sign-In enforced)
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-[#5B3D00] bg-[#FFF8E1] border border-[#8E6300] px-2.5 py-1 rounded self-start sm:self-auto">
+                <span className="text-xs font-semibold text-[#5B3D00] bg-[#F8FAFC] border border-[#8E6300] px-2.5 py-1 rounded self-start sm:self-auto">
                   Exclusive Owner
                 </span>
               </div>

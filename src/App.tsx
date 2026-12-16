@@ -96,7 +96,7 @@ export function App() {
       <NgwatanoDataProvider>
         <BrowserRouter>
           <ScrollToTop />
-          <div className="min-h-screen flex flex-col bg-[#FBF8F1] text-[#0B111C] overflow-x-clip">
+          <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0B111C] overflow-x-clip">
             <Navbar />
             <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
               <RoutePageWrapper />

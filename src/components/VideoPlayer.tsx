@@ -105,8 +105,8 @@ export function VideoPlayer({
     <article
       className={
         framed
-          ? 'bg-white border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between'
-          : 'bg-[#FBF8F1] border border-[#B5AA94] rounded-md overflow-hidden flex flex-col justify-between'
+          ? 'bg-white border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between'
+          : 'bg-[#F8FAFC] border border-[#CBD5E1] rounded-md overflow-hidden flex flex-col justify-between'
       }
     >
       <div>
@@ -234,7 +234,7 @@ export function VideoPlayer({
       </div>
 
       <div
-        className={`flex flex-wrap items-center justify-between gap-2 border-t border-[#F1EAD9] text-xs text-[#363F4F] ${
+        className={`flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2F6] text-xs text-[#363F4F] ${
           compact ? 'px-3.5 py-2.5' : 'px-4 sm:px-5 py-3'
         }`}
       >

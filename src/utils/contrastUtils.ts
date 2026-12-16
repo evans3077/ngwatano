@@ -58,12 +58,12 @@ export function getContrastRatio(foregroundHex: string, backgroundHex: string): 
  * and users with low vision under bright coastal daylight.
  */
 export const NGWATANO_CONTRAST_TOKENS = {
-  // Light surfaces
+  // Light surfaces (crisp editorial alabaster + coastal mist)
   surfaceWhite: '#FFFFFF',
-  surfaceCream: '#FBF8F1',
-  surfaceStone: '#F1EAD9',
+  surfaceCream: '#F8FAFC',
+  surfaceStone: '#EEF2F6',
 
-  // Dark surfaces (warm coastal indigo)
+  // Dark surfaces (deep coastal navy)
   surfaceNavyDeep: '#0D1524',
   surfaceNavyMid: '#152033',
 
@@ -76,15 +76,17 @@ export const NGWATANO_CONTRAST_TOKENS = {
   inkLinkBlue: '#0D3456',
 
   // Light-surface UI control & border tokens (target >= 4.5:1 for interactive fields)
-  borderControl: '#6B6252',
+  borderControl: '#5E697B',
   borderActiveGold: '#8E6300',
 
   // Dark-surface inks (target >= 7.0:1 WCAG AAA)
   darkInkPrimary: '#FFFFFF',
-  darkInkSecondary: '#F4EFE4',
+  darkInkSecondary: '#E2E8F0',
   darkInkGold: '#F7D154',
 
-  // Gold CTA button surfaces (dark ink on warm gold >= 7.0:1)
+  // CTA button surfaces (dark/white contrast >= 7.0:1)
+  ctaNavyBg: '#0D1524',
+  ctaNavyHoverBg: '#152033',
   ctaGoldBg: '#E2AD24',
   ctaGoldHoverBg: '#F0C042',
 } as const;

@@ -82,7 +82,7 @@ export function AreaWardFinder({
               value={homeQuery}
               onChange={(e) => setHomeQuery(e.target.value)}
               placeholder="Type your ward or leader's name..."
-              className="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-md border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
+              className="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-md border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
             />
           </div>
           <button
@@ -106,7 +106,7 @@ export function AreaWardFinder({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Type name, ward, or issue..."
-              className="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-md border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
+              className="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-md border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
             />
           </div>
         )
@@ -141,7 +141,7 @@ export function AreaWardFinder({
                 className={`inline-flex items-center gap-1 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                   isSelected
                     ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
-                    : 'bg-white text-[#0B111C] border-[#B5AA94] hover:border-[#8E6300] hover:bg-[#FBF8F1]'
+                    : 'bg-white text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300] hover:bg-[#F8FAFC]'
                 }`}
               >
                 <span>{item.label}</span>
@@ -162,7 +162,7 @@ export function AreaWardFinder({
       {activeWards.length > 0 && (
         <div
           aria-live="polite"
-          className="ngwatano-panel-enter bg-white border border-[#B5AA94] rounded-md p-3 sm:p-4 space-y-2.5"
+          className="ngwatano-panel-enter bg-white border border-[#CBD5E1] rounded-md p-3 sm:p-4 space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#0B111C]">
@@ -187,10 +187,10 @@ export function AreaWardFinder({
               <>
                 <Link
                   to={buildDirectoryUrl({ constituency: activeConstituency })}
-                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-[#E2AD24] text-[#0B111C] border border-[#8E6300] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-[#0D1524] text-white text-xs sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap"
                 >
                   <span>All {activeConstituency}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#F7D154] shrink-0" />
                 </Link>
                 {activeWards.map((ward) => (
                   <Link
@@ -199,7 +199,7 @@ export function AreaWardFinder({
                       constituency: activeConstituency,
                       ward,
                     })}
-                    className="inline-flex items-center px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#B5AA94] bg-[#FBF8F1] text-xs sm:text-sm font-semibold text-[#0B111C] hover:border-[#8E6300] hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-xs sm:text-sm font-semibold text-[#0B111C] hover:border-[#8E6300] hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
                   >
                     {ward}
                   </Link>
@@ -213,8 +213,8 @@ export function AreaWardFinder({
                   onClick={() => onSelectWard?.('All')}
                   className={`inline-flex items-center px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                     selectedWard === 'All'
-                      ? 'bg-[#E2AD24] text-[#0B111C] border-[#8E6300]'
-                      : 'bg-[#FBF8F1] text-[#0B111C] border-[#B5AA94] hover:border-[#8E6300]'
+                      ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
+                      : 'bg-[#F8FAFC] text-[#0B111C] border-[#CBD5E1] hover:border-[#0D3456]'
                   }`}
                 >
                   All {activeConstituency} Wards
@@ -232,7 +232,7 @@ export function AreaWardFinder({
                       className={`inline-flex items-center px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                         isWardSelected
                           ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
-                          : 'bg-[#FBF8F1] text-[#0B111C] border-[#B5AA94] hover:border-[#8E6300]'
+                          : 'bg-[#F8FAFC] text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300]'
                       }`}
                     >
                       {ward}

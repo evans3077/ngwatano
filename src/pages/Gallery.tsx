@@ -177,9 +177,9 @@ export function Gallery() {
   }, [photoFilter]);
 
   return (
-    <div className="bg-[#FBF8F1]">
+    <div className="bg-[#F8FAFC]">
       {/* 1. Clean Editorial Header Band */}
-      <section className="bg-white border-b border-[#B5AA94]">
+      <section className="bg-white border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             <div className="lg:col-span-6 space-y-3 sm:space-y-4">
@@ -204,14 +204,14 @@ export function Gallery() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href="#videos"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md bg-[#E2AD24] border border-[#8E6300] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md bg-[#0D1524] text-white text-xs sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap"
                 >
-                  <Film className="w-4 h-4 shrink-0" />
+                  <Film className="w-4 h-4 text-[#F7D154] shrink-0" />
                   <span>{COMMUNITY_VIDEOS.length} YouTube Videos</span>
                 </a>
                 <a
                   href="#photos"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-[#0D1524] bg-[#F8FAFC] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
                 >
                   <Camera className="w-4 h-4 text-[#0D3456] shrink-0" />
                   <span>{allPhotos.length} Gallery Photos</span>
@@ -220,7 +220,7 @@ export function Gallery() {
                   href={NGWATANO_YOUTUBE_CHANNEL.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-md border border-[#B5AA94] bg-white text-xs sm:text-sm font-semibold text-[#0D3456] hover:border-[#8E6300] hover:text-[#0B111C] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-md border border-[#CBD5E1] bg-white text-xs sm:text-sm font-semibold text-[#0D3456] hover:border-[#8E6300] hover:text-[#0B111C] transition-colors whitespace-nowrap"
                 >
                   <YouTubeIcon className="w-4 h-4 shrink-0" />
                   <span>{NGWATANO_YOUTUBE_CHANNEL.handle}</span>
@@ -261,7 +261,7 @@ export function Gallery() {
           aria-labelledby="videos-heading"
           className="scroll-mt-28 lg:scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-14 space-y-5 sm:space-y-7"
         >
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CBD5E1] pb-4">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#5B3D00]">
                 Embedded YouTube Recordings
@@ -281,7 +281,7 @@ export function Gallery() {
               ref={videoTablistRef}
               role="tablist"
               aria-label="Filter videos by topic"
-              className="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-[#F1EAD9] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
+              className="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-[#EEF2F6] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
             >
               {VIDEO_FILTERS.map((cat) => {
                 const count =
@@ -330,10 +330,10 @@ export function Gallery() {
           id="photos"
           ref={gallerySpy.getItemRef(1)}
           aria-labelledby="photos-heading"
-          className="scroll-mt-28 lg:scroll-mt-24 bg-white border-y border-[#B5AA94]"
+          className="scroll-mt-28 lg:scroll-mt-24 bg-white border-y border-[#CBD5E1]"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-6 sm:space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#B5AA94] pb-4">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CBD5E1] pb-4">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-[#5B3D00]">
                   Real Community &amp; Candidate Photography
@@ -354,7 +354,7 @@ export function Gallery() {
                 ref={photoTablistRef}
                 role="tablist"
                 aria-label="Filter photos by album"
-                className="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-[#F1EAD9] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
+                className="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-[#EEF2F6] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
               >
                 {PHOTO_FILTERS.map((cat) => {
                   const count =
@@ -408,9 +408,9 @@ export function Gallery() {
                       <article
                         key={group.aspirant.id}
                         aria-label={`${group.aspirant.fullName} photo gallery`}
-                        className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-4 sm:p-6 space-y-4"
+                        className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg p-4 sm:p-6 space-y-4"
                       >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#B5AA94]/70 pb-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#CBD5E1]/70 pb-3">
                           <div className="space-y-0.5">
                             <p className="text-xs font-semibold text-[#5B3D00]">
                               {group.aspirant.seat} · {group.areaLabel}
@@ -436,7 +436,7 @@ export function Gallery() {
                         </div>
 
                         {group.photos.length === 0 ? (
-                          <div className="bg-white border border-dashed border-[#B5AA94] rounded-lg p-6 text-center space-y-1.5">
+                          <div className="bg-white border border-dashed border-[#CBD5E1] rounded-lg p-6 text-center space-y-1.5">
                             <User className="w-8 h-8 text-[#5B3D00] mx-auto" />
                             <p className="text-sm font-medium text-[#0B111C]">
                               No personal photographs uploaded for{' '}
@@ -455,13 +455,13 @@ export function Gallery() {
                               return (
                                 <figure
                                   key={photo.id}
-                                  className="bg-white border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+                                  className="bg-white border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between"
                                 >
                                   <button
                                     type="button"
                                     onClick={() => setLightboxIndex(globalIdx)}
                                     aria-label={`Open full photograph: ${photo.title}`}
-                                    className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
+                                    className="group relative block w-full text-left bg-[#EEF2F6] overflow-hidden aspect-[4/5] cursor-pointer"
                                   >
                                     <picture className="block w-full h-full">
                                       {isWebp && (
@@ -491,7 +491,7 @@ export function Gallery() {
                                     </span>
                                   </button>
 
-                                  <figcaption className="px-3.5 py-3 bg-white border-t border-[#B5AA94]/60 flex items-center justify-between gap-2 text-xs">
+                                  <figcaption className="px-3.5 py-3 bg-white border-t border-[#CBD5E1]/60 flex items-center justify-between gap-2 text-xs">
                                     <span className="font-semibold text-[#0B111C] truncate">
                                       {group.aspirant.fullName}
                                     </span>
@@ -514,7 +514,7 @@ export function Gallery() {
               {groupPhotos.length > 0 && (
                 <div className="space-y-3 sm:space-y-4">
                   {photoFilter === 'All' && (
-                    <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#B5AA94]/60">
+                    <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#CBD5E1]/60">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
                         Group Delegation Portraits
                       </h3>
@@ -531,13 +531,13 @@ export function Gallery() {
                       return (
                         <figure
                           key={photo.id}
-                          className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+                          className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between"
                         >
                           <button
                             type="button"
                             onClick={() => setLightboxIndex(globalIdx)}
                             aria-label={`Open full photograph: ${photo.title}`}
-                            className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/3] cursor-pointer"
+                            className="group relative block w-full text-left bg-[#EEF2F6] overflow-hidden aspect-[4/3] cursor-pointer"
                           >
                             <picture>
                               {isWebp && (
@@ -565,7 +565,7 @@ export function Gallery() {
                             </span>
                           </button>
 
-                          <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
+                          <figcaption className="p-4 space-y-1 bg-white border-t border-[#CBD5E1]/60 flex-1">
                             <p className="text-xs font-semibold text-[#5B3D00]">
                               {photo.category}
                             </p>
@@ -587,7 +587,7 @@ export function Gallery() {
               {ceremonyPhotos.length > 0 && (
                 <div className="space-y-3 sm:space-y-4">
                   {photoFilter === 'All' && (
-                    <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#B5AA94]/60">
+                    <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#CBD5E1]/60">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
                         Ceremony &amp; Community Identity
                       </h3>
@@ -604,13 +604,13 @@ export function Gallery() {
                       return (
                         <figure
                           key={photo.id}
-                          className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg overflow-hidden flex flex-col justify-between"
+                          className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between"
                         >
                           <button
                             type="button"
                             onClick={() => setLightboxIndex(globalIdx)}
                             aria-label={`Open full photograph: ${photo.title}`}
-                            className="group relative block w-full text-left bg-[#F1EAD9] overflow-hidden aspect-[4/5] cursor-pointer"
+                            className="group relative block w-full text-left bg-[#EEF2F6] overflow-hidden aspect-[4/5] cursor-pointer"
                           >
                             <picture>
                               {isWebp && (
@@ -642,7 +642,7 @@ export function Gallery() {
                             </span>
                           </button>
 
-                          <figcaption className="p-4 space-y-1 bg-white border-t border-[#B5AA94]/60 flex-1">
+                          <figcaption className="p-4 space-y-1 bg-white border-t border-[#CBD5E1]/60 flex-1">
                             <p className="text-xs font-semibold text-[#5B3D00]">
                               {photo.category}
                             </p>
@@ -689,7 +689,7 @@ export function Gallery() {
                 href={NGWATANO_YOUTUBE_CHANNEL.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md border border-white/55 text-[#F8FAFC] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
               >
                 <YouTubeIcon className="w-4 h-4 shrink-0" />
                 <span>YouTube Channel</span>
@@ -710,7 +710,7 @@ export function Gallery() {
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="bg-white border border-[#B5AA94] rounded-lg max-w-4xl w-full overflow-hidden shadow-2xl"
+            className="bg-white border border-[#CBD5E1] rounded-lg max-w-4xl w-full overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#0D1524] text-white">
@@ -754,7 +754,7 @@ export function Gallery() {
               </picture>
             </div>
 
-            <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border-t border-[#B5AA94]">
+            <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border-t border-[#CBD5E1]">
               <div className="space-y-1 min-w-0">
                 <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                   {activePhoto.caption}
@@ -782,7 +782,7 @@ export function Gallery() {
                     )
                   }
                   aria-label="Previous photograph"
-                  className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#6B6252] text-[#0B111C] hover:bg-[#F1EAD9]"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#5E697B] text-[#0B111C] hover:bg-[#EEF2F6]"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -794,7 +794,7 @@ export function Gallery() {
                     )
                   }
                   aria-label="Next photograph"
-                  className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#6B6252] text-[#0B111C] hover:bg-[#F1EAD9]"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#5E697B] text-[#0B111C] hover:bg-[#EEF2F6]"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>

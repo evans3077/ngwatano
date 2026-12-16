@@ -160,9 +160,9 @@ export function About() {
   const aboutHeroPhoto = COMMUNITY_PHOTOS[1] ?? COMMUNITY_PHOTOS[0];
 
   return (
-    <div className="bg-[#FBF8F1]">
+    <div className="bg-[#F8FAFC]">
       {/* 1. Daylight Institutional Identity Header */}
-      <section className="bg-[#FBF8F1] border-b border-[#B5AA94]">
+      <section className="bg-[#F8FAFC] border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-3 lg:space-y-5">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#5B3D00]">
@@ -181,14 +181,14 @@ export function About() {
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
                 <Link
                   to="/join"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] border border-[#8E6300] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#0D1524] text-white text-xs sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap"
                 >
                   <span>Join Ngwatano</span>
-                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F7D154] shrink-0" />
                 </Link>
                 <Link
                   to="/aspirants"
-                  className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-[#0D1524] bg-white text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-[#0D1524] bg-white text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
                 >
                   Browse Aspirants
                 </Link>
@@ -210,8 +210,8 @@ export function About() {
           </div>
 
           <div className="lg:col-span-5 space-y-4">
-            <figure className="bg-white border border-[#B5AA94] rounded-lg p-2 sm:p-2.5">
-              <div className="rounded overflow-hidden bg-[#F1EAD9] aspect-[16/10] sm:aspect-[4/3]">
+            <figure className="bg-white border border-[#CBD5E1] rounded-lg p-2 sm:p-2.5">
+              <div className="rounded overflow-hidden bg-[#EEF2F6] aspect-[16/10] sm:aspect-[4/3]">
                 <picture className="block w-full h-full">
                   <source
                     srcSet={aboutHeroPhoto.webpSrcSet ?? aboutHeroPhoto.src}
@@ -252,7 +252,7 @@ export function About() {
               </figcaption>
             </figure>
 
-            <div className="pt-3 border-t border-[#B5AA94] grid grid-cols-3 divide-x divide-[#D8CFBC] text-center">
+            <div className="pt-3 border-t border-[#CBD5E1] grid grid-cols-3 divide-x divide-[#E2E8F0] text-center">
               <div className="px-2">
                 <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
                   7
@@ -285,7 +285,7 @@ export function About() {
       {/* 2. Community Leadership (Patron, Spokesperson, Chairman) */}
       <section
         id="leadership"
-        className="bg-white border-b border-[#B5AA94] scroll-mt-20"
+        className="bg-white border-b border-[#CBD5E1] scroll-mt-20"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-4 sm:space-y-7">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -316,10 +316,10 @@ export function About() {
             {COMMUNITY_LEADERSHIP.map((leader, idx) => (
               <article
                 key={leader.id}
-                className="bg-[#FBF8F1] border border-[#B5AA94] hover:border-[#8E6300] transition-colors duration-200 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
+                className="bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#8E6300] transition-colors duration-200 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#D8CFBC]">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E2E8F0]">
                     <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#5B3D00]">
                       <span
                         aria-hidden="true"
@@ -354,7 +354,7 @@ export function About() {
                           <span
                             className="w-5 h-px bg-[#F7D154]/45 my-1"
                           />
-                          <span className="font-display italic text-[11px] font-semibold text-[#F4EFE4] leading-none">
+                          <span className="font-display italic text-[11px] font-semibold text-[#E2E8F0] leading-none">
                             {leader.romanIndex || String(idx + 1)}
                           </span>
                         </div>
@@ -373,7 +373,7 @@ export function About() {
                 </div>
 
                 {leader.videoUrl && (
-                  <div className="pt-3 border-t border-[#D8CFBC]">
+                  <div className="pt-3 border-t border-[#E2E8F0]">
                     <a
                       href={leader.videoUrl}
                       target="_blank"
@@ -395,7 +395,7 @@ export function About() {
       {/* 3. Official Ngwatano Charter: Purpose, Vision, Mission, Key Pillars, Core Values & Objectives */}
       <section
         id="vmvo"
-        className="bg-[#F1EAD9] border-b border-[#B5AA94] scroll-mt-20"
+        className="bg-[#EEF2F6] border-b border-[#CBD5E1] scroll-mt-20"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-16 space-y-6 sm:space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
@@ -434,7 +434,7 @@ export function About() {
               <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
                 NGWATANO
               </p>
-              <p className="text-sm sm:text-lg text-[#F4EFE4] leading-relaxed font-medium">
+              <p className="text-sm sm:text-lg text-[#E2E8F0] leading-relaxed font-medium">
                 {COMMUNITY_HOME_STATEMENT}
               </p>
             </div>
@@ -442,7 +442,7 @@ export function About() {
 
           {/* Vision & Mission */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
-            <article className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-7 space-y-2.5">
+            <article className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-7 space-y-2.5">
               <div className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300]" />
                 <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
@@ -454,7 +454,7 @@ export function About() {
               </h3>
             </article>
 
-            <article className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-7 space-y-2.5">
+            <article className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-7 space-y-2.5">
               <div className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300]" />
                 <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
@@ -469,7 +469,7 @@ export function About() {
 
           {/* Key Pillars: Social, Economic, Political */}
           <div className="space-y-3 sm:space-y-4">
-            <div className="flex items-baseline justify-between gap-2 border-b border-[#B5AA94] pb-2">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
               <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
                 03 · Key Pillars
               </h3>
@@ -482,7 +482,7 @@ export function About() {
               {KEY_PILLARS.map((pillar) => (
                 <article
                   key={pillar.id}
-                  className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
+                  className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] block">
@@ -498,7 +498,7 @@ export function About() {
 
                   <Link
                     to={pillar.actionTo}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] pt-2 border-t border-[#F1EAD9]"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] pt-2 border-t border-[#EEF2F6]"
                   >
                     <span>{pillar.actionLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -510,7 +510,7 @@ export function About() {
 
           {/* Core Values */}
           <div className="space-y-3 sm:space-y-4">
-            <div className="flex items-baseline justify-between gap-2 border-b border-[#B5AA94] pb-2">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
               <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
                 04 · Core Values
               </h3>
@@ -523,7 +523,7 @@ export function About() {
               {CORE_VALUES.map((value, idx) => (
                 <li
                   key={value}
-                  className="bg-white border border-[#B5AA94] rounded-lg px-4 py-3.5 sm:p-5 flex items-baseline gap-3"
+                  className="bg-white border border-[#CBD5E1] rounded-lg px-4 py-3.5 sm:p-5 flex items-baseline gap-3"
                 >
                   <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
                     {String(idx + 1).padStart(2, '0')}
@@ -538,7 +538,7 @@ export function About() {
 
           {/* 7 Official Objectives */}
           <div className="space-y-3 sm:space-y-4">
-            <div className="flex items-baseline justify-between gap-2 border-b border-[#B5AA94] pb-2">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
               <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
                 05 · Objectives
               </h3>
@@ -547,7 +547,7 @@ export function About() {
               </span>
             </div>
 
-            <ol className="bg-white border border-[#B5AA94] rounded-lg divide-y divide-[#B5AA94]">
+            <ol className="bg-white border border-[#CBD5E1] rounded-lg divide-y divide-[#CBD5E1]">
               {COMMUNITY_OBJECTIVES.map((objective) => (
                 <li
                   key={objective.index}
@@ -627,14 +627,14 @@ export function About() {
                   className={`rounded-lg border p-4 sm:p-5 min-h-[122px] sm:min-h-[132px] flex flex-col justify-between gap-1.5 transition-colors duration-150 ${
                     isActive
                       ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300]'
-                      : 'bg-white border-[#B5AA94] hover:bg-[#F1EAD9]'
+                      : 'bg-white border-[#CBD5E1] hover:bg-[#EEF2F6]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
                       className={`h-[2px] w-5 transition-colors duration-200 ${
-                        isActive ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
+                        isActive ? 'bg-[#8E6300]' : 'bg-[#5E697B]'
                       }`}
                     />
                     <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
@@ -686,7 +686,7 @@ export function About() {
             >
               <span
                 aria-hidden="true"
-                className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#C7BCA7]"
+                className="absolute left-[5px] top-2 bottom-2 w-[2px] bg-[#CBD5E1]"
               />
               <div
                 ref={rootsScroll.filamentRef}
@@ -728,7 +728,7 @@ export function About() {
 
           <div
             ref={rootsScroll.containerRef}
-            className="lg:col-span-7 border-y border-[#B5AA94] divide-y divide-[#B5AA94]"
+            className="lg:col-span-7 border-y border-[#CBD5E1] divide-y divide-[#CBD5E1]"
           >
             {WELFARE_FOUNDATIONS.map((item, idx) => {
               const isFocal = rootsScroll.activeIndex === idx;
@@ -753,7 +753,7 @@ export function About() {
                       <span
                         aria-hidden="true"
                         className={`h-[2px] w-7 transition-colors duration-300 ${
-                          isFocal ? 'bg-[#8E6300]' : 'bg-[#6B6252]'
+                          isFocal ? 'bg-[#8E6300]' : 'bg-[#5E697B]'
                         }`}
                       />
                       <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
@@ -775,7 +775,7 @@ export function About() {
       </section>
 
       {/* 5. How Ngwatano Works */}
-      <section className="bg-white border-y border-[#B5AA94]">
+      <section className="bg-white border-y border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14">
           <div className="max-w-2xl space-y-1 sm:space-y-2 mb-3.5 sm:mb-10">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
@@ -790,7 +790,7 @@ export function About() {
             {HOW_IT_WORKS.map((stage) => (
               <div
                 key={stage.step}
-                className="border-t border-[#B5AA94] pt-2.5 sm:pt-5 space-y-1 sm:space-y-2"
+                className="border-t border-[#CBD5E1] pt-2.5 sm:pt-5 space-y-1 sm:space-y-2"
               >
                 <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] block">
                   {stage.step}
@@ -827,7 +827,7 @@ export function About() {
             ref={committeeTablistRef}
             role="tablist"
             aria-label="Filter committee by leadership category"
-            className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#F1EAD9] rounded-lg w-full lg:w-fit overflow-x-auto no-scrollbar"
+            className="flex sm:flex-wrap items-center gap-1 sm:gap-1.5 p-1 bg-[#EEF2F6] rounded-lg w-full lg:w-fit overflow-x-auto no-scrollbar"
           >
             <button
               type="button"
@@ -884,14 +884,14 @@ export function About() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter name, role, or area..."
-              className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-[40px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
+              className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-[40px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
             />
           </div>
         </div>
 
         <div key={categoryFilter} className="ngwatano-panel-enter">
           {filteredCommittee.length === 0 ? (
-            <div className="bg-white border border-[#B5AA94] rounded-lg p-8 text-center space-y-3 text-sm text-[#1F2735]">
+            <div className="bg-white border border-[#CBD5E1] rounded-lg p-8 text-center space-y-3 text-sm text-[#1F2735]">
               <p>No committee members match your current filter.</p>
               {(categoryFilter !== 'All' || searchQuery.trim().length > 0) && (
                 <button
@@ -900,7 +900,7 @@ export function About() {
                     setCategoryFilter('All');
                     setSearchQuery('');
                   }}
-                  className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md border border-[#6B6252] bg-[#FBF8F1] text-xs font-semibold text-[#0B111C] hover:border-[#8E6300] transition-colors"
+                  className="inline-flex items-center justify-center px-4 py-2 min-h-[40px] rounded-md border border-[#5E697B] bg-[#F8FAFC] text-xs font-semibold text-[#0B111C] hover:border-[#8E6300] transition-colors"
                 >
                   Reset filters
                 </button>
@@ -921,7 +921,7 @@ export function About() {
                 if (groupItems.length === 0) return null;
                 return (
                   <div key={groupCategory} className="space-y-3 sm:space-y-4">
-                    <div className="flex items-baseline justify-between border-b border-[#B5AA94] pb-2">
+                    <div className="flex items-baseline justify-between border-b border-[#CBD5E1] pb-2">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
                         {groupCategory === 'Executive'
                           ? 'Executive Committee'
@@ -936,7 +936,7 @@ export function About() {
                       {groupItems.map((member) => (
                         <article
                           key={member.id}
-                          className="bg-white border border-[#B5AA94] rounded-lg p-3.5 sm:p-6 flex flex-col justify-between space-y-2 sm:space-y-4"
+                          className="bg-white border border-[#CBD5E1] rounded-lg p-3.5 sm:p-6 flex flex-col justify-between space-y-2 sm:space-y-4"
                         >
                           <div className="space-y-1.5 sm:space-y-2.5">
                             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
@@ -951,7 +951,7 @@ export function About() {
                                   ? 'Executive Committee'
                                   : 'Area Coordinator'}
                               </span>
-                              <span aria-hidden="true" className="text-[#6B6252]">
+                              <span aria-hidden="true" className="text-[#5E697B]">
                                 ·
                               </span>
                               <span className="font-medium text-[#1F2735]">
@@ -974,7 +974,7 @@ export function About() {
                           </div>
 
                           {member.contact && (
-                            <div className="pt-2 sm:pt-3 border-t border-[#F1EAD9] flex items-center gap-2 text-xs font-mono tabular-nums text-[#1F2735]">
+                            <div className="pt-2 sm:pt-3 border-t border-[#EEF2F6] flex items-center gap-2 text-xs font-mono tabular-nums text-[#1F2735]">
                               <Phone className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                               <span>{member.contact}</span>
                             </div>
@@ -992,7 +992,7 @@ export function About() {
       )}
 
       {/* 7. Handover & Governance Transparency Accordion */}
-      <section className="bg-white border-y border-[#B5AA94]">
+      <section className="bg-white border-y border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-start">
           <div className="lg:col-span-5 space-y-1.5 sm:space-y-2">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
@@ -1004,7 +1004,7 @@ export function About() {
             </p>
           </div>
 
-          <div className="lg:col-span-7 border-y border-[#B5AA94] divide-y divide-[#B5AA94]">
+          <div className="lg:col-span-7 border-y border-[#CBD5E1] divide-y divide-[#CBD5E1]">
             {CHARTER_GUIDELINES.map((item) => {
               const isOpen = openGuidelineId === item.id;
               return (
@@ -1073,9 +1073,9 @@ export function About() {
                   key={photo.id}
                   data-visible={galleryVisible}
                   style={{ transitionDelay: `${idx * 70}ms` }}
-                  className="ngwatano-reveal bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
+                  className="ngwatano-reveal bg-white border border-[#CBD5E1] rounded-lg overflow-hidden"
                 >
-                  <div className="overflow-hidden bg-[#F1EAD9]">
+                  <div className="overflow-hidden bg-[#EEF2F6]">
                     <picture>
                       <source
                         srcSet={photo.webpSrcSet ?? photo.src}
@@ -1109,9 +1109,9 @@ export function About() {
           <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-6 no-scrollbar">
             <figure
               data-visible={galleryVisible}
-              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#CBD5E1] rounded-lg overflow-hidden"
             >
-              <div className="overflow-hidden bg-[#F1EAD9]">
+              <div className="overflow-hidden bg-[#EEF2F6]">
                 <picture>
                   <source
                     srcSet="/images/cap-480.webp 480w, /images/cap.webp 900w"
@@ -1139,9 +1139,9 @@ export function About() {
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '70ms' }}
-              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#CBD5E1] rounded-lg overflow-hidden"
             >
-              <div className="overflow-hidden bg-[#F1EAD9]">
+              <div className="overflow-hidden bg-[#EEF2F6]">
                 <picture>
                   <source
                     srcSet="/images/cap-2-480.webp 480w, /images/cap-2.webp 900w"
@@ -1169,9 +1169,9 @@ export function About() {
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '140ms' }}
-              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#B5AA94] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#CBD5E1] rounded-lg overflow-hidden"
             >
-              <div className="overflow-hidden bg-[#F1EAD9] p-2">
+              <div className="overflow-hidden bg-[#EEF2F6] p-2">
                 <picture>
                   <source
                     srcSet="/images/installation-480.webp 480w, /images/installation.webp 760w"
@@ -1207,7 +1207,7 @@ export function About() {
             <h2 className="font-display text-xl sm:text-3xl font-bold text-white">
               Get Involved with Ngwatano
             </h2>
-            <p className="text-xs sm:text-base text-[#F4EFE4]">
+            <p className="text-xs sm:text-base text-[#E2E8F0]">
               Sign up with your ward chapter, meet Kilifi County aspirants, or watch
               recordings on our YouTube channel.
             </p>
@@ -1221,7 +1221,7 @@ export function About() {
             </Link>
             <Link
               to="/aspirants"
-              className="inline-flex items-center justify-center px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#F8FAFC] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
             >
               Browse Aspirants
             </Link>
@@ -1229,7 +1229,7 @@ export function About() {
               href={NGWATANO_YOUTUBE_CHANNEL.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#FBF8F1] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#F8FAFC] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
             >
               <YouTubeIcon className="w-4 h-4 shrink-0" />
               <span>YouTube</span>

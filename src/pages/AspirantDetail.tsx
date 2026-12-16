@@ -436,9 +436,9 @@ export function AspirantDetail() {
     .filter(Boolean);
 
   return (
-    <div className="bg-[#FBF8F1]">
+    <div className="bg-[#F8FAFC]">
       {/* Daylight Broadsheet Profile Hero */}
-      <section className="bg-white border-b border-[#B5AA94]">
+      <section className="bg-white border-b border-[#CBD5E1]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 lg:py-9 space-y-3 lg:space-y-6">
           {/* Breadcrumb & Back Navigation */}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -449,7 +449,7 @@ export function AspirantDetail() {
               <Link to="/aspirants" className="hover:text-[#0D3456] transition-colors">
                 Aspirants
               </Link>
-              <ChevronRight className="w-3.5 h-3.5 text-[#6B6252]" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#5E697B]" />
               <Link
                 to={`/aspirants?seat=${encodeURIComponent(aspirant.seat)}`}
                 className="hover:text-[#0D3456] transition-colors"
@@ -458,7 +458,7 @@ export function AspirantDetail() {
               </Link>
               {aspirant.constituency !== 'Countywide' && (
                 <>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#6B6252]" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#5E697B]" />
                   <Link
                     to={`/aspirants?constituency=${encodeURIComponent(
                       aspirant.constituency
@@ -469,7 +469,7 @@ export function AspirantDetail() {
                   </Link>
                 </>
               )}
-              <ChevronRight className="w-3.5 h-3.5 text-[#6B6252]" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#5E697B]" />
               <span className="text-[#0B111C] font-semibold">{aspirant.fullName}</span>
             </nav>
 
@@ -487,7 +487,7 @@ export function AspirantDetail() {
             {/* Mobile Featured Portrait & Switcher */}
             <div className="md:hidden space-y-2.5">
               <div
-                className="w-full aspect-[10/9] max-h-[320px] rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9]"
+                className="w-full aspect-[10/9] max-h-[320px] rounded-lg overflow-hidden border border-[#CBD5E1] bg-[#EEF2F6]"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}-mobile` }}
               >
                 {!imageError && activePortraitAsset ? (
@@ -543,10 +543,10 @@ export function AspirantDetail() {
                         }}
                         aria-label={`View portrait ${idx + 1} of ${portraitGallery.length}`}
                         aria-pressed={selected}
-                        className={`w-14 h-16 rounded-md overflow-hidden bg-[#F1EAD9] shrink-0 transition-[border-color,opacity] ${
+                        className={`w-14 h-16 rounded-md overflow-hidden bg-[#EEF2F6] shrink-0 transition-[border-color,opacity] ${
                           selected
                             ? 'border-2 border-[#8E6300] opacity-100'
-                            : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
+                            : 'border border-[#CBD5E1] opacity-80 hover:opacity-100'
                         }`}
                       >
                         <picture className="block w-full h-full">
@@ -582,7 +582,7 @@ export function AspirantDetail() {
             <div className="hidden md:flex md:flex-col md:col-span-5 gap-2.5">
               <div
                 ref={heroPortraitRef}
-                className="rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] min-h-[320px] max-h-[410px] flex-1"
+                className="rounded-lg overflow-hidden border border-[#CBD5E1] bg-[#EEF2F6] min-h-[320px] max-h-[410px] flex-1"
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
               >
                 {!imageError && activePortraitAsset ? (
@@ -642,10 +642,10 @@ export function AspirantDetail() {
                         }}
                         aria-label={`View portrait ${idx + 1} of ${portraitGallery.length}`}
                         aria-pressed={selected}
-                        className={`w-[72px] h-[88px] lg:w-20 lg:h-24 rounded-md overflow-hidden bg-[#F1EAD9] shrink-0 transition-[border-color,opacity] ${
+                        className={`w-[72px] h-[88px] lg:w-20 lg:h-24 rounded-md overflow-hidden bg-[#EEF2F6] shrink-0 transition-[border-color,opacity] ${
                           selected
                             ? 'border-2 border-[#8E6300] opacity-100'
-                            : 'border border-[#B5AA94] opacity-80 hover:opacity-100'
+                            : 'border border-[#CBD5E1] opacity-80 hover:opacity-100'
                         }`}
                       >
                         <picture className="block w-full h-full">
@@ -687,7 +687,7 @@ export function AspirantDetail() {
                           {aspirant.endorsedStatus}
                         </span>
                         {aspirant.partyOrCoalition && (
-                          <span aria-hidden="true" className="text-[#6B6252]">
+                          <span aria-hidden="true" className="text-[#5E697B]">
                             ·
                           </span>
                         )}
@@ -707,7 +707,7 @@ export function AspirantDetail() {
 
                 <div className="flex flex-wrap items-center gap-x-1.5 md:gap-2 gap-y-0.5 text-xs md:text-sm font-medium text-[#1F2735]">
                   <span>{aspirant.seat}</span>
-                  <span aria-hidden="true" className="text-[#6B6252]">
+                  <span aria-hidden="true" className="text-[#5E697B]">
                     ·
                   </span>
                   <span className="inline-flex items-center gap-1 md:gap-1.5">
@@ -731,9 +731,9 @@ export function AspirantDetail() {
                   href={buildWhatsAppShareUrl(aspirant)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] border border-[#8E6300] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg bg-[#0D1524] text-white text-xs sm:text-sm font-bold hover:bg-[#152033] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
-                  <WhatsAppIcon className="w-4 h-4" />
+                  <WhatsAppIcon className="w-4 h-4 text-[#F7D154]" />
                   <span className="sm:hidden">WhatsApp</span>
                   <span className="hidden sm:inline">Share on WhatsApp</span>
                 </a>
@@ -745,7 +745,7 @@ export function AspirantDetail() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Share ${aspirant.fullName} on Facebook`}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-[#0D1524] bg-[#F8FAFC] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#EEF2F6] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   <FacebookIcon className="w-4 h-4" />
                   <span>Facebook</span>
@@ -754,7 +754,7 @@ export function AspirantDetail() {
                 <button
                   type="button"
                   onClick={handleShareProfile}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-lg border border-[#0D1524] bg-[#F8FAFC] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#EEF2F6] transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
                 >
                   {copied ? (
                     <>
@@ -773,14 +773,14 @@ export function AspirantDetail() {
           </div>
 
           {/* Civic Record Strip */}
-          <dl className="grid grid-cols-2 sm:grid-cols-4 border-t border-[#B5AA94] pt-2.5 sm:pt-5 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 lg:gap-x-0">
-            <div className="lg:pr-4 lg:border-r lg:border-[#B5AA94]">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 border-t border-[#CBD5E1] pt-2.5 sm:pt-5 gap-x-4 sm:gap-x-6 gap-y-2 sm:gap-y-4 lg:gap-x-0">
+            <div className="lg:pr-4 lg:border-r lg:border-[#CBD5E1]">
               <dt className="text-xs text-[#363F4F]">Seat</dt>
               <dd className="font-display text-sm sm:text-lg font-semibold text-[#0B111C] mt-0.5">
                 {aspirant.seat}
               </dd>
             </div>
-            <div className="lg:px-6 lg:border-r lg:border-[#B5AA94]">
+            <div className="lg:px-6 lg:border-r lg:border-[#CBD5E1]">
               <dt className="text-xs text-[#363F4F]">Area</dt>
               <dd className="font-display text-sm sm:text-lg font-semibold text-[#0B111C] mt-0.5">
                 {locationLabel}
@@ -791,7 +791,7 @@ export function AspirantDetail() {
                 </p>
               )}
             </div>
-            <div className="lg:px-6 lg:border-r lg:border-[#B5AA94]">
+            <div className="lg:px-6 lg:border-r lg:border-[#CBD5E1]">
               <dt className="text-xs text-[#363F4F]">5 Main Promises</dt>
               <dd className="mt-0.5">
                 <button
@@ -821,7 +821,7 @@ export function AspirantDetail() {
 
       {/* Quick Switcher for Contenders in the Same Seat */}
       {sameSeatContenders.length > 0 && (
-        <section className="bg-[#F1EAD9] border-b border-[#B5AA94]">
+        <section className="bg-[#EEF2F6] border-b border-[#CBD5E1]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
             <p className="text-xs sm:text-xs font-semibold tracking-wide text-[#0D3456] shrink-0">
               Others Running for {aspirant.seat}:
@@ -837,7 +837,7 @@ export function AspirantDetail() {
                     key={other.id}
                     to={`/aspirants/${other.slug}`}
                     viewTransition
-                    className="group inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 min-h-[38px] shrink-0 rounded-lg border border-[#B5AA94] bg-white hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-[border-color,transform] duration-150 active:scale-[0.98]"
+                    className="group inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 min-h-[38px] shrink-0 rounded-lg border border-[#CBD5E1] bg-white hover:border-[#8E6300] text-xs font-semibold text-[#0B111C] transition-[border-color,transform] duration-150 active:scale-[0.98]"
                   >
                     {otherAsset ? (
                       <picture className="shrink-0">
@@ -857,11 +857,11 @@ export function AspirantDetail() {
                           style={{
                             objectPosition: otherAsset.objectPosition ?? '50% 10%',
                           }}
-                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover shrink-0 border border-[#B5AA94]"
+                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover shrink-0 border border-[#CBD5E1]"
                         />
                       </picture>
                     ) : (
-                      <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#F1EAD9] flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-[#EEF2F6] flex items-center justify-center shrink-0">
                         <User className="w-3.5 h-3.5 text-[#0D3456]" />
                       </span>
                     )}
@@ -914,7 +914,7 @@ export function AspirantDetail() {
                     className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
                       chapterScroll.activeIndex === 0 || mobileSpy.activeIndex === 0
                         ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
-                        : 'border-[#B5AA94]'
+                        : 'border-[#CBD5E1]'
                     }`}
                   >
                     <div className="space-y-0.5 sm:space-y-1">
@@ -922,7 +922,7 @@ export function AspirantDetail() {
                         <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                           01
                         </span>
-                        <span aria-hidden="true" className="text-[#6B6252]">
+                        <span aria-hidden="true" className="text-[#5E697B]">
                           ·
                         </span>
                         <span className="font-semibold text-[#5B3D00]">
@@ -950,7 +950,7 @@ export function AspirantDetail() {
                     </div>
 
                     {aspirant.credentials && aspirant.credentials.length > 0 && (
-                      <dl className="border-t border-[#B5AA94] divide-y divide-[#B5AA94] pt-1">
+                      <dl className="border-t border-[#CBD5E1] divide-y divide-[#CBD5E1] pt-1">
                         {aspirant.credentials.map((cred) => (
                           <div
                             key={cred.label}
@@ -967,7 +967,7 @@ export function AspirantDetail() {
                       </dl>
                     )}
 
-                    <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-md px-3.5 py-3 sm:px-5 sm:py-4 space-y-1.5 sm:space-y-2">
+                    <div className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-md px-3.5 py-3 sm:px-5 sm:py-4 space-y-1.5 sm:space-y-2">
                       <div className="flex items-center gap-2.5 sm:gap-3">
                         <span
                           aria-hidden="true"
@@ -995,7 +995,7 @@ export function AspirantDetail() {
                     className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3 sm:space-y-4 transition-colors duration-200 ${
                       chapterScroll.activeIndex === 1 || mobileSpy.activeIndex === 1
                         ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
-                        : 'border-[#B5AA94]'
+                        : 'border-[#CBD5E1]'
                     }`}
                   >
                     <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-3">
@@ -1004,7 +1004,7 @@ export function AspirantDetail() {
                           <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                             02
                           </span>
-                          <span aria-hidden="true" className="text-[#6B6252]">
+                          <span aria-hidden="true" className="text-[#5E697B]">
                             ·
                           </span>
                           <span className="font-semibold text-[#5B3D00]">
@@ -1022,15 +1022,15 @@ export function AspirantDetail() {
                     </div>
 
                     {aspirant.manifestoPillars.length === 0 ? (
-                      <p className="text-sm text-[#1F2735] py-3 border-t border-[#B5AA94]">
+                      <p className="text-sm text-[#1F2735] py-3 border-t border-[#CBD5E1]">
                         Goals are being updated for this candidate.
                       </p>
                     ) : (
-                      <ol className="divide-y divide-[#B5AA94] border-y border-[#B5AA94]">
+                      <ol className="divide-y divide-[#CBD5E1] border-y border-[#CBD5E1]">
                         {aspirant.manifestoPillars.map((pillar, idx) => (
                           <li
                             key={pillar.id}
-                            className="py-3 sm:py-4 px-2 sm:px-3 -mx-2 sm:-mx-3 rounded-md hover:bg-[#F1EAD9] transition-colors duration-150 group"
+                            className="py-3 sm:py-4 px-2 sm:px-3 -mx-2 sm:-mx-3 rounded-md hover:bg-[#EEF2F6] transition-colors duration-150 group"
                           >
                             <div className="flex items-start justify-between gap-2.5 sm:gap-4">
                               <div className="flex items-start gap-2.5 sm:gap-3.5 min-w-0">
@@ -1051,7 +1051,7 @@ export function AspirantDetail() {
                                 type="button"
                                 onClick={() => handleAskAboutTopic(pillar.title)}
                                 title={`Ask ${aspirant.fullName} about ${pillar.title}`}
-                                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] lg:min-h-[36px] rounded-md border border-[#B5AA94] bg-[#FBF8F1] text-xs lg:text-xs font-semibold text-[#0D3456] hover:border-[#8E6300] hover:bg-white hover:text-[#0B111C] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
+                                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] lg:min-h-[36px] rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-xs lg:text-xs font-semibold text-[#0D3456] hover:border-[#8E6300] hover:bg-white hover:text-[#0B111C] transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
                               >
                                 <MessageSquarePlus className="w-3.5 h-3.5 shrink-0" />
                                 <span>Ask</span>
@@ -1110,7 +1110,7 @@ export function AspirantDetail() {
                     className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3 sm:space-y-4 transition-colors duration-200 ${
                       chapterScroll.activeIndex === 4 || mobileSpy.activeIndex === 4
                         ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
-                        : 'border-[#B5AA94]'
+                        : 'border-[#CBD5E1]'
                     }`}
                   >
                     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -1119,7 +1119,7 @@ export function AspirantDetail() {
                           <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                             05
                           </span>
-                          <span aria-hidden="true" className="text-[#6B6252]">
+                          <span aria-hidden="true" className="text-[#5E697B]">
                             ·
                           </span>
                           <span className="font-semibold text-[#5B3D00]">
@@ -1149,7 +1149,7 @@ export function AspirantDetail() {
                     </div>
 
                     {resolvedVideos.length === 0 ? (
-                      <div className="space-y-3 pt-2 border-t border-[#B5AA94]">
+                      <div className="space-y-3 pt-2 border-t border-[#CBD5E1]">
                         <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                           No individual video clip has been linked for {aspirant.fullName}{' '}
                           yet. Watch official community addresses on the{' '}
@@ -1189,7 +1189,7 @@ export function AspirantDetail() {
                                   className={`text-left px-3 py-2 min-h-[40px] rounded-md border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.99] space-y-0.5 ${
                                     selected
                                       ? 'bg-[#0D1524] text-white border-[#0D1524]'
-                                      : 'bg-[#FBF8F1] text-[#0B111C] border-[#B5AA94] hover:border-[#8E6300]'
+                                      : 'bg-[#F8FAFC] text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300]'
                                   }`}
                                 >
                                   <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums">
@@ -1202,7 +1202,7 @@ export function AspirantDetail() {
                                     </span>
                                     <span
                                       className={
-                                        selected ? 'text-[#F4EFE4]' : 'text-[#363F4F]'
+                                        selected ? 'text-[#E2E8F0]' : 'text-[#363F4F]'
                                       }
                                     >
                                       {vid.duration || vid.publishedAt}
@@ -1237,7 +1237,7 @@ export function AspirantDetail() {
           >
             <nav
               aria-label="Profile reading sections"
-              className="hidden lg:block bg-white border border-[#B5AA94] rounded-lg px-3.5 py-2 space-y-1.5"
+              className="hidden lg:block bg-white border border-[#CBD5E1] rounded-lg px-3.5 py-2 space-y-1.5"
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#0B111C]">
@@ -1248,7 +1248,7 @@ export function AspirantDetail() {
                   {String(PROFILE_CHAPTERS.length).padStart(2, '0')}
                 </span>
               </div>
-              <div className="relative h-[3px] w-full bg-[#C7BCA7] overflow-hidden rounded-full">
+              <div className="relative h-[3px] w-full bg-[#CBD5E1] overflow-hidden rounded-full">
                 <div
                   ref={chapterScroll.filamentRef}
                   data-axis="x"
@@ -1268,7 +1268,7 @@ export function AspirantDetail() {
                       className={`py-0.5 px-2 rounded text-xs font-medium transition-colors whitespace-nowrap ${
                         isActive
                           ? 'bg-[#0D1524] text-[#F7D154] font-semibold'
-                          : 'text-[#1F2735] hover:bg-[#F1EAD9] hover:text-[#0B111C]'
+                          : 'text-[#1F2735] hover:bg-[#EEF2F6] hover:text-[#0B111C]'
                       }`}
                     >
                       {chapter.label}
@@ -1281,7 +1281,7 @@ export function AspirantDetail() {
             <div
               ref={deskCardRef}
               className={`bg-white border rounded-lg p-3.5 sm:p-4 space-y-2.5 transition-colors duration-200 ${
-                mobileSpy.activeIndex === 5 ? 'border-[#8E6300] ring-1 ring-[#8E6300]' : 'border-[#B5AA94]'
+                mobileSpy.activeIndex === 5 ? 'border-[#8E6300] ring-1 ring-[#8E6300]' : 'border-[#CBD5E1]'
               } ${deskHighlight ? 'ngwatano-desk-ring' : ''}`}
             >
               <div className="space-y-0.5">
@@ -1289,7 +1289,7 @@ export function AspirantDetail() {
                   <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
                     06
                   </span>
-                  <span aria-hidden="true" className="text-[#6B6252]">
+                  <span aria-hidden="true" className="text-[#5E697B]">
                     ·
                   </span>
                   <span className="font-semibold text-[#5B3D00]">
@@ -1305,7 +1305,7 @@ export function AspirantDetail() {
               </div>
 
               {/* Inquiry Type Segmented Control */}
-              <div className="grid grid-cols-2 gap-1 p-1 bg-[#F1EAD9] rounded-lg">
+              <div className="grid grid-cols-2 gap-1 p-1 bg-[#EEF2F6] rounded-lg">
                 {(['Question', 'Endorsement Note'] as const).map((mode) => (
                   <button
                     key={mode}
@@ -1326,7 +1326,7 @@ export function AspirantDetail() {
               </div>
 
               {deskTopicHint && inquiryType === 'Question' && (
-                <div className="ngwatano-panel-enter flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-[#FBF8F1] border border-[#B5AA94] text-xs">
+                <div className="ngwatano-panel-enter flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-xs">
                   <span className="text-[#1F2735] truncate">
                     Topic: <strong className="text-[#0B111C]">{deskTopicHint}</strong>
                   </span>
@@ -1390,7 +1390,7 @@ export function AspirantDetail() {
                       onChange={(e) => setSenderName(e.target.value)}
                       placeholder="e.g. Samuel Nzau"
                       required
-                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#5E697B] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     />
                   </div>
 
@@ -1406,7 +1406,7 @@ export function AspirantDetail() {
                       value={senderWard}
                       onChange={(e) => setSenderWard(e.target.value)}
                       required
-                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#5E697B] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     >
                       <option value="">Select Kilifi Ward</option>
                       {allWards.map((w) => (
@@ -1438,7 +1438,7 @@ export function AspirantDetail() {
                         value={senderRole}
                         onChange={(e) => setSenderRole(e.target.value)}
                         placeholder="e.g. Trader, Elder, Youth Representative"
-                        className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                        className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#5E697B] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                       />
                     </div>
                   </div>
@@ -1458,7 +1458,7 @@ export function AspirantDetail() {
                       value={senderPhone}
                       onChange={(e) => setSenderPhone(e.target.value)}
                       placeholder="07XX XXX XXX"
-                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#5E697B] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     />
                   </div>
 
@@ -1475,7 +1475,7 @@ export function AspirantDetail() {
                       value={senderEmail}
                       onChange={(e) => setSenderEmail(e.target.value)}
                       placeholder="Optional email"
-                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                      className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 min-h-[44px] lg:min-h-[36px] rounded-md border border-[#5E697B] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     />
                   </div>
                 </div>
@@ -1501,16 +1501,16 @@ export function AspirantDetail() {
                         : 'Ask about school bursaries, water, market stalls, or local plans...'
                     }
                     required
-                    className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-md border border-[#6B6252] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                    className="w-full px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-md border border-[#5E697B] bg-white text-base lg:text-sm text-[#0B111C] focus:border-[#0B111C]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submittingInquiry}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-60"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] lg:min-h-[40px] rounded-md bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-60"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-4 h-4 text-[#F7D154]" />
                   <span>
                     {submittingInquiry
                       ? 'Saving...'
@@ -1536,7 +1536,7 @@ export function AspirantDetail() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-2xl w-full bg-white border border-[#B5AA94] rounded-lg p-3 sm:p-4 space-y-3"
+            className="relative max-w-2xl w-full bg-white border border-[#CBD5E1] rounded-lg p-3 sm:p-4 space-y-3"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -1554,13 +1554,13 @@ export function AspirantDetail() {
                 type="button"
                 aria-label="Close portrait viewer"
                 onClick={() => setPortraitLightboxOpen(false)}
-                className="w-10 h-10 rounded-md border border-[#B5AA94] inline-flex items-center justify-center text-[#0B111C] hover:bg-[#F1EAD9] shrink-0"
+                className="w-10 h-10 rounded-md border border-[#CBD5E1] inline-flex items-center justify-center text-[#0B111C] hover:bg-[#EEF2F6] shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="bg-[#FBF8F1] rounded-md p-2 flex items-center justify-center">
+            <div className="bg-[#F8FAFC] rounded-md p-2 flex items-center justify-center">
               <picture>
                 {activePortraitAsset.webpSrc && (
                   <source srcSet={activePortraitAsset.webpSrc} type="image/webp" />
@@ -1585,7 +1585,7 @@ export function AspirantDetail() {
                       (prev) => (prev - 1 + portraitGallery.length) % portraitGallery.length
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#6B6252] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#5E697B] text-xs font-semibold text-[#0B111C] hover:bg-[#EEF2F6]"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Previous</span>
@@ -1598,7 +1598,7 @@ export function AspirantDetail() {
                   onClick={() =>
                     setActivePortraitIdx((prev) => (prev + 1) % portraitGallery.length)
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#6B6252] text-xs font-semibold text-[#0B111C] hover:bg-[#F1EAD9]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-md border border-[#5E697B] text-xs font-semibold text-[#0B111C] hover:bg-[#EEF2F6]"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-4 h-4" />

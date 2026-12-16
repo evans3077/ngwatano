@@ -53,8 +53,8 @@ export class ErrorBoundary extends Component<
     }
 
     return (
-      <div className="min-h-[60vh] bg-[#FBF8F1] flex items-center justify-center px-4 py-12">
-        <div className="max-w-md w-full bg-white border border-[#B5AA94] rounded-lg p-6 sm:p-7 space-y-4">
+      <div className="min-h-[60vh] bg-[#F8FAFC] flex items-center justify-center px-4 py-12">
+        <div className="max-w-md w-full bg-white border border-[#CBD5E1] rounded-lg p-6 sm:p-7 space-y-4">
           <div className="w-10 h-10 rounded-lg bg-[#0D1524] text-[#F7D154] flex items-center justify-center">
             <AlertTriangle className="w-5 h-5" />
           </div>
@@ -73,14 +73,14 @@ export class ErrorBoundary extends Component<
                 this.setState({ hasError: false, errorMessage: '' });
                 window.location.reload();
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-md bg-[#0D1524] text-white text-sm font-bold hover:bg-[#152033] transition-colors"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-4 h-4 text-[#F7D154]" />
               <span>Reload Page</span>
             </button>
             <a
               href="/"
-              className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md border border-[#6B6252] text-sm font-semibold text-[#0B111C] hover:bg-[#F1EAD9] transition-colors"
+              className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-md border border-[#5E697B] text-sm font-semibold text-[#0B111C] hover:bg-[#EEF2F6] transition-colors"
             >
               Go Home
             </a>

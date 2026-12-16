@@ -258,17 +258,17 @@ export function MobileSectionSubmenu({
 
   const trackBg =
     surface === 'white'
-      ? 'bg-[#F1EAD9] border-[#6B6252]'
+      ? 'bg-[#EEF2F6] border-[#5E697B]'
       : surface === 'stone'
-      ? 'bg-white border-[#6B6252]'
-      : 'bg-[#EDE6D6] border-[#6B6252]';
+      ? 'bg-white border-[#5E697B]'
+      : 'bg-[#EEF2F6] border-[#5E697B]';
 
   const stickyBg =
     surface === 'white'
       ? 'bg-white/98'
       : surface === 'stone'
-      ? 'bg-[#F1EAD9]/98'
-      : 'bg-[#FBF8F1]/98';
+      ? 'bg-[#EEF2F6]/98'
+      : 'bg-[#F8FAFC]/98';
 
   const tabStrip = (
     <div
@@ -339,7 +339,7 @@ export function MobileSectionSubmenu({
 
   return (
     <div
-      className={`lg:hidden sticky top-12 md:top-16 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-1.5 backdrop-blur-md border-b border-[#B5AA94] shadow-[0_6px_14px_-10px_rgba(13,21,36,0.22)] ${stickyBg}`}
+      className={`lg:hidden sticky top-12 md:top-16 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-1.5 backdrop-blur-md border-b border-[#CBD5E1] shadow-[0_6px_14px_-10px_rgba(13,21,36,0.22)] ${stickyBg}`}
     >
       {tabStrip}
     </div>

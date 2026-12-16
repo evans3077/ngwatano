@@ -154,7 +154,7 @@ export function HeroMemberShowcase({
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative rounded-lg overflow-hidden border border-[#B5AA94] bg-[#F1EAD9] aspect-[4/3] lg:min-h-[340px]"
+        className="relative rounded-lg overflow-hidden border border-[#CBD5E1] bg-[#EEF2F6] aspect-[4/3] lg:min-h-[340px]"
       >
         <div
           aria-live={userPaused ? 'polite' : 'off'}
@@ -200,12 +200,12 @@ export function HeroMemberShowcase({
                     />
                   </picture>
                 ) : (
-                  <div className="w-full h-full bg-[#152033] text-[#F4EFE4] flex flex-col items-center justify-center p-6 text-center gap-2">
+                  <div className="w-full h-full bg-[#152033] text-[#E2E8F0] flex flex-col items-center justify-center p-6 text-center gap-2">
                     <Users className="w-9 h-9 text-[#F7D154]" />
                     <p className="font-display text-base font-bold text-white">
                       {slide.title}
                     </p>
-                    <p className="text-xs text-[#E5DEC9] max-w-sm">
+                    <p className="text-xs text-[#E2E8F0] max-w-sm">
                       {slide.caption}
                     </p>
                   </div>
@@ -239,7 +239,7 @@ export function HeroMemberShowcase({
                 onClick={() => goToSlide(idx)}
                 className="group py-1.5 focus-visible:rounded-sm cursor-pointer"
               >
-                <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-[#D8CFBC]">
+                <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-[#E2E8F0]">
                   {isCompleted && (
                     <span className="absolute inset-0 bg-[#0D1524]" />
                   )}
@@ -274,7 +274,7 @@ export function HeroMemberShowcase({
       </div>
 
       {/* Architectural Controls & Gallery Link Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E6DEC8]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0]">
         {slideCount > 1 ? (
           <div className="flex items-center gap-1.5">
             <span className="font-mono tabular-nums text-xs font-semibold text-[#363F4F] pr-1">
@@ -291,7 +291,7 @@ export function HeroMemberShowcase({
                   : 'Pause member slideshow'
               }
               aria-pressed={userPaused}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-[#B5AA94] bg-[#FBF8F1] text-[#0B111C] hover:border-[#8E6300] hover:bg-[#F1EAD9] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-[#0B111C] hover:border-[#8E6300] hover:bg-[#EEF2F6] transition-colors cursor-pointer"
             >
               {userPaused ? (
                 <Play className="w-4 h-4" />
@@ -304,7 +304,7 @@ export function HeroMemberShowcase({
               type="button"
               onClick={handlePrev}
               aria-label="Previous organization photo"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-[#B5AA94] bg-[#FBF8F1] text-[#0B111C] hover:border-[#8E6300] hover:bg-[#F1EAD9] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-[#0B111C] hover:border-[#8E6300] hover:bg-[#EEF2F6] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -313,7 +313,7 @@ export function HeroMemberShowcase({
               type="button"
               onClick={handleNext}
               aria-label="Next organization photo"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-[#B5AA94] bg-[#FBF8F1] text-[#0B111C] hover:border-[#8E6300] hover:bg-[#F1EAD9] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-[#0B111C] hover:border-[#8E6300] hover:bg-[#EEF2F6] transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

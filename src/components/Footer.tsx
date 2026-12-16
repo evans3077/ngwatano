@@ -11,7 +11,7 @@ export function Footer() {
   const [comfortMode, , setComfortMode] = useReadingComfort();
 
   return (
-    <footer className="bg-[#0D1524] text-[#F4EFE4] border-t border-white/25">
+    <footer className="bg-[#0D1524] text-[#E2E8F0] border-t border-white/25">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 lg:gap-10 pb-5 md:pb-10 border-b border-white/20">
           {/* Brand Summary */}
@@ -26,7 +26,7 @@ export function Footer() {
                   <span className="font-display text-base md:text-xl font-bold text-white tracking-tight block">
                     NGWATANO
                   </span>
-                  <span className="text-xs font-medium text-[#F4EFE4] block">
+                  <span className="text-xs font-medium text-[#E2E8F0] block">
                     The Kilifi Kamba Community
                   </span>
                 </div>
@@ -40,7 +40,7 @@ export function Footer() {
               </Link>
             </div>
 
-            <p className="text-xs sm:text-sm leading-relaxed text-[#F4EFE4] max-w-md">
+            <p className="text-xs sm:text-sm leading-relaxed text-[#E2E8F0] max-w-md">
               {COMMUNITY_HOME_STATEMENT}
             </p>
 
@@ -72,7 +72,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/aspirants"
-                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#E2E8F0] hover:text-[#F7D154] hover:underline transition-colors"
                   >
                     Aspirants
                   </Link>
@@ -80,7 +80,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/gallery"
-                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#E2E8F0] hover:text-[#F7D154] hover:underline transition-colors"
                   >
                     Gallery &amp; Videos
                   </Link>
@@ -88,7 +88,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/events"
-                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#E2E8F0] hover:text-[#F7D154] hover:underline transition-colors"
                   >
                     Baraza Calendar
                   </Link>
@@ -96,7 +96,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/about#leadership"
-                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#E2E8F0] hover:text-[#F7D154] hover:underline transition-colors"
                   >
                     Leadership &amp; Charter
                   </Link>
@@ -104,7 +104,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/join"
-                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#E2E8F0] hover:text-[#F7D154] hover:underline transition-colors"
                   >
                     Ward Registration
                   </Link>
@@ -112,7 +112,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/admin"
-                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
+                    className="inline-flex items-center py-0.5 min-h-[34px] md:min-h-0 text-[#E2E8F0] hover:text-[#F7D154] hover:underline transition-colors"
                   >
                     Admin
                   </Link>
@@ -129,7 +129,7 @@ export function Footer() {
                   <span key={c.name} className="inline-flex items-center gap-2.5">
                     <Link
                       to={`/aspirants?constituency=${encodeURIComponent(c.name)}`}
-                      className="inline-flex items-center py-0.5 min-h-[32px] md:min-h-0 text-[#F4EFE4] hover:text-[#F7D154] hover:underline transition-colors"
+                      className="inline-flex items-center py-0.5 min-h-[32px] md:min-h-0 text-[#E2E8F0] hover:text-[#F7D154] hover:underline transition-colors"
                     >
                       {c.name}
                     </Link>
@@ -155,7 +155,7 @@ export function Footer() {
 
         {/* Display Comfort Controls (Accessible for Elders & Low-Vision Readers) */}
         <div className="py-4 border-b border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-[#F4EFE4]">
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-[#E2E8F0]">
             <Eye className="w-4 h-4 text-[#F7D154] shrink-0" />
             <span>
               <strong className="text-white">Text Size:</strong> Need bigger words to read easily?
@@ -174,7 +174,7 @@ export function Footer() {
               className={`px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded text-xs font-bold transition-colors whitespace-nowrap ${
                 comfortMode === 'standard'
                   ? 'bg-[#E2AD24] text-[#0B111C]'
-                  : 'text-[#F4EFE4] hover:bg-white/10 hover:text-white'
+                  : 'text-[#E2E8F0] hover:bg-white/10 hover:text-white'
               }`}
             >
               Standard Text
@@ -186,7 +186,7 @@ export function Footer() {
               className={`px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded text-xs font-bold transition-colors whitespace-nowrap ${
                 comfortMode === 'enhanced'
                   ? 'bg-[#FFE066] text-[#0B111C]'
-                  : 'text-[#F4EFE4] hover:bg-white/10 hover:text-white'
+                  : 'text-[#E2E8F0] hover:bg-white/10 hover:text-white'
               }`}
             >
               Larger Text + Bold
@@ -194,7 +194,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="pt-3 md:pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-4 text-xs text-[#F4EFE4]">
+        <div className="pt-3 md:pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-4 text-xs text-[#E2E8F0]">
           <p>
             &copy; {new Date().getFullYear()} The Kilifi Kamba Community (&ldquo;Ngwatano&rdquo;).
           </p>

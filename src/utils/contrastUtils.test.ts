@@ -69,16 +69,26 @@ describe('NGWATANO WCAG AAA contrast token system', () => {
     }
   });
 
-  it('ensures primary gold CTA buttons achieve WCAG AAA dark-on-gold contrast (>= 7.0:1)', () => {
-    const restRatio = getContrastRatio(T.inkPrimary, T.ctaGoldBg);
-    const hoverRatio = getContrastRatio(T.inkPrimary, T.ctaGoldHoverBg);
+  it('ensures primary navy and gold CTA buttons achieve WCAG AAA contrast (>= 7.0:1)', () => {
+    const navyRestRatio = getContrastRatio(T.darkInkPrimary, T.ctaNavyBg);
+    const navyHoverRatio = getContrastRatio(T.darkInkPrimary, T.ctaNavyHoverBg);
+    const goldRestRatio = getContrastRatio(T.inkPrimary, T.ctaGoldBg);
+    const goldHoverRatio = getContrastRatio(T.inkPrimary, T.ctaGoldHoverBg);
     assert.ok(
-      restRatio >= 7.0,
-      `Gold CTA text on rest background is ${restRatio.toFixed(2)}:1, expected >= 7.0:1`
+      navyRestRatio >= 7.0,
+      `Navy CTA text on rest background is ${navyRestRatio.toFixed(2)}:1, expected >= 7.0:1`
     );
     assert.ok(
-      hoverRatio >= 7.0,
-      `Gold CTA text on hover background is ${hoverRatio.toFixed(2)}:1, expected >= 7.0:1`
+      navyHoverRatio >= 7.0,
+      `Navy CTA text on hover background is ${navyHoverRatio.toFixed(2)}:1, expected >= 7.0:1`
+    );
+    assert.ok(
+      goldRestRatio >= 7.0,
+      `Gold CTA text on rest background is ${goldRestRatio.toFixed(2)}:1, expected >= 7.0:1`
+    );
+    assert.ok(
+      goldHoverRatio >= 7.0,
+      `Gold CTA text on hover background is ${goldHoverRatio.toFixed(2)}:1, expected >= 7.0:1`
     );
   });
 });
