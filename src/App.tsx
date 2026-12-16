@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
@@ -27,6 +27,9 @@ const Join = lazy(() =>
 );
 const Admin = lazy(() =>
   import('./pages/Admin').then((m) => ({ default: m.Admin }))
+);
+const NotFound = lazy(() =>
+  import('./pages/NotFound').then((m) => ({ default: m.NotFound }))
 );
 
 function RouteLoadingFallback() {
@@ -80,7 +83,7 @@ function RoutePageWrapper() {
           <Route path="/events" element={<Events />} />
           <Route path="/join" element={<Join />} />
           <Route path="/admin" element={<Admin />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </div>

@@ -1,9 +1,9 @@
-import facebookIconUrl from '../../facebook-color-svgrepo-com.svg';
-import instagramIconUrl from '../../instagram-1-svgrepo-com.svg';
-import shareIconUrl from '../../share-svgrepo-com.svg';
-import tiktokIconUrl from '../../tiktok-svgrepo-com.svg';
-import whatsappIconUrl from '../../whatsapp-svgrepo-com.svg';
-import youtubeIconUrl from '../../youtube-color-svgrepo-com.svg';
+import facebookIconUrl from '../assets/icons/facebook-color-svgrepo-com.svg';
+import instagramIconUrl from '../assets/icons/instagram-1-svgrepo-com.svg';
+import shareIconUrl from '../assets/icons/share-svgrepo-com.svg';
+import tiktokIconUrl from '../assets/icons/tiktok-svgrepo-com.svg';
+import whatsappIconUrl from '../assets/icons/whatsapp-svgrepo-com.svg';
+import youtubeIconUrl from '../assets/icons/youtube-color-svgrepo-com.svg';
 
 interface BrandIconProps {
   className?: string;

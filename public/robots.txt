@@ -1,26 +1,34 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 
-# Search & AI Agents Welcome
+# Search & AI Agents Welcome on Public Pages
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
 
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
 
-Sitemap: https://ngwatano-kilifi.org/sitemap.xml
+Sitemap: https://ngwatano-mye9.vercel.app/sitemap.xml

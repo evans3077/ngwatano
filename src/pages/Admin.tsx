@@ -53,6 +53,7 @@ import {
   useHorizontalTabCenter,
 } from '../hooks/useScrollEditorial';
 import { formatLocationLabel, formatShortDateRange } from '../utils/calendarUtils';
+import { usePageSeo } from '../utils/seo';
 
 type AdminTab =
   | 'aspirants'
@@ -72,6 +73,14 @@ const ADMIN_TABS: { id: AdminTab; label: string; mobileLabel: string }[] = [
 ];
 
 export function Admin() {
+  usePageSeo({
+    title: 'Ngwatano Admin — Internal Secretariat Portal',
+    description:
+      'Protected administrative console for NGWATANO — The Kilifi Kamba Community.',
+    path: '/admin',
+    robots: 'noindex, nofollow',
+  });
+
   const {
     database: db,
     user,

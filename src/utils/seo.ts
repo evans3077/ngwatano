@@ -1,18 +1,101 @@
 import { useEffect } from 'react';
 import type { CommunityPhotoEntry, CommunityVideoEntry } from '../data/communityMedia';
+import type { Aspirant } from '../types/ngwatano';
 import { extractYouTubeId } from './videoUtils';
+
+export const DEFAULT_SITE_ORIGIN = 'https://ngwatano-mye9.vercel.app';
+export const DEFAULT_SHARE_IMAGE_PATH = '/images/og-default.jpg';
+export const DEFAULT_SHARE_IMAGE_ALT =
+  'NGWATANO — The Kilifi Kamba Community chapter leaders, women representatives, and elders';
 
 export interface SeoConfig {
   title: string;
   description: string;
   path: string;
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'profile';
+  robots?: 'index, follow' | 'noindex, nofollow';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+function readConfiguredSiteUrl(): string {
+  const metaEnv = (import.meta as { env?: Record<string, string | undefined> }).env;
+  const raw = metaEnv?.VITE_SITE_URL?.trim() ?? '';
+  if (/^https?:\/\/[^/\s]+/i.test(raw)) {
+    return raw.replace(/\/+$/, '');
+  }
+  return '';
+}
+
+export function getSiteOrigin(runtimeOrigin?: string): string {
+  const configured = readConfiguredSiteUrl();
+  if (configured) return configured;
+
+  const fallbackRuntime =
+    runtimeOrigin ?? (typeof window !== 'undefined' ? window.location.origin : '');
+  const cleanRuntime = fallbackRuntime.trim().replace(/\/+$/, '');
+  if (/^https?:\/\/[^/\s]+/i.test(cleanRuntime)) {
+    return cleanRuntime;
+  }
+
+  return DEFAULT_SITE_ORIGIN;
 }
 
 export function buildCanonicalUrl(origin: string, path: string): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   return `${cleanOrigin}${cleanPath}`;
+}
+
+export function resolveShareImageUrl(origin: string, imagePath?: string): string {
+  const trimmed = (imagePath ?? '').trim();
+  if (!trimmed) {
+    return buildCanonicalUrl(origin, DEFAULT_SHARE_IMAGE_PATH);
+  }
+  if (/^https?:\/\/[^\s]+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return buildCanonicalUrl(origin, trimmed);
+  }
+  return buildCanonicalUrl(origin, DEFAULT_SHARE_IMAGE_PATH);
+}
+
+export function buildAspirantJsonLd(
+  origin: string,
+  aspirant: Aspirant,
+  imagePath?: string
+): Record<string, unknown> {
+  const profileUrl = buildCanonicalUrl(origin, `/aspirants/${aspirant.slug}`);
+  const resolvedImage = resolveShareImageUrl(origin, imagePath || aspirant.portraitUrl);
+  const areaLabel = aspirant.ward
+    ? `${aspirant.ward} Ward, ${aspirant.constituency}, Kilifi County`
+    : `${aspirant.constituency}, Kilifi County`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: profileUrl,
+    name: `${aspirant.fullName} — ${aspirant.seat} | NGWATANO Kilifi`,
+    description: aspirant.tagline,
+    mainEntity: {
+      '@type': 'Person',
+      name: aspirant.fullName,
+      jobTitle: `${aspirant.seat} Aspirant`,
+      description: aspirant.tagline,
+      image: resolvedImage,
+      url: profileUrl,
+      affiliation: {
+        '@type': 'Organization',
+        name: aspirant.partyOrCoalition || 'NGWATANO — The Kilifi Kamba Community',
+      },
+      homeLocation: {
+        '@type': 'Place',
+        name: areaLabel,
+      },
+    },
+  };
 }
 
 export function buildGalleryJsonLd(
@@ -94,19 +177,36 @@ function upsertMetaTag(
   meta.setAttribute('content', content);
 }
 
-export function usePageSeo({ title, description, path, jsonLd }: SeoConfig) {
+export function usePageSeo({
+  title,
+  description,
+  path,
+  image,
+  imageAlt,
+  ogType = 'website',
+  robots = 'index, follow',
+  jsonLd,
+}: SeoConfig) {
   useEffect(() => {
     document.title = title;
-    const origin =
-      typeof window !== 'undefined' ? window.location.origin : 'https://ngwatano-kilifi.org';
+    const origin = getSiteOrigin();
     const canonicalUrl = buildCanonicalUrl(origin, path);
+    const shareImageUrl = resolveShareImageUrl(origin, image);
+    const resolvedAlt = imageAlt?.trim() || DEFAULT_SHARE_IMAGE_ALT;
 
+    upsertMetaTag('name', 'robots', robots);
     upsertMetaTag('name', 'description', description);
+    upsertMetaTag('property', 'og:type', ogType);
     upsertMetaTag('property', 'og:title', title);
     upsertMetaTag('property', 'og:description', description);
     upsertMetaTag('property', 'og:url', canonicalUrl);
+    upsertMetaTag('property', 'og:image', shareImageUrl);
+    upsertMetaTag('property', 'og:image:alt', resolvedAlt);
+    upsertMetaTag('name', 'twitter:card', 'summary_large_image');
     upsertMetaTag('name', 'twitter:title', title);
     upsertMetaTag('name', 'twitter:description', description);
+    upsertMetaTag('name', 'twitter:image', shareImageUrl);
+    upsertMetaTag('name', 'twitter:image:alt', resolvedAlt);
 
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -129,5 +229,5 @@ export function usePageSeo({ title, description, path, jsonLd }: SeoConfig) {
     } else if (jsonLdScript) {
       jsonLdScript.remove();
     }
-  }, [title, description, path, jsonLd]);
+  }, [title, description, path, image, imageAlt, ogType, robots, jsonLd]);
 }

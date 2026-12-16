@@ -253,7 +253,7 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
     category: 'Ceremony & Identity',
     src: '/images/cap-2.webp',
     webpSrcSet: '/images/cap-2-480.webp 480w, /images/cap-2.webp 900w',
-    fallbackSrc: '/images/cap 2.jpeg',
+    fallbackSrc: '/images/cap-2.jpeg',
     alt: 'Close-up photograph of embroidered Ngwatano Kilifi Kamba community cap',
     width: 900,
     height: 1200,
@@ -362,10 +362,10 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     width: 900,
     height: 1200,
   },
-  '/images/cap 2.jpeg': {
+  '/images/cap-2.jpeg': {
     webpSrc: '/images/cap-2.webp',
     webpSrcSet: '/images/cap-2-480.webp 480w, /images/cap-2.webp 900w',
-    fallbackSrc: '/images/cap 2.jpeg',
+    fallbackSrc: '/images/cap-2.jpeg',
     width: 900,
     height: 1200,
   },

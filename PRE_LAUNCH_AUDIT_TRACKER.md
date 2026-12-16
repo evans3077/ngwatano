@@ -68,26 +68,32 @@ This living document records every verified issue from the full pre-launch audit
 
 ## Phase 3 — SEO, Social Sharing & Asset Performance
 **Priority**: Medium-High  
-**Status**: Next Up
+**Status**: Completed (2026-12-16)
 
-- [ ] **3.1 Canonical Domain Alignment & Sitemap Completeness** (`index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/.well-known/ard.json`, `src/utils/seo.ts`, `src/pages/Gallery.tsx`)
-  - *Problem*: Metadata hardcodes `https://ngwatano-kilifi.org` while staging runs at `https://ngwatano-mye9.vercel.app/`; `sitemap.xml` lacks candidate `/aspirants/:slug` entries; `robots.txt` allows `/admin`.
-  - *Remediation*: Confirm production domain configuration, add aspirant profile URLs to `sitemap.xml`, disallow `/admin` in `robots.txt`, and centralize site origin configuration.
-- [ ] **3.2 Rich `og:image`, `twitter:image` & Dynamic Profile SEO** (`index.html`, `src/utils/seo.ts`, `src/pages/AspirantDetail.tsx`, `src/pages/Admin.tsx`)
-  - *Problem*: `twitter:card` is `summary_large_image` with zero `og:image` / `twitter:image` tags anywhere; `/aspirants/:slug` and `/admin` do not call `usePageSeo`.
-  - *Remediation*: Add static & dynamic `og:image` / `twitter:image` (including per-candidate portrait previews on `AspirantDetail.tsx`), add `noindex, nofollow` on `/admin` and not-found profiles, and test via `src/utils/seo.test.ts`.
-- [ ] **3.3 Real 404 Not Found Page & Conditional Hero Preload** (`src/App.tsx`, `index.html`)
-  - *Problem*: Wildcard route redirects unknown paths to `/` (soft-404); `index.html` preloads the Home hero image globally, triggering preload warnings on other routes.
-  - *Remediation*: Add a dedicated branded 404 page with `noindex` metadata and remove unused global hero preload on non-home entry points or tighten loading priority.
-- [ ] **3.4 Media Bloat & Repo Cleanup** (`public/assets/aistudio/`, `public/images/`, root `.svg` & draft files, `package.json`)
-  - *Problem*: `public/assets/aistudio/` totals ~20 MB (including seven 2.2–2.7 MB raw WhatsApp JPEGs and unused images), `public/images/cap 2.jpeg` has a space in its filename, 6 orphaned `.svg` files and draft docs sit in repo root, and `package.json` has no `"test"` script.
-  - *Remediation*: Archive/prune unused raw assets, normalize filename (`cap-2.jpeg`), clean up root stray files, and add `"test"` script to `package.json`.
+- [x] **3.1 Canonical Domain Alignment & Sitemap Completeness** (`index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/.well-known/ard.json`, `src/utils/seo.ts`, `src/pages/Gallery.tsx`, `.env.example`)
+  - *Problem*: Metadata hardcoded `https://ngwatano-kilifi.org` while live deployment runs at `https://ngwatano-mye9.vercel.app/`; `sitemap.xml` lacked candidate `/aspirants/:slug` entries; `robots.txt` allowed `/admin`.
+  - *Remediation*: Aligned static canonical/OG/sitemap/robots/ARD URLs to `https://ngwatano-mye9.vercel.app`, centralized `getSiteOrigin` in `src/utils/seo.ts` (with optional `VITE_SITE_URL` override documented in `.env.example`) and wired it in `Gallery.tsx`, added all active `/aspirants/:slug` profile routes to `sitemap.xml`, and added `Disallow: /admin` across all crawler blocks in `robots.txt`.
+- [x] **3.2 Rich `og:image`, `twitter:image` & Dynamic Profile SEO** (`index.html`, `public/images/og-default.jpg`, `src/utils/seo.ts`, `src/pages/AspirantDetail.tsx`, `src/pages/Admin.tsx`)
+  - *Problem*: `twitter:card` was `summary_large_image` with zero `og:image` / `twitter:image` tags anywhere; `/aspirants/:slug` and `/admin` did not call `usePageSeo`.
+  - *Remediation*: Generated compressed `1200×630` `public/images/og-default.jpg` fallback share preview, added static & dynamic `og:image`/`twitter:image` tags (`og:type="profile"` + `ProfilePage`/`Person` JSON-LD on `AspirantDetail.tsx`), enforced `noindex, nofollow` on `/admin` and not-found profiles while resetting `index, follow` on public routes, and expanded `src/utils/seo.test.ts`.
+- [x] **3.3 Real 404 Not Found Page & Conditional Hero Preload** (`src/pages/NotFound.tsx`, `src/App.tsx`, `index.html`)
+  - *Problem*: Wildcard route redirected unknown paths to `/` (soft-404); `index.html` preloaded the Home hero image globally, triggering preload warnings on other routes.
+  - *Remediation*: Created `src/pages/NotFound.tsx` (`robots: 'noindex, nofollow'`) wired to `*` in `src/App.tsx`, and removed the unused global `<link rel="preload" as="image">` from `index.html` while keeping `fetchPriority="high"` on slide 0 inside `HeroMemberShowcase.tsx`.
+- [x] **3.4 Media Bloat & Repo Cleanup** (`public/assets/aistudio/`, `public/images/`, `src/assets/icons/`, `src/components/BrandIcons.tsx`, `package.json`)
+  - *Problem*: `public/assets/aistudio/` totaled ~20 MB (including unused WhatsApp JPEGs/PNGs and 2.2–2.7 MB unoptimized fallbacks), `public/images/cap 2.jpeg` had a space in its filename, 6 icon `.svg` files and `DRAFT_firestore.rules` sat in repo root, and `package.json` had no `"test"` script.
+  - *Remediation*: Removed 7 unused media files and compressed the 4 group JPEG fallbacks (reducing `public/assets/aistudio/` from 20 MB to 4.7 MB), renamed `cap 2.jpeg` to `cap-2.jpeg` and updated references in `communityMedia.ts` & `About.tsx`, moved the 6 brand `.svg` files into `src/assets/icons/` (updated `BrandIcons.tsx`), removed redundant `DRAFT_firestore.rules`, and added `"test"` script to `package.json`.
+
+**Phase 3 Verification Log**:
+- `npm test` (`tsx --test src/**/*.test.ts firestore.rules.test.ts`): **54/54 tests passing** across 9 suites (including expanded `src/utils/seo.test.ts` assertions for `getSiteOrigin`, `resolveShareImageUrl`, `buildAspirantJsonLd`, `og:image`, `robots.txt`, and `sitemap.xml`).
+- `npx eslint .`: passed with `0` errors or warnings.
+- `compile_applet` (`npm run build`) & `npm run lint` (`tsc --noEmit`): passed cleanly.
+- Live Chromium check (`1440×900` desktop & `390×844` mobile): `/`, `/aspirants/hon-joseph-munyoki-nzioka-senator` (`og:type="profile"`, portrait `og:image`, `ProfilePage` JSON-LD), `/admin` (`noindex, nofollow`), `/aspirants/nonexistent-profile` (`noindex, nofollow`), `/missing-page-check` (branded 404, single `<h1>`, `noindex, nofollow`, zero overflow), and `/about` (`brokenImgs: []`, `robots` reset to `index, follow`) all verified with `0` console errors and `0` warnings.
 
 ---
 
 ## Phase 4 — Bespoke Craft, Layout & UX Polish
 **Priority**: Refinement  
-**Status**: Pending
+**Status**: Next Up
 
 - [ ] **4.1 About Hero Visual Cohesion** (`src/pages/About.tsx`)
   - *Problem*: Right column of `/about` hero uses a stark white-bordered SVG box compared to the editorial photography on the homepage.

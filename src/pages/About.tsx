@@ -1076,7 +1076,7 @@ export function About() {
                     type="image/webp"
                   />
                   <img
-                    src="/images/cap 2.jpeg"
+                    src="/images/cap-2.jpeg"
                     alt="Close-up of Ngwatano embroidered cap"
                     width={900}
                     height={1200}

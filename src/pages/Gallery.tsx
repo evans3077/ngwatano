@@ -30,7 +30,7 @@ import {
   useHorizontalTabCenter,
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
-import { buildGalleryJsonLd, usePageSeo } from '../utils/seo';
+import { buildGalleryJsonLd, getSiteOrigin, usePageSeo } from '../utils/seo';
 
 type VideoFilter = 'All' | CommunityVideoCategory;
 type PhotoFilter = 'All' | CommunityPhotoCategory;
@@ -89,8 +89,7 @@ export function Gallery() {
     `${videoFilter}-${photoFilter}-${allPhotos.length}`
   );
 
-  const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://ngwatano-kilifi.org';
+  const origin = getSiteOrigin();
 
   const galleryJsonLd = useMemo(
     () => buildGalleryJsonLd(origin, COMMUNITY_VIDEOS, allPhotos),

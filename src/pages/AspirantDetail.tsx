@@ -39,6 +39,11 @@ import {
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
 import { buildFacebookShareUrl } from '../utils/videoUtils';
+import {
+  buildAspirantJsonLd,
+  getSiteOrigin,
+  usePageSeo,
+} from '../utils/seo';
 
 const PROFILE_CHAPTERS = [
   { id: 'biography', label: 'About' },
@@ -89,6 +94,48 @@ export function AspirantDetail() {
   const aspirant = useMemo(
     () => (slug ? database.aspirants.find((a) => a.slug === slug) : undefined),
     [database.aspirants, slug]
+  );
+
+  const seoOrigin = getSiteOrigin();
+  const seoAreaLabel = aspirant
+    ? aspirant.ward
+      ? `${aspirant.ward} Ward, ${aspirant.constituency}`
+      : aspirant.constituency
+    : '';
+  const seoPortraitRaw = aspirant ? getAspirantImages(aspirant)[0] ?? '' : '';
+  const seoPortraitFallback = seoPortraitRaw
+    ? resolveOptimizedMediaSrc(seoPortraitRaw).fallbackSrc
+    : undefined;
+  const aspirantJsonLd = useMemo(
+    () =>
+      aspirant
+        ? buildAspirantJsonLd(seoOrigin, aspirant, seoPortraitFallback)
+        : undefined,
+    [seoOrigin, aspirant, seoPortraitFallback]
+  );
+
+  usePageSeo(
+    aspirant
+      ? {
+          title: `${aspirant.fullName} — ${aspirant.seat} | NGWATANO Kilifi`,
+          description: `${aspirant.fullName}, ${aspirant.seat} aspirant (${seoAreaLabel}) on NGWATANO — ${aspirant.tagline}`.slice(
+            0,
+            160
+          ),
+          path: `/aspirants/${aspirant.slug}`,
+          image: seoPortraitFallback,
+          imageAlt: `${aspirant.fullName} — ${aspirant.seat} (${seoAreaLabel})`,
+          ogType: 'profile',
+          robots: 'index, follow',
+          jsonLd: aspirantJsonLd,
+        }
+      : {
+          title: 'Candidate Profile Not Found — NGWATANO',
+          description:
+            'This candidate profile could not be found in the NGWATANO Kilifi Kamba Community directory.',
+          path: slug ? `/aspirants/${slug}` : '/aspirants',
+          robots: 'noindex, nofollow',
+        }
   );
 
   const allContenders = useMemo(() => {
