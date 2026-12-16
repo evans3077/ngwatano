@@ -209,71 +209,63 @@ export function Home() {
 
   return (
     <div className="bg-[#F8FAFC]">
-      {/* 1. Full-Bleed Image Hero Carousel (collapsible lead copy on slide 1) */}
+      {/* 1. Full-Image Hero Carousel */}
       <HeroMemberShowcase
         slides={HERO_MEMBER_SLIDES}
         renderLeadOverlay={(isInteractive) => {
           const linkTabIndex = isInteractive ? 0 : -1;
           return (
-            <div className="space-y-2.5 sm:space-y-3.5">
-              <div className="max-w-[44rem] space-y-2 sm:space-y-3">
-                <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#F7D154]">
-                  <span
-                    aria-hidden="true"
-                    className="h-[2px] w-5 bg-[#F7D154] shrink-0"
-                  />
-                  <span>The Kilifi Kamba Community</span>
-                </p>
+            <div className="space-y-3 sm:space-y-4">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#F7D154]">
+                <span aria-hidden="true" className="h-[2px] w-5 bg-[#F7D154] shrink-0" />
+                <span>The Kilifi Kamba Community</span>
+              </p>
 
-                <h1 className="font-display text-[1.65rem] sm:text-[2.35rem] lg:text-[2.7rem] font-bold tracking-tight text-white leading-[1.08] [text-wrap:balance] drop-shadow-[0_2px_12px_rgba(11,17,28,0.65)]">
-                  One Community. One Voice. Accountable Leadership in Kilifi.
-                </h1>
+              <h1 className="font-display text-[1.75rem] sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-white leading-[1.1] [text-wrap:balance]">
+                One Community. One Voice. Accountable Leadership in Kilifi.
+              </h1>
 
-                <p className="text-sm sm:text-base text-[#EEF2F6] leading-relaxed max-w-xl drop-shadow-[0_1px_6px_rgba(11,17,28,0.45)]">
-                  {COMMUNITY_HOME_STATEMENT}
-                </p>
+              <p className="text-sm sm:text-base text-[#F8FAFC] leading-relaxed">
+                {COMMUNITY_HOME_STATEMENT}
+              </p>
 
-                <div className="pt-1 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+              <div className="space-y-2 pt-1">
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                   <Link
                     to="/aspirants"
                     tabIndex={linkTabIndex}
-                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 min-h-[44px] rounded-md bg-[#F7D154] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#FFE066] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 min-h-[44px] rounded-md bg-[#F7D154] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#FFE066] transition-colors whitespace-nowrap"
                   >
                     <span className="sm:hidden">Candidates</span>
                     <span className="hidden sm:inline">Meet the Candidates</span>
-                    <ArrowRight className="w-4 h-4 text-[#0B111C] shrink-0" />
+                    <ArrowRight className="w-4 h-4 shrink-0" />
                   </Link>
 
                   <Link
                     to="/join"
                     tabIndex={linkTabIndex}
-                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 min-h-[44px] rounded-md border border-white/75 bg-[#0D1524]/55 backdrop-blur-sm text-white text-xs sm:text-sm font-semibold hover:bg-[#0D1524]/90 hover:border-[#F7D154] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 min-h-[44px] rounded-md border border-white text-white text-xs sm:text-sm font-semibold hover:bg-white/15 transition-colors whitespace-nowrap"
                   >
                     <span>Join / Link Group</span>
                   </Link>
-                </div>
-              </div>
-
-              <div className="pt-2.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 text-xs">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[#E2E8F0]">
-                  <span className="font-semibold text-white whitespace-nowrap">
-                    7 Kilifi Constituencies · 35 Wards
-                  </span>
-                  <span aria-hidden="true" className="hidden sm:inline text-white/50">
-                    ·
-                  </span>
-                  <span>Social, Economic &amp; Political Unity</span>
                 </div>
 
                 <Link
                   to="/about#vmvo"
                   tabIndex={linkTabIndex}
-                  className="inline-flex items-center gap-1.5 py-0.5 text-xs font-semibold text-[#F7D154] hover:text-white transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 py-0.5 text-xs font-semibold text-[#F7D154] hover:text-white transition-colors"
                 >
                   <span>Vision, Mission, Pillars &amp; 7 Objectives</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
+
+              <p className="text-xs text-[#E2E8F0]">
+                <span className="font-semibold text-white">
+                  7 Kilifi Constituencies · 35 Wards
+                </span>{' '}
+                · Social, Economic &amp; Political Unity
+              </p>
             </div>
           );
         }}
