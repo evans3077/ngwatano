@@ -5,6 +5,7 @@ import {
   buildDirectoryUrl,
   filterAspirantsList,
   getWardsToDisplay,
+  hasDistinctHomeRoots,
   isValidConstituency,
   isValidWardForConstituency,
 } from './areaNavigation';
@@ -121,3 +122,28 @@ test('filters aspirants by ward, constituency, backed status, and search query',
   assert.equal(backedOnly.length, 1);
   assert.equal(backedOnly[0]?.endorsedStatus, 'Official Flagbearer');
 });
+
+test('distinguishes countywide home roots from duplicated ward and constituency labels', () => {
+  assert.equal(
+    hasDistinctHomeRoots('Countywide', undefined, 'Mariakani, Kaloleni Sub-County'),
+    true
+  );
+  assert.equal(
+    hasDistinctHomeRoots(
+      'Kilifi North',
+      'Sokoni',
+      'Sokoni Ward, Kilifi North Constituency'
+    ),
+    false
+  );
+  assert.equal(
+    hasDistinctHomeRoots(
+      'Magarini',
+      'Sabaki',
+      'Sabaki Ward, Magarini Constituency'
+    ),
+    false
+  );
+  assert.equal(hasDistinctHomeRoots('Countywide', undefined, ''), false);
+});
+

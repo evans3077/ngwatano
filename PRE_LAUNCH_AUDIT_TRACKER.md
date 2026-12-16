@@ -93,13 +93,24 @@ This living document records every verified issue from the full pre-launch audit
 
 ## Phase 4 — Bespoke Craft, Layout & UX Polish
 **Priority**: Refinement  
-**Status**: Next Up
+**Status**: Completed (2026-12-16)
 
-- [ ] **4.1 About Hero Visual Cohesion** (`src/pages/About.tsx`)
-  - *Problem*: Right column of `/about` hero uses a stark white-bordered SVG box compared to the editorial photography on the homepage.
-  - *Remediation*: Replace with a cohesive framed community gathering photograph or bespoke archival plaque matching the warm daylight broadsheet style.
-- [ ] **4.2 Leadership Monogram & Portrait Framing Polish** (`src/pages/About.tsx`, `src/components/AspirantCard.tsx`)
-  - *Problem*: Leadership placeholder boxes (`GK 01`, `TM 02`, `AM 03`) read slightly ledger-like until real portraits arrive; Irene Kitala's portrait crop sits close to the top edge.
-  - *Remediation*: Refine leadership monogram styling into timeless engraved serif seals and fine-tune portrait framing (`object-position` / breathing room).
-- [ ] **4.3 Final End-to-End Launch Smoke Test**
-  - *Remediation*: Full clean build, all `*.test.ts` suites, ESLint, and Playwright desktop + mobile walkthrough across all routes.
+- [x] **4.1 About Hero Visual Cohesion** (`src/pages/About.tsx`)
+  - *Problem*: Right column of `/about` hero used a white-bordered SVG box hidden on mobile/tablet compared to the editorial photography on the homepage.
+  - *Remediation*: Replaced with a framed daylight courtyard delegation photograph (`COMMUNITY_PHOTOS[1]`, responsive WebP `srcSet` + high priority fetch, `16/10` on mobile and `4/3` on desktop) paired with an archival figure plaque (*Kilifi County Delegation*, link to `/gallery`) and clean hairline-divided community statistics below across all screen sizes.
+- [x] **4.2 Leadership Monogram & Portrait Framing Polish** (`src/pages/About.tsx`, `src/data/communityLeadership.ts`, `src/data/communityMedia.ts`, `src/components/AspirantCard.tsx`, `src/pages/Aspirants.tsx`, `src/pages/AspirantDetail.tsx`, `src/pages/Home.tsx`, `src/utils/areaNavigation.ts`)
+  - *Problem*: Leadership placeholder boxes (`GK 01`, `TM 02`, `AM 03`) looked ledger-like without connecting stewards to their recordings; Irene Kitala's landscape `1600×1066` portrait and Priscillah Kissangi's braided bun sat close to crop edges under a uniform `50% 14%` crop; mobile/strip sublines duplicated identical `ward, constituency` strings in `homeRoots`.
+  - *Remediation*: Upgraded steward cards into double-ring architectural serif seals (`Steward I / II / III`, `GK / TM / AM`) linked directly to their verified YouTube addresses on `@kilifikambaunity`; added tailored per-asset `objectPosition` framing (`60% 5%` for Irene Kitala, `50% 4%` for Priscillah Kissangi, `50% 10%` for Hon. Joseph Munyoki Nzioka) across all cards, detail portraits, thumbnails, and gallery grids; added tested `hasDistinctHomeRoots` deduplication in `areaNavigation.ts` so ward candidates avoid repeating identical area text while countywide origins (`Mariakani, Kaloleni Sub-County`) stay prominent.
+- [x] **4.3 Final End-to-End Launch Smoke Test**
+  - *Remediation*: Verified clean `vite build`, TypeScript (`tsc --noEmit`), ESLint (`npx eslint .`), all `*.test.ts` suites, and Playwright Chromium desktop (`1440×900`), compact laptop (`1280×720`), and mobile (`390×844`) inspections across all routes.
+
+**Phase 4 Verification Log**:
+- `npm test`: **55/55 tests passing** across 9 suites (including new `hasDistinctHomeRoots` coverage in `src/utils/areaNavigation.test.ts` and curated portrait/leadership integrity checks in `src/data/communityData.test.ts`).
+- `npx eslint .`: passed with `0` errors or warnings.
+- `compile_applet` (`npm run build`) & `npm run lint` (`tsc --noEmit`): passed cleanly.
+- Live Chromium check (`1440×900` desktop, `1280×720` laptop, `390×844` mobile): verified `/about` framed courtyard hero visible cleanly at desktop & mobile, engraved leadership circular seals (`Patron / Steward I`, `Spokesperson / Steward II`, `Chairman / Steward III`) with YouTube links, clean headroom on Hon. Joseph Munyoki Nzioka, Priscillah Kissangi, and Irene Kitala portraits across directory cards & detail profiles, deduplicated area roots on Sabaki/Sokoni profiles (`hasRootsLabel: false`, `hasDuplicatedSubline: false`) with countywide Mariakani roots preserved (`keepsMariakaniRoots: true`), `0` broken images, `0` horizontal overflow, and `0` console errors or warnings.
+
+---
+
+**Overall Pre-Launch Status**: **All 4 Phases Completed (Pre-Launch Ready — pending Owner Firebase Console `firestore.rules` deploy & App Check reCAPTCHA v3 key activation)**.
+

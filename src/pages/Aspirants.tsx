@@ -587,7 +587,10 @@ export function Aspirants() {
                             referrerPolicy="no-referrer"
                             decoding="async"
                             onError={() => setLeadImageError(true)}
-                            className="w-full h-full object-cover object-[50%_14%] transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                            style={{
+                              objectPosition: leadMediaAsset.objectPosition ?? '50% 10%',
+                            }}
+                            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                           />
                         </picture>
                       ) : (

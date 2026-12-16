@@ -100,6 +100,12 @@ test('official tagline, charter statements, pillars, values, objectives, and lea
       { role: 'Chairman', name: 'Mr. Augustus Munyoki Mulwa' },
     ]
   );
+  for (const leader of COMMUNITY_LEADERSHIP) {
+    assert.ok(leader.romanIndex);
+    if (leader.videoUrl) {
+      assert.ok(extractYouTubeId(leader.videoUrl));
+    }
+  }
 
   assert.deepEqual(
     VMVO_SECTIONS.map((s) => s.title),
@@ -195,6 +201,7 @@ test('each aspirant gets strictly their own unique images and dedicated gallery 
   assert.equal(groups.length, 3);
   assert.equal(groups[0].aspirant.id, 'asp-sen-1');
   assert.equal(groups[0].photos.length, 3);
+  assert.equal(groups[0].photos[0]?.objectPosition, '50% 10%');
   assert.equal(
     groups[0].photos.every((p) => p.category === 'Aspirants' && p.aspirantId === 'asp-sen-1'),
     true
@@ -202,6 +209,7 @@ test('each aspirant gets strictly their own unique images and dedicated gallery 
 
   assert.equal(groups[1].aspirant.id, 'asp-mca-sokoni-1');
   assert.equal(groups[1].photos.length, 1);
+  assert.equal(groups[1].photos[0]?.objectPosition, '50% 4%');
   assert.equal(
     groups[1].photos[0]?.fallbackSrc,
     '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg'
@@ -213,6 +221,7 @@ test('each aspirant gets strictly their own unique images and dedicated gallery 
 
   assert.equal(groups[2].aspirant.id, 'asp-mca-sabaki-1');
   assert.equal(groups[2].photos.length, 1);
+  assert.equal(groups[2].photos[0]?.objectPosition, '60% 5%');
   assert.equal(
     groups[2].photos[0]?.fallbackSrc,
     '/assets/aistudio/irene_221c663e.jpeg'

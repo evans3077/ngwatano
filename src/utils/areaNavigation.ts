@@ -130,3 +130,27 @@ export function filterAspirantsList(
     })
     .map((entry) => entry.item);
 }
+
+function normalizeOriginText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\b(ward|constituency|sub-county|county)\b/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function hasDistinctHomeRoots(
+  constituency: string,
+  ward?: string,
+  homeRoots?: string
+): boolean {
+  const rawRoots = (homeRoots ?? '').trim();
+  if (!rawRoots) return false;
+  const normalizedRoots = normalizeOriginText(rawRoots);
+  if (!normalizedRoots) return false;
+
+  const locationStr = ward ? `${ward}, ${constituency}` : constituency;
+  const normalizedLocation = normalizeOriginText(locationStr);
+  return normalizedRoots !== normalizedLocation;
+}
+

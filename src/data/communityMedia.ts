@@ -272,6 +272,7 @@ export interface OptimizedMediaAsset {
   fallbackSrc: string;
   width: number;
   height: number;
+  objectPosition?: string;
 }
 
 const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
@@ -282,6 +283,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
     width: 1024,
     height: 1280,
+    objectPosition: '50% 10%',
   },
   '/assets/aistudio/joseph11_96a0adc7.webp': {
     webpSrc: '/assets/aistudio/joseph11_96a0adc7.webp',
@@ -290,6 +292,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
     width: 1024,
     height: 1280,
+    objectPosition: '50% 10%',
   },
   '/assets/aistudio/joseph111_feb3af32.jpeg': {
     webpSrc: '/assets/aistudio/joseph111_feb3af32.webp',
@@ -298,6 +301,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/joseph111_feb3af32.jpeg',
     width: 852,
     height: 1280,
+    objectPosition: '50% 10%',
   },
   '/assets/aistudio/joseph111_feb3af32.webp': {
     webpSrc: '/assets/aistudio/joseph111_feb3af32.webp',
@@ -306,6 +310,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/joseph111_feb3af32.jpeg',
     width: 852,
     height: 1280,
+    objectPosition: '50% 10%',
   },
   '/assets/aistudio/joseph1_b778e2ce.jpeg': {
     webpSrc: '/assets/aistudio/joseph1_b778e2ce.webp',
@@ -314,6 +319,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/joseph1_b778e2ce.jpeg',
     width: 1012,
     height: 1280,
+    objectPosition: '50% 10%',
   },
   '/assets/aistudio/joseph1_b778e2ce.webp': {
     webpSrc: '/assets/aistudio/joseph1_b778e2ce.webp',
@@ -322,6 +328,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/joseph1_b778e2ce.jpeg',
     width: 1012,
     height: 1280,
+    objectPosition: '50% 10%',
   },
   '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg': {
     webpSrc: '/assets/aistudio/priscillah_kissangi_sokoni.webp',
@@ -330,6 +337,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
     width: 1086,
     height: 1448,
+    objectPosition: '50% 4%',
   },
   '/assets/aistudio/priscillah_kissangi_sokoni.webp': {
     webpSrc: '/assets/aistudio/priscillah_kissangi_sokoni.webp',
@@ -338,6 +346,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
     width: 1086,
     height: 1448,
+    objectPosition: '50% 4%',
   },
   '/assets/aistudio/irene_221c663e.jpeg': {
     webpSrc: '/assets/aistudio/irene_221c663e.webp',
@@ -346,6 +355,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/irene_221c663e.jpeg',
     width: 1600,
     height: 1066,
+    objectPosition: '60% 5%',
   },
   '/assets/aistudio/irene_221c663e.webp': {
     webpSrc: '/assets/aistudio/irene_221c663e.webp',
@@ -354,6 +364,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/assets/aistudio/irene_221c663e.jpeg',
     width: 1600,
     height: 1066,
+    objectPosition: '60% 5%',
   },
   '/images/cap.jpeg': {
     webpSrc: '/images/cap.webp',
@@ -361,6 +372,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/images/cap.jpeg',
     width: 900,
     height: 1200,
+    objectPosition: 'center',
   },
   '/images/cap-2.jpeg': {
     webpSrc: '/images/cap-2.webp',
@@ -368,6 +380,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/images/cap-2.jpeg',
     width: 900,
     height: 1200,
+    objectPosition: 'center',
   },
   '/images/installation.jpeg': {
     webpSrc: '/images/installation.webp',
@@ -376,6 +389,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     fallbackSrc: '/images/installation.jpeg',
     width: 760,
     height: 1140,
+    objectPosition: 'center',
   },
 };
 
@@ -387,6 +401,7 @@ export function resolveOptimizedMediaSrc(url: string): OptimizedMediaAsset {
     fallbackSrc: trimmed,
     width: 960,
     height: 1200,
+    objectPosition: '50% 10%',
   };
 }
 
@@ -444,7 +459,7 @@ export function buildAspirantPhotoGroups(
           width: asset.width,
           height: asset.height,
           objectFit: 'cover',
-          objectPosition: '50% 14%',
+          objectPosition: asset.objectPosition ?? '50% 10%',
           aspirantId: aspirant.id,
           aspirantSlug: aspirant.slug,
           aspirantName: aspirant.fullName,

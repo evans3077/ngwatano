@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { YouTubeIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
-import { NgwatanoLogo } from '../components/NgwatanoLogo';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
   COMMUNITY_HOME_STATEMENT,
@@ -158,12 +157,14 @@ export function About() {
     (c) => c.category === 'Constituency & Ward Coordinators'
   ).length;
 
+  const aboutHeroPhoto = COMMUNITY_PHOTOS[1] ?? COMMUNITY_PHOTOS[0];
+
   return (
     <div className="bg-[#FBF8F1]">
       {/* 1. Daylight Institutional Identity Header */}
       <section className="bg-[#FBF8F1] border-b border-[#B5AA94]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-center">
-          <div className="lg:col-span-7 space-y-2.5 lg:space-y-5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-3 lg:space-y-5">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#5B3D00]">
               <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300] shrink-0" />
               <span>{OFFICIAL_TAGLINE}</span>
@@ -208,28 +209,63 @@ export function About() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 space-y-4 lg:space-y-5">
-            <div className="hidden lg:flex bg-white text-[#0B111C] rounded-lg p-7 items-center justify-center border border-[#B5AA94]">
-              <NgwatanoLogo
-                variant="full"
-                className="w-full max-w-[260px] h-auto text-[#0B111C]"
-              />
-            </div>
+          <div className="lg:col-span-5 space-y-4">
+            <figure className="bg-white border border-[#B5AA94] rounded-lg p-2 sm:p-2.5">
+              <div className="rounded overflow-hidden bg-[#F1EAD9] aspect-[16/10] sm:aspect-[4/3]">
+                <picture className="block w-full h-full">
+                  <source
+                    srcSet={aboutHeroPhoto.webpSrcSet ?? aboutHeroPhoto.src}
+                    sizes="(max-width: 1023px) calc(100vw - 2.5rem), 460px"
+                    type="image/webp"
+                  />
+                  <img
+                    src={aboutHeroPhoto.fallbackSrc}
+                    alt={aboutHeroPhoto.alt}
+                    width={aboutHeroPhoto.width}
+                    height={aboutHeroPhoto.height}
+                    fetchPriority="high"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    style={{
+                      objectPosition: aboutHeroPhoto.objectPosition ?? '50% 35%',
+                    }}
+                    className="w-full h-full object-cover"
+                  />
+                </picture>
+              </div>
+              <figcaption className="pt-2.5 px-1 pb-0.5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B3D00] truncate">
+                    Kilifi County Delegation
+                  </p>
+                  <p className="text-xs font-medium text-[#1F2735] truncate">
+                    {aboutHeroPhoto.title}
+                  </p>
+                </div>
+                <Link
+                  to="/gallery"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0"
+                >
+                  <span>Archive</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </figcaption>
+            </figure>
 
-            <div className="pt-3 lg:pt-4 border-t border-[#B5AA94] grid grid-cols-3 gap-3 text-center">
-              <div>
+            <div className="pt-3 border-t border-[#B5AA94] grid grid-cols-3 divide-x divide-[#D8CFBC] text-center">
+              <div className="px-2">
                 <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
                   7
                 </p>
                 <p className="text-xs text-[#1F2735]">Constituencies</p>
               </div>
-              <div>
+              <div className="px-2">
                 <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
                   35
                 </p>
                 <p className="text-xs text-[#1F2735]">Kilifi Wards</p>
               </div>
-              <div>
+              <div className="px-2">
                 <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
                   {committee.length > 0
                     ? committee.length
@@ -276,43 +312,80 @@ export function About() {
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {COMMUNITY_LEADERSHIP.map((leader, idx) => (
               <article
                 key={leader.id}
-                className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-4 sm:p-6 flex items-center gap-4"
+                className="bg-[#FBF8F1] border border-[#B5AA94] hover:border-[#8E6300] transition-colors duration-200 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
               >
-                {leader.photoUrl ? (
-                  <img
-                    src={leader.photoUrl}
-                    alt={`${leader.name} — ${leader.role}`}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-lg object-cover object-top border border-[#6B6252] shrink-0"
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-lg bg-[#0D1524] border border-[#F7D154]/70 flex flex-col items-center justify-center shrink-0"
-                  >
-                    <span className="font-display text-lg sm:text-xl font-bold text-[#F7D154] tracking-tight leading-none">
-                      {leader.initials}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#D8CFBC]">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#5B3D00]">
+                      <span
+                        aria-hidden="true"
+                        className="h-[2px] w-4 bg-[#8E6300] shrink-0"
+                      />
+                      <span>{leader.role}</span>
                     </span>
-                    <span className="font-mono text-xs text-[#F4EFE4] mt-1 leading-none">
-                      {String(idx + 1).padStart(2, '0')}
+                    <span className="font-display italic text-xs font-semibold text-[#363F4F]">
+                      Steward {leader.romanIndex || String(idx + 1)}
                     </span>
                   </div>
-                )}
 
-                <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
-                    {leader.role}
-                  </p>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
-                    {leader.name}
-                  </h3>
+                  <div className="flex items-center gap-4">
+                    {leader.photoUrl ? (
+                      <img
+                        src={leader.photoUrl}
+                        alt={`${leader.name} — ${leader.role}`}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-[72px] h-[72px] rounded-full object-cover object-top border border-[#8E6300] p-0.5 bg-white shrink-0"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="w-[72px] h-[72px] rounded-full border border-[#8E6300]/70 p-[3px] bg-white shrink-0"
+                      >
+                        <div className="w-full h-full rounded-full bg-[#0D1524] border border-[#F7D154]/60 flex flex-col items-center justify-center">
+                          <span className="font-display text-lg font-bold text-[#F7D154] tracking-wide leading-none">
+                            {leader.initials}
+                          </span>
+                          <span
+                            className="w-5 h-px bg-[#F7D154]/45 my-1"
+                          />
+                          <span className="font-display italic text-[11px] font-semibold text-[#F4EFE4] leading-none">
+                            {leader.romanIndex || String(idx + 1)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="min-w-0 space-y-0.5">
+                      <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
+                        {leader.name}
+                      </h3>
+                      <p className="text-xs text-[#363F4F]">
+                        Kilifi County Community
+                      </p>
+                    </div>
+                  </div>
                 </div>
+
+                {leader.videoUrl && (
+                  <div className="pt-3 border-t border-[#D8CFBC]">
+                    <a
+                      href={leader.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors"
+                    >
+                      <YouTubeIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>Watch {leader.videoLabel ?? 'Remarks'}</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                    </a>
+                  </div>
+                )}
               </article>
             ))}
           </div>

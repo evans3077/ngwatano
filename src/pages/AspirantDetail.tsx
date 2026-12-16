@@ -38,6 +38,7 @@ import {
   useSplitScrollProgress,
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
+import { hasDistinctHomeRoots } from '../utils/areaNavigation';
 import { buildFacebookShareUrl } from '../utils/videoUtils';
 import {
   buildAspirantJsonLd,
@@ -387,6 +388,11 @@ export function AspirantDetail() {
   const locationLabel = aspirant.ward
     ? `${aspirant.ward} Ward, ${aspirant.constituency}`
     : aspirant.constituency;
+  const showHomeRoots = hasDistinctHomeRoots(
+    aspirant.constituency,
+    aspirant.ward,
+    aspirant.homeRoots
+  );
 
   const backToDirectoryHref =
     aspirant.constituency !== 'Countywide'
@@ -507,7 +513,11 @@ export function AspirantDetail() {
                         referrerPolicy="no-referrer"
                         decoding="async"
                         onError={() => setImageError(true)}
-                        className="w-full h-full object-cover object-[50%_14%]"
+                        style={{
+                          objectPosition:
+                            activePortraitAsset.objectPosition ?? '50% 10%',
+                        }}
+                        className="w-full h-full object-cover"
                       />
                     </picture>
                   </button>
@@ -552,7 +562,10 @@ export function AspirantDetail() {
                             alt=""
                             width={thumbAsset.width}
                             height={thumbAsset.height}
-                            className="w-full h-full object-cover object-[50%_14%]"
+                            style={{
+                              objectPosition: thumbAsset.objectPosition ?? '50% 10%',
+                            }}
+                            className="w-full h-full object-cover"
                           />
                         </picture>
                       </button>
@@ -596,7 +609,11 @@ export function AspirantDetail() {
                         decoding="async"
                         data-visible={heroPortraitVisible}
                         onError={() => setImageError(true)}
-                        className="ngwatano-media-settle w-full h-full object-cover object-[50%_14%]"
+                        style={{
+                          objectPosition:
+                            activePortraitAsset.objectPosition ?? '50% 10%',
+                        }}
+                        className="ngwatano-media-settle w-full h-full object-cover"
                       />
                     </picture>
                   </button>
@@ -644,7 +661,10 @@ export function AspirantDetail() {
                             alt=""
                             width={thumbAsset.width}
                             height={thumbAsset.height}
-                            className="w-full h-full object-cover object-[50%_14%]"
+                            style={{
+                              objectPosition: thumbAsset.objectPosition ?? '50% 10%',
+                            }}
+                            className="w-full h-full object-cover"
                           />
                         </picture>
                       </button>
@@ -693,7 +713,7 @@ export function AspirantDetail() {
                   <span className="inline-flex items-center gap-1 md:gap-1.5">
                     <MapPin className="w-3 h-3 md:w-4 md:h-4 text-[#5B3D00] shrink-0" />
                     <span className="md:hidden">
-                      {aspirant.homeRoots
+                      {showHomeRoots && aspirant.homeRoots
                         ? `${locationLabel} · ${aspirant.homeRoots}`
                         : locationLabel}
                     </span>
@@ -765,7 +785,7 @@ export function AspirantDetail() {
               <dd className="font-display text-sm sm:text-lg font-semibold text-[#0B111C] mt-0.5">
                 {locationLabel}
               </dd>
-              {aspirant.homeRoots && (
+              {showHomeRoots && aspirant.homeRoots && (
                 <p className="text-xs text-[#5B3D00] font-medium mt-0.5">
                   Roots: {aspirant.homeRoots}
                 </p>
@@ -834,7 +854,10 @@ export function AspirantDetail() {
                           width={28}
                           height={28}
                           referrerPolicy="no-referrer"
-                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover object-top shrink-0 border border-[#B5AA94]"
+                          style={{
+                            objectPosition: otherAsset.objectPosition ?? '50% 10%',
+                          }}
+                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover shrink-0 border border-[#B5AA94]"
                         />
                       </picture>
                     ) : (

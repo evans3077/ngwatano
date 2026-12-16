@@ -3,7 +3,10 @@ export interface OfficeHolder {
   role: string;
   name: string;
   initials: string;
+  romanIndex: string;
   photoUrl?: string;
+  videoUrl?: string;
+  videoLabel?: string;
 }
 
 export interface KeyPillarItem {
@@ -137,18 +140,27 @@ export const COMMUNITY_LEADERSHIP: OfficeHolder[] = [
     role: 'Patron',
     name: 'Advocate Geoffrey Wambua Kilonzo',
     initials: 'GK',
+    romanIndex: 'I',
+    videoUrl: 'https://www.youtube.com/watch?v=9YJAehbEs9k',
+    videoLabel: 'Patron Address',
   },
   {
     id: 'lead-spokesperson',
     role: 'Spokesperson',
     name: 'Dr. Titus Mutua Kangangi, PhD',
     initials: 'TM',
+    romanIndex: 'II',
+    videoUrl: 'https://www.youtube.com/watch?v=ZLe5YDO7Ssc',
+    videoLabel: 'Spokesman Address',
   },
   {
     id: 'lead-chairman',
     role: 'Chairman',
     name: 'Mr. Augustus Munyoki Mulwa',
     initials: 'AM',
+    romanIndex: 'III',
+    videoUrl: 'https://www.youtube.com/watch?v=OdsMdoKColc',
+    videoLabel: 'Chairman Remarks',
   },
 ];
 
