@@ -1,6 +1,6 @@
 import { ExternalLink, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { OFFICIAL_TAGLINE } from '../data/communityLeadership';
+import { COMMUNITY_HOME_STATEMENT, OFFICIAL_TAGLINE } from '../data/communityLeadership';
 import { NGWATANO_YOUTUBE_CHANNEL } from '../data/communityMedia';
 import { KILIFI_CONSTITUENCIES } from '../data/kilifiGeography';
 import { useReadingComfort } from '../utils/displayPreferences';
@@ -41,8 +41,7 @@ export function Footer() {
             </div>
 
             <p className="text-xs sm:text-sm leading-relaxed text-[#F4EFE4] max-w-md">
-              Bringing together Kamba families, traders, elders, and youths
-              across Kilifi County.
+              {COMMUNITY_HOME_STATEMENT}
             </p>
 
             <p className="text-xs text-[#F7D154] font-semibold tracking-[0.06em]">

@@ -13,7 +13,14 @@ import { YouTubeIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
-import { OFFICIAL_TAGLINE } from '../data/communityLeadership';
+import {
+  COMMUNITY_HOME_STATEMENT,
+  CORE_VALUES,
+  OFFICIAL_MISSION,
+  OFFICIAL_PURPOSE,
+  OFFICIAL_TAGLINE,
+  OFFICIAL_VISION,
+} from '../data/communityLeadership';
 import {
   COMMUNITY_VIDEOS,
   FEATURED_COMMUNITY_VIDEO,
@@ -78,40 +85,40 @@ interface FocusAreaItem {
 
 const CORE_PILLARS: FocusAreaItem[] = [
   {
-    id: 'welfare',
-    shortLabel: 'Welfare',
-    title: 'Helping Families in Hard Times',
+    id: 'social',
+    shortLabel: 'Social',
+    title: 'Social Pillar — Culture, Education & Family Solidarity',
     summary:
-      'Ward chapters stand together with hospital visits and community support whenever a family faces an emergency or bereavement.',
-    linkLabel: 'Join your ward chapter',
-    linkTo: '/join',
+      'Preserving Kamba community culture, promoting education and mentorship, and standing beside households during welfare needs across Kilifi.',
+    linkLabel: 'Explore gallery & cultural recordings',
+    linkTo: '/gallery',
   },
   {
-    id: 'water',
-    shortLabel: 'Water & Jobs',
-    title: 'Clean Water & Fair Markets',
+    id: 'economic',
+    shortLabel: 'Economic',
+    title: 'Economic Pillar — Chamas, Traders & Community Networks',
     summary:
-      'Following up on boreholes, water kiosks, safe market stalls, and local roads so households and small traders thrive.',
-    linkLabel: 'See ward candidates',
+      'Serving as the home for individual economic groups, women chamas, bodaboda SACCOs, and traders to grow networks and share knowledge.',
+    linkLabel: 'Register your economic or social group',
+    linkTo: '/join?groupType=economic',
+  },
+  {
+    id: 'political',
+    shortLabel: 'Political',
+    title: 'Political Pillar — Governance & Accountable Leadership',
+    summary:
+      'Achieving governance advancement and transformative leadership by putting every Kilifi candidate on record for direct resident Q&A.',
+    linkLabel: 'See candidates & ask questions',
     linkTo: '/aspirants',
   },
   {
-    id: 'enterprise',
-    shortLabel: 'Chamas',
-    title: 'Chamas, Youth & School Bursaries',
+    id: 'knowledge',
+    shortLabel: 'Guidance',
+    title: 'Knowledge Exchange, Guidance & Unity',
     summary:
-      'Sharing county and CDF bursary dates early and connecting women chamas, bodaboda riders, and youth groups.',
-    linkLabel: 'Add your chama or group',
-    linkTo: '/join',
-  },
-  {
-    id: 'accountability',
-    shortLabel: 'Openness',
-    title: 'Open Talks With Leaders',
-    summary:
-      'Putting every candidate on record in plain view so residents can ask direct questions from their own ward.',
-    linkLabel: 'Meet community leaders',
-    linkTo: '/about#leadership',
+      'Providing a shared countywide platform for ideas, bursary guidance, and community coordination across all 7 constituencies and 35 wards.',
+    linkLabel: 'Read full Charter & 7 Objectives',
+    linkTo: '/about#vmvo',
   },
 ];
 
@@ -119,7 +126,7 @@ export function Home() {
   usePageSeo({
     title: 'NGWATANO — The Kilifi Kamba Community',
     description:
-      'Official community website for The Kilifi Kamba Community (Ngwatano), connecting Kilifi County residents with candidates, gallery videos, baraza dates, and ward chapters.',
+      'The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County. Purpose: Unity.',
     path: '/',
   });
 
@@ -216,8 +223,7 @@ export function Home() {
               </h1>
 
               <p className="text-sm sm:text-lg text-[#1F2735] leading-relaxed max-w-xl">
-                Bringing together Kamba families, traders, elders, and youths across
-                Kilifi County under one shared civic forum.
+                {COMMUNITY_HOME_STATEMENT}
               </p>
 
               <div className="space-y-2.5 pt-1">
@@ -235,16 +241,16 @@ export function Home() {
                     to="/join"
                     className="inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-[#0D1524] bg-[#FBF8F1] text-[#0B111C] text-xs sm:text-sm font-semibold hover:bg-[#F1EAD9] transition-colors whitespace-nowrap"
                   >
-                    <span className="sm:hidden">Join Ward</span>
-                    <span className="hidden sm:inline">Join Your Ward</span>
+                    <span className="sm:hidden">Join / Link Group</span>
+                    <span className="hidden sm:inline">Join / Link Group</span>
                   </Link>
                 </div>
 
                 <Link
-                  to="/about#leadership"
+                  to="/about#vmvo"
                   className="inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] transition-colors"
                 >
-                  <span>Community Leaders &amp; Goals</span>
+                  <span>Vision, Mission, Pillars &amp; 7 Objectives</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#5B3D00]" />
                 </Link>
               </div>
@@ -737,12 +743,29 @@ export function Home() {
             </div>
 
             <div className="min-w-0 space-y-2.5 lg:space-y-5">
-              <div className="space-y-0.5 sm:space-y-1">
+              <div className="space-y-1.5 sm:space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#5B3D00]">
+                    Purpose: {OFFICIAL_PURPOSE} · Social · Economic · Political
+                  </p>
+                  <Link
+                    to="/about#vmvo"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C]"
+                  >
+                    <span>Read full Charter &amp; 7 Objectives</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
                 <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-                  What we focus on together
+                  Our Vision, Pillars &amp; Core Values
                 </h2>
                 <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed max-w-prose">
-                  Supporting families, traders, and students across Kilifi County.
+                  <strong className="text-[#0B111C]">Vision:</strong> {OFFICIAL_VISION}{' '}
+                  <strong className="text-[#0B111C]">Mission:</strong> {OFFICIAL_MISSION}
+                </p>
+                <p className="text-xs text-[#363F4F] leading-relaxed">
+                  <strong className="text-[#0B111C]">Core Values:</strong>{' '}
+                  {CORE_VALUES.join(' · ')}
                 </p>
               </div>
 

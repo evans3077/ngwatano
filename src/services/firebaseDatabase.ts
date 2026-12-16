@@ -383,11 +383,20 @@ export async function fetchPublicDatabase(): Promise<PublicDatabaseSnapshot> {
     };
   }
 
-  const cloudAspirants = sortAspirants(
-    aspSnap.docs
-      .filter((d) => !LEGACY_DEMO_ASPIRANT_IDS.has(d.id))
-      .map((d) => normalizeAspirantDoc(d.data(), d.id))
+  const rawCloudAspirants = aspSnap.docs
+    .filter((d) => !LEGACY_DEMO_ASPIRANT_IDS.has(d.id))
+    .map((d) => normalizeAspirantDoc(d.data(), d.id));
+  const cloudAspirantIds = new Set(rawCloudAspirants.map((a) => a.id));
+  const cloudAspirantSlugs = new Set(rawCloudAspirants.map((a) => a.slug));
+  const missingSeedAspirants = SEED_DATABASE.aspirants.filter(
+    (seedAsp) =>
+      !cloudAspirantIds.has(seedAsp.id) &&
+      !cloudAspirantSlugs.has(seedAsp.slug)
   );
+  const cloudAspirants = sortAspirants([
+    ...rawCloudAspirants,
+    ...(JSON.parse(JSON.stringify(missingSeedAspirants)) as Aspirant[]),
+  ]);
   const filteredCloudInquiries = cloudInquiries.filter(
     (inq) =>
       !LEGACY_DEMO_INQUIRY_IDS.has(inq.id) &&

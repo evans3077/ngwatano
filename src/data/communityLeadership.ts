@@ -6,14 +6,130 @@ export interface OfficeHolder {
   photoUrl?: string;
 }
 
+export interface KeyPillarItem {
+  id: 'social' | 'economic' | 'political';
+  index: string;
+  title: string;
+  summary: string;
+  actionLabel: string;
+  actionTo: string;
+}
+
+export interface ObjectiveItem {
+  index: string;
+  text: string;
+  pillar: KeyPillarItem['title'];
+  actionLabel: string;
+  actionTo: string;
+}
+
 export interface CharterStatementBlock {
   id: 'vision' | 'mission' | 'values' | 'objectives';
   index: string;
   title: string;
   content: string;
+  items?: readonly string[];
 }
 
 export const OFFICIAL_TAGLINE = 'ONE COMMUNITY. ONE VOICE. ONE FUTURE';
+
+export const COMMUNITY_HOME_STATEMENT =
+  'The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County.';
+
+export const OFFICIAL_VISION = 'To be the Pillar of hope to the Community.';
+export const OFFICIAL_MISSION = 'To provide transformative leadership to our community.';
+export const OFFICIAL_PURPOSE = 'Unity';
+
+export const KEY_PILLARS: KeyPillarItem[] = [
+  {
+    id: 'social',
+    index: '01',
+    title: 'Social',
+    summary:
+      'Preserving Kamba culture, promoting education and mentorship, standing together in welfare solidarity, and guiding families across Kilifi County.',
+    actionLabel: 'Explore cultural gallery & youth outreach',
+    actionTo: '/gallery',
+  },
+  {
+    id: 'economic',
+    index: '02',
+    title: 'Economic',
+    summary:
+      'Connecting individual women chamas, trader associations, youth groups, and bodaboda SACCOs across all 7 constituencies to grow shared networks.',
+    actionLabel: 'Register your chama or economic group',
+    actionTo: '/join?groupType=economic',
+  },
+  {
+    id: 'political',
+    index: '03',
+    title: 'Political',
+    summary:
+      'Advancing accountable governance, equal opportunity in public service, and direct resident dialogue with leaders from County Hall to the ward.',
+    actionLabel: 'Browse candidates & ask questions',
+    actionTo: '/aspirants',
+  },
+];
+
+export const CORE_VALUES: readonly string[] = [
+  'Fear of God',
+  'Unity',
+  'Integrity',
+  'Accountability',
+  'Excellence',
+  'Servant Leadership',
+];
+
+export const COMMUNITY_OBJECTIVES: readonly ObjectiveItem[] = [
+  {
+    index: '01',
+    text: 'To promote education in our community',
+    pillar: 'Social',
+    actionLabel: 'Bursary & school clinics',
+    actionTo: '/events',
+  },
+  {
+    index: '02',
+    text: 'To achieve governance, economic, and social advancement of the Kamba community',
+    pillar: 'Political',
+    actionLabel: 'See candidate records',
+    actionTo: '/aspirants',
+  },
+  {
+    index: '03',
+    text: 'To preserve the Kamba community culture',
+    pillar: 'Social',
+    actionLabel: 'Watch cultural & ceremony videos',
+    actionTo: '/gallery',
+  },
+  {
+    index: '04',
+    text: 'To enhance unity amongst the Kamba community',
+    pillar: 'Social',
+    actionLabel: 'Join your ward chapter',
+    actionTo: '/join',
+  },
+  {
+    index: '05',
+    text: 'To grow the Kamba community networks',
+    pillar: 'Economic',
+    actionLabel: 'Link your group or chama',
+    actionTo: '/join?groupType=economic',
+  },
+  {
+    index: '06',
+    text: 'To provide a platform for exchange of ideas, knowledge, and information',
+    pillar: 'Economic',
+    actionLabel: 'Upcoming baraza schedule',
+    actionTo: '/events',
+  },
+  {
+    index: '07',
+    text: 'To provide guidance to the Kamba community',
+    pillar: 'Political',
+    actionLabel: 'Meet community stewards',
+    actionTo: '/about#leadership',
+  },
+];
 
 export const COMMUNITY_LEADERSHIP: OfficeHolder[] = [
   {
@@ -41,24 +157,26 @@ export const VMVO_SECTIONS: CharterStatementBlock[] = [
     id: 'vision',
     index: '01',
     title: 'Vision',
-    content: 'Content coming from leadership.',
+    content: OFFICIAL_VISION,
   },
   {
     id: 'mission',
     index: '02',
     title: 'Mission',
-    content: 'Content coming from leadership.',
+    content: OFFICIAL_MISSION,
   },
   {
     id: 'values',
     index: '03',
-    title: 'Values',
-    content: 'Content coming from leadership.',
+    title: 'Core Values',
+    content: CORE_VALUES.join(' · '),
+    items: CORE_VALUES,
   },
   {
     id: 'objectives',
     index: '04',
     title: 'Objectives',
-    content: 'Content coming from leadership.',
+    content: COMMUNITY_OBJECTIVES.map((o) => o.text).join(' · '),
+    items: COMMUNITY_OBJECTIVES.map((o) => o.text),
   },
 ];

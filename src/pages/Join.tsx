@@ -8,6 +8,10 @@ import {
 import { WhatsAppIcon } from '../components/BrandIcons';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
+  COMMUNITY_HOME_STATEMENT,
+  OFFICIAL_PURPOSE,
+} from '../data/communityLeadership';
+import {
   ALL_CONSTITUENCY_NAMES,
   getWardsForConstituency,
 } from '../data/kilifiGeography';
@@ -47,26 +51,33 @@ const PARTICIPATION_OPTIONS: ParticipationOption[] = [
 
 export function Join() {
   usePageSeo({
-    title: 'Join Your Ward Group — NGWATANO (The Kilifi Kamba Community)',
+    title: 'Join Ngwatano or Link Your Group — NGWATANO (The Kilifi Kamba Community)',
     description:
-      'Register your name under your Kilifi County constituency and ward chapter to get baraza meeting dates, bursary notices, and chama updates.',
+      'Register as an individual member or link your economic chama, SACCO, or social group under your Kilifi County constituency and ward chapter.',
     path: '/join',
   });
 
   const [searchParams] = useSearchParams();
   const paramConstituency = searchParams.get('constituency') || '';
+  const paramGroupType = searchParams.get('groupType');
   const initialConstituency = ALL_CONSTITUENCY_NAMES.includes(paramConstituency)
     ? paramConstituency
     : 'Malindi';
   const initialWard = getWardsForConstituency(initialConstituency)[0] ?? 'Malindi Town';
+  const hasGroupParam = paramGroupType === 'economic' || paramGroupType === 'social';
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [constituency, setConstituency] = useState(initialConstituency);
   const [ward, setWard] = useState(initialWard);
-  const [interest, setInterest] =
-    useState<MemberRegistration['interest']>('General Member');
+  const [interest, setInterest] = useState<MemberRegistration['interest']>(
+    hasGroupParam ? 'Chama / Group Representative' : 'General Member'
+  );
+  const [groupCategory, setGroupCategory] = useState<'Economic' | 'Social'>(
+    paramGroupType === 'social' ? 'Social' : 'Economic'
+  );
+  const [groupName, setGroupName] = useState('');
   const { submitMemberRegistration } = useNgwatanoData();
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -82,6 +93,17 @@ export function Join() {
     setWard(nextWards[0] ?? '');
   };
 
+  const formatRegistrationNotes = () => {
+    const cleanGroup = groupName.trim();
+    const cleanNotes = notes.trim();
+    if (interest === 'Chama / Group Representative' && cleanGroup) {
+      return cleanNotes
+        ? `[${groupCategory} Group: ${cleanGroup}] ${cleanNotes}`
+        : `[${groupCategory} Group: ${cleanGroup}]`;
+    }
+    return cleanNotes || undefined;
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -89,6 +111,11 @@ export function Join() {
 
     if (!fullName.trim() || !phone.trim() || !constituency || !ward) {
       setError('Please complete your name, phone number, constituency, and ward.');
+      return;
+    }
+
+    if (interest === 'Chama / Group Representative' && !groupName.trim()) {
+      setError('Please enter your economic or social group name so your ward coordinator can link your group.');
       return;
     }
 
@@ -106,13 +133,14 @@ export function Join() {
         constituency,
         ward,
         interest,
-        notes: notes.trim() || undefined,
+        notes: formatRegistrationNotes(),
       });
 
       setRegisteredMember(saved);
       setFullName('');
       setPhone('');
       setEmail('');
+      setGroupName('');
       setNotes('');
     } catch {
       setError('Could not save your registration right now. Please check your connection and try again.');
@@ -135,7 +163,7 @@ export function Join() {
       constituency,
       ward,
       interest,
-      notes: notes.trim(),
+      notes: formatRegistrationNotes(),
     };
     const lines = [
       '*NGWATANO — Ward Chapter Registration*',
@@ -154,14 +182,14 @@ export function Join() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12 space-y-1.5 sm:space-y-2">
           <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
             <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
-            <span>Kilifi Ward Groups</span>
+            <span>Purpose: {OFFICIAL_PURPOSE} · Individual &amp; Group Chapters</span>
           </p>
           <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0B111C]">
-            Join Your Local Group
+            Join Ngwatano or Link Your Group
           </h1>
           <p className="text-xs sm:text-base text-[#1F2735] max-w-2xl leading-relaxed">
-            Leave your name and ward so local coordinators can reach you with
-            meeting dates, welfare help, and bursary notices.
+            {COMMUNITY_HOME_STATEMENT} Register yourself or link your economic
+            chama, SACCO, youth group, or social welfare group under your ward.
           </p>
         </div>
       </section>
@@ -387,12 +415,66 @@ export function Join() {
                   })}
                 </div>
 
+                {interest === 'Chama / Group Representative' && (
+                  <div className="bg-[#FBF8F1] border border-[#B5AA94] rounded-lg p-3.5 sm:p-4 space-y-3">
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-[#5B3D00]">
+                        Individual Economic or Social Group Details
+                      </p>
+                      <p className="text-xs text-[#1F2735]">
+                        Connect your Kilifi chama, SACCO, trader group, cultural
+                        ensemble, or welfare association under Ngwatano.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                      <div>
+                        <label
+                          htmlFor="join-group-category"
+                          className="block text-xs font-semibold text-[#0B111C] mb-1.5"
+                        >
+                          Group Pillar Type
+                        </label>
+                        <select
+                          id="join-group-category"
+                          value={groupCategory}
+                          onChange={(e) =>
+                            setGroupCategory(e.target.value === 'Social' ? 'Social' : 'Economic')
+                          }
+                          className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                        >
+                          <option value="Economic">Economic Group (Chama, SACCO, Traders)</option>
+                          <option value="Social">Social Group (Welfare, Cultural, Youth)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="join-group-name"
+                          className="block text-xs font-semibold text-[#0B111C] mb-1.5"
+                        >
+                          Group or Chama Name
+                        </label>
+                        <input
+                          id="join-group-name"
+                          type="text"
+                          value={groupName}
+                          onChange={(e) => setGroupName(e.target.value)}
+                          placeholder="e.g. Malindi Akamba Women Chama"
+                          required
+                          className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <label
                     htmlFor="join-notes"
                     className="block text-xs font-semibold text-[#0B111C] mb-1.5"
                   >
-                    Community Group, Chama, or Association (Optional)
+                    Additional Group Notes or Skills (Optional)
                   </label>
                   <textarea
                     id="join-notes"
@@ -401,7 +483,7 @@ export function Join() {
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder={
                       interest === 'Chama / Group Representative'
-                        ? 'Share your chama, youth group, market association, or SACCO name and ward...'
+                        ? 'Approximate membership count, regular meeting day, or support priorities...'
                         : 'Share your bodaboda stage, market association, or skills you would like to contribute...'
                     }
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#6B6252] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"

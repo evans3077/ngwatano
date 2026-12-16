@@ -3,8 +3,15 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  COMMUNITY_HOME_STATEMENT,
   COMMUNITY_LEADERSHIP,
+  COMMUNITY_OBJECTIVES,
+  CORE_VALUES,
+  KEY_PILLARS,
+  OFFICIAL_MISSION,
+  OFFICIAL_PURPOSE,
   OFFICIAL_TAGLINE,
+  OFFICIAL_VISION,
   VMVO_SECTIONS,
 } from './communityLeadership.ts';
 import {
@@ -56,8 +63,33 @@ test('resolveAspirantVideos prioritizes saved videos and returns empty when none
   );
 });
 
-test('official tagline, leadership roles, and VMVO charter sections match stakeholder copy', () => {
+test('official tagline, charter statements, pillars, values, objectives, and leadership match stakeholder copy', () => {
   assert.equal(OFFICIAL_TAGLINE, 'ONE COMMUNITY. ONE VOICE. ONE FUTURE');
+  assert.equal(OFFICIAL_VISION, 'To be the Pillar of hope to the Community.');
+  assert.equal(OFFICIAL_MISSION, 'To provide transformative leadership to our community.');
+  assert.equal(OFFICIAL_PURPOSE, 'Unity');
+  assert.equal(
+    COMMUNITY_HOME_STATEMENT,
+    'The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County.'
+  );
+
+  assert.deepEqual(
+    KEY_PILLARS.map((p) => p.title),
+    ['Social', 'Economic', 'Political']
+  );
+
+  assert.deepEqual(CORE_VALUES, [
+    'Fear of God',
+    'Unity',
+    'Integrity',
+    'Accountability',
+    'Excellence',
+    'Servant Leadership',
+  ]);
+
+  assert.equal(COMMUNITY_OBJECTIVES.length, 7);
+  assert.equal(COMMUNITY_OBJECTIVES[0].text, 'To promote education in our community');
+  assert.equal(COMMUNITY_OBJECTIVES[6].text, 'To provide guidance to the Kamba community');
 
   assert.deepEqual(
     COMMUNITY_LEADERSHIP.map((l) => ({ role: l.role, name: l.name })),
@@ -70,15 +102,20 @@ test('official tagline, leadership roles, and VMVO charter sections match stakeh
 
   assert.deepEqual(
     VMVO_SECTIONS.map((s) => s.title),
-    ['Vision', 'Mission', 'Values', 'Objectives']
+    ['Vision', 'Mission', 'Core Values', 'Objectives']
   );
+  for (const section of VMVO_SECTIONS) {
+    assert.equal(section.content.includes('coming from leadership'), false);
+  }
 });
 
-test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are complete and demo aspirants are removed', () => {
+test('Hon. Joseph Munyoki Nzioka and Priscillah Kissangi dossiers and portrait assets are complete and demo aspirants are removed', () => {
   const portraitFiles = [
     'public/assets/aistudio/joseph11_96a0adc7.jpeg',
     'public/assets/aistudio/joseph111_feb3af32.jpeg',
     'public/assets/aistudio/joseph1_b778e2ce.jpeg',
+    'public/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
+    'public/assets/aistudio/priscillah_kissangi_sokoni.webp',
   ];
   for (const rel of portraitFiles) {
     assert.equal(existsSync(resolve(process.cwd(), rel)), true, `Missing asset: ${rel}`);
@@ -101,7 +138,7 @@ test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are 
   for (const demoId of removedDemoIds) {
     assert.equal(seedIds.includes(demoId), false, `Demo aspirant should be removed: ${demoId}`);
   }
-  assert.deepEqual(seedIds, ['asp-sen-1']);
+  assert.deepEqual(seedIds, ['asp-sen-1', 'asp-mca-sokoni-1', 'asp-mca-sabaki-1']);
 
   const requiredFacts = [
     'Hon. Joseph Munyoki Nzioka',
@@ -120,6 +157,30 @@ test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are 
     '/assets/aistudio/joseph11_96a0adc7.jpeg',
     '/assets/aistudio/joseph111_feb3af32.jpeg',
     '/assets/aistudio/joseph1_b778e2ce.jpeg',
+    'Priscillah Kissangi',
+    'priscillah-kissangi-sokoni-mca',
+    'Sokoni',
+    'Kilifi North',
+    'Dairy Technology and Management',
+    'Egerton University',
+    'JKUAT',
+    'Pwani University',
+    'NG-CDF Committee',
+    'Together for a Stronger Sokoni Ward',
+    'Access to Water and Essential Services',
+    'Quality Healthcare and Education',
+    'Youth and Women Empowerment',
+    'Better Roads and Infrastructure',
+    'Accountable Management of Public Resources',
+    '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
+    'Irene Kitala',
+    'irene-kitala-sabaki-mca',
+    'Sabaki',
+    'Magarini',
+    'hardware business',
+    'ECDE',
+    'ONE PEOPLE. ONE SABAKI. ONE FUTURE.',
+    'Leadership through service. Development through accountability.',
   ];
   for (const fact of requiredFacts) {
     assert.equal(seedText.includes(fact), true, `Missing required candidate detail: ${fact}`);
@@ -128,13 +189,27 @@ test('Hon. Joseph Munyoki Nzioka real candidate dossier and portrait assets are 
 
 test('each aspirant gets strictly their own unique images and dedicated gallery album', () => {
   const groups = buildAspirantPhotoGroups(SEED_DATABASE.aspirants);
-  assert.equal(groups.length, 1);
+  assert.equal(groups.length, 3);
   assert.equal(groups[0].aspirant.id, 'asp-sen-1');
   assert.equal(groups[0].photos.length, 3);
   assert.equal(
     groups[0].photos.every((p) => p.category === 'Aspirants' && p.aspirantId === 'asp-sen-1'),
     true
   );
+
+  assert.equal(groups[1].aspirant.id, 'asp-mca-sokoni-1');
+  assert.equal(groups[1].photos.length, 1);
+  assert.equal(
+    groups[1].photos[0]?.fallbackSrc,
+    '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg'
+  );
+  assert.equal(
+    groups[1].photos[0]?.src,
+    '/assets/aistudio/priscillah_kissangi_sokoni.webp'
+  );
+
+  assert.equal(groups[2].aspirant.id, 'asp-mca-sabaki-1');
+  assert.equal(groups[2].photos.length, 0);
 
   const imagelessAspirant = {
     ...SEED_DATABASE.aspirants[0],

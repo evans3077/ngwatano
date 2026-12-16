@@ -293,6 +293,18 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
     width: 1012,
     height: 1280,
   },
+  '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg': {
+    webpSrc: '/assets/aistudio/priscillah_kissangi_sokoni.webp',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
+    width: 1086,
+    height: 1448,
+  },
+  '/assets/aistudio/priscillah_kissangi_sokoni.webp': {
+    webpSrc: '/assets/aistudio/priscillah_kissangi_sokoni.webp',
+    fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
+    width: 1086,
+    height: 1448,
+  },
   '/images/cap.jpeg': {
     webpSrc: '/images/cap.webp',
     fallbackSrc: '/images/cap.jpeg',

@@ -12,9 +12,15 @@ import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { NgwatanoLogo } from '../components/NgwatanoLogo';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
+  COMMUNITY_HOME_STATEMENT,
   COMMUNITY_LEADERSHIP,
+  COMMUNITY_OBJECTIVES,
+  CORE_VALUES,
+  KEY_PILLARS,
+  OFFICIAL_MISSION,
+  OFFICIAL_PURPOSE,
   OFFICIAL_TAGLINE,
-  VMVO_SECTIONS,
+  OFFICIAL_VISION,
 } from '../data/communityLeadership';
 import {
   COMMUNITY_PHOTOS,
@@ -103,9 +109,9 @@ const CHARTER_GUIDELINES = [
 
 export function About() {
   usePageSeo({
-    title: 'About & Leadership — NGWATANO (The Kilifi Kamba Community)',
+    title: 'About & Charter — NGWATANO (The Kilifi Kamba Community)',
     description:
-      'Meet Kilifi Kamba Unity Patron, Spokesperson, Chairman, and ward coordinators, and read our Vision, Mission, Values, and Objectives.',
+      'Official NGWATANO Charter: Vision, Mission, Purpose (Unity), Key Pillars (Social, Economic, Political), Core Values, 7 Objectives, and Kilifi County leadership.',
     path: '/about',
   });
 
@@ -163,12 +169,12 @@ export function About() {
               <span>{OFFICIAL_TAGLINE}</span>
             </p>
             <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-[#0B111C] leading-[1.1] [text-wrap:balance]">
-              Helping Kilifi Families. Supporting Accountable Leaders.
+              The Community Home for All Kambas in Kilifi County.
             </h1>
             <p className="text-sm sm:text-base text-[#1F2735] leading-relaxed max-w-2xl">
-              Ngwatano brings together Kamba families, traders, bodaboda riders,
-              youth, and elders across Kilifi County—looking out for one another
-              at home and speaking clearly on county leadership.
+              {COMMUNITY_HOME_STATEMENT} Together, we advance our social welfare,
+              economic groups, cultural heritage, and accountable leadership across
+              all 7 constituencies and 35 wards.
             </p>
             <div className="space-y-2.5 pt-1">
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
@@ -307,47 +313,191 @@ export function About() {
         </div>
       </section>
 
-      {/* 3. Vision, Mission, Values & Objectives (VMVO) */}
+      {/* 3. Official Ngwatano Charter: Purpose, Vision, Mission, Key Pillars, Core Values & Objectives */}
       <section
         id="vmvo"
         className="bg-[#F1EAD9] border-b border-[#B5AA94] scroll-mt-20"
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-4 sm:space-y-7">
-          <div className="max-w-2xl space-y-1">
-            <p className="text-xs font-semibold text-[#5B3D00]">
-              What Guides Us
-            </p>
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-              Our Vision &amp; Goals
-            </h2>
-            <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-              The plain goals and values behind Ngwatano&apos;s community support.
-            </p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-16 space-y-6 sm:space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div className="max-w-2xl space-y-1">
+              <p className="text-xs font-semibold text-[#5B3D00]">
+                Official Ngwatano Charter
+              </p>
+              <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
+                Purpose, Vision, Mission, Pillars &amp; Objectives
+              </h2>
+              <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                The foundational principles guiding every family, chama, social
+                group, and ward chapter across Kilifi County.
+              </p>
+            </div>
+            <Link
+              to="/join"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0"
+            >
+              <span>Register your member or group chapter</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
-            {VMVO_SECTIONS.map((block) => (
-              <article
-                key={block.id}
-                className="bg-white border border-[#B5AA94] rounded-lg p-4 sm:p-6 space-y-2"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="h-[2px] w-5 bg-[#8E6300]"
-                  />
-                  <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
-                    {block.index}
+          {/* Identity & Purpose Banner */}
+          <div className="bg-[#0D1524] text-white border border-[#F7D154]/60 rounded-lg p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center">
+            <div className="md:col-span-4 md:border-r md:border-white/20 md:pr-6 space-y-1">
+              <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
+                Purpose
+              </p>
+              <p className="font-display text-2xl sm:text-3xl font-bold text-white">
+                {OFFICIAL_PURPOSE}
+              </p>
+            </div>
+            <div className="md:col-span-8 space-y-1">
+              <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
+                NGWATANO
+              </p>
+              <p className="text-sm sm:text-lg text-[#F4EFE4] leading-relaxed font-medium">
+                {COMMUNITY_HOME_STATEMENT}
+              </p>
+            </div>
+          </div>
+
+          {/* Vision & Mission */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
+            <article className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-7 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300]" />
+                <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
+                  01 · Vision
+                </span>
+              </div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-snug">
+                {OFFICIAL_VISION}
+              </h3>
+            </article>
+
+            <article className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-7 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300]" />
+                <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
+                  02 · Mission
+                </span>
+              </div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-snug">
+                {OFFICIAL_MISSION}
+              </h3>
+            </article>
+          </div>
+
+          {/* Key Pillars: Social, Economic, Political */}
+          <div className="space-y-3 sm:space-y-4">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#B5AA94] pb-2">
+              <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
+                03 · Key Pillars
+              </h3>
+              <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
+                3 Pillars
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
+              {KEY_PILLARS.map((pillar) => (
+                <article
+                  key={pillar.id}
+                  className="bg-white border border-[#B5AA94] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2">
+                    <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] block">
+                      Pillar {pillar.index}
+                    </span>
+                    <h4 className="font-display text-xl font-bold text-[#0B111C]">
+                      {pillar.title}
+                    </h4>
+                    <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                      {pillar.summary}
+                    </p>
+                  </div>
+
+                  <Link
+                    to={pillar.actionTo}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] pt-2 border-t border-[#F1EAD9]"
+                  >
+                    <span>{pillar.actionLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Core Values */}
+          <div className="space-y-3 sm:space-y-4">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#B5AA94] pb-2">
+              <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
+                04 · Core Values
+              </h3>
+              <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
+                {CORE_VALUES.length} Values
+              </span>
+            </div>
+
+            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {CORE_VALUES.map((value, idx) => (
+                <li
+                  key={value}
+                  className="bg-white border border-[#B5AA94] rounded-lg px-4 py-3.5 sm:p-5 flex items-baseline gap-3"
+                >
+                  <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
+                    {String(idx + 1).padStart(2, '0')}
                   </span>
-                </div>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
-                  {block.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-                  {block.content}
-                </p>
-              </article>
-            ))}
+                  <span className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
+                    {value}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* 7 Official Objectives */}
+          <div className="space-y-3 sm:space-y-4">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#B5AA94] pb-2">
+              <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
+                05 · Objectives
+              </h3>
+              <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
+                {COMMUNITY_OBJECTIVES.length} Objectives
+              </span>
+            </div>
+
+            <ol className="bg-white border border-[#B5AA94] rounded-lg divide-y divide-[#B5AA94]">
+              {COMMUNITY_OBJECTIVES.map((objective) => (
+                <li
+                  key={objective.index}
+                  className="p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4"
+                >
+                  <div className="flex items-baseline gap-3 min-w-0">
+                    <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
+                      {objective.index}
+                    </span>
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="text-sm sm:text-base font-medium text-[#0B111C] leading-snug">
+                        {objective.text}
+                      </p>
+                      <p className="text-xs text-[#363F4F]">
+                        {objective.pillar} Pillar
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    to={objective.actionTo}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0 pl-7 sm:pl-0"
+                  >
+                    <span>{objective.actionLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>

@@ -1,14 +1,29 @@
 # NGWATANO — The Kilifi Kamba Community
 
-> Official community portal connecting Kamba families, traders, elders, and youths across all seven constituencies and 35 wards of Kilifi County, Kenya. Tagline: "ONE COMMUNITY. ONE VOICE. ONE FUTURE".
+> The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County. Purpose: Unity. Tagline: "ONE COMMUNITY. ONE VOICE. ONE FUTURE".
+
+## Official NGWATANO Charter
+- **Vision:** To be the Pillar of hope to the Community.
+- **Mission:** To provide transformative leadership to our community.
+- **Purpose:** Unity
+- **Key Pillars:** 1. Social · 2. Economic · 3. Political
+- **Core Values:** Fear of God, Unity, Integrity, Accountability, Excellence, Servant Leadership
+- **Objectives:**
+  1. To promote education in our community
+  2. To achieve governance, economic, and social advancement of the Kamba community
+  3. To preserve the Kamba community culture
+  4. To enhance unity amongst the Kamba community
+  5. To grow the Kamba community networks
+  6. To provide a platform for exchange of ideas, knowledge, and information
+  7. To provide guidance to the Kamba community
 
 ## Key Public Pages
-- [Home](/) — Overview, 2-step Constituency & Ward Finder, Unity Slate leaders, and featured inaugural ceremony video.
+- [Home](/) — Overview, 2-step Constituency & Ward Finder, Unity Slate leaders, Vision/Pillars overview, and featured inaugural ceremony video.
 - [Candidates Directory](/aspirants) — Filterable listing of Countywide, MP, and MCA aspirants with plain-language commitments and direct resident Q&A.
 - [Gallery & Videos](/gallery) — Per-aspirant photo galleries (each candidate presented exclusively with their own images), arranged Ngwatano group delegation portraits, ceremony photographs, and all 9 embedded YouTube recordings from the Kilifi Kamba Unity channel.
 - [Meetings & Baraza Dates](/events) — Upcoming delegates barazas, bursary clinics, chama summits, and past meeting recaps.
-- [Community Leaders & Charter](/about) — Leadership committee (Patron Adv. Geoffrey Wambua Kilonzo, Spokesperson Dr. Titus Mutua Kangangi PhD, Chairman Mr. Augustus Munyoki Mulwa) and Vision/Mission/Values/Objectives.
-- [Join Your Ward Chapter](/join) — Online membership and ward group registration.
+- [Community Leaders & Charter](/about) — Leadership committee (Patron Adv. Geoffrey Wambua Kilonzo, Spokesperson Dr. Titus Mutua Kangangi PhD, Chairman Mr. Augustus Munyoki Mulwa), full Charter (Vision, Mission, Purpose, Key Pillars, Core Values, 7 Objectives), and local ward coordinators.
+- [Join Your Ward Chapter or Group](/join) — Online individual member registration and individual economic/social group linking across all 7 Kilifi constituencies.
 
 ## Constituencies Covered
 Kilifi North · Kilifi South · Malindi · Magarini · Ganze · Kaloleni · Rabai

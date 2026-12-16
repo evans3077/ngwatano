@@ -3,7 +3,7 @@ import type { NgwatanoDatabase } from '../types/ngwatano';
 export const HERO_COMMUNITY_IMAGE = '/assets/aistudio/ngwatano_group_official_portrait.webp';
 
 export const SEED_DATABASE: NgwatanoDatabase = {
-  version: 6,
+  version: 8,
   announcement: {
     enabled: true,
     text: 'Upcoming Kilifi County Ngwatano Delegates Baraza — Malindi Town Hall · Saturday, Dec 19, 2026',
@@ -138,6 +138,248 @@ export const SEED_DATABASE: NgwatanoDatabase = {
       ],
       videos: [],
       createdAt: '2026-10-03T09:00:00.000Z',
+    },
+    {
+      id: 'asp-mca-sokoni-1',
+      slug: 'priscillah-kissangi-sokoni-mca',
+      fullName: 'Priscillah Kissangi',
+      seat: 'MCA',
+      constituency: 'Kilifi North',
+      ward: 'Sokoni',
+      homeRoots: 'Sokoni Ward, Kilifi North Constituency',
+      partyOrCoalition: '2027 Sokoni Ward Aspirant',
+      endorsedStatus: 'Community Candidate',
+      featured: true,
+      tagline:
+        'Development-Oriented Professional & 2027 Sokoni Ward MCA Aspirant — Together for a Stronger Sokoni Ward',
+      bio: `Priscillah Kissangi is a development-oriented professional with an interest in public service, community development, and accountable leadership. She seeks to represent the people of Sokoni Ward in the 2027 General Election as the next Member of the County Assembly (MCA) for Sokoni Ward, Kilifi County.\n\nShe holds a Bachelor of Science degree in Dairy Technology and Management from Egerton University. Her professional experience includes serving as a research assistant at JKUAT, teaching at Pwani University, and serving as a Youth Representative on the NG-CDF Committee for Kilifi North Sub-County. These experiences have strengthened her understanding of research, community development, youth empowerment, public participation, and accountability.\n\nPriscillah believes leadership is fundamentally about service, listening to the people, and turning their concerns into action. Her vision is to promote inclusive and equitable development through effective representation, sound legislation, responsible oversight, and transparent leadership.`,
+      messageToKilifi:
+        'She envisions a Sokoni Ward where every resident has a voice, development opportunities are accessible to all, and leadership remains responsive and accountable to the people. Her approach to public service is grounded in listening to residents, understanding community priorities, and advocating for practical, sustainable solutions. Together for a Stronger Sokoni Ward.',
+      portraitUrl: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
+      galleryUrls: [
+        '/assets/aistudio/WhatsApp_Image_2026-12-15_at_12.17.07_10746158.jpeg',
+      ],
+      credentials: [
+        {
+          label: 'Target Office',
+          value: 'Member of the County Assembly (MCA), Sokoni Ward — 2027 General Election',
+        },
+        {
+          label: 'Ward & Constituency',
+          value: 'Sokoni Ward, Kilifi North Constituency, Kilifi County',
+        },
+        {
+          label: 'Education',
+          value: 'Bachelor of Science in Dairy Technology and Management, Egerton University',
+        },
+        {
+          label: 'Academic & Research Experience',
+          value: 'Research Assistant, JKUAT; Teaching experience at Pwani University',
+        },
+        {
+          label: 'Public & Youth Service',
+          value: 'Youth Representative, NG-CDF Committee — Kilifi North Sub-County',
+        },
+        {
+          label: 'Leadership Vision',
+          value:
+            'Inclusive and equitable development through effective representation, sound legislation, responsible oversight, and transparent leadership',
+        },
+      ],
+      manifestoPillars: [
+        {
+          id: 'pk1',
+          title: 'Access to Water and Essential Services',
+          summary:
+            'Improve household access to clean water and reliable essential county services across Sokoni Ward.',
+        },
+        {
+          id: 'pk2',
+          title: 'Quality Healthcare and Education',
+          summary:
+            'Champion quality local healthcare delivery, accessible education support, and responsive ward services for families.',
+        },
+        {
+          id: 'pk3',
+          title: 'Youth and Women Empowerment',
+          summary:
+            'Build on Kilifi North NG-CDF Youth Representative service to expand practical empowerment and opportunity for youth and women.',
+        },
+        {
+          id: 'pk4',
+          title: 'Better Roads and Infrastructure',
+          summary:
+            'Advocate for improved Sokoni Ward feeder roads, access routes, and public infrastructure that serve residents and traders.',
+        },
+        {
+          id: 'pk5',
+          title: 'Accountable Management of Public Resources',
+          summary:
+            'Uphold active public participation, sound legislation, responsible oversight, and transparent stewardship of public funds.',
+        },
+      ],
+      policyCommitments: [
+        {
+          domainId: 'water',
+          level: 'Primary Mandate',
+          pledge:
+            'Prioritize reliable household access to clean water and essential county services throughout Sokoni Ward.',
+          wardScope: 'Sokoni Ward, Kilifi North',
+          deliveryMechanism: 'Ward Budget Advocacy & Essential Services Oversight',
+        },
+        {
+          domainId: 'bursaries',
+          level: 'Primary Mandate',
+          pledge:
+            'Advance quality education access and youth empowerment drawing on hands-on experience as Kilifi North NG-CDF Youth Representative.',
+          wardScope: 'Sokoni Ward Schools & Youth Forums',
+          deliveryMechanism: 'Ward Education Support & Public Participation',
+        },
+        {
+          domainId: 'enterprise',
+          level: 'Active Backing',
+          pledge:
+            'Champion youth and women empowerment alongside better Sokoni Ward roads and infrastructure to unlock local livelihoods.',
+          wardScope: 'Sokoni Ward Roads, Markets & Enterprise Groups',
+          deliveryMechanism: 'Ward Infrastructure & Livelihood Empowerment',
+        },
+        {
+          domainId: 'health_land',
+          level: 'Primary Mandate',
+          pledge:
+            'Push for quality healthcare services and practical, sustainable community solutions so every Sokoni resident has a voice.',
+          wardScope: 'Sokoni Ward Clinics & Neighbourhoods',
+          deliveryMechanism: 'County Health Oversight & Ward Listening Desks',
+        },
+        {
+          domainId: 'accountability',
+          level: 'Primary Mandate',
+          pledge:
+            'Deliver accountable management of public resources through effective representation, sound legislation, and responsible oversight.',
+          wardScope: 'Sokoni Ward & Kilifi County Assembly',
+          deliveryMechanism: 'Sound Legislation, Transparent Leadership & Public Participation',
+        },
+      ],
+      videos: [],
+      createdAt: '2026-12-15T12:17:00.000Z',
+    },
+    {
+      id: 'asp-mca-sabaki-1',
+      slug: 'irene-kitala-sabaki-mca',
+      fullName: 'Irene Kitala',
+      seat: 'MCA',
+      constituency: 'Magarini',
+      ward: 'Sabaki',
+      homeRoots: 'Sabaki Ward, Magarini Constituency',
+      partyOrCoalition: '2027 Sabaki Ward Aspirant',
+      endorsedStatus: 'Community Candidate',
+      featured: true,
+      tagline:
+        'Trained Teacher, Farmer & Hardware Entrepreneur · 2027 Sabaki Ward MCA Aspirant — ONE PEOPLE. ONE SABAKI. ONE FUTURE.',
+      bio: `My name is Irene Kitala. I am a trained teacher by profession, currently active in farming and the hardware business, bringing practical experience in education, agriculture, entrepreneurship, financial responsibility, and everyday household realities.\n\nMy aspiration to become the Member of County Assembly (MCA) for Sabaki Ward in 2027 is driven by my desire to serve, represent, and empower the people with leadership that listens, understands, and acts responsibly.\n\nI envision a Sabaki where every child has access to quality early childhood education; young people have opportunities to develop skills and earn a livelihood; farmers receive support to improve agricultural productivity; women have opportunities to grow economically; small businesses operate in a supportive environment; public resources are managed transparently; and every resident enjoys equal representation and dignity.\n\nI commit to listening to residents before making decisions, representing all communities without discrimination, demanding accountability in the use of public resources, promoting fairness in development allocation, following up on community concerns, and encouraging women and young people to participate in development.`,
+      messageToKilifi:
+        'I am not aspiring to leadership for personal recognition. I aspire to serve because I believe our community deserves effective representation, responsible oversight, and a strong voice in county decision-making. Together, let us build a Sabaki where opportunities are shared, leadership is accountable, and development reaches every community. ONE PEOPLE. ONE SABAKI. ONE FUTURE. Leadership through service. Development through accountability.',
+      portraitUrl: '',
+      galleryUrls: [],
+      credentials: [
+        {
+          label: 'Target Office',
+          value: 'Member of County Assembly (MCA), Sabaki Ward — 2027 General Election',
+        },
+        {
+          label: 'Ward & Constituency',
+          value: 'Sabaki Ward, Magarini Constituency, Kilifi County',
+        },
+        {
+          label: 'Professional Background',
+          value: 'Trained Teacher (Education, Discipline & Mentorship)',
+        },
+        {
+          label: 'Farming & Business',
+          value: 'Active in Farming & Hardware Business (Practical Entrepreneurship & Financial Stewardship)',
+        },
+        {
+          label: 'Motto',
+          value:
+            'ONE PEOPLE. ONE SABAKI. ONE FUTURE. Leadership through service. Development through accountability.',
+        },
+      ],
+      manifestoPillars: [
+        {
+          id: 'ik1',
+          title: 'Education & Early Childhood Facilities (ECDE)',
+          summary:
+            'As a trained teacher, advocate for improved ECDE facilities, fair bursary allocation, mentorship, and better learning opportunities for every child in Sabaki.',
+        },
+        {
+          id: 'ik2',
+          title: 'Agriculture, Inputs & Irrigation Support',
+          summary:
+            'Draw on practical farming experience to advocate for agricultural extension services, access to farm inputs, irrigation opportunities, and better markets for farmers.',
+        },
+        {
+          id: 'ik3',
+          title: 'Entrepreneurship & Small Business Growth',
+          summary:
+            'Apply hands-on hardware business experience with capital, taxation, and competition to champion policies and programmes supporting small businesses and local entrepreneurs.',
+        },
+        {
+          id: 'ik4',
+          title: 'Youth & Women Economic Empowerment',
+          summary:
+            'Expand skills development, livelihood opportunities for youth, economic growth avenues for women, and active participation in ward development.',
+        },
+        {
+          id: 'ik5',
+          title: 'Accountable Public Resources & Representation',
+          summary:
+            'Represent all communities without discrimination, participate in sound legislation, oversee the county executive, and ensure meaningful resident participation in county budgeting.',
+        },
+      ],
+      policyCommitments: [
+        {
+          domainId: 'water',
+          level: 'Active Backing',
+          pledge:
+            'Advocate for agricultural irrigation opportunities alongside equitable essential ward infrastructure across Sabaki Ward.',
+          wardScope: 'Sabaki Ward Farming & Rural Communities',
+          deliveryMechanism: 'Ward Irrigation & Development Priority Advocacy',
+        },
+        {
+          domainId: 'bursaries',
+          level: 'Primary Mandate',
+          pledge:
+            'Champion improved ECDE facilities, fair bursary allocation, youth skills training, and mentorship grounded in teaching experience.',
+          wardScope: 'Sabaki Ward ECDE Centres, Schools & Youth',
+          deliveryMechanism: 'County ECDE Investment & Fair Bursary Oversight',
+        },
+        {
+          domainId: 'enterprise',
+          level: 'Primary Mandate',
+          pledge:
+            'Support Sabaki farmers with extension services, inputs, and markets while backing small businesses, women entrepreneurs, and fair local business policies.',
+          wardScope: 'Sabaki Ward Farms, Hardware & Local Traders',
+          deliveryMechanism: 'Extension Services & Small Business Support Programmes',
+        },
+        {
+          domainId: 'health_land',
+          level: 'Active Backing',
+          pledge:
+            'Advance food security, equal dignity, and fair development allocation across every neighbourhood in Sabaki Ward.',
+          wardScope: 'All Communities in Sabaki Ward',
+          deliveryMechanism: 'Inclusive Ward Planning & Community Follow-Up',
+        },
+        {
+          domainId: 'accountability',
+          level: 'Primary Mandate',
+          pledge:
+            'Represent all communities without discrimination, demand transparent management of public resources, oversee the county executive, and bring resident voices into county budgeting.',
+          wardScope: 'Sabaki Ward & Kilifi County Assembly',
+          deliveryMechanism: 'Listening Leadership, Legislation & Executive Oversight',
+        },
+      ],
+      videos: [],
+      createdAt: '2026-12-15T23:23:00.000Z',
     },
   ],
   events: [
