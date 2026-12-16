@@ -27,6 +27,7 @@ import {
   type CommunityVideoCategory,
 } from '../data/communityMedia';
 import {
+  prefersReducedMotion,
   useHorizontalTabCenter,
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
@@ -48,9 +49,13 @@ export function Gallery() {
   const [videoFilter, setVideoFilter] = useState<VideoFilter>('All');
   const [photoFilter, setPhotoFilter] = useState<PhotoFilter>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [isPhotoBarInView, setIsPhotoBarInView] = useState(false);
 
   const videoTablistRef = useRef<HTMLDivElement | null>(null);
   const photoTablistRef = useRef<HTMLDivElement | null>(null);
+  const photoGroupDomRef = useRef<HTMLDivElement | null>(null);
+  const photoStickyBarRef = useRef<HTMLDivElement | null>(null);
+  const photoAlbumsAnchorRef = useRef<HTMLDivElement | null>(null);
   useHorizontalTabCenter(videoTablistRef, videoFilter);
   useHorizontalTabCenter(photoTablistRef, photoFilter);
 
@@ -88,6 +93,74 @@ export function Gallery() {
     106,
     `${videoFilter}-${photoFilter}-${allPhotos.length}`
   );
+
+  const isContinuousPhotoTube = photoFilter === 'All';
+
+  const photoSpy = useStickySectionSpy(
+    isContinuousPhotoTube ? PHOTO_FILTERS.length : 0,
+    114,
+    `${photoFilter}-${allPhotos.length}-${aspirantPhotoGroups.length}`
+  );
+
+  const bindPhotoGroupRef = (el: HTMLDivElement | null) => {
+    photoGroupDomRef.current = el;
+    photoSpy.groupRef(el);
+  };
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateVisibility = () => {
+      rafId = 0;
+      const barEl = photoStickyBarRef.current;
+      const groupEl = photoGroupDomRef.current;
+      if (!barEl || !groupEl) {
+        setIsPhotoBarInView(false);
+        return;
+      }
+
+      const navClearance = window.innerWidth >= 768 ? 64 : 48;
+      const barRect = barEl.getBoundingClientRect();
+      const groupRect = groupEl.getBoundingClientRect();
+      const inView =
+        barRect.top < window.innerHeight &&
+        barRect.bottom > 0 &&
+        groupRect.bottom > navClearance + 52;
+
+      setIsPhotoBarInView((prev) => (prev === inView ? prev : inView));
+    };
+
+    const schedule = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateVisibility);
+    };
+
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [photoFilter, allPhotos.length]);
+
+  const handlePhotoSubmenuSelect = (cat: PhotoFilter) => {
+    setPhotoFilter(cat);
+
+    const anchor = photoAlbumsAnchorRef.current;
+    if (anchor && typeof window !== 'undefined') {
+      const clearance = window.innerWidth >= 768 ? 128 : 112;
+      const top = anchor.getBoundingClientRect().top + window.scrollY - clearance;
+      if (window.scrollY > top + 24 || cat === 'All') {
+        window.scrollTo({
+          top: Math.max(0, top),
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+      }
+    }
+  };
 
   const origin = getSiteOrigin();
 
@@ -241,18 +314,18 @@ export function Gallery() {
       </section>
 
       <div ref={gallerySpy.groupRef}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:hidden">
-          <MobileSectionSubmenu
-            sticky
-            surface="cream"
-            ariaLabel="Jump to gallery section"
-            items={submenuSections}
-            activeIndex={gallerySpy.activeIndex}
-            subscribeProgress={gallerySpy.subscribeProgress}
-            onMeasureTabs={gallerySpy.setTabRanges}
-            onSelect={gallerySpy.jumpToSection}
-          />
-        </div>
+        <MobileSectionSubmenu
+          sticky
+          fullBleed
+          suppressed={isPhotoBarInView}
+          surface="cream"
+          ariaLabel="Jump to gallery section"
+          items={submenuSections}
+          activeIndex={gallerySpy.activeIndex}
+          subscribeProgress={gallerySpy.subscribeProgress}
+          onMeasureTabs={gallerySpy.setTabRanges}
+          onSelect={gallerySpy.jumpToSection}
+        />
 
         {/* 2. All Embedded Community YouTube Videos */}
         <section
@@ -281,7 +354,7 @@ export function Gallery() {
               ref={videoTablistRef}
               role="tablist"
               aria-label="Filter videos by topic"
-              className="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-[#EEF2F6] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
+              className="flex flex-nowrap items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 bg-[#EEF2F6] border border-[#5E697B] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
             >
               {VIDEO_FILTERS.map((cat) => {
                 const count =
@@ -296,7 +369,7 @@ export function Gallery() {
                     role="tab"
                     onClick={() => setVideoFilter(cat)}
                     aria-selected={isSelected}
-                    className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-1.5 min-[380px]:px-2 sm:px-3.5 py-2 min-h-[40px] rounded-md text-[11px] min-[380px]:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       isSelected
                         ? 'bg-[#0D1524] text-[#F7D154]'
                         : 'text-[#1F2735] hover:text-[#0B111C] hover:bg-white'
@@ -332,60 +405,94 @@ export function Gallery() {
           aria-labelledby="photos-heading"
           className="scroll-mt-28 lg:scroll-mt-24 bg-white border-y border-[#CBD5E1]"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-6 sm:space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CBD5E1] pb-4">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-[#5B3D00]">
-                  Real Community &amp; Candidate Photography
-                </p>
-                <h2
-                  id="photos-heading"
-                  className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]"
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-4 sm:space-y-6">
+            <div className="space-y-1 border-b border-[#CBD5E1] pb-4">
+              <p className="text-xs font-semibold text-[#5B3D00]">
+                Real Community &amp; Candidate Photography
+              </p>
+              <h2
+                id="photos-heading"
+                className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]"
+              >
+                Aspirant Portfolios, Group &amp; Ceremony Photos
+              </h2>
+              <p className="text-xs sm:text-sm text-[#1F2735]">
+                Every aspirant has their own dedicated photo album below. Tap any
+                photograph to open a larger view.
+              </p>
+            </div>
+
+            <div ref={bindPhotoGroupRef} className="space-y-6 sm:space-y-8">
+              <div
+                ref={photoStickyBarRef}
+                className="sticky top-12 md:top-16 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-1.5 bg-white/98 backdrop-blur-md border-b border-[#CBD5E1] shadow-[0_6px_14px_-10px_rgba(13,21,36,0.18)]"
+              >
+                <div
+                  ref={photoTablistRef}
+                  role="tablist"
+                  aria-label="Filter photos by album"
+                  className="flex flex-nowrap items-center justify-between sm:justify-start gap-0.5 min-[380px]:gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar"
                 >
-                  Aspirant Portfolios, Group &amp; Ceremony Photos
-                </h2>
-                <p className="text-xs sm:text-sm text-[#1F2735]">
-                  Every aspirant has their own dedicated photo album below. Tap any
-                  photograph to open a larger view.
-                </p>
+                  {PHOTO_FILTERS.map((cat, idx) => {
+                    const count =
+                      cat === 'All'
+                        ? allPhotos.length
+                        : allPhotos.filter((p) => p.category === cat).length;
+                    const isSelected = photoFilter === cat;
+                    const isInViewSection =
+                      isContinuousPhotoTube && photoSpy.activeIndex === idx && idx > 0;
+                    const mobileLabel =
+                      cat === 'Group Photos'
+                        ? 'Group'
+                        : cat === 'Ceremony & Identity'
+                        ? 'Ceremony'
+                        : cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        role="tab"
+                        onClick={() => handlePhotoSubmenuSelect(cat)}
+                        aria-selected={isSelected}
+                        className={`px-2 min-[380px]:px-2.5 sm:px-3 py-1.5 min-h-[40px] rounded-md text-[11px] min-[380px]:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border ${
+                          isSelected
+                            ? 'bg-[#0D1524] border-[#0D1524] text-[#F7D154]'
+                            : isInViewSection
+                            ? 'bg-[#EEF2F6] border-[#5E697B] text-[#0B111C]'
+                            : 'bg-transparent border-transparent text-[#1F2735] hover:text-[#0B111C] hover:bg-[#EEF2F6]'
+                        }`}
+                      >
+                        {mobileLabel === cat ? (
+                          <span>
+                            {cat} ({count})
+                          </span>
+                        ) : (
+                          <>
+                            <span className="sm:hidden">
+                              {mobileLabel} ({count})
+                            </span>
+                            <span className="hidden sm:inline">
+                              {cat} ({count})
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div
-                ref={photoTablistRef}
-                role="tablist"
-                aria-label="Filter photos by album"
-                className="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-[#EEF2F6] p-1 rounded-lg w-full lg:w-fit shrink-0 overflow-x-auto no-scrollbar"
+                ref={photoAlbumsAnchorRef}
+                key={photoFilter}
+                className="ngwatano-panel-enter space-y-10"
               >
-                {PHOTO_FILTERS.map((cat) => {
-                  const count =
-                    cat === 'All'
-                      ? allPhotos.length
-                      : allPhotos.filter((p) => p.category === cat).length;
-                  const isSelected = photoFilter === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      role="tab"
-                      onClick={() => setPhotoFilter(cat)}
-                      aria-selected={isSelected}
-                      className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                        isSelected
-                          ? 'bg-[#0D1524] text-[#F7D154]'
-                          : 'text-[#1F2735] hover:text-[#0B111C] hover:bg-white'
-                      }`}
-                    >
-                      {cat} ({count})
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div key={photoFilter} className="ngwatano-panel-enter space-y-10">
-              {/* Per-Aspirant Individual Albums */}
-              {showAspirantGalleries && (
-                <div className="space-y-6">
+                {/* Per-Aspirant Individual Albums */}
+                {showAspirantGalleries && (
+                  <div
+                    ref={isContinuousPhotoTube ? photoSpy.getItemRef(1) : undefined}
+                    className="space-y-6"
+                  >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="space-y-0.5">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
@@ -512,7 +619,10 @@ export function Gallery() {
 
               {/* Curated Group Delegation Portraits */}
               {groupPhotos.length > 0 && (
-                <div className="space-y-3 sm:space-y-4">
+                <div
+                  ref={isContinuousPhotoTube ? photoSpy.getItemRef(2) : undefined}
+                  className="space-y-3 sm:space-y-4"
+                >
                   {photoFilter === 'All' && (
                     <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#CBD5E1]/60">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
@@ -585,7 +695,10 @@ export function Gallery() {
 
               {/* Ceremony & Identity Photography */}
               {ceremonyPhotos.length > 0 && (
-                <div className="space-y-3 sm:space-y-4">
+                <div
+                  ref={isContinuousPhotoTube ? photoSpy.getItemRef(3) : undefined}
+                  className="space-y-3 sm:space-y-4"
+                >
                   {photoFilter === 'All' && (
                     <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#CBD5E1]/60">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
@@ -659,14 +772,16 @@ export function Gallery() {
                   </div>
                 </div>
               )}
+              </div>
             </div>
           </div>
         </section>
 
         {/* 4. Bottom Action Strip */}
         <section
+          id="join"
           ref={gallerySpy.getItemRef(2)}
-          className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12"
+          className="scroll-mt-28 lg:scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12"
         >
           <div className="bg-[#0D1524] text-white rounded-lg p-5 sm:p-8 border border-[#F7D154]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 max-w-xl">

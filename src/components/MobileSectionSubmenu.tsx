@@ -16,6 +16,11 @@ interface MobileSectionSubmenuProps {
   ariaLabel: string;
   surface?: 'cream' | 'white' | 'stone';
   sticky?: boolean;
+  fullBleed?: boolean;
+  showOnDesktop?: boolean;
+  stickyClassName?: string;
+  activeMode?: 'tube' | 'tab';
+  suppressed?: boolean;
   subscribeProgress?: (listener: (progress: number) => void) => () => void;
   onMeasureTabs?: (ranges: TabRange[]) => void;
 }
@@ -34,6 +39,11 @@ export function MobileSectionSubmenu({
   ariaLabel,
   surface = 'stone',
   sticky = false,
+  fullBleed = false,
+  showOnDesktop = false,
+  stickyClassName = 'top-12 md:top-16 z-30',
+  activeMode = 'tube',
+  suppressed = false,
   subscribeProgress,
   onMeasureTabs,
 }: MobileSectionSubmenuProps) {
@@ -64,7 +74,11 @@ export function MobileSectionSubmenu({
     (instant: boolean) => {
       const wrap = scrollWrapRef.current;
       const activeBtn = itemRefs.current[activeIndex];
-      if (!wrap || !activeBtn || (typeof window !== 'undefined' && window.innerWidth >= 1024)) {
+      if (
+        !wrap ||
+        !activeBtn ||
+        (!showOnDesktop && typeof window !== 'undefined' && window.innerWidth >= 1024)
+      ) {
         return;
       }
 
@@ -133,7 +147,7 @@ export function MobileSectionSubmenu({
 
       scrollAnimRafRef.current = window.requestAnimationFrame(step);
     },
-    [activeIndex, items.length]
+    [activeIndex, items.length, showOnDesktop]
   );
 
   const measureAndReportRanges = useCallback(() => {
@@ -141,7 +155,7 @@ export function MobileSectionSubmenu({
     if (
       !track ||
       items.length === 0 ||
-      (typeof window !== 'undefined' && window.innerWidth >= 1024)
+      (!showOnDesktop && typeof window !== 'undefined' && window.innerWidth >= 1024)
     ) {
       return;
     }
@@ -165,7 +179,7 @@ export function MobileSectionSubmenu({
     const ranges = computeTabRangesFromRects(rects, innerLeft, innerWidth);
     measuredRangesRef.current = ranges;
     onMeasureTabs?.(ranges);
-  }, [items, onMeasureTabs]);
+  }, [items, onMeasureTabs, showOnDesktop]);
 
   useEffect(() => {
     itemRefs.current.length = items.length;
@@ -176,6 +190,7 @@ export function MobileSectionSubmenu({
   }, [items.length, measureAndReportRanges]);
 
   useLayoutEffect(() => {
+    if (activeMode !== 'tube') return;
     if (!subscribeProgress) {
       const rangeEnd = measuredRangesRef.current[activeIndex]?.endFrac;
       const fallbackFill =
@@ -185,7 +200,7 @@ export function MobileSectionSubmenu({
     }
     applyTubeFill(latestProgressRef.current);
     return subscribeProgress(applyTubeFill);
-  }, [subscribeProgress, activeIndex, items.length, applyTubeFill]);
+  }, [activeMode, subscribeProgress, activeIndex, items.length, applyTubeFill]);
 
   // Re-measure tab proportions & horizontal alignment whenever geometry or fonts settle
   useEffect(() => {
@@ -270,6 +285,8 @@ export function MobileSectionSubmenu({
       ? 'bg-[#EEF2F6]/98'
       : 'bg-[#F8FAFC]/98';
 
+  const visibilityClass = showOnDesktop ? '' : 'lg:hidden';
+
   const tabStrip = (
     <div
       ref={scrollWrapRef}
@@ -279,11 +296,17 @@ export function MobileSectionSubmenu({
     >
       <div
         ref={trackRef}
-        className="relative flex w-max min-w-full items-center justify-between gap-0.5 p-1"
+        className="relative flex w-max min-w-full items-center justify-between gap-0.5 p-[4px]"
       >
         {/* Base Layer: Empty glass/paper tube track with dark ink labels */}
         {items.map((item, idx) => {
           const isActive = idx === activeIndex;
+          const buttonColorClass =
+            activeMode === 'tab'
+              ? isActive
+                ? 'bg-[#0D1524] text-[#F7D154]'
+                : 'text-[#1F2735] hover:text-[#0B111C] hover:bg-white'
+              : 'text-[#1F2735] hover:text-[#0B111C]';
           return (
             <button
               key={item.id}
@@ -294,7 +317,7 @@ export function MobileSectionSubmenu({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelect(idx)}
-              className="relative z-0 inline-flex items-center justify-center px-2.5 sm:px-3 py-1.5 min-h-[40px] rounded-md text-xs font-semibold text-[#1F2735] hover:text-[#0B111C] whitespace-nowrap shrink-0 transition-colors duration-150"
+              className={`relative z-0 inline-flex items-center justify-center px-2.5 sm:px-3 py-1.5 min-h-[40px] rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${buttonColorClass}`}
             >
               <span>{item.label}</span>
             </button>
@@ -302,44 +325,69 @@ export function MobileSectionSubmenu({
         })}
 
         {/* Filling Tube Overlay: 100% GPU-composited counter-translate liquid fill */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-1 overflow-hidden rounded-md z-10"
-        >
+        {activeMode === 'tube' && (
           <div
-            ref={fillMaskRef}
-            className="relative w-full h-full overflow-hidden bg-[#0D1524] will-change-transform"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[4px] overflow-hidden rounded-md z-10"
           >
-            {/* Gold meniscus line marking exact scroll fill position */}
-            <span className="absolute right-0 top-0 bottom-0 w-[3px] bg-[#F7D154] z-20" />
-
-            {/* Mirrored gold labels locked at 0px net displacement */}
             <div
-              ref={mirrorTrackRef}
-              className="w-full h-full flex items-center justify-between gap-0.5 will-change-transform"
+              ref={fillMaskRef}
+              className="relative w-full h-full overflow-hidden bg-[#0D1524] will-change-transform"
             >
-              {items.map((item) => (
-                <span
-                  key={item.id}
-                  className="inline-flex items-center justify-center px-2.5 sm:px-3 py-1.5 min-h-[40px] rounded-md text-xs font-semibold text-[#F7D154] whitespace-nowrap shrink-0"
-                >
-                  {item.label}
-                </span>
-              ))}
+              {/* Gold meniscus line marking exact scroll fill position */}
+              <span className="absolute right-0 top-0 bottom-0 w-[3px] bg-[#F7D154] z-20" />
+
+              {/* Mirrored gold labels locked at 0px net displacement */}
+              <div
+                ref={mirrorTrackRef}
+                className="w-full h-full flex items-center justify-between gap-0.5 will-change-transform"
+              >
+                {items.map((item) => (
+                  <span
+                    key={item.id}
+                    className="inline-flex items-center justify-center px-2.5 sm:px-3 py-1.5 min-h-[40px] rounded-md text-xs font-semibold text-[#F7D154] whitespace-nowrap shrink-0"
+                  >
+                    {item.label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
 
+  const suppressedClass = suppressed
+    ? 'opacity-0 invisible pointer-events-none'
+    : 'opacity-100';
+
   if (!sticky) {
-    return <div className="lg:hidden">{tabStrip}</div>;
+    return (
+      <div
+        aria-hidden={suppressed || undefined}
+        className={`${visibilityClass} transition-opacity duration-150 ${suppressedClass}`}
+      >
+        {tabStrip}
+      </div>
+    );
+  }
+
+  if (fullBleed) {
+    return (
+      <div
+        aria-hidden={suppressed || undefined}
+        className={`${visibilityClass} sticky ${stickyClassName} px-4 sm:px-6 py-[6px] backdrop-blur-md border-b border-[#CBD5E1] shadow-[0_6px_14px_-10px_rgba(13,21,36,0.22)] transition-opacity duration-150 ${stickyBg} ${suppressedClass}`}
+      >
+        <div className="max-w-6xl mx-auto">{tabStrip}</div>
+      </div>
+    );
   }
 
   return (
     <div
-      className={`lg:hidden sticky top-12 md:top-16 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-1.5 backdrop-blur-md border-b border-[#CBD5E1] shadow-[0_6px_14px_-10px_rgba(13,21,36,0.22)] ${stickyBg}`}
+      aria-hidden={suppressed || undefined}
+      className={`${visibilityClass} sticky ${stickyClassName} -mx-4 px-4 sm:-mx-6 sm:px-6 py-[6px] backdrop-blur-md border-b border-[#CBD5E1] shadow-[0_6px_14px_-10px_rgba(13,21,36,0.22)] transition-opacity duration-150 ${stickyBg} ${suppressedClass}`}
     >
       {tabStrip}
     </div>
