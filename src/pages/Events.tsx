@@ -69,7 +69,7 @@ export function Events() {
     path: '/events',
     image: '/assets/ceremony/12-red-carpet-elders-unity.jpg',
     imageAlt:
-      'Patron Advocate Geoffrey Wambua Kilonzo, Council of Elders, and community stewards in Malindi',
+      'Patron Advocate Geoffrey Wambua Kilonzo, Dr. Titus Mutua Kangangi, elders, and community guests on the red carpet in Malindi',
     jsonLd: eventsJsonLd,
   });
   const [horizon, setHorizon] = useState<HorizonFilter>('upcoming');
@@ -654,7 +654,7 @@ export function Events() {
             {/* Right Sticky Stage: Dominant Live Dispatch for Current On-Screen / Hovered Event */}
             {spotlightEvent && (
               <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-20">
-                <div className="bg-white border border-[#5E697B] rounded-lg overflow-hidden shadow-[0_14px_34px_-18px_rgba(20,28,43,0.18)] lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto">
+                <div className="bg-white border border-[#CBD5E1] rounded-md overflow-hidden lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto">
                   {/* Top Index & Live Stage Header */}
                   <div className="bg-[#0D1524] text-white px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-xs">
@@ -1055,14 +1055,14 @@ function RoadStopItem({
       />
 
       <div
-        className={`rounded-lg border transition-[transform,opacity,background-color,border-color,box-shadow] duration-200 ease-out ${
+        className={`rounded-md border transition-[transform,opacity,background-color,border-color] duration-200 ease-out ${
           isExpanded
-            ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300] shadow-[0_10px_28px_-14px_rgba(20,28,43,0.16)] sm:translate-x-1.5 opacity-100'
+            ? 'bg-white border-[#CBD5E1] border-l-2 border-l-[#8E6300] sm:translate-x-1 opacity-100'
             : isHighlighted
-            ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300] shadow-[0_10px_28px_-14px_rgba(20,28,43,0.14)] sm:translate-x-1.5 opacity-100'
+            ? 'bg-white border-[#CBD5E1] border-l-2 border-l-[#8E6300] sm:translate-x-1 opacity-100'
             : hasAnyFocus
-            ? 'bg-white border-[#CBD5E1] opacity-100 hover:bg-white hover:border-[#8E6300] sm:hover:translate-x-1.5'
-            : 'bg-white border-[#CBD5E1] hover:bg-white hover:border-[#8E6300] sm:hover:translate-x-1.5'
+            ? 'bg-white border-[#CBD5E1] opacity-100 hover:bg-white hover:border-l-2 hover:border-l-[#8E6300] sm:hover:translate-x-1'
+            : 'bg-white border-[#CBD5E1] hover:bg-white hover:border-l-2 hover:border-l-[#8E6300] sm:hover:translate-x-1'
         }`}
       >
         <button

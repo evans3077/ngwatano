@@ -52,29 +52,42 @@ export function AspirantCard({
     ? resolveOptimizedMediaSrc(primaryImageUrl)
     : null;
 
+  const isLandscape = Boolean(mediaAsset && mediaAsset.width > mediaAsset.height);
+  const isTallPortrait = Boolean(
+    mediaAsset && mediaAsset.height / mediaAsset.width >= 1.3
+  );
+
+  const photoContainerClass = isHorizontal
+    ? isLandscape
+      ? 'w-28 aspect-[4/3] rounded-md sm:w-full sm:aspect-[4/3]'
+      : 'w-24 aspect-[3/4] rounded-md sm:w-full sm:aspect-[3/4]'
+    : isLandscape
+    ? 'w-28 aspect-[4/3] rounded-md sm:w-full sm:aspect-[3/2]'
+    : isTallPortrait
+    ? 'w-24 aspect-[3/4] rounded-md sm:w-full sm:aspect-[3/4]'
+    : 'w-24 aspect-[3/4] rounded-md sm:w-full sm:aspect-[4/5]';
+
+  const mobileColsClass = isLandscape
+    ? 'grid-cols-[112px_minmax(0,1fr)]'
+    : 'grid-cols-[96px_minmax(0,1fr)]';
+
   return (
     <article
-      className={`group bg-white border border-[#CBD5E1] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200 ease-out flex flex-col justify-between ${
-        isHorizontal ? 'sm:grid sm:grid-cols-[176px_minmax(0,1fr)] sm:items-stretch' : ''
-      }`}
+      className={`group border-t border-[#CBD5E1] hover:border-[#8E6300] pt-4 sm:pt-5 transition-colors duration-200 ease-out flex flex-col justify-between`}
     >
       <Link
         to={`/aspirants/${aspirant.slug}`}
         viewTransition
         className={
           isHorizontal
-            ? 'grid grid-cols-[96px_minmax(0,1fr)] gap-4 items-start p-3.5 sm:p-0 sm:gap-0 sm:contents flex-1'
-            : 'grid grid-cols-[96px_minmax(0,1fr)] gap-4 items-start p-3.5 sm:p-0 sm:gap-0 sm:block flex-1'
+            ? `grid ${mobileColsClass} sm:grid-cols-[148px_minmax(0,1fr)] gap-4 sm:gap-5 items-start flex-1`
+            : `grid ${mobileColsClass} gap-4 items-start sm:flex sm:flex-col sm:gap-3.5 flex-1`
         }
       >
         {/* 1. Photo */}
         <div
           style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
-          className={`relative bg-[#EEF2F6] overflow-hidden shrink-0 ${
-            isHorizontal
-              ? 'w-24 aspect-[4/5] rounded-md sm:w-auto sm:aspect-auto sm:h-full sm:min-h-[180px] sm:rounded-none'
-              : 'w-24 aspect-[4/5] rounded-md sm:w-full sm:h-auto sm:aspect-[10/9] sm:rounded-none'
-          }`}
+          className={`relative bg-[#EEF2F6] overflow-hidden shrink-0 ${photoContainerClass}`}
         >
           {!imageError && mediaAsset ? (
             <picture className="block w-full h-full">
@@ -83,8 +96,8 @@ export function AspirantCard({
                   srcSet={mediaAsset.webpSrcSet ?? mediaAsset.webpSrc}
                   sizes={
                     isHorizontal
-                      ? '(max-width: 639px) 96px, 176px'
-                      : '(max-width: 639px) 96px, (max-width: 1023px) 45vw, 360px'
+                      ? '(max-width: 639px) 112px, 148px'
+                      : '(max-width: 639px) 112px, (max-width: 1023px) 45vw, 360px'
                   }
                   type="image/webp"
                 />
@@ -98,7 +111,7 @@ export function AspirantCard({
                 loading="lazy"
                 decoding="async"
                 onError={() => setImageError(true)}
-                style={{ objectPosition: mediaAsset.objectPosition ?? '50% 10%' }}
+                style={{ objectPosition: mediaAsset.objectPosition ?? '50% 16%' }}
                 className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
               />
             </picture>
@@ -113,7 +126,7 @@ export function AspirantCard({
         </div>
 
         {/* 2. Seat & Area + 3. Name + 4. One Short Line */}
-        <div className="min-w-0 flex flex-col justify-between p-0 sm:p-5 gap-2">
+        <div className="min-w-0 flex flex-col justify-between gap-2">
           <div className="space-y-1 sm:space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#1F2735]">
               <span className="font-semibold text-[#5B3D00]">{aspirant.seat}</span>

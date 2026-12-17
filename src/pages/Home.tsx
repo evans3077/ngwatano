@@ -164,7 +164,7 @@ export function Home() {
       'The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County. Purpose: Unity.',
     path: '/',
     image: '/images/og-default.jpg',
-    imageAlt: 'NGWATANO — The Kilifi Kamba Community coastal delegation portrait',
+    imageAlt: 'Ngwatano community members gathered outdoors in matching shirts and caps',
     jsonLd: homeJsonLd,
   });
 
@@ -366,23 +366,27 @@ export function Home() {
           {/* Tier 1 Lead Profile: Photo, Seat & Area, Name, 1 Short Line */}
           <article
             data-visible={leadVisible}
-            className="ngwatano-reveal bg-white border border-[#CBD5E1] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200"
+            className="ngwatano-reveal border-t-2 border-[#0D1524] pt-5 sm:pt-6"
           >
             <Link
               to={`/aspirants/${leadAspirant.slug}`}
               viewTransition
-              className="grid grid-cols-1 md:grid-cols-12 items-stretch group"
+              className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-7 lg:gap-8 items-start group"
             >
               <div
                 style={{ viewTransitionName: `aspirant-portrait-${leadAspirant.id}` }}
-                className="md:col-span-4 relative aspect-[10/9] max-h-[300px] md:aspect-auto md:max-h-none md:min-h-[290px] bg-[#EEF2F6] overflow-hidden"
+                className={`md:col-span-4 relative rounded-md bg-[#EEF2F6] overflow-hidden ${
+                  leadMediaAsset && leadMediaAsset.width > leadMediaAsset.height
+                    ? 'aspect-[3/2] w-full'
+                    : 'aspect-[4/5] w-full max-w-[340px] mx-auto sm:max-w-[360px] md:max-w-none'
+                }`}
               >
                 {!leadImageError && leadMediaAsset ? (
-                  <picture className="block w-full h-full md:absolute md:inset-0">
+                  <picture className="block w-full h-full">
                     {leadMediaAsset.webpSrc && (
                       <source
                         srcSet={leadMediaAsset.webpSrcSet ?? leadMediaAsset.webpSrc}
-                        sizes="(max-width: 767px) calc(100vw - 2rem), 380px"
+                        sizes="(max-width: 767px) 360px, 380px"
                         type="image/webp"
                       />
                     )}
@@ -397,13 +401,13 @@ export function Home() {
                       data-visible={leadVisible}
                       onError={() => setLeadImageError(true)}
                       style={{
-                        objectPosition: leadMediaAsset.objectPosition ?? '50% 10%',
+                        objectPosition: leadMediaAsset.objectPosition ?? '50% 16%',
                       }}
                       className="ngwatano-media-settle w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                     />
                   </picture>
                 ) : (
-                  <div className="w-full h-full min-h-[200px] bg-[#152033] flex flex-col items-center justify-center text-[#E2E8F0] p-6 text-center">
+                  <div className="w-full h-full min-h-[240px] bg-[#152033] flex flex-col items-center justify-center text-[#E2E8F0] p-6 text-center">
                     <User className="w-10 h-10 text-[#F7D154] mb-2" />
                     <span className="text-sm font-medium text-white">
                       {leadAspirant.fullName}
@@ -412,7 +416,7 @@ export function Home() {
                 )}
               </div>
 
-              <div className="md:col-span-8 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 sm:gap-5">
+              <div className="md:col-span-8 flex flex-col justify-between gap-4 sm:gap-5 md:py-1">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#1F2735]">
                     <span className="font-semibold text-[#5B3D00]">
@@ -450,7 +454,7 @@ export function Home() {
                 </div>
 
                 {leadAspirant.manifestoPillars.length > 0 && (
-                  <div className="hidden sm:block border-t border-[#E2E8F0] pt-3.5 space-y-2">
+                  <div className="hidden sm:block border-t border-[#CBD5E1] pt-3.5 space-y-2">
                     <p className="text-[11px] font-semibold tracking-wide text-[#5B3D00]">
                       Key Priorities
                     </p>
@@ -527,7 +531,7 @@ export function Home() {
               onSelect={seatMobileSpy.jumpToSection}
             />
 
-            <div className="mt-2.5 space-y-2">
+            <div className="mt-3 border-t border-[#CBD5E1] divide-y divide-[#CBD5E1]">
               {SEAT_SHOWCASE.map((item, idx) => {
                 const count = aspirants.filter((a) => a.seat === item.seat).length;
                 const isActive = seatMobileSpy.activeIndex === idx;
@@ -535,10 +539,10 @@ export function Home() {
                   <div key={item.seat} ref={seatMobileSpy.getItemRef(idx)}>
                     <Link
                       to={`/aspirants?seat=${encodeURIComponent(item.seat)}`}
-                      className={`group rounded-lg border p-3.5 sm:p-5 flex items-center justify-between gap-3 transition-colors duration-150 ${
+                      className={`group py-3.5 sm:py-4 flex items-center justify-between gap-3 transition-colors duration-150 ${
                         isActive
-                          ? 'bg-[#F8FAFC] border-[#8E6300] ring-1 ring-[#8E6300]'
-                          : 'bg-white border-[#CBD5E1] hover:bg-[#EEF2F6]'
+                          ? 'border-l-2 border-l-[#8E6300] pl-3 bg-[#F8FAFC]'
+                          : 'pl-1 hover:bg-[#F8FAFC]'
                       }`}
                     >
                       <div className="space-y-0.5 min-w-0">
@@ -736,66 +740,58 @@ export function Home() {
               </Link>
             </div>
 
-            {/* Purpose Anchor + Vision & Mission */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-              <article className="lg:col-span-5 bg-[#0D1524] text-white border border-[#8E6300] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-3">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span aria-hidden="true" className="h-[2px] w-4 bg-[#F7D154]" />
-                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#F7D154]">
-                      Purpose
-                    </span>
-                  </div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
-                    {OFFICIAL_PURPOSE}
-                  </h3>
+            {/* Purpose, Vision & Mission Hairline Spread */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 border-t border-[#CBD5E1] pt-5 sm:pt-7">
+              <article className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
+                    Purpose
+                  </span>
                 </div>
-                <p className="text-xs sm:text-sm text-[#E2E8F0] leading-relaxed">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C] leading-tight">
+                  {OFFICIAL_PURPOSE}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                   {ABOUT_UNITY_STATEMENT}
                 </p>
               </article>
 
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-                <article className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-3">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
-                      <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
-                        01 · Vision
-                      </span>
-                    </div>
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C] leading-snug">
-                      {OFFICIAL_VISION}
-                    </h3>
-                  </div>
-                  <p className="text-xs text-[#363F4F] leading-relaxed pt-2 border-t border-[#EEF2F6]">
-                    A dependable community home offering stability, mentorship,
-                    and shared hope across Kilifi.
-                  </p>
-                </article>
+              <article className="border-t border-[#CBD5E1] pt-5 md:border-t-0 md:pt-0 md:border-l md:pl-7 space-y-2">
+                <div className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
+                  <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
+                    01 · Vision
+                  </span>
+                </div>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C] leading-snug">
+                  {OFFICIAL_VISION}
+                </h3>
+                <p className="text-xs text-[#363F4F] leading-relaxed">
+                  A dependable community home offering stability, mentorship,
+                  and shared hope across Kilifi.
+                </p>
+              </article>
 
-                <article className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-3">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
-                      <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
-                        02 · Mission
-                      </span>
-                    </div>
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C] leading-snug">
-                      {OFFICIAL_MISSION}
-                    </h3>
-                  </div>
-                  <p className="text-xs text-[#363F4F] leading-relaxed pt-2 border-t border-[#EEF2F6]">
-                    Raising servant-hearted, accountable leaders connected to
-                    ward priorities from County Hall down.
-                  </p>
-                </article>
-              </div>
+              <article className="border-t border-[#CBD5E1] pt-5 md:border-t-0 md:pt-0 md:border-l md:pl-7 space-y-2">
+                <div className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
+                  <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
+                    02 · Mission
+                  </span>
+                </div>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C] leading-snug">
+                  {OFFICIAL_MISSION}
+                </h3>
+                <p className="text-xs text-[#363F4F] leading-relaxed">
+                  Raising servant-hearted, accountable leaders connected to
+                  ward priorities from County Hall down.
+                </p>
+              </article>
             </div>
 
-            {/* Core Values Structured Strip */}
-            <div className="space-y-3">
+            {/* Core Values Open Ledger */}
+            <div className="space-y-3 pt-2">
               <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
                 <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
                   Core Values
@@ -805,16 +801,16 @@ export function Home() {
                 </span>
               </div>
 
-              <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+              <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-5 gap-y-3 pt-1">
                 {CORE_VALUES.map((value, idx) => (
                   <li
                     key={value}
-                    className="bg-white border border-[#CBD5E1] rounded-md px-3.5 py-3 flex items-center gap-2.5"
+                    className="flex items-baseline gap-2 border-l-2 border-[#CBD5E1] pl-2.5 py-0.5"
                   >
                     <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <span className="font-display text-[13px] sm:text-sm font-bold text-[#0B111C] leading-snug">
+                    <span className="font-display text-sm font-bold text-[#0B111C] leading-snug">
                       {value}
                     </span>
                   </li>
@@ -945,15 +941,17 @@ export function Home() {
                   onSelect={pillarMobileSpy.jumpToSection}
                 />
 
-                <div className="mt-2.5 space-y-2">
+                <div className="mt-3 border-t border-[#CBD5E1] divide-y divide-[#CBD5E1]">
                   {CORE_PILLARS.map((pillar, idx) => {
                     const isActive = pillarMobileSpy.activeIndex === idx;
                     return (
                       <article
                         key={pillar.id}
                         ref={pillarMobileSpy.getItemRef(idx)}
-                        className={`bg-white border rounded-lg p-3.5 sm:p-5 space-y-2 transition-colors duration-200 ${
-                          isActive ? 'border-[#8E6300] ring-1 ring-[#8E6300]' : 'border-[#CBD5E1]'
+                        className={`py-4 space-y-2 transition-colors duration-200 ${
+                          isActive
+                            ? 'border-l-2 border-l-[#8E6300] pl-3.5'
+                            : 'pl-1'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -982,7 +980,10 @@ export function Home() {
                 </div>
               </div>
 
-              <div ref={pillarScroll.containerRef} className="hidden lg:block space-y-4">
+              <div
+                ref={pillarScroll.containerRef}
+                className="hidden lg:block border-t border-[#CBD5E1] divide-y divide-[#CBD5E1]"
+              >
                 {CORE_PILLARS.map((pillar, idx) => {
                   const isFocal = pillarScroll.activeIndex === idx;
                   return (
@@ -991,10 +992,10 @@ export function Home() {
                       ref={(el) => {
                         pillarScroll.itemRefs.current[idx] = el;
                       }}
-                      className={`rounded-lg border p-6 space-y-3 transition-[background-color,border-color] duration-200 ${
+                      className={`py-6 pl-4 pr-2 space-y-2.5 border-l-2 transition-colors duration-200 ${
                         isFocal
-                          ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300]'
-                          : 'bg-white border-[#CBD5E1]'
+                          ? 'border-l-[#8E6300] bg-white/75'
+                          : 'border-l-transparent'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
@@ -1065,7 +1066,7 @@ export function Home() {
           </div>
         ) : (
           <>
-            <div className="md:hidden border-y border-[#CBD5E1] divide-y divide-[#CBD5E1] bg-white rounded-lg border-x px-3">
+            <div className="md:hidden border-y border-[#CBD5E1] divide-y divide-[#CBD5E1]">
               {upcomingEvents.map((evt) => {
                 const dateParts = splitTimelineDateParts(evt.date, evt.endDate);
                 const area =
@@ -1169,9 +1170,9 @@ export function Home() {
         )}
       </section>
 
-      {/* 7. Simple Ward Registration Callout */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-6 sm:pb-14">
-        <div className="bg-[#0D1524] text-white rounded-lg p-5 sm:p-9 border border-[#F7D154]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+      {/* 7. Edge-to-Edge Ward Registration Band */}
+      <section className="bg-[#0D1524] text-white border-t border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-1.5 max-w-xl">
             <h2 className="font-display text-xl sm:text-3xl font-bold text-white [text-wrap:balance]">
               Join your Kilifi ward group

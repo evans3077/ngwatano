@@ -162,7 +162,7 @@ export function AreaWardFinder({
       {activeWards.length > 0 && (
         <div
           aria-live="polite"
-          className="ngwatano-panel-enter bg-white border border-[#CBD5E1] rounded-md p-3 sm:p-4 space-y-2.5"
+          className="ngwatano-panel-enter pt-3 border-t border-[#CBD5E1] space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[#0B111C]">

@@ -26,13 +26,13 @@ const DEFAULT_INTERVAL_MS = 8000;
  * person in 4:3 group shots and 3:2 ceremony photographs stays uncropped.
  */
 const HERO_OBJECT_POSITIONS: Record<string, string> = {
-  'photo-group-official-portrait': '50% 24%',
-  'photo-group-courtyard-closeup': '50% 34%',
-  'photo-group-golden-hour': '50% 28%',
-  'photo-group-candid-garden': '50% 26%',
-  'photo-ceremony-06-oath-of-office': '50% 18%',
-  'photo-ceremony-07-elder-staff': '50% 18%',
-  'photo-ceremony-12-red-carpet-unity': '50% 22%',
+  'photo-group-official-portrait': '50% 34%',
+  'photo-group-courtyard-closeup': '50% 56%',
+  'photo-group-golden-hour': '50% 42%',
+  'photo-group-candid-garden': '50% 38%',
+  'photo-ceremony-06-oath-of-office': '50% 22%',
+  'photo-ceremony-07-elder-staff': '50% 20%',
+  'photo-ceremony-12-red-carpet-unity': '50% 26%',
 };
 
 export function HeroMemberShowcase({
@@ -143,11 +143,11 @@ export function HeroMemberShowcase({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-7 lg:gap-10 items-center">
           {/* Uncropped Framed Photograph Stage (first on mobile, right column on desktop) */}
           <div className="lg:col-span-7 lg:order-2">
-            <div className="rounded-lg overflow-hidden border border-white/15 bg-[#090F1A] shadow-2xl">
+            <div>
               <div
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
-                className="relative w-full aspect-[3/2] overflow-hidden bg-[#090F1A] touch-pan-y"
+                className="relative w-full aspect-[3/2] rounded-md overflow-hidden bg-[#090F1A] touch-pan-y"
               >
                 {slides.map((slide, idx) => {
                   const isFirst = idx === 0;
@@ -209,7 +209,7 @@ export function HeroMemberShowcase({
               </div>
 
               {/* Clean Caption & Controls Strip Beneath Photo (never obscures faces) */}
-              <div className="px-3 sm:px-4 py-2 bg-[#090F1A] border-t border-white/10 flex items-center justify-between gap-2">
+              <div className="pt-2.5 flex items-center justify-between gap-2">
                 <div className="min-w-0 flex items-center gap-2">
                   <span className="font-mono text-[11px] font-semibold tabular-nums text-[#F7D154] shrink-0">
                     {String(activeIndex + 1).padStart(2, '0')}/

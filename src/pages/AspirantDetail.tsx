@@ -441,6 +441,23 @@ export function AspirantDetail() {
   const activePortraitAsset = activePortraitUrl
     ? resolveOptimizedMediaSrc(activePortraitUrl)
     : null;
+  const isLandscapePortrait = Boolean(
+    activePortraitAsset &&
+      activePortraitAsset.width &&
+      activePortraitAsset.height &&
+      activePortraitAsset.width > activePortraitAsset.height
+  );
+  const isTallPortrait = Boolean(
+    activePortraitAsset &&
+      activePortraitAsset.width &&
+      activePortraitAsset.height &&
+      activePortraitAsset.height / activePortraitAsset.width >= 1.3
+  );
+  const portraitAspectClass = isLandscapePortrait
+    ? 'aspect-[3/2] w-full'
+    : isTallPortrait
+    ? 'aspect-[3/4] w-full max-w-[340px] mx-auto md:max-w-none'
+    : 'aspect-[4/5] w-full max-w-[340px] mx-auto md:max-w-none';
   const bioParagraphs = aspirant.bio
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -494,11 +511,11 @@ export function AspirantDetail() {
           </div>
 
           {/* Mobile Full-Width Portrait + Header (<md) & Editorial Split (>=md) */}
-          <div className="flex flex-col md:grid md:grid-cols-12 gap-3.5 md:gap-6 lg:gap-8 md:items-stretch">
+          <div className="flex flex-col md:grid md:grid-cols-12 gap-4 md:gap-7 lg:gap-9 md:items-start">
             {/* Mobile Featured Portrait & Switcher */}
             <div className="md:hidden space-y-2.5">
               <div
-                className="w-full aspect-[10/9] max-h-[320px] rounded-lg overflow-hidden border border-[#CBD5E1] bg-[#EEF2F6]"
+                className={`${portraitAspectClass} rounded-md overflow-hidden bg-[#EEF2F6]`}
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}-mobile` }}
               >
                 {!imageError && activePortraitAsset ? (
@@ -593,7 +610,7 @@ export function AspirantDetail() {
             <div className="hidden md:flex md:flex-col md:col-span-5 gap-2.5">
               <div
                 ref={heroPortraitRef}
-                className="rounded-lg overflow-hidden border border-[#CBD5E1] bg-[#EEF2F6] min-h-[320px] max-h-[410px] flex-1"
+                className={`${portraitAspectClass} rounded-md overflow-hidden bg-[#EEF2F6]`}
                 style={{ viewTransitionName: `aspirant-portrait-${aspirant.id}` }}
               >
                 {!imageError && activePortraitAsset ? (
@@ -911,23 +928,17 @@ export function AspirantDetail() {
           onSelect={mobileSpy.jumpToSection}
         />
 
-        <div className="pt-3 lg:pt-0 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 items-start">
+        <div className="pt-4 lg:pt-2 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left 7 Cols: Unified Broadsheet Dossier Chapters (01..05) */}
           <div
             ref={chapterScroll.containerRef}
-            className="lg:col-span-7 space-y-3.5 sm:space-y-6"
+            className="lg:col-span-7 space-y-8 sm:space-y-10"
           >
             {/* 01. Biography & Message */}
             <div ref={bindChapterRef(0)}>
               <ChapterReveal>
                 {(visible) => (
-                  <article
-                    className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
-                      chapterScroll.activeIndex === 0 || mobileSpy.activeIndex === 0
-                        ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
-                        : 'border-[#CBD5E1]'
-                    }`}
-                  >
+                  <article className="space-y-4 sm:space-y-5">
                     <div className="space-y-0.5 sm:space-y-1">
                       <div className="flex items-center gap-2 text-xs">
                         <span className="font-mono tabular-nums font-semibold text-[#5B3D00]">
@@ -978,7 +989,7 @@ export function AspirantDetail() {
                       </dl>
                     )}
 
-                    <div className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-md px-3.5 py-3 sm:px-5 sm:py-4 space-y-1.5 sm:space-y-2">
+                    <div className="border-y border-[#CBD5E1] py-4 sm:py-5 space-y-1.5 sm:space-y-2">
                       <div className="flex items-center gap-2.5 sm:gap-3">
                         <span
                           aria-hidden="true"
@@ -1003,9 +1014,9 @@ export function AspirantDetail() {
               <ChapterReveal>
                 {() => (
                   <section
-                    className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3 sm:space-y-4 transition-colors duration-200 ${
+                    className={`border-t-2 pt-6 sm:pt-8 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
                       chapterScroll.activeIndex === 1 || mobileSpy.activeIndex === 1
-                        ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
+                        ? 'border-[#8E6300]'
                         : 'border-[#CBD5E1]'
                     }`}
                   >
@@ -1118,9 +1129,9 @@ export function AspirantDetail() {
               <ChapterReveal>
                 {() => (
                   <section
-                    className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3 sm:space-y-4 transition-colors duration-200 ${
+                    className={`border-t-2 pt-6 sm:pt-8 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
                       chapterScroll.activeIndex === 4 || mobileSpy.activeIndex === 4
-                        ? 'border-[#8E6300] ring-1 ring-[#8E6300]'
+                        ? 'border-[#8E6300]'
                         : 'border-[#CBD5E1]'
                     }`}
                   >
@@ -1244,11 +1255,11 @@ export function AspirantDetail() {
           {/* Right 5 Cols: Always-Sticky Reading Tracker + Interactive Candidate Desk (06 on Mobile) */}
           <aside
             ref={bindChapterRef(5)}
-            className="lg:col-span-5 lg:sticky lg:top-[76px] lg:max-h-[calc(100dvh-88px)] lg:overflow-y-auto space-y-2"
+            className="lg:col-span-5 lg:sticky lg:top-[76px] lg:max-h-[calc(100dvh-88px)] lg:overflow-y-auto lg:border-l lg:border-[#CBD5E1] lg:pl-7 space-y-4"
           >
             <nav
               aria-label="Profile reading sections"
-              className="hidden lg:block bg-white border border-[#CBD5E1] rounded-lg px-3.5 py-2 space-y-1.5"
+              className="hidden lg:block pb-3 border-b border-[#CBD5E1] space-y-2"
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#0B111C]">
@@ -1291,8 +1302,8 @@ export function AspirantDetail() {
 
             <div
               ref={deskCardRef}
-              className={`bg-white border rounded-lg p-3.5 sm:p-4 space-y-2.5 transition-colors duration-200 ${
-                mobileSpy.activeIndex === 5 ? 'border-[#8E6300] ring-1 ring-[#8E6300]' : 'border-[#CBD5E1]'
+              className={`bg-white border rounded-md p-4 sm:p-5 space-y-2.5 transition-colors duration-200 ${
+                mobileSpy.activeIndex === 5 ? 'border-[#8E6300]' : 'border-[#CBD5E1]'
               } ${deskHighlight ? 'ngwatano-desk-ring' : ''}`}
             >
               <div className="space-y-0.5">

@@ -176,7 +176,7 @@ export function Gallery() {
     path: '/gallery',
     image: '/assets/ceremony/06-oath-of-office.jpg',
     imageAlt:
-      'Dr. Titus Mutua Kangangi taking the oath of office before legal counsel and elders in Malindi',
+      'Dr. Titus Mutua Kangangi taking the oath of office beside an advocate in legal robes in Malindi',
     jsonLd: galleryJsonLd,
   });
 
@@ -430,8 +430,8 @@ export function Gallery() {
                 Community &amp; Candidate Photographs
               </h2>
               <p className="text-xs sm:text-sm text-[#1F2735]">
-                Organized by candidate, delegation, and official ceremony. Tap
-                any photo to view full size.
+                Organized by candidate, community gatherings, and the Malindi
+                installation ceremony. Tap any photo to view full size.
               </p>
             </div>
 
@@ -523,14 +523,14 @@ export function Gallery() {
                     </span>
                   </div>
 
-                  <div className="space-y-6">
+                  <div className="space-y-8 sm:space-y-10">
                     {aspirantPhotoGroups.map((group) => (
                       <article
                         key={group.aspirant.id}
                         aria-label={`${group.aspirant.fullName} photo gallery`}
-                        className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg p-4 sm:p-6 space-y-4"
+                        className="border-t border-[#CBD5E1] pt-5 sm:pt-6 space-y-4"
                       >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#CBD5E1]/70 pb-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="space-y-0.5">
                             <p className="text-xs font-semibold text-[#5B3D00]">
                               {group.aspirant.seat} · {group.areaLabel}
@@ -556,7 +556,7 @@ export function Gallery() {
                         </div>
 
                         {group.photos.length === 0 ? (
-                          <div className="bg-white border border-dashed border-[#CBD5E1] rounded-lg p-6 text-center space-y-1.5">
+                          <div className="bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-md p-6 text-center space-y-1.5">
                             <User className="w-8 h-8 text-[#5B3D00] mx-auto" />
                             <p className="text-sm font-medium text-[#0B111C]">
                               No personal photographs uploaded for{' '}
@@ -567,31 +567,39 @@ export function Gallery() {
                               to display them here.
                             </p>
                           </div>
-                        ) : (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                        ) : (() => {
+                          const albumHasTallPortrait =
+                            group.photos.length > 1 &&
+                            group.photos.some(
+                              (p) => p.height > p.width && p.height / p.width >= 1.3
+                            );
+                          return (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
                             {group.photos.map((photo, idx) => {
                               const globalIdx = photoIndexById.get(photo.id) ?? 0;
                               const isWebp = photo.src.toLowerCase().endsWith('.webp');
+                              const ratioClass =
+                                photo.width > photo.height
+                                  ? 'aspect-[3/2]'
+                                  : albumHasTallPortrait || photo.height / photo.width >= 1.3
+                                  ? 'aspect-[3/4]'
+                                  : 'aspect-[4/5]';
                               return (
                                 <figure
                                   key={photo.id}
-                                  className="bg-white border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between"
+                                  className="space-y-2"
                                 >
                                   <button
                                     type="button"
                                     onClick={() => setLightboxIndex(globalIdx)}
                                     aria-label={`Open full photograph: ${photo.title}`}
-                                    className={`group relative block w-full text-left bg-[#EEF2F6] overflow-hidden cursor-pointer ${
-                                      photo.width > photo.height
-                                        ? 'aspect-[4/3]'
-                                        : 'aspect-[4/5]'
-                                    }`}
+                                    className={`group relative block w-full text-left rounded-md bg-[#EEF2F6] overflow-hidden cursor-pointer ${ratioClass}`}
                                   >
                                     <picture className="block w-full h-full">
                                       {isWebp && (
                                         <source
                                           srcSet={photo.webpSrcSet ?? photo.src}
-                                          sizes="(max-width: 639px) calc(100vw - 4rem), (max-width: 1023px) 44vw, 340px"
+                                          sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 350px"
                                           type="image/webp"
                                         />
                                       )}
@@ -604,18 +612,20 @@ export function Gallery() {
                                         decoding="async"
                                         referrerPolicy="no-referrer"
                                         style={{
-                                          objectPosition: photo.objectPosition ?? '50% 14%',
+                                          objectPosition: photo.objectPosition ?? '50% 16%',
                                         }}
                                         className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                                       />
                                     </picture>
-                                    <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                                    <span
+                                      aria-hidden="true"
+                                      className="absolute right-2.5 bottom-2.5 inline-flex items-center justify-center p-1.5 rounded bg-[#0D1524]/70 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
+                                    >
                                       <Maximize2 className="w-3.5 h-3.5" />
-                                      <span>Enlarge</span>
                                     </span>
                                   </button>
 
-                                  <figcaption className="px-3.5 py-3 bg-white border-t border-[#CBD5E1]/60 flex items-center justify-between gap-2 text-xs">
+                                  <figcaption className="flex items-center justify-between gap-2 text-xs">
                                     <span className="font-semibold text-[#0B111C] truncate">
                                       {group.aspirant.fullName}
                                     </span>
@@ -627,23 +637,24 @@ export function Gallery() {
                               );
                             })}
                           </div>
-                        )}
+                          );
+                        })()}
                       </article>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Curated Group Delegation Portraits */}
+              {/* Curated Community Group Photographs */}
               {groupPhotos.length > 0 && (
                 <div
                   ref={isContinuousPhotoTube ? photoSpy.getItemRef(2) : undefined}
-                  className="space-y-3 sm:space-y-4"
+                  className="space-y-4 sm:space-y-5"
                 >
                   {photoFilter === 'All' && (
-                    <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#CBD5E1]/60">
+                    <div className="flex items-baseline justify-between gap-2 pt-4 border-t border-[#CBD5E1]">
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
-                        Group Delegation Portraits
+                        Community Group Photographs
                       </h3>
                       <span className="text-xs font-semibold text-[#5B3D00] tabular-nums">
                         {groupPhotos.length} photos
@@ -651,20 +662,20 @@ export function Gallery() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                     {groupPhotos.map((photo) => {
                       const globalIdx = photoIndexById.get(photo.id) ?? 0;
                       const isWebp = photo.src.toLowerCase().endsWith('.webp');
                       return (
                         <figure
                           key={photo.id}
-                          className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between"
+                          className="space-y-2.5"
                         >
                           <button
                             type="button"
                             onClick={() => setLightboxIndex(globalIdx)}
                             aria-label={`Open full photograph: ${photo.title}`}
-                            className="group relative block w-full text-left bg-[#EEF2F6] overflow-hidden aspect-[4/3] cursor-pointer"
+                            className="group relative block w-full text-left rounded-md bg-[#EEF2F6] overflow-hidden aspect-[4/3] cursor-pointer"
                           >
                             <picture className="block w-full h-full">
                               {isWebp && (
@@ -686,13 +697,15 @@ export function Gallery() {
                                 className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                               />
                             </picture>
-                            <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                            <span
+                              aria-hidden="true"
+                              className="absolute right-2.5 bottom-2.5 inline-flex items-center justify-center p-1.5 rounded bg-[#0D1524]/70 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
+                            >
                               <Maximize2 className="w-3.5 h-3.5" />
-                              <span>Enlarge</span>
                             </span>
                           </button>
 
-                          <figcaption className="p-4 space-y-1 bg-white border-t border-[#CBD5E1]/60 flex-1">
+                          <figcaption className="space-y-0.5">
                             <p className="text-xs font-semibold text-[#5B3D00]">
                               {photo.category}
                             </p>
@@ -714,10 +727,10 @@ export function Gallery() {
               {ceremonyPhotos.length > 0 && (
                 <div
                   ref={isContinuousPhotoTube ? photoSpy.getItemRef(3) : undefined}
-                  className="space-y-5 sm:space-y-6"
+                  className="space-y-6 sm:space-y-8"
                 >
                   {photoFilter === 'All' && (
-                    <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#CBD5E1]/60">
+                    <div className="flex items-baseline justify-between gap-2 pt-4 border-t border-[#CBD5E1]">
                       <div className="space-y-0.5">
                         <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C]">
                           Ceremony &amp; Community Identity
@@ -733,20 +746,20 @@ export function Gallery() {
                   )}
 
                   {landscapeCeremonyPhotos.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
                       {landscapeCeremonyPhotos.map((photo) => {
                         const globalIdx = photoIndexById.get(photo.id) ?? 0;
                         const isWebp = photo.src.toLowerCase().endsWith('.webp');
                         return (
                           <figure
                             key={photo.id}
-                            className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between"
+                            className="space-y-2.5"
                           >
                             <button
                               type="button"
                               onClick={() => setLightboxIndex(globalIdx)}
                               aria-label={`Open full photograph: ${photo.title}`}
-                              className="group relative block w-full text-left bg-[#EEF2F6] overflow-hidden aspect-[3/2] cursor-pointer"
+                              className="group relative block w-full text-left rounded-md bg-[#EEF2F6] overflow-hidden aspect-[3/2] cursor-pointer"
                             >
                               <picture className="block w-full h-full">
                                 {isWebp && (
@@ -768,13 +781,15 @@ export function Gallery() {
                                   className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                                 />
                               </picture>
-                              <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                              <span
+                                aria-hidden="true"
+                                className="absolute right-2.5 bottom-2.5 inline-flex items-center justify-center p-1.5 rounded bg-[#0D1524]/70 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
+                              >
                                 <Maximize2 className="w-3.5 h-3.5" />
-                                <span>Enlarge</span>
                               </span>
                             </button>
 
-                            <figcaption className="p-4 space-y-1 bg-white border-t border-[#CBD5E1]/60 flex-1">
+                            <figcaption className="space-y-0.5">
                               <p className="font-mono text-xs font-semibold text-[#5B3D00]">
                                 {photo.ceremonyMoment ?? photo.category}
                               </p>
@@ -792,20 +807,20 @@ export function Gallery() {
                   )}
 
                   {portraitIdentityPhotos.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
                       {portraitIdentityPhotos.map((photo) => {
                         const globalIdx = photoIndexById.get(photo.id) ?? 0;
                         const isWebp = photo.src.toLowerCase().endsWith('.webp');
                         return (
                           <figure
                             key={photo.id}
-                            className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between"
+                            className="space-y-2.5"
                           >
                             <button
                               type="button"
                               onClick={() => setLightboxIndex(globalIdx)}
                               aria-label={`Open full photograph: ${photo.title}`}
-                              className="group relative block w-full text-left bg-[#EEF2F6] overflow-hidden aspect-[4/5] cursor-pointer"
+                              className="group relative block w-full text-left rounded-md bg-[#EEF2F6] overflow-hidden aspect-[4/5] cursor-pointer"
                             >
                               <picture className="block w-full h-full">
                                 {isWebp && (
@@ -831,13 +846,15 @@ export function Gallery() {
                                   }`}
                                 />
                               </picture>
-                              <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154] shadow-sm">
+                              <span
+                                aria-hidden="true"
+                                className="absolute right-2.5 bottom-2.5 inline-flex items-center justify-center p-1.5 rounded bg-[#0D1524]/70 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
+                              >
                                 <Maximize2 className="w-3.5 h-3.5" />
-                                <span>Enlarge</span>
                               </span>
                             </button>
 
-                            <figcaption className="p-4 space-y-1 bg-white border-t border-[#CBD5E1]/60 flex-1">
+                            <figcaption className="space-y-0.5">
                               <p className="text-xs font-semibold text-[#5B3D00]">
                                 {photo.category}
                               </p>
@@ -860,13 +877,13 @@ export function Gallery() {
           </div>
         </section>
 
-        {/* 4. Bottom Action Strip */}
+        {/* 4. Edge-to-Edge Bottom Action Band */}
         <section
           id="join"
           ref={gallerySpy.getItemRef(2)}
-          className="scroll-mt-28 lg:scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12"
+          className="scroll-mt-28 lg:scroll-mt-24 bg-[#0D1524] text-white"
         >
-          <div className="bg-[#0D1524] text-white rounded-lg p-5 sm:p-8 border border-[#F7D154]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 max-w-xl">
               <p className="text-xs font-semibold tracking-[0.06em] text-[#F7D154]">
                 {OFFICIAL_TAGLINE}

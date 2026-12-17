@@ -142,7 +142,7 @@ export function About() {
       'Official NGWATANO Charter: Vision, Mission, Purpose (Unity), Key Pillars (Social, Economic, Political), Core Values, 7 Objectives, and Kilifi County leadership.',
     path: '/about',
     image: '/images/og-default.jpg',
-    imageAlt: 'Ngwatano leaders and women representatives gathered in Kilifi County',
+    imageAlt: 'Ngwatano community members gathered outdoors in matching shirts and caps',
     jsonLd: aboutJsonLd,
   });
 
@@ -242,12 +242,12 @@ export function About() {
           </div>
 
           <div className="lg:col-span-5 space-y-4">
-            <figure className="bg-white border border-[#CBD5E1] rounded-lg p-2 sm:p-2.5">
-              <div className="rounded overflow-hidden bg-[#EEF2F6] aspect-[4/3]">
+            <figure className="space-y-2.5">
+              <div className="rounded-md overflow-hidden bg-[#EEF2F6] aspect-[4/3]">
                 <picture className="block w-full h-full">
                   <source
                     srcSet={aboutHeroPhoto.webpSrcSet ?? aboutHeroPhoto.src}
-                    sizes="(max-width: 1023px) calc(100vw - 2.5rem), 460px"
+                    sizes="(max-width: 1023px) calc(100vw - 2rem), 460px"
                     type="image/webp"
                   />
                   <img
@@ -259,16 +259,16 @@ export function About() {
                     decoding="async"
                     referrerPolicy="no-referrer"
                     style={{
-                      objectPosition: aboutHeroPhoto.objectPosition ?? '50% 35%',
+                      objectPosition: aboutHeroPhoto.objectPosition ?? '50% 42%',
                     }}
                     className="w-full h-full object-cover"
                   />
                 </picture>
               </div>
-              <figcaption className="pt-2.5 px-1 pb-0.5 flex items-center justify-between gap-3">
+              <figcaption className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B3D00] truncate">
-                    Kilifi County Delegation
+                    Community Photograph
                   </p>
                   <p className="text-xs font-medium text-[#1F2735] truncate">
                     {aboutHeroPhoto.title}
@@ -340,14 +340,14 @@ export function About() {
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {COMMUNITY_LEADERSHIP.map((leader) => (
               <article
                 key={leader.id}
-                className="bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#8E6300] transition-colors duration-200 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
+                className="border-t border-[#CBD5E1] pt-5 flex flex-col justify-between gap-4"
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E2E8F0]">
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] uppercase text-[#5B3D00]">
                       <span
                         aria-hidden="true"
@@ -355,19 +355,19 @@ export function About() {
                       />
                       <span>{leader.role}</span>
                     </span>
-                    <span className="font-mono text-[11px] font-medium text-[#363F4F]">
+                    <span className="font-mono text-[11px] font-medium text-[#454E5E]">
                       Foreword
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-start gap-4">
                     <LeaderPortrait
                       leader={leader}
-                      sizeClass="w-[72px]"
-                      sizes="72px"
+                      sizeClass="w-24 sm:w-28"
+                      sizes="(max-width: 639px) 96px, 112px"
                     />
 
-                    <div className="min-w-0 space-y-0.5">
+                    <div className="min-w-0 space-y-0.5 pt-0.5">
                       <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
                         {leader.name}
                       </h3>
@@ -383,7 +383,7 @@ export function About() {
                 </div>
 
                 {leader.videoUrl && (
-                  <div className="pt-3 border-t border-[#E2E8F0]">
+                  <div className="pt-1">
                     <a
                       href={leader.videoUrl}
                       target="_blank"
@@ -430,29 +430,29 @@ export function About() {
             </Link>
           </div>
 
-          {/* Identity & Purpose Banner */}
-          <div className="bg-[#0D1524] text-white border border-[#F7D154]/60 rounded-lg p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center">
-            <div className="md:col-span-4 md:border-r md:border-white/20 md:pr-6 space-y-1">
-              <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
+          {/* Identity & Purpose Editorial Anchor */}
+          <div className="border-t-2 border-[#0D1524] pt-5 sm:pt-7 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-8 items-baseline">
+            <div className="md:col-span-4 space-y-1">
+              <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
                 Purpose
               </p>
-              <p className="font-display text-2xl sm:text-3xl font-bold text-white">
+              <p className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]">
                 {OFFICIAL_PURPOSE}
               </p>
             </div>
-            <div className="md:col-span-8 space-y-1">
-              <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
+            <div className="md:col-span-8 md:border-l md:border-[#CBD5E1] md:pl-8 space-y-1">
+              <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
                 Our Unity Pledge
               </p>
-              <p className="text-sm sm:text-lg text-[#E2E8F0] leading-relaxed font-medium">
+              <p className="text-sm sm:text-lg text-[#0B111C] leading-relaxed font-medium">
                 {ABOUT_UNITY_STATEMENT}
               </p>
             </div>
           </div>
 
           {/* Vision & Mission */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
-            <article className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-7 space-y-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 border-t border-[#CBD5E1] pt-6 sm:pt-8">
+            <article className="space-y-2">
               <div className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300]" />
                 <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
@@ -464,7 +464,7 @@ export function About() {
               </h3>
             </article>
 
-            <article className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-7 space-y-2.5">
+            <article className="border-t border-[#CBD5E1] pt-5 md:border-t-0 md:pt-0 md:border-l md:pl-8 space-y-2">
               <div className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300]" />
                 <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
@@ -478,7 +478,7 @@ export function About() {
           </div>
 
           {/* Key Pillars: Social, Economic, Political */}
-          <div className="space-y-3 sm:space-y-4">
+          <div className="space-y-4 sm:space-y-5">
             <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
               <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
                 03 · Key Pillars
@@ -488,11 +488,11 @@ export function About() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
               {KEY_PILLARS.map((pillar) => (
                 <article
                   key={pillar.id}
-                  className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
+                  className="flex flex-col justify-between gap-3 pt-1"
                 >
                   <div className="space-y-2">
                     <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] block">
@@ -508,7 +508,7 @@ export function About() {
 
                   <Link
                     to={pillar.actionTo}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] pt-2 border-t border-[#EEF2F6]"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] pt-1"
                   >
                     <span>{pillar.actionLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -529,11 +529,11 @@ export function About() {
               </span>
             </div>
 
-            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <ol className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 pt-1">
               {CORE_VALUES.map((value, idx) => (
                 <li
                   key={value}
-                  className="bg-white border border-[#CBD5E1] rounded-lg px-4 py-3.5 sm:p-5 flex items-baseline gap-3"
+                  className="flex items-baseline gap-2.5 border-l-2 border-[#CBD5E1] pl-3 py-0.5"
                 >
                   <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
                     {String(idx + 1).padStart(2, '0')}
@@ -557,11 +557,11 @@ export function About() {
               </span>
             </div>
 
-            <ol className="bg-white border border-[#CBD5E1] rounded-lg divide-y divide-[#CBD5E1]">
+            <ol className="divide-y divide-[#CBD5E1] border-b border-[#CBD5E1]">
               {COMMUNITY_OBJECTIVES.map((objective) => (
                 <li
                   key={objective.index}
-                  className="p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4"
+                  className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4"
                 >
                   <div className="flex items-baseline gap-3 min-w-0">
                     <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
@@ -627,17 +627,17 @@ export function About() {
             onSelect={rootsMobileSpy.jumpToSection}
           />
 
-          <div className="mt-2.5 space-y-2.5">
+          <div className="mt-3 border-t border-[#CBD5E1] divide-y divide-[#CBD5E1]">
             {WELFARE_FOUNDATIONS.map((item, idx) => {
               const isActive = rootsMobileSpy.activeIndex === idx;
               return (
                 <article
                   key={item.index}
                   ref={rootsMobileSpy.getItemRef(idx)}
-                  className={`rounded-lg border p-4 sm:p-5 min-h-[122px] sm:min-h-[132px] flex flex-col justify-between gap-1.5 transition-colors duration-150 ${
+                  className={`py-4 flex flex-col justify-between gap-1.5 transition-colors duration-150 ${
                     isActive
-                      ? 'bg-white border-[#8E6300] ring-1 ring-[#8E6300]'
-                      : 'bg-white border-[#CBD5E1] hover:bg-[#EEF2F6]'
+                      ? 'border-l-2 border-l-[#8E6300] pl-3.5'
+                      : 'pl-1'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -942,13 +942,13 @@ export function About() {
                         {groupItems.length === 1 ? 'leader' : 'leaders'}
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                       {groupItems.map((member) => (
                         <article
                           key={member.id}
-                          className="bg-white border border-[#CBD5E1] rounded-lg p-3.5 sm:p-6 flex flex-col justify-between space-y-2 sm:space-y-4"
+                          className="border-t border-[#CBD5E1] pt-4 flex flex-col justify-between space-y-3"
                         >
-                          <div className="space-y-1.5 sm:space-y-2.5">
+                          <div className="space-y-1.5 sm:space-y-2">
                             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
                               <span
                                 className={
@@ -984,7 +984,7 @@ export function About() {
                           </div>
 
                           {member.contact && (
-                            <div className="pt-2 sm:pt-3 border-t border-[#EEF2F6] flex items-center gap-2 text-xs font-mono tabular-nums text-[#1F2735]">
+                            <div className="pt-2 border-t border-[#CBD5E1]/70 flex items-center gap-2 text-xs font-mono tabular-nums text-[#1F2735]">
                               <Phone className="w-3.5 h-3.5 text-[#0D3456] shrink-0" />
                               <span>{member.contact}</span>
                             </div>
@@ -1075,7 +1075,7 @@ export function About() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-6 sm:mb-10">
             {[
               COMMUNITY_PHOTOS[0],
               CEREMONY_INSTALLATION_PHOTOS[5],
@@ -1088,9 +1088,9 @@ export function About() {
                   key={photo.id}
                   data-visible={galleryVisible}
                   style={{ transitionDelay: `${idx * 70}ms` }}
-                  className="ngwatano-reveal bg-white border border-[#CBD5E1] rounded-lg overflow-hidden"
+                  className="ngwatano-reveal space-y-2.5"
                 >
-                  <div className="overflow-hidden bg-[#EEF2F6]">
+                  <div className="rounded-md overflow-hidden bg-[#EEF2F6]">
                     <picture>
                       <source
                         srcSet={photo.webpSrcSet ?? photo.src}
@@ -1111,9 +1111,9 @@ export function About() {
                       />
                     </picture>
                   </div>
-                  <figcaption className="p-3 sm:p-4 text-xs sm:text-sm text-[#1F2735]">
+                  <figcaption className="text-xs sm:text-sm text-[#1F2735]">
                     {photo.ceremonyMoment ? (
-                      <span className="block font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9A711D] mb-1">
+                      <span className="block font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5B3D00] mb-0.5">
                         {photo.ceremonyMoment}
                       </span>
                     ) : null}
@@ -1126,12 +1126,12 @@ export function About() {
               ))}
           </div>
 
-          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-6 no-scrollbar">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-7 no-scrollbar">
             <figure
               data-visible={galleryVisible}
-              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#CBD5E1] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none space-y-2"
             >
-              <div className="overflow-hidden bg-[#EEF2F6]">
+              <div className="rounded-md overflow-hidden bg-[#EEF2F6]">
                 <picture>
                   <source
                     srcSet="/images/cap-480.webp 480w, /images/cap.webp 900w"
@@ -1140,7 +1140,7 @@ export function About() {
                   />
                   <img
                     src="/images/cap.jpeg"
-                    alt="Official Ngwatano handshake emblem cap"
+                    alt="White Ngwatano cap printed with the community handshake emblem"
                     width={900}
                     height={1200}
                     loading="lazy"
@@ -1151,17 +1151,17 @@ export function About() {
                   />
                 </picture>
               </div>
-              <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
-                Ngwatano cap featuring the community handshake emblem.
+              <figcaption className="text-xs text-[#1F2735]">
+                White Ngwatano cap featuring the community handshake emblem.
               </figcaption>
             </figure>
 
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '70ms' }}
-              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#CBD5E1] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none space-y-2"
             >
-              <div className="overflow-hidden bg-[#EEF2F6]">
+              <div className="rounded-md overflow-hidden bg-[#EEF2F6]">
                 <picture>
                   <source
                     srcSet="/images/cap-2-480.webp 480w, /images/cap-2.webp 900w"
@@ -1170,7 +1170,7 @@ export function About() {
                   />
                   <img
                     src="/images/cap-2.jpeg"
-                    alt="Ngwatano embroidered outreach caps for Kilifi chapters"
+                    alt="Close-up view of a white Ngwatano cap with the handshake emblem"
                     width={900}
                     height={1200}
                     loading="lazy"
@@ -1181,17 +1181,17 @@ export function About() {
                   />
                 </picture>
               </div>
-              <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
-                Outreach caps used during Kilifi ward meetings.
+              <figcaption className="text-xs text-[#1F2735]">
+                Close-up angle of the white Ngwatano cap featuring the handshake emblem.
               </figcaption>
             </figure>
 
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '140ms' }}
-              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none bg-white border border-[#CBD5E1] rounded-lg overflow-hidden"
+              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none space-y-2"
             >
-              <div className="overflow-hidden bg-[#EEF2F6] p-2">
+              <div className="rounded-md overflow-hidden bg-[#EEF2F6] p-2">
                 <picture>
                   <source
                     srcSet="/images/installation-480.webp 480w, /images/installation.webp 760w"
@@ -1200,7 +1200,7 @@ export function About() {
                   />
                   <img
                     src="/images/installation.jpeg"
-                    alt="Installation of the Kamba Spokesperson poster"
+                    alt="Installation of the Kamba Spokesperson event poster"
                     width={760}
                     height={1140}
                     loading="lazy"
@@ -1211,15 +1211,17 @@ export function About() {
                   />
                 </picture>
               </div>
-              <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
+              <figcaption className="text-xs text-[#1F2735]">
                 Barani Secondary School, Malindi — Spokesperson Installation notice.
               </figcaption>
             </figure>
           </div>
         </div>
+      </section>
 
-        {/* Direct CTA Banner */}
-        <div className="bg-[#0D1524] text-white rounded-lg p-4 sm:p-10 border border-[#F7D154]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-6">
+      {/* Edge-to-Edge Direct CTA Band */}
+      <section className="bg-[#0D1524] text-white border-t border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-1 sm:space-y-2 max-w-xl">
             <p className="text-xs font-semibold tracking-[0.06em] text-[#F7D154]">
               {OFFICIAL_TAGLINE}
@@ -1235,13 +1237,13 @@ export function About() {
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               to="/join"
-              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center px-5 py-2.5 sm:py-3 min-h-[44px] rounded-lg bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center px-5 py-2.5 sm:py-3 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-xs sm:text-sm font-bold hover:bg-[#F0C042] transition-colors whitespace-nowrap"
             >
               Join Ngwatano
             </Link>
             <Link
               to="/aspirants"
-              className="inline-flex items-center justify-center px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#F8FAFC] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center px-4 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-white/55 text-[#F8FAFC] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
             >
               Browse Aspirants
             </Link>
@@ -1249,7 +1251,7 @@ export function About() {
               href={NGWATANO_YOUTUBE_CHANNEL.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 min-h-[44px] rounded-lg border border-white/55 text-[#F8FAFC] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 min-h-[44px] rounded-md border border-white/55 text-[#F8FAFC] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
             >
               <YouTubeIcon className="w-4 h-4 shrink-0" />
               <span>YouTube</span>

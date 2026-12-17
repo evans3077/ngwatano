@@ -105,12 +105,12 @@ export function VideoPlayer({
     <article
       className={
         framed
-          ? 'bg-white border border-[#CBD5E1] rounded-lg overflow-hidden flex flex-col justify-between'
-          : 'bg-[#F8FAFC] border border-[#CBD5E1] rounded-md overflow-hidden flex flex-col justify-between'
+          ? 'flex flex-col justify-between'
+          : 'flex flex-col justify-between'
       }
     >
       <div>
-        <div className="relative aspect-video bg-[#0D1524] text-white overflow-hidden">
+        <div className="relative aspect-video rounded-md bg-[#0D1524] text-white overflow-hidden">
           {autoplayEmbedUrl && isActivated ? (
             <iframe
               src={autoplayEmbedUrl}
@@ -149,7 +149,7 @@ export function VideoPlayer({
                       prev === 'primary' ? 'fallback' : 'failed'
                     );
                   }}
-                  className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                 />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-[#0D1524] via-[#152033] to-[#0D3456]" />
@@ -157,23 +157,12 @@ export function VideoPlayer({
 
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#0D1524]/90 via-[#0D1524]/25 to-[#0D1524]/75 transition-opacity duration-200 group-hover:opacity-90"
+                className="absolute inset-0 bg-gradient-to-t from-[#0D1524]/75 via-[#0D1524]/15 to-transparent transition-opacity duration-200 group-hover:opacity-90"
               />
-
-              <div className="absolute inset-x-0 top-0 p-2.5 sm:p-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="inline-flex items-center justify-center rounded bg-white px-1.5 py-1 shadow-sm shrink-0">
-                    <PlatformBadgeIcon platform={platform} className="w-4 h-3.5" />
-                  </span>
-                  <span className="text-xs sm:text-sm font-semibold text-white line-clamp-1">
-                    {video.title}
-                  </span>
-                </div>
-              </div>
 
               <div className="absolute inset-0 flex items-center justify-center">
                 <span
-                  className={`rounded-xl bg-[#CC0000] group-hover:bg-[#E00000] text-white flex items-center justify-center shadow-lg transition-[transform,background-color] duration-150 group-hover:scale-105 ${
+                  className={`rounded-xl bg-[#CC0000] group-hover:bg-[#E00000] text-white flex items-center justify-center shadow-md transition-[transform,background-color] duration-150 group-hover:scale-105 ${
                     compact ? 'w-14 h-10' : 'w-16 h-11'
                   }`}
                 >
@@ -183,16 +172,11 @@ export function VideoPlayer({
                 </span>
               </div>
 
-              <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0D1524]/90 text-xs font-semibold text-[#F7D154]">
-                  <span>Tap to play video here</span>
+              {video.duration && (
+                <span className="absolute right-2.5 bottom-2.5 px-2 py-0.5 rounded bg-[#0D1524]/90 text-white text-xs font-mono tabular-nums font-semibold tracking-tight">
+                  {video.duration}
                 </span>
-                {video.duration && (
-                  <span className="px-2 py-0.5 rounded bg-[#0D1524]/95 text-white text-xs font-mono tabular-nums font-semibold tracking-tight">
-                    {video.duration}
-                  </span>
-                )}
-              </div>
+              )}
             </button>
           ) : (
             <a
@@ -204,7 +188,7 @@ export function VideoPlayer({
             >
               <div className="w-full h-full bg-gradient-to-br from-[#0D1524] via-[#152033] to-[#0D3456]" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="w-14 h-14 rounded-full bg-[#E2AD24] text-[#0B111C] flex items-center justify-center shadow-lg">
+                <span className="w-14 h-14 rounded-full bg-[#E2AD24] text-[#0B111C] flex items-center justify-center shadow-md">
                   <Play className="w-6 h-6 fill-current ml-0.5" />
                 </span>
               </div>
@@ -212,7 +196,7 @@ export function VideoPlayer({
           )}
         </div>
 
-        <div className={compact ? 'p-3.5 space-y-1.5' : 'p-4 sm:p-5 space-y-2'}>
+        <div className={compact ? 'pt-3 space-y-1' : 'pt-3.5 space-y-1.5'}>
           <TitleTag
             className={`font-display font-bold text-[#0B111C] leading-snug ${
               compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg'
@@ -234,9 +218,7 @@ export function VideoPlayer({
       </div>
 
       <div
-        className={`flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2F6] text-xs text-[#363F4F] ${
-          compact ? 'px-3.5 py-2.5' : 'px-4 sm:px-5 py-3'
-        }`}
+        className={`flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#CBD5E1]/70 text-xs text-[#363F4F]`}
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="font-medium text-[#1F2735] truncate">{metaText}</span>

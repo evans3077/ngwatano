@@ -555,25 +555,29 @@ export function Aspirants() {
                       ? bindMobileSeatRef(leadAspirant.seat)
                       : undefined
                   }
-                  className="bg-white border border-[#CBD5E1] hover:border-[#8E6300] rounded-lg overflow-hidden transition-colors duration-200"
+                  className="border-t-2 border-[#0D1524] pt-5 sm:pt-6"
                 >
                   <Link
                     to={`/aspirants/${leadAspirant.slug}`}
                     viewTransition
-                    className="grid grid-cols-1 md:grid-cols-12 items-stretch group"
+                    className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-7 lg:gap-8 items-start group"
                   >
                     <div
                       style={{
                         viewTransitionName: `aspirant-portrait-${leadAspirant.id}`,
                       }}
-                      className="md:col-span-4 relative aspect-[10/9] max-h-[300px] md:aspect-auto md:max-h-none md:min-h-[290px] bg-[#EEF2F6] overflow-hidden"
+                      className={`md:col-span-4 relative rounded-md bg-[#EEF2F6] overflow-hidden ${
+                        leadMediaAsset && leadMediaAsset.width > leadMediaAsset.height
+                          ? 'aspect-[3/2] w-full'
+                          : 'aspect-[4/5] w-full max-w-[340px] mx-auto sm:max-w-[360px] md:max-w-none'
+                      }`}
                     >
                       {!leadImageError && leadMediaAsset ? (
-                        <picture className="block w-full h-full md:absolute md:inset-0">
+                        <picture className="block w-full h-full">
                           {leadMediaAsset.webpSrc && (
                             <source
                               srcSet={leadMediaAsset.webpSrcSet ?? leadMediaAsset.webpSrc}
-                              sizes="(max-width: 767px) calc(100vw - 2rem), 380px"
+                              sizes="(max-width: 767px) 360px, 380px"
                               type="image/webp"
                             />
                           )}
@@ -586,13 +590,13 @@ export function Aspirants() {
                             decoding="async"
                             onError={() => setLeadImageError(true)}
                             style={{
-                              objectPosition: leadMediaAsset.objectPosition ?? '50% 10%',
+                              objectPosition: leadMediaAsset.objectPosition ?? '50% 16%',
                             }}
                             className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                           />
                         </picture>
                       ) : (
-                        <div className="w-full h-full min-h-[200px] bg-[#152033] flex flex-col items-center justify-center text-[#E2E8F0] p-6 text-center">
+                        <div className="w-full h-full min-h-[240px] bg-[#152033] flex flex-col items-center justify-center text-[#E2E8F0] p-6 text-center">
                           <User className="w-10 h-10 text-[#F7D154] mb-2" />
                           <span className="text-sm font-medium text-white">
                             {leadAspirant.fullName}
@@ -601,7 +605,7 @@ export function Aspirants() {
                       )}
                     </div>
 
-                    <div className="md:col-span-8 p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 sm:gap-5">
+                    <div className="md:col-span-8 flex flex-col justify-between gap-4 sm:gap-5 md:py-1">
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#1F2735]">
                           <span className="font-semibold text-[#5B3D00]">
@@ -639,7 +643,7 @@ export function Aspirants() {
                       </div>
 
                       {leadAspirant.manifestoPillars.length > 0 && (
-                        <div className="hidden sm:block border-t border-[#E2E8F0] pt-3.5 space-y-2">
+                        <div className="hidden sm:block border-t border-[#CBD5E1] pt-3.5 space-y-2">
                           <p className="text-[11px] font-semibold tracking-wide text-[#5B3D00]">
                             Key Priorities
                           </p>
@@ -674,7 +678,7 @@ export function Aspirants() {
                 </article>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                 {gridAspirants.map((aspirant) => {
                   const isSeatStart =
                     isContinuousMobileTube &&
@@ -844,7 +848,7 @@ export function Aspirants() {
             </>
           ) : (
             /* Plain-Language Compare Promises View */
-            <div className="bg-white border border-[#CBD5E1] rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-6">
+            <div className="space-y-4 sm:space-y-6 pt-2">
               <div className="space-y-2.5 sm:space-y-4">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#5B3D00]">

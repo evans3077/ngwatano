@@ -7,7 +7,7 @@ import { extractYouTubeId } from './videoUtils';
 export const DEFAULT_SITE_ORIGIN = 'https://ngwatano-mye9.vercel.app';
 export const DEFAULT_SHARE_IMAGE_PATH = '/images/og-default.jpg';
 export const DEFAULT_SHARE_IMAGE_ALT =
-  'NGWATANO — The Kilifi Kamba Community chapter leaders, women representatives, and elders';
+  'NGWATANO — The Kilifi Kamba Community members gathered outdoors in matching shirts and caps';
 
 export interface SeoConfig {
   title: string;

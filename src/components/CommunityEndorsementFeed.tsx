@@ -76,7 +76,7 @@ export function CommunityEndorsementFeed({
 
   return (
     <section
-      className={`bg-white border rounded-lg p-3.5 sm:p-7 space-y-3.5 sm:space-y-5 transition-colors duration-200 ${
+      className={`border-t-2 pt-6 sm:pt-8 space-y-4 sm:space-y-5 transition-colors duration-200 ${
         isActiveChapter ? 'border-[#8E6300]' : 'border-[#CBD5E1]'
       }`}
     >

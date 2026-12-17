@@ -9,8 +9,8 @@ import { YouTubeIcon } from './BrandIcons';
 
 export function LeaderPortrait({
   leader,
-  sizeClass = 'w-24 sm:w-36',
-  sizes = '(max-width: 639px) 96px, 144px',
+  sizeClass = 'w-28 sm:w-36',
+  sizes = '(max-width: 639px) 112px, 144px',
   darkSurface = false,
 }: {
   leader: OfficeHolder;
@@ -22,10 +22,8 @@ export function LeaderPortrait({
 
   return (
     <div
-      className={`${sizeClass} aspect-[3/4] rounded-md overflow-hidden shrink-0 border ${
-        darkSurface
-          ? 'border-[#F7D154]/50 bg-[#152033]'
-          : 'border-[#CBD5E1] bg-[#EEF2F6]'
+      className={`${sizeClass} aspect-[3/4] rounded-md overflow-hidden shrink-0 ${
+        darkSurface ? 'bg-[#152033]' : 'bg-[#EEF2F6]'
       }`}
     >
       {leader.photoUrl && !imgError ? (
@@ -46,15 +44,16 @@ export function LeaderPortrait({
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-top"
+            style={{ objectPosition: '50% 12%' }}
+            className="w-full h-full object-cover"
           />
         </picture>
       ) : (
         <div
           aria-hidden="true"
-          className="w-full h-full bg-[#0D1524] p-2 flex items-center justify-center"
+          className="w-full h-full bg-[#0D1524] p-2.5 flex items-center justify-center"
         >
-          <div className="w-full h-full border border-[#F7D154]/45 rounded-sm flex flex-col items-center justify-center gap-1 p-2 text-center">
+          <div className="w-full h-full border border-[#F7D154]/40 rounded-sm flex flex-col items-center justify-center gap-1 p-2 text-center">
             <span className="font-display text-2xl sm:text-3xl font-bold text-[#F7D154] tracking-wider leading-none">
               {leader.initials}
             </span>
@@ -80,28 +79,24 @@ function LeaderCard({
   return (
     <article
       data-leader-role={leader.role.toLowerCase()}
-      className={`rounded-lg border p-4 sm:p-5 flex items-stretch gap-3.5 sm:gap-5 transition-colors duration-200 ${
+      className={`flex items-start gap-4 sm:gap-5 ${
         isApex
-          ? 'bg-[#0D1524] text-white border-[#8E6300] hover:border-[#F7D154]'
-          : 'bg-[#F8FAFC] text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300]'
+          ? 'bg-[#0D1524] text-white rounded-md p-5 sm:p-6'
+          : 'border-t border-[#CBD5E1] pt-5 sm:pt-6 text-[#0B111C]'
       }`}
     >
-      <div className="shrink-0 flex items-start">
+      <div className="shrink-0">
         <LeaderPortrait
           leader={leader}
-          sizeClass="w-24 sm:w-36"
-          sizes="(max-width: 639px) 96px, 144px"
+          sizeClass="w-28 sm:w-36"
+          sizes="(max-width: 639px) 112px, 144px"
           darkSurface={isApex}
         />
       </div>
 
-      <div className="min-w-0 flex-1 flex flex-col justify-between gap-3.5">
+      <div className="min-w-0 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-1.5 sm:space-y-2">
-          <div
-            className={`flex items-center justify-between gap-2 pb-1.5 border-b ${
-              isApex ? 'border-white/15' : 'border-[#E2E8F0]'
-            }`}
-          >
+          <div className="flex items-center justify-between gap-2">
             <span
               className={`inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] uppercase ${
                 isApex ? 'text-[#F7D154]' : 'text-[#5B3D00]'
@@ -118,7 +113,7 @@ function LeaderCard({
 
             <span
               className={`font-mono text-[11px] font-medium shrink-0 ${
-                isApex ? 'text-[#E2E8F0]' : 'text-[#363F4F]'
+                isApex ? 'text-[#CBD5E1]' : 'text-[#454E5E]'
               }`}
             >
               Foreword
@@ -143,11 +138,7 @@ function LeaderCard({
         </div>
 
         {leader.videoUrl && (
-          <div
-            className={`pt-2.5 border-t ${
-              isApex ? 'border-white/15' : 'border-[#E2E8F0]'
-            }`}
-          >
+          <div className="pt-1">
             <a
               href={leader.videoUrl}
               target="_blank"

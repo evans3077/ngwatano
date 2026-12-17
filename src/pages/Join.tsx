@@ -471,7 +471,7 @@ export function Join() {
                 </div>
 
                 {interest === 'Chama / Group Representative' && (
-                  <div className="bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg p-3.5 sm:p-4 space-y-3">
+                  <div className="pt-4 border-t border-[#CBD5E1] space-y-3">
                     <div className="space-y-1">
                       <p className="text-xs font-semibold text-[#5B3D00]">
                         Individual Economic or Social Group Details
