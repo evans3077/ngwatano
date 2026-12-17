@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Search, X } from 'lucide-react';
 import { ALL_CONSTITUENCY_NAMES } from '../data/kilifiGeography';
@@ -29,10 +29,23 @@ export function AreaWardFinder({
   const navigate = useNavigate();
   const [homeArea, setHomeArea] = useState<string>('');
   const [homeQuery, setHomeQuery] = useState<string>('');
+  const wardPanelRef = useRef<HTMLDivElement | null>(null);
 
   const activeConstituency =
     mode === 'home' ? homeArea : selectedConstituency;
   const activeWards = getWardsToDisplay(activeConstituency);
+
+  const scrollWardsIntoViewIfNeeded = () => {
+    if (typeof window === 'undefined' || window.innerWidth >= 640) return;
+    window.requestAnimationFrame(() => {
+      const panel = wardPanelRef.current;
+      if (!panel) return;
+      const rect = panel.getBoundingClientRect();
+      if (rect.bottom > window.innerHeight - 16) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  };
 
   const handleConstituencyPress = (name: string) => {
     if (mode === 'home') {
@@ -40,11 +53,18 @@ export function AreaWardFinder({
         navigate(buildDirectoryUrl({ constituency: 'Countywide' }));
         return;
       }
-      setHomeArea((prev) => (prev === name ? '' : name));
+      const next = homeArea === name ? '' : name;
+      setHomeArea(next);
+      if (next) {
+        scrollWardsIntoViewIfNeeded();
+      }
       return;
     }
 
     onSelectConstituency?.(name);
+    if (name !== 'All' && name !== 'Countywide') {
+      scrollWardsIntoViewIfNeeded();
+    }
   };
 
   const handleHomeSearchSubmit = (e: FormEvent) => {
@@ -64,56 +84,72 @@ export function AreaWardFinder({
   ];
 
   return (
-    <div className="space-y-3">
-      {/* Optional Direct Name / Ward Search */}
+    <div className="space-y-3.5 sm:space-y-3">
+      {/* Direct Name / Ward Search (Unified Single-Frame Bar) */}
       {mode === 'home' ? (
         <form
           onSubmit={handleHomeSearchSubmit}
-          className="flex items-stretch gap-2 max-w-xl"
+          className="flex items-center gap-1 p-1 rounded-lg border border-[#5E697B] bg-white max-w-xl focus-within:border-[#0B111C] focus-within:ring-2 focus-within:ring-[#0D1524]/15 transition-shadow"
         >
           <div className="relative flex-1 min-w-0">
             <label htmlFor="home-area-search" className="sr-only">
-              Type your ward or candidate name
+              Search ward or candidate name
             </label>
-            <Search className="w-4 h-4 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search
+              aria-hidden="true"
+              className="w-4 h-4 text-[#363F4F] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
             <input
               id="home-area-search"
               type="search"
               value={homeQuery}
               onChange={(e) => setHomeQuery(e.target.value)}
-              placeholder="Type your ward or leader's name..."
-              className="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-md border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
+              placeholder="Search ward or leader..."
+              className="w-full pl-8 pr-2 py-2 min-h-[40px] bg-transparent text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-md bg-[#0D1524] text-[#F7D154] text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1 px-3.5 sm:px-4 py-2 min-h-[40px] rounded-md bg-[#0D1524] text-[#F7D154] text-xs sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap shrink-0"
           >
             <span>Find</span>
-            <ArrowRight className="w-4 h-4 shrink-0" />
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
           </button>
         </form>
       ) : (
         onSearchChange && (
           <div className="relative max-w-md">
             <label htmlFor="directory-search" className="sr-only">
-              Type a candidate name, ward, or issue
+              Search candidate name, ward, or issue
             </label>
-            <Search className="w-4 h-4 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search
+              aria-hidden="true"
+              className="w-4 h-4 text-[#363F4F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
             <input
               id="directory-search"
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Type name, ward, or issue..."
-              className="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-md border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C]"
+              placeholder="Search name, ward, or issue..."
+              className="w-full pl-9 pr-9 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] placeholder:text-[#454E5E] focus:border-[#0B111C] focus:outline-none focus:ring-2 focus:ring-[#0D1524]/15"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                aria-label="Clear search"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded-md text-[#363F4F] hover:text-[#0B111C] hover:bg-[#EEF2F6]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
         )
       )}
 
-      {/* Step 1: Compact 7 Constituencies + Countywide Strip (Zero Heavy Cards) */}
-      <div className="space-y-1.5">
+      {/* Step 1: Symmetrical 2-Column Mobile Grid -> Inline Strip on Tablet/Desktop */}
+      <div className="space-y-2">
         <p className="text-xs font-semibold text-[#5B3D00]">
           {mode === 'home'
             ? 'Step 1 · Tap your constituency:'
@@ -123,12 +159,13 @@ export function AreaWardFinder({
         <div
           role="group"
           aria-label="Kilifi constituencies"
-          className="flex flex-wrap items-center gap-1.5 sm:gap-2"
+          className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"
         >
           {areas.map((item) => {
             const isSelected = activeConstituency === item.value;
-            const hasSubWards =
-              item.value !== 'All' && item.value !== 'Countywide';
+            const isAllOption = item.value === 'All';
+            const isCountywide = item.value === 'Countywide';
+            const hasSubWards = !isAllOption && !isCountywide;
             return (
               <button
                 key={item.value}
@@ -138,18 +175,29 @@ export function AreaWardFinder({
                   mode === 'home' && hasSubWards ? isSelected : undefined
                 }
                 onClick={() => handleConstituencyPress(item.value)}
-                className={`inline-flex items-center gap-1 px-3 py-2 min-h-[44px] sm:min-h-[40px] rounded-md border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-between sm:justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] rounded-md border text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                  isAllOption ? 'col-span-2 sm:col-span-1 justify-center' : ''
+                } ${
                   isSelected
                     ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
+                    : isCountywide && mode === 'home'
+                    ? 'bg-[#F1F5F9] text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300] hover:bg-[#E2E8F0]'
                     : 'bg-white text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300] hover:bg-[#F8FAFC]'
                 }`}
               >
-                <span>{item.label}</span>
+                <span className="truncate">{item.label}</span>
                 {mode === 'home' && hasSubWards && (
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    aria-hidden="true"
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
                       isSelected ? 'rotate-180 text-[#F7D154]' : 'text-[#363F4F]'
                     }`}
+                  />
+                )}
+                {mode === 'home' && isCountywide && (
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 shrink-0 text-[#0D3456]"
                   />
                 )}
               </button>
@@ -161,6 +209,7 @@ export function AreaWardFinder({
       {/* Step 2: Only the 4-7 Wards Inside the Chosen Constituency */}
       {activeWards.length > 0 && (
         <div
+          ref={wardPanelRef}
           aria-live="polite"
           className="ngwatano-panel-enter pt-3 border-t border-[#CBD5E1] space-y-2.5"
         >
@@ -182,14 +231,14 @@ export function AreaWardFinder({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             {mode === 'home' ? (
               <>
                 <Link
                   to={buildDirectoryUrl({ constituency: activeConstituency })}
-                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-[#0D1524] text-white text-xs sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md bg-[#0D1524] text-white text-[13px] sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap"
                 >
-                  <span>All {activeConstituency}</span>
+                  <span>All {activeConstituency} candidates</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#F7D154] shrink-0" />
                 </Link>
                 {activeWards.map((ward) => (
@@ -199,9 +248,9 @@ export function AreaWardFinder({
                       constituency: activeConstituency,
                       ward,
                     })}
-                    className="inline-flex items-center px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-xs sm:text-sm font-semibold text-[#0B111C] hover:border-[#8E6300] hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-between sm:justify-start gap-1 px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md border border-[#CBD5E1] bg-[#F8FAFC] text-[13px] sm:text-sm font-semibold text-[#0B111C] hover:border-[#8E6300] hover:bg-[#EEF2F6] transition-colors whitespace-nowrap"
                   >
-                    {ward}
+                    <span className="truncate">{ward}</span>
                   </Link>
                 ))}
               </>
@@ -211,7 +260,7 @@ export function AreaWardFinder({
                   type="button"
                   aria-pressed={selectedWard === 'All'}
                   onClick={() => onSelectWard?.('All')}
-                  className={`inline-flex items-center px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                  className={`col-span-2 sm:col-span-1 inline-flex items-center justify-center px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md border text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                     selectedWard === 'All'
                       ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
                       : 'bg-[#F8FAFC] text-[#0B111C] border-[#CBD5E1] hover:border-[#0D3456]'
@@ -229,13 +278,13 @@ export function AreaWardFinder({
                       onClick={() =>
                         onSelectWard?.(isWardSelected ? 'All' : ward)
                       }
-                      className={`inline-flex items-center px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-md border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                      className={`inline-flex items-center justify-start px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[38px] rounded-md border text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                         isWardSelected
                           ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
                           : 'bg-[#F8FAFC] text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300]'
                       }`}
                     >
-                      {ward}
+                      <span className="truncate">{ward}</span>
                     </button>
                   );
                 })}
