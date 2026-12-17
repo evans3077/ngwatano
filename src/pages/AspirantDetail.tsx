@@ -1302,8 +1302,8 @@ export function AspirantDetail() {
 
             <div
               ref={deskCardRef}
-              className={`bg-white border rounded-md p-4 sm:p-5 space-y-2.5 transition-colors duration-200 ${
-                mobileSpy.activeIndex === 5 ? 'border-[#8E6300]' : 'border-[#CBD5E1]'
+              className={`border-t border-[#CBD5E1] pt-5 lg:bg-white lg:border lg:rounded-md lg:p-5 space-y-2.5 transition-colors duration-200 ${
+                mobileSpy.activeIndex === 5 ? 'lg:border-[#8E6300]' : 'lg:border-[#CBD5E1]'
               } ${deskHighlight ? 'ngwatano-desk-ring' : ''}`}
             >
               <div className="space-y-0.5">

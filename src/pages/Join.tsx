@@ -236,8 +236,8 @@ export function Join() {
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#CBD5E1] rounded-lg p-3.5 sm:p-7 space-y-4 sm:space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+          <div className="lg:col-span-7 lg:bg-white lg:border lg:border-[#CBD5E1] lg:rounded-lg lg:p-7 space-y-4 sm:space-y-6">
             {registeredMember && (
               <div
                 role="status"
@@ -577,12 +577,12 @@ export function Join() {
 
           <aside className="lg:col-span-5 lg:sticky lg:top-20">
             {/* Mobile Compact Disclosure */}
-            <details className="lg:hidden bg-[#EEF2F6] text-[#0B111C] rounded-lg border border-[#CBD5E1] group">
-              <summary className="list-none cursor-pointer px-3.5 py-2.5 min-h-[42px] flex items-center justify-between gap-3 font-display text-base font-bold text-[#0B111C]">
+            <details className="lg:hidden border-y border-[#CBD5E1] text-[#0B111C] group">
+              <summary className="list-none cursor-pointer py-3 min-h-[44px] flex items-center justify-between gap-3 font-display text-base font-bold text-[#0B111C]">
                 <span>Why Join a Local Group?</span>
                 <ChevronDown className="w-4 h-4 text-[#1F2735] transition-transform group-open:rotate-180 shrink-0" />
               </summary>
-              <ul className="px-4 pb-4 divide-y divide-[#CBD5E1] border-t border-[#CBD5E1] text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+              <ul className="pb-4 divide-y divide-[#CBD5E1] border-t border-[#CBD5E1] text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                 <li className="py-2.5">
                   <span className="font-semibold text-[#0B111C] block mb-0.5">
                     Hear About Local Meetings

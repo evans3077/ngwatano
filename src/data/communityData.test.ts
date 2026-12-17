@@ -300,14 +300,14 @@ test('each aspirant gets strictly their own unique images and dedicated gallery 
 });
 
 test('curated Ngwatano group and ceremony photos are arranged chronologically with responsive WebP + JPEG assets', () => {
-  assert.equal(COMMUNITY_PHOTOS.length, 21);
+  assert.equal(COMMUNITY_PHOTOS.length, 20);
   const groupPhotos = COMMUNITY_PHOTOS.filter((p) => p.category === 'Group Photos');
   const ceremonyAndIdentityPhotos = COMMUNITY_PHOTOS.filter(
     (p) => p.category === 'Ceremony & Identity'
   );
   assert.equal(groupPhotos.length, 4);
   assert.equal(CEREMONY_INSTALLATION_PHOTOS.length, 14);
-  assert.equal(ceremonyAndIdentityPhotos.length, 17);
+  assert.equal(ceremonyAndIdentityPhotos.length, 16);
   assert.equal(groupPhotos[0].id, HERO_GROUP_PHOTO.id);
   assert.equal(HERO_MEMBER_SLIDES.length, 5);
 

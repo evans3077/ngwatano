@@ -1055,14 +1055,14 @@ function RoadStopItem({
       />
 
       <div
-        className={`rounded-md border transition-[transform,opacity,background-color,border-color] duration-200 ease-out ${
+        className={`border-b border-[#CBD5E1] sm:rounded-md sm:border transition-[transform,opacity,background-color,border-color] duration-200 ease-out ${
           isExpanded
-            ? 'bg-white border-[#CBD5E1] border-l-2 border-l-[#8E6300] sm:translate-x-1 opacity-100'
+            ? 'bg-white sm:border-[#CBD5E1] border-l-2 border-l-[#8E6300] sm:translate-x-1 opacity-100'
             : isHighlighted
-            ? 'bg-white border-[#CBD5E1] border-l-2 border-l-[#8E6300] sm:translate-x-1 opacity-100'
+            ? 'bg-white sm:border-[#CBD5E1] border-l-2 border-l-[#8E6300] sm:translate-x-1 opacity-100'
             : hasAnyFocus
-            ? 'bg-white border-[#CBD5E1] opacity-100 hover:bg-white hover:border-l-2 hover:border-l-[#8E6300] sm:hover:translate-x-1'
-            : 'bg-white border-[#CBD5E1] hover:bg-white hover:border-l-2 hover:border-l-[#8E6300] sm:hover:translate-x-1'
+            ? 'sm:bg-white sm:border-[#CBD5E1] opacity-100 hover:bg-white hover:border-l-2 hover:border-l-[#8E6300] sm:hover:translate-x-1'
+            : 'sm:bg-white sm:border-[#CBD5E1] hover:bg-white hover:border-l-2 hover:border-l-[#8E6300] sm:hover:translate-x-1'
         }`}
       >
         <button

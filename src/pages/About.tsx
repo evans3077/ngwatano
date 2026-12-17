@@ -36,9 +36,27 @@ import {
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
 import type { CommitteeMember } from '../types/ngwatano';
+import type { KeyPillarItem } from '../data/communityLeadership';
 import { buildAboutJsonLd, getSiteOrigin, usePageSeo } from '../utils/seo';
 
 type CommitteeFilter = 'All' | CommitteeMember['category'];
+type ObjectivePillarFilter = 'All' | KeyPillarItem['title'];
+
+const CORE_VALUE_NOTES: Record<string, string> = {
+  'Fear of God': 'Rooted in reverence, humility, and ethical stewardship.',
+  Unity: 'Standing together across families, chamas, and ward chapters.',
+  Integrity: 'Honest conduct in community trust and public service.',
+  Accountability: 'Open records and clear answers from leaders to residents.',
+  Excellence: 'Disciplined execution in education, welfare, and enterprise.',
+  'Servant Leadership': 'Putting household needs ahead of personal ambition.',
+};
+
+const OBJECTIVE_FILTER_OPTIONS: readonly ObjectivePillarFilter[] = [
+  'All',
+  'Social',
+  'Economic',
+  'Political',
+];
 
 const WELFARE_FOUNDATIONS = [
   {
@@ -151,6 +169,11 @@ export function About() {
   const [categoryFilter, setCategoryFilter] = useState<CommitteeFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [openGuidelineId, setOpenGuidelineId] = useState<string>('conduct');
+  const [objectivePillarFilter, setObjectivePillarFilter] =
+    useState<ObjectivePillarFilter>('All');
+
+  const vmvoRef = useRef<HTMLDivElement | null>(null);
+  const vmvoVisible = useRevealOnce(vmvoRef, 0.04);
 
   const rootsStickyRef = useRef<HTMLDivElement | null>(null);
   const canRootsStick = useStickySafe(rootsStickyRef, 108, committee.length);
@@ -169,6 +192,13 @@ export function About() {
 
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const galleryVisible = useRevealOnce(galleryRef, 0.02);
+
+  const filteredObjectives = useMemo(() => {
+    if (objectivePillarFilter === 'All') return COMMUNITY_OBJECTIVES;
+    return COMMUNITY_OBJECTIVES.filter(
+      (item) => item.pillar === objectivePillarFilter
+    );
+  }, [objectivePillarFilter]);
 
   const filteredCommittee = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -243,7 +273,7 @@ export function About() {
 
           <div className="lg:col-span-5 space-y-4">
             <figure className="space-y-2.5">
-              <div className="rounded-md overflow-hidden bg-[#EEF2F6] aspect-[4/3]">
+              <div className="rounded-md overflow-hidden bg-[#EEF2F6] aspect-[3/2]">
                 <picture className="block w-full h-full">
                   <source
                     srcSet={aboutHeroPhoto.webpSrcSet ?? aboutHeroPhoto.src}
@@ -259,7 +289,7 @@ export function About() {
                     decoding="async"
                     referrerPolicy="no-referrer"
                     style={{
-                      objectPosition: aboutHeroPhoto.objectPosition ?? '50% 42%',
+                      objectPosition: aboutHeroPhoto.objectPosition ?? '50% 35%',
                     }}
                     className="w-full h-full object-cover"
                   />
@@ -407,13 +437,25 @@ export function About() {
         id="vmvo"
         className="bg-[#EEF2F6] border-b border-[#CBD5E1] scroll-mt-20"
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-16 space-y-6 sm:space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-            <div className="max-w-2xl space-y-1">
-              <p className="text-xs font-semibold text-[#5B3D00]">
-                Official Ngwatano Charter
-              </p>
-              <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
+        <div
+          ref={vmvoRef}
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-7 lg:py-16 space-y-8 sm:space-y-12"
+        >
+          {/* Section Header */}
+          <div
+            data-visible={vmvoVisible}
+            className="ngwatano-reveal flex flex-col md:flex-row md:items-end justify-between gap-3"
+          >
+            <div className="max-w-2xl space-y-1.5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#5B3D00]">
+                <span
+                  aria-hidden="true"
+                  data-visible={vmvoVisible}
+                  className="ngwatano-rule-draw h-[2px] w-6 bg-[#8E6300] shrink-0"
+                />
+                <span>Official Ngwatano Charter</span>
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
                 Purpose, Vision, Mission, Pillars &amp; Objectives
               </h2>
               <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
@@ -423,82 +465,125 @@ export function About() {
             </div>
             <Link
               to="/join"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0"
+              className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0 transition-colors"
             >
               <span>Register your member or group chapter</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
             </Link>
           </div>
 
-          {/* Identity & Purpose Editorial Anchor */}
-          <div className="border-t-2 border-[#0D1524] pt-5 sm:pt-7 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-8 items-baseline">
-            <div className="md:col-span-4 space-y-1">
-              <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
-                Purpose
-              </p>
-              <p className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C]">
+          {/* 00 · Purpose: Unity (Single Dark Coastal Band — Zero Nested Cards) */}
+          <article
+            data-visible={vmvoVisible}
+            data-delay="1"
+            className="ngwatano-reveal rounded-md bg-[#0D1524] text-white p-5 sm:p-8 lg:p-9 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start"
+          >
+            <div className="lg:col-span-4 space-y-1.5">
+              <div className="flex items-center gap-2.5">
+                <span aria-hidden="true" className="h-[2px] w-5 bg-[#E2AD24]" />
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#F7D154]">
+                  Founding Purpose
+                </span>
+              </div>
+              <h3 className="font-display text-3xl sm:text-4xl font-bold text-white leading-[1.08]">
                 {OFFICIAL_PURPOSE}
+              </h3>
+              <p className="text-xs text-[#CBD5E1] font-medium">
+                {OFFICIAL_TAGLINE}
               </p>
             </div>
-            <div className="md:col-span-8 md:border-l md:border-[#CBD5E1] md:pl-8 space-y-1">
-              <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
+
+            <div className="lg:col-span-8 border-t border-white/15 pt-4 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8 space-y-1.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#F7D154]">
                 Our Unity Pledge
               </p>
-              <p className="text-sm sm:text-lg text-[#0B111C] leading-relaxed font-medium">
+              <p className="text-sm sm:text-base lg:text-lg text-[#F8FAFC] leading-relaxed font-medium">
                 {ABOUT_UNITY_STATEMENT}
               </p>
             </div>
-          </div>
+          </article>
 
-          {/* Vision & Mission */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 border-t border-[#CBD5E1] pt-6 sm:pt-8">
-            <article className="space-y-2">
-              <div className="flex items-center gap-2.5">
-                <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300]" />
-                <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
-                  01 · Vision
+          {/* 01 · Vision & 02 · Mission Open Broadsheet Pair */}
+          <div
+            data-visible={vmvoVisible}
+            data-delay="2"
+            className="ngwatano-reveal grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10"
+          >
+            <article className="group border-t-2 border-[#0D1524] hover:border-[#8E6300] pt-4 sm:pt-5 space-y-2.5 transition-colors duration-200">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
+                  <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
+                    01 · Vision
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] font-medium text-[#454E5E]">
+                  Horizon
                 </span>
               </div>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-snug">
                 {OFFICIAL_VISION}
               </h3>
+              <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                A dependable community home offering solidarity, mentorship, and
+                shared dignity for Kamba households across every Kilifi ward.
+              </p>
             </article>
 
-            <article className="border-t border-[#CBD5E1] pt-5 md:border-t-0 md:pt-0 md:border-l md:pl-8 space-y-2">
-              <div className="flex items-center gap-2.5">
-                <span aria-hidden="true" className="h-[2px] w-5 bg-[#8E6300]" />
-                <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
-                  02 · Mission
+            <article className="group border-t-2 border-[#0D1524] hover:border-[#8E6300] pt-4 sm:pt-5 space-y-2.5 transition-colors duration-200">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
+                  <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
+                    02 · Mission
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] font-medium text-[#454E5E]">
+                  Mandate
                 </span>
               </div>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-snug">
                 {OFFICIAL_MISSION}
               </h3>
+              <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                Cultivating servant-hearted, transparent leaders connected directly
+                to ward priorities from County Hall down.
+              </p>
             </article>
           </div>
 
-          {/* Key Pillars: Social, Economic, Political */}
-          <div className="space-y-4 sm:space-y-5">
+          {/* 03 · Key Pillars: Social, Economic, Political (Open Editorial Columns) */}
+          <div
+            data-visible={vmvoVisible}
+            data-delay="3"
+            className="ngwatano-reveal space-y-4 sm:space-y-5"
+          >
             <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
               <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
                 03 · Key Pillars
               </h3>
               <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
-                3 Pillars
+                {KEY_PILLARS.length} Pillars
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <div className="divide-y divide-[#CBD5E1] border-b border-[#CBD5E1] md:border-b-0 md:divide-y-0 md:grid md:grid-cols-3 md:gap-8">
               {KEY_PILLARS.map((pillar) => (
                 <article
                   key={pillar.id}
-                  className="flex flex-col justify-between gap-3 pt-1"
+                  className="group py-4 md:py-0 md:border-t-2 md:border-[#0D1524] md:hover:border-[#8E6300] md:pt-5 flex flex-col justify-between gap-3 transition-colors duration-200"
                 >
                   <div className="space-y-2">
-                    <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] block">
-                      Pillar {pillar.index}
-                    </span>
-                    <h4 className="font-display text-xl font-bold text-[#0B111C]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
+                        Pillar {pillar.index}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-[2px] w-4 bg-[#8E6300] transition-[width] duration-200 group-hover:w-8"
+                      />
+                    </div>
+                    <h4 className="font-display text-xl font-bold text-[#0B111C] group-hover:text-[#0D3456] transition-colors">
                       {pillar.title}
                     </h4>
                     <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
@@ -508,70 +593,127 @@ export function About() {
 
                   <Link
                     to={pillar.actionTo}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] pt-1"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] group-hover:text-[#0B111C] pt-1 transition-colors"
                   >
                     <span>{pillar.actionLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1" />
                   </Link>
                 </article>
               ))}
             </div>
           </div>
 
-          {/* Core Values */}
-          <div className="space-y-3 sm:space-y-4">
+          {/* 04 · Core Values (Clean Open Grid) */}
+          <div
+            data-visible={vmvoVisible}
+            data-delay="3"
+            className="ngwatano-reveal space-y-4 sm:space-y-5"
+          >
             <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
               <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
                 04 · Core Values
               </h3>
               <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
-                {CORE_VALUES.length} Values
+                {CORE_VALUES.length} Guiding Values
               </span>
             </div>
 
-            <ol className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 pt-1">
+            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 sm:gap-y-6">
               {CORE_VALUES.map((value, idx) => (
                 <li
                   key={value}
-                  className="flex items-baseline gap-2.5 border-l-2 border-[#CBD5E1] pl-3 py-0.5"
+                  className="border-t border-[#CBD5E1] hover:border-[#8E6300] pt-3 sm:pt-4 space-y-1 transition-colors duration-200"
                 >
-                  <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <span className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
-                    {value}
-                  </span>
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <p className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
+                      {value}
+                    </p>
+                  </div>
+                  {CORE_VALUE_NOTES[value] && (
+                    <p className="text-xs text-[#363F4F] leading-relaxed pl-6">
+                      {CORE_VALUE_NOTES[value]}
+                    </p>
+                  )}
                 </li>
               ))}
             </ol>
           </div>
 
-          {/* 7 Official Objectives */}
-          <div className="space-y-3 sm:space-y-4">
-            <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
-              <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
-                05 · Objectives
-              </h3>
-              <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00]">
-                {COMMUNITY_OBJECTIVES.length} Objectives
-              </span>
+          {/* 05 · Objectives (Open Hairline Ledger with Interactive Pillar Filter) */}
+          <div
+            data-visible={vmvoVisible}
+            data-delay="4"
+            className="ngwatano-reveal space-y-3 sm:space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#CBD5E1] pb-3">
+              <div className="space-y-0.5">
+                <h3 className="font-display text-lg sm:text-2xl font-bold text-[#0B111C]">
+                  05 · Objectives
+                </h3>
+                <p className="text-xs text-[#363F4F]">
+                  Filter our {COMMUNITY_OBJECTIVES.length} constitutional objectives by focus pillar.
+                </p>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Filter objectives by pillar"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {OBJECTIVE_FILTER_OPTIONS.map((pillarOption) => {
+                  const isSelected = objectivePillarFilter === pillarOption;
+                  const count =
+                    pillarOption === 'All'
+                      ? COMMUNITY_OBJECTIVES.length
+                      : COMMUNITY_OBJECTIVES.filter((o) => o.pillar === pillarOption).length;
+                  return (
+                    <button
+                      key={pillarOption}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setObjectivePillarFilter(pillarOption)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#0D1524] text-white'
+                          : 'bg-white text-[#0B111C] border border-[#CBD5E1] hover:border-[#0D3456]'
+                      }`}
+                    >
+                      <span>{pillarOption === 'All' ? 'All' : pillarOption}</span>
+                      <span
+                        className={`font-mono tabular-nums text-[11px] ${
+                          isSelected ? 'text-[#F7D154]' : 'text-[#5B3D00]'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <ol className="divide-y divide-[#CBD5E1] border-b border-[#CBD5E1]">
-              {COMMUNITY_OBJECTIVES.map((objective) => (
+            <ol
+              key={objectivePillarFilter}
+              className="ngwatano-panel-enter divide-y divide-[#CBD5E1] border-b border-[#CBD5E1]"
+            >
+              {filteredObjectives.map((objective) => (
                 <li
                   key={objective.index}
-                  className="py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4"
+                  className="group py-3.5 sm:py-4 sm:px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-5 hover:bg-white/75 transition-colors"
                 >
-                  <div className="flex items-baseline gap-3 min-w-0">
-                    <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] pt-1 shrink-0">
                       {objective.index}
                     </span>
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-sm sm:text-base font-medium text-[#0B111C] leading-snug">
+                      <p className="text-sm sm:text-base font-semibold text-[#0B111C] leading-snug">
                         {objective.text}
                       </p>
-                      <p className="text-xs text-[#363F4F]">
+                      <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#454E5E]">
                         {objective.pillar} Pillar
                       </p>
                     </div>
@@ -579,10 +721,10 @@ export function About() {
 
                   <Link
                     to={objective.actionTo}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0 pl-7 sm:pl-0"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0 pl-7 sm:pl-0 transition-colors"
                   >
                     <span>{objective.actionLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
                   </Link>
                 </li>
               ))}
@@ -1126,7 +1268,7 @@ export function About() {
               ))}
           </div>
 
-          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-7 no-scrollbar">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-2 md:max-w-3xl md:gap-7 no-scrollbar">
             <figure
               data-visible={galleryVisible}
               className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none space-y-2"
@@ -1159,36 +1301,6 @@ export function About() {
             <figure
               data-visible={galleryVisible}
               style={{ transitionDelay: '70ms' }}
-              className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none space-y-2"
-            >
-              <div className="rounded-md overflow-hidden bg-[#EEF2F6]">
-                <picture>
-                  <source
-                    srcSet="/images/cap-2-480.webp 480w, /images/cap-2.webp 900w"
-                    sizes="(max-width: 767px) 72vw, 360px"
-                    type="image/webp"
-                  />
-                  <img
-                    src="/images/cap-2.jpeg"
-                    alt="Close-up view of a white Ngwatano cap with the handshake emblem"
-                    width={900}
-                    height={1200}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    decoding="async"
-                    data-visible={galleryVisible}
-                    className="ngwatano-media-settle w-full aspect-[4/5] object-cover object-center"
-                  />
-                </picture>
-              </div>
-              <figcaption className="text-xs text-[#1F2735]">
-                Close-up angle of the white Ngwatano cap featuring the handshake emblem.
-              </figcaption>
-            </figure>
-
-            <figure
-              data-visible={galleryVisible}
-              style={{ transitionDelay: '140ms' }}
               className="ngwatano-reveal w-[72vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none space-y-2"
             >
               <div className="rounded-md overflow-hidden bg-[#EEF2F6] p-2">

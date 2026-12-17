@@ -26,10 +26,10 @@ const DEFAULT_INTERVAL_MS = 8000;
  * person in 4:3 group shots and 3:2 ceremony photographs stays uncropped.
  */
 const HERO_OBJECT_POSITIONS: Record<string, string> = {
-  'photo-group-official-portrait': '50% 34%',
-  'photo-group-courtyard-closeup': '50% 56%',
-  'photo-group-golden-hour': '50% 42%',
-  'photo-group-candid-garden': '50% 38%',
+  'photo-group-official-portrait': '50% 35%',
+  'photo-group-courtyard-closeup': '50% 35%',
+  'photo-group-golden-hour': '50% 35%',
+  'photo-group-candid-garden': '50% 35%',
   'photo-ceremony-06-oath-of-office': '50% 22%',
   'photo-ceremony-07-elder-staff': '50% 20%',
   'photo-ceremony-12-red-carpet-unity': '50% 26%',
