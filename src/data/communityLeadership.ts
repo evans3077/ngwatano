@@ -4,7 +4,10 @@ export interface OfficeHolder {
   name: string;
   initials: string;
   romanIndex: string;
+  foreword: string;
   photoUrl?: string;
+  photoWebpSrcSet?: string;
+  isPlaceholderPortrait?: boolean;
   videoUrl?: string;
   videoLabel?: string;
 }
@@ -38,6 +41,9 @@ export const OFFICIAL_TAGLINE = 'ONE COMMUNITY. ONE VOICE. ONE FUTURE';
 
 export const COMMUNITY_HOME_STATEMENT =
   'The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County.';
+
+export const ABOUT_UNITY_STATEMENT =
+  'Unity is the shared bond bringing together every Kamba household, women’s chama, youth network, and elder across Kilifi County—standing beside one another in times of need, strengthening economic self-reliance, and speaking with one steady, constructive voice from the ward to County Hall.';
 
 export const OFFICIAL_VISION = 'To be the Pillar of hope to the Community.';
 export const OFFICIAL_MISSION = 'To provide transformative leadership to our community.';
@@ -129,7 +135,7 @@ export const COMMUNITY_OBJECTIVES: readonly ObjectiveItem[] = [
     index: '07',
     text: 'To provide guidance to the Kamba community',
     pillar: 'Political',
-    actionLabel: 'Meet community stewards',
+    actionLabel: 'Meet community leadership',
     actionTo: '/about#leadership',
   },
 ];
@@ -141,6 +147,12 @@ export const COMMUNITY_LEADERSHIP: OfficeHolder[] = [
     name: 'Advocate Geoffrey Wambua Kilonzo',
     initials: 'GK',
     romanIndex: 'I',
+    foreword:
+      'True community strength endures when grounded in integrity, mutual respect, and steady elder counsel. As custodian of Ngwatano across Kilifi County, our commitment is to keep every household, group, and generation united in dignity and shared purpose.',
+    photoUrl: '/assets/stewards/patron.jpg',
+    photoWebpSrcSet:
+      '/assets/stewards/patron-320.webp 320w, /assets/stewards/patron-640.webp 640w',
+    isPlaceholderPortrait: true,
     videoUrl: 'https://www.youtube.com/watch?v=9YJAehbEs9k',
     videoLabel: 'Patron Address',
   },
@@ -150,6 +162,12 @@ export const COMMUNITY_LEADERSHIP: OfficeHolder[] = [
     name: 'Dr. Titus Mutua Kangangi, PhD',
     initials: 'TM',
     romanIndex: 'II',
+    foreword:
+      'Unity calls for one clear, informed voice rooted in listening to our people across every constituency and ward. Through honest dialogue and cultural pride, Ngwatano turns shared concerns into respected representation across Kilifi.',
+    photoUrl: '/assets/stewards/spokesperson.jpg',
+    photoWebpSrcSet:
+      '/assets/stewards/spokesperson-320.webp 320w, /assets/stewards/spokesperson-640.webp 640w',
+    isPlaceholderPortrait: true,
     videoUrl: 'https://www.youtube.com/watch?v=ZLe5YDO7Ssc',
     videoLabel: 'Spokesman Address',
   },
@@ -159,6 +177,12 @@ export const COMMUNITY_LEADERSHIP: OfficeHolder[] = [
     name: 'Mr. Augustus Munyoki Mulwa',
     initials: 'AM',
     romanIndex: 'III',
+    foreword:
+      'Ngwatano is our practical home—where women chamas, traders, youth networks, and ward elders coordinate welfare and progress together. From Mariakani to Malindi and Magarini, organized leadership builds lasting opportunity for all.',
+    photoUrl: '/assets/stewards/chairman.jpg',
+    photoWebpSrcSet:
+      '/assets/stewards/chairman-320.webp 320w, /assets/stewards/chairman-640.webp 640w',
+    isPlaceholderPortrait: true,
     videoUrl: 'https://www.youtube.com/watch?v=OdsMdoKColc',
     videoLabel: 'Chairman Remarks',
   },

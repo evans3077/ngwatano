@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  ABOUT_UNITY_STATEMENT,
   COMMUNITY_HOME_STATEMENT,
   COMMUNITY_LEADERSHIP,
   COMMUNITY_OBJECTIVES,
@@ -92,6 +93,9 @@ test('official tagline, charter statements, pillars, values, objectives, and lea
   assert.equal(COMMUNITY_OBJECTIVES[0].text, 'To promote education in our community');
   assert.equal(COMMUNITY_OBJECTIVES[6].text, 'To provide guidance to the Kamba community');
 
+  assert.notEqual(ABOUT_UNITY_STATEMENT, COMMUNITY_HOME_STATEMENT);
+  assert.equal(ABOUT_UNITY_STATEMENT.includes('Kilifi County'), true);
+
   assert.deepEqual(
     COMMUNITY_LEADERSHIP.map((l) => ({ role: l.role, name: l.name })),
     [
@@ -102,6 +106,13 @@ test('official tagline, charter statements, pillars, values, objectives, and lea
   );
   for (const leader of COMMUNITY_LEADERSHIP) {
     assert.ok(leader.romanIndex);
+    assert.ok(leader.foreword.length >= 80, `Expected foreword for ${leader.name}`);
+    assert.ok(leader.photoUrl, `Expected portrait URL for ${leader.name}`);
+    assert.equal(
+      existsSync(resolve(process.cwd(), 'public', leader.photoUrl.replace(/^\//, ''))),
+      true,
+      `Missing steward portrait file: ${leader.photoUrl}`
+    );
     if (leader.videoUrl) {
       assert.ok(extractYouTubeId(leader.videoUrl));
     }
@@ -302,7 +313,7 @@ test('curated Ngwatano group photos are arranged cleanly with landscape dimensio
   }
 });
 
-test('demo committee members and fabricated names are removed while real stewards remain intact', () => {
+test('demo committee members and fabricated names are removed while community leaders remain intact', () => {
   assert.deepEqual(SEED_DATABASE.committee, []);
   const seedText = readFileSync(resolve(process.cwd(), 'src/data/seedData.ts'), 'utf8');
   const removedDemoNames = [

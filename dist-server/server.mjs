@@ -3429,9 +3429,9 @@ async function startServer() {
         maxAge: "1h",
         setHeaders(res, filePath) {
           const normalized = filePath.split(path.sep).join("/");
-          if (normalized.includes("/assets/") && !normalized.includes("/assets/aistudio/")) {
+          if (normalized.includes("/assets/") && !normalized.includes("/assets/aistudio/") && !normalized.includes("/assets/stewards/")) {
             res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-          } else if (normalized.includes("/assets/aistudio/") || normalized.includes("/images/")) {
+          } else if (normalized.includes("/assets/aistudio/") || normalized.includes("/assets/stewards/") || normalized.includes("/images/")) {
             res.setHeader(
               "Cache-Control",
               "public, max-age=2592000, stale-while-revalidate=86400"

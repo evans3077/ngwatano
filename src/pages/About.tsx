@@ -8,9 +8,11 @@ import {
   Search,
 } from 'lucide-react';
 import { YouTubeIcon } from '../components/BrandIcons';
+import { LeaderPortrait } from '../components/LeadershipTriangle';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
+  ABOUT_UNITY_STATEMENT,
   COMMUNITY_HOME_STATEMENT,
   COMMUNITY_LEADERSHIP,
   COMMUNITY_OBJECTIVES,
@@ -267,14 +269,10 @@ export function About() {
               </div>
               <div className="px-2">
                 <p className="font-mono tabular-nums text-lg font-bold text-[#0B111C]">
-                  {committee.length > 0
-                    ? committee.length
-                    : COMMUNITY_LEADERSHIP.length}
+                  {committee.length > 0 ? committee.length : KEY_PILLARS.length}
                 </p>
                 <p className="text-xs text-[#1F2735]">
-                  {committee.length > 0
-                    ? 'Committee Leads'
-                    : 'Community Leaders'}
+                  {committee.length > 0 ? 'Committee Leads' : 'Key Pillars'}
                 </p>
               </div>
             </div>
@@ -291,13 +289,13 @@ export function About() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="space-y-1 max-w-2xl">
               <p className="text-xs font-semibold text-[#5B3D00]">
-                Stewards
+                Image of Ngwatano
               </p>
               <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
                 Community Leaders
               </h2>
               <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-                Key elders and stewards guiding Ngwatano across Kilifi County.
+                The Patron, Spokesperson, and Chairman guiding Ngwatano across Kilifi County.
               </p>
             </div>
             <a
@@ -313,53 +311,31 @@ export function About() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            {COMMUNITY_LEADERSHIP.map((leader, idx) => (
+            {COMMUNITY_LEADERSHIP.map((leader) => (
               <article
                 key={leader.id}
                 className="bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#8E6300] transition-colors duration-200 rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E2E8F0]">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-[#5B3D00]">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] uppercase text-[#5B3D00]">
                       <span
                         aria-hidden="true"
                         className="h-[2px] w-4 bg-[#8E6300] shrink-0"
                       />
                       <span>{leader.role}</span>
                     </span>
-                    <span className="font-display italic text-xs font-semibold text-[#363F4F]">
-                      Steward {leader.romanIndex || String(idx + 1)}
+                    <span className="font-mono text-[11px] font-medium text-[#363F4F]">
+                      Foreword
                     </span>
                   </div>
 
                   <div className="flex items-center gap-4">
-                    {leader.photoUrl ? (
-                      <img
-                        src={leader.photoUrl}
-                        alt={`${leader.name} — ${leader.role}`}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        decoding="async"
-                        className="w-[72px] h-[72px] rounded-full object-cover object-top border border-[#8E6300] p-0.5 bg-white shrink-0"
-                      />
-                    ) : (
-                      <div
-                        aria-hidden="true"
-                        className="w-[72px] h-[72px] rounded-full border border-[#8E6300]/70 p-[3px] bg-white shrink-0"
-                      >
-                        <div className="w-full h-full rounded-full bg-[#0D1524] border border-[#F7D154]/60 flex flex-col items-center justify-center">
-                          <span className="font-display text-lg font-bold text-[#F7D154] tracking-wide leading-none">
-                            {leader.initials}
-                          </span>
-                          <span
-                            className="w-5 h-px bg-[#F7D154]/45 my-1"
-                          />
-                          <span className="font-display italic text-[11px] font-semibold text-[#E2E8F0] leading-none">
-                            {leader.romanIndex || String(idx + 1)}
-                          </span>
-                        </div>
-                      </div>
-                    )}
+                    <LeaderPortrait
+                      leader={leader}
+                      sizeClass="w-[72px]"
+                      sizes="72px"
+                    />
 
                     <div className="min-w-0 space-y-0.5">
                       <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C] leading-snug">
@@ -370,6 +346,10 @@ export function About() {
                       </p>
                     </div>
                   </div>
+
+                  <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                    &ldquo;{leader.foreword}&rdquo;
+                  </p>
                 </div>
 
                 {leader.videoUrl && (
@@ -432,10 +412,10 @@ export function About() {
             </div>
             <div className="md:col-span-8 space-y-1">
               <p className="text-xs font-semibold tracking-wide text-[#F7D154]">
-                NGWATANO
+                Our Unity Pledge
               </p>
               <p className="text-sm sm:text-lg text-[#E2E8F0] leading-relaxed font-medium">
-                {COMMUNITY_HOME_STATEMENT}
+                {ABOUT_UNITY_STATEMENT}
               </p>
             </div>
           </div>

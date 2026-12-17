@@ -11,10 +11,12 @@ import { AreaWardFinder } from '../components/AreaWardFinder';
 import { AspirantCard } from '../components/AspirantCard';
 import { YouTubeIcon } from '../components/BrandIcons';
 import { HeroMemberShowcase } from '../components/HeroMemberShowcase';
+import { LeadershipTriangle } from '../components/LeadershipTriangle';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
+  ABOUT_UNITY_STATEMENT,
   COMMUNITY_HOME_STATEMENT,
   CORE_VALUES,
   OFFICIAL_MISSION,
@@ -297,7 +299,10 @@ export function Home() {
         </div>
       </section>
 
-      {/* 3. Ngwatano Unity Slate (Strict 5-Element Candidate Showcase) */}
+      {/* 3. Community Stewards Inverted Triangle (Chairman & Spokesperson above Patron) */}
+      <LeadershipTriangle />
+
+      {/* 4. Ngwatano Unity Slate (Strict 5-Element Candidate Showcase) */}
       {leadAspirant && (
         <section
           ref={leadSectionRef}
@@ -673,10 +678,122 @@ export function Home() {
         </div>
       </section>
 
-      {/* 5. Leaders Video + What Chapters Focus On (Trimmed & Plain) */}
+      {/* 6. Official Ngwatano Charter (Purpose, Vision, Mission, Core Values) + Leaders Video & Key Pillars */}
       <section className="bg-[#EEF2F6] border-b border-[#CBD5E1]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-5 lg:gap-12 items-start">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-14 space-y-8 sm:space-y-12">
+          {/* Structured Full-Width Charter Presentation */}
+          <div id="home-charter" className="space-y-5 sm:space-y-6 scroll-mt-20">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
+              <div className="max-w-2xl space-y-1">
+                <p className="text-xs font-semibold text-[#5B3D00]">
+                  Official Ngwatano Charter
+                </p>
+                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
+                  Purpose, Vision, Mission &amp; Core Values
+                </h2>
+                <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+                  The founding commitments uniting every family, chama, and ward
+                  chapter across Kilifi County.
+                </p>
+              </div>
+              <Link
+                to="/about#vmvo"
+                className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0"
+              >
+                <span>Read full Charter &amp; 7 Objectives</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
+            </div>
+
+            {/* Purpose Anchor + Vision & Mission */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+              <article className="lg:col-span-5 bg-[#0D1524] text-white border border-[#8E6300] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span aria-hidden="true" className="h-[2px] w-4 bg-[#F7D154]" />
+                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.06em] text-[#F7D154]">
+                      Purpose
+                    </span>
+                  </div>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+                    {OFFICIAL_PURPOSE}
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-[#E2E8F0] leading-relaxed">
+                  {ABOUT_UNITY_STATEMENT}
+                </p>
+              </article>
+
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+                <article className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
+                      <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
+                        01 · Vision
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C] leading-snug">
+                      {OFFICIAL_VISION}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-[#363F4F] leading-relaxed pt-2 border-t border-[#EEF2F6]">
+                    A dependable community home offering stability, mentorship,
+                    and shared hope across Kilifi.
+                  </p>
+                </article>
+
+                <article className="bg-white border border-[#CBD5E1] rounded-lg p-5 sm:p-6 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300]" />
+                      <span className="font-mono tabular-nums text-xs font-semibold uppercase tracking-[0.06em] text-[#5B3D00]">
+                        02 · Mission
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B111C] leading-snug">
+                      {OFFICIAL_MISSION}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-[#363F4F] leading-relaxed pt-2 border-t border-[#EEF2F6]">
+                    Raising servant-hearted, accountable leaders connected to
+                    ward priorities from County Hall down.
+                  </p>
+                </article>
+              </div>
+            </div>
+
+            {/* Core Values Structured Strip */}
+            <div className="space-y-3">
+              <div className="flex items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
+                  Core Values
+                </h3>
+                <span className="text-xs font-medium text-[#5B3D00]">
+                  Guiding Principles
+                </span>
+              </div>
+
+              <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                {CORE_VALUES.map((value, idx) => (
+                  <li
+                    key={value}
+                    className="bg-white border border-[#CBD5E1] rounded-md px-3.5 py-3 flex items-center gap-2.5"
+                  >
+                    <span className="font-mono tabular-nums text-xs font-semibold text-[#5B3D00] shrink-0">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="font-display text-[13px] sm:text-sm font-bold text-[#0B111C] leading-snug">
+                      {value}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          {/* Videos & 3 Core Pillars Split */}
+          <div className="pt-6 sm:pt-10 border-t border-[#CBD5E1] grid grid-cols-1 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-5 lg:gap-12 items-start">
             <div className="space-y-2 lg:sticky lg:top-[76px] lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto no-scrollbar">
               <div className="space-y-1">
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C] leading-tight [text-wrap:balance]">
@@ -768,30 +885,17 @@ export function Home() {
               </div>
             </div>
 
-            <div className="min-w-0 space-y-2.5 lg:space-y-5">
-              <div className="space-y-1.5 sm:space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#5B3D00]">
-                    Purpose: {OFFICIAL_PURPOSE} · Social · Economic · Political
-                  </p>
-                  <Link
-                    to="/about#vmvo"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C]"
-                  >
-                    <span>Read full Charter &amp; 7 Objectives</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
-                  Our Vision, Pillars &amp; Core Values
+            <div className="min-w-0 space-y-2.5 lg:space-y-4">
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-[#5B3D00]">
+                  Three Core Pillars
+                </p>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B111C]">
+                  How Our Community Serves Kilifi
                 </h2>
                 <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed max-w-prose">
-                  <strong className="text-[#0B111C]">Vision:</strong> {OFFICIAL_VISION}{' '}
-                  <strong className="text-[#0B111C]">Mission:</strong> {OFFICIAL_MISSION}
-                </p>
-                <p className="text-xs text-[#363F4F] leading-relaxed">
-                  <strong className="text-[#0B111C]">Core Values:</strong>{' '}
-                  {CORE_VALUES.join(' · ')}
+                  Social solidarity, economic enterprise, and accountable civic
+                  representation working together across all 7 constituencies.
                 </p>
               </div>
 
