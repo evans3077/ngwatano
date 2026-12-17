@@ -1,5 +1,5 @@
 export default [
   {
-    ignores: ['dist/**/*', 'node_modules/**/*'],
+    ignores: ['dist/**/*', 'dist-server/**/*', 'node_modules/**/*'],
   },
 ];

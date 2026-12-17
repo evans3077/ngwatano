@@ -27,9 +27,19 @@ Official web platform for **The Kilifi Kamba Community ("Ngwatano")**, connectin
    - Open **phpMyAdmin**, select your new database, and open the **Import** tab.
    - First import `server/schema.sql` to create the tables (`aspirants`, `videos`, `events`, `announcements`, `committee_members`, `ward_registrations`, `resident_inquiries`, and `app_settings`).
    - Next import `server/seed.sql` to load the initial Ngwatano directory, events, committee, and announcement (safe to re-run).
-3. **Configure environment variables**:
-   - Copy `.env.example` to `.env` (or add these directly in HostAfrica's **Setup Node.js App** environment variables panel — never expose them in the frontend or commit `.env`):
-     - `PORT=3000` (or the port assigned by HostAfrica)
+3. **Upload files & match `PassengerAppRoot` in cPanel (`Setup Node.js App`)**:
+   - Create a folder **outside** `public_html`, e.g. `/home/<cpanel-username>/ngwatano`, and upload all project files directly inside it (`package.json`, `app.cjs`, `server.ts`, `server/`, `src/`, `public/`, `index.html`, `vite.config.ts`, `tsconfig.json`, `scripts/`).
+   - Make sure the zip did **not** extract into a nested subfolder (for example `/home/<cpanel-username>/ngwatano/ngwatano-main/package.json` will cause **`PassengerAppRoot does not exist`** or startup failures).
+   - In cPanel → **Setup Node.js App**:
+     - **Node.js version**: `20.x` or `22.x`
+     - **Application mode**: `Production`
+     - **Application root**: `ngwatano` *(this sets `PassengerAppRoot "/home/<cpanel-username>/ngwatano"` and MUST point to the exact folder containing `package.json` and `app.cjs`)*
+     - **Application URL**: your domain (e.g. leave blank / `/` for root domain)
+     - **Application startup file**: `app.cjs` *(do not set `server.ts` directly — Phusion Passenger requires a `.cjs`/`.js` startup file)*
+4. **Configure environment variables**:
+   - Add these in cPanel **Setup Node.js App** → **Environment variables** (or copy `.env.example` to `.env` inside `/home/<cpanel-username>/ngwatano/` — never expose them in the frontend or commit `.env`):
+     - `NODE_ENV=production`
+     - `PORT=3000` (Passenger overrides this automatically when active)
      - `DB_HOST=localhost` (or your HostAfrica MySQL hostname)
      - `DB_PORT=3306`
      - `DB_NAME=` your database name
@@ -39,13 +49,9 @@ Official web platform for **The Kilifi Kamba Community ("Ngwatano")**, connectin
      - `ADMIN_PASSCODE=` strong passcode for `/admin` sign-in (if omitted, `/admin` allows a one-time initial passcode claim stored as a salted hash)
      - `VITE_NGWATANO_WHATSAPP_NUMBER=` optional WhatsApp contact number
      - `VITE_SITE_URL=` canonical public URL (e.g. `https://yourdomain.co.ke`)
-4. **Build and start the application**:
-   - Install dependencies and build the production bundle:
-     ```bash
-     npm install
-     npm run build
-     ```
-   - Start on **Node.js 22+** with `npm start` (`node server.ts`), or on **Node.js 20** with `npx tsx server.ts`.
+5. **Install, build, and start**:
+   - In **Setup Node.js App**, click **Run NPM Install**, then click **Run JS Script** → **`build`** (or run `npm install && npm run build` via cPanel Terminal inside `/home/<cpanel-username>/ngwatano`, which generates both `dist/` and `dist-server/server.mjs`), then click **Restart**.
+   - Alternatively, if your server does not allow building on cPanel, run `npm run build` locally and upload `dist/`, `dist-server/`, `app.cjs`, `package.json`, `package-lock.json` (or run `npm install --omit=dev` on cPanel) into your Application root.
 
 ## Local Development
 

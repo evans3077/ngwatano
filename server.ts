@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,10 +8,21 @@ import { closePool } from './server/db.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DIST_DIR = path.resolve(__dirname, 'dist');
+export const APP_ROOT =
+  path.basename(__dirname) === 'dist-server'
+    ? path.resolve(__dirname, '..')
+    : __dirname;
+
+dotenv.config({ path: path.resolve(APP_ROOT, '.env') });
+
+const DIST_DIR = path.resolve(APP_ROOT, 'dist');
 const INDEX_HTML = path.resolve(DIST_DIR, 'index.html');
 
-const PORT = Number.parseInt(process.env.PORT ?? '3000', 10) || 3000;
+const RAW_PORT = (process.env.PORT ?? '').trim();
+const IS_SOCKET_PORT = RAW_PORT.length > 0 && !/^\d+$/.test(RAW_PORT);
+const PORT: number | string = IS_SOCKET_PORT
+  ? RAW_PORT
+  : Number.parseInt(RAW_PORT || '3000', 10) || 3000;
 const HOST = '0.0.0.0';
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
@@ -31,11 +42,22 @@ async function startServer() {
         index: false,
         maxAge: '1h',
         setHeaders(res, filePath) {
+          const normalized = filePath.split(path.sep).join('/');
           if (
-            filePath.includes(`${path.sep}assets${path.sep}`) &&
-            !filePath.includes(`${path.sep}assets${path.sep}aistudio${path.sep}`)
+            normalized.includes('/assets/') &&
+            !normalized.includes('/assets/aistudio/')
           ) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (
+            normalized.includes('/assets/aistudio/') ||
+            normalized.includes('/images/')
+          ) {
+            res.setHeader(
+              'Cache-Control',
+              'public, max-age=2592000, stale-while-revalidate=86400'
+            );
+          } else if (normalized.endsWith('/index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
           }
         },
       })
@@ -46,6 +68,7 @@ async function startServer() {
         next();
         return;
       }
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(INDEX_HTML);
     });
   } else {
@@ -56,9 +79,14 @@ async function startServer() {
     });
   }
 
-  const server = app.listen(PORT, HOST, () => {
-    console.log(`Ngwatano server listening on http://${HOST}:${PORT}`);
-  });
+  const server =
+    typeof PORT === 'string'
+      ? app.listen(PORT, () => {
+          console.log(`Ngwatano server listening on socket ${PORT}`);
+        })
+      : app.listen(PORT, HOST, () => {
+          console.log(`Ngwatano server listening on http://${HOST}:${PORT}`);
+        });
 
   const shutdown = () => {
     server.close(() => {
