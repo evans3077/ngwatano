@@ -43,13 +43,24 @@ export function HeroMemberShowcase({
   const slideCount = slides.length;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [warmed, setWarmed] = useState(false);
+  const [mountedIndices, setMountedIndices] = useState<number[]>([0]);
   const [failedSlides, setFailedSlides] = useState<Record<string, boolean>>({});
   const [reducedMotion, setReducedMotion] = useState(() => prefersReducedMotion());
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+
+  const ensureSlideMounted = useCallback(
+    (index: number) => {
+      if (slideCount === 0) return;
+      const normalized = ((index % slideCount) + slideCount) % slideCount;
+      setMountedIndices((prev) =>
+        prev.includes(normalized) ? prev : [...prev, normalized]
+      );
+    },
+    [slideCount]
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -60,28 +71,33 @@ export function HeroMemberShowcase({
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  useEffect(() => {
-    if (slideCount <= 1 || warmed) return;
-    const timer = window.setTimeout(() => setWarmed(true), 1000);
-    return () => window.clearTimeout(timer);
-  }, [slideCount, warmed]);
-
+  // Pre-mount only the upcoming slide right before transition so initial load
+  // never wastes bandwidth downloading off-screen hero carousel slides.
   useEffect(() => {
     if (slideCount <= 1 || isPaused || reducedMotion) return;
-    const timer = window.setTimeout(() => {
-      setActiveIndex((prev) => (prev + 1) % slideCount);
+    const nextIdx = (activeIndex + 1) % slideCount;
+    const warmDelay = Math.max(2500, intervalMs - 1400);
+    const warmTimer = window.setTimeout(() => {
+      ensureSlideMounted(nextIdx);
+    }, warmDelay);
+    const advanceTimer = window.setTimeout(() => {
+      ensureSlideMounted(nextIdx);
+      setActiveIndex(nextIdx);
     }, intervalMs);
-    return () => window.clearTimeout(timer);
-  }, [slideCount, activeIndex, isPaused, reducedMotion, intervalMs]);
+    return () => {
+      window.clearTimeout(warmTimer);
+      window.clearTimeout(advanceTimer);
+    };
+  }, [slideCount, activeIndex, isPaused, reducedMotion, intervalMs, ensureSlideMounted]);
 
   const goToSlide = useCallback(
     (index: number) => {
       if (slideCount === 0) return;
-      setWarmed(true);
       const normalized = ((index % slideCount) + slideCount) % slideCount;
+      ensureSlideMounted(normalized);
       setActiveIndex(normalized);
     },
-    [slideCount]
+    [slideCount, ensureSlideMounted]
   );
 
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -96,7 +112,8 @@ export function HeroMemberShowcase({
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
     if (e.touches.length !== 1) return;
-    setWarmed(true);
+    ensureSlideMounted(activeIndex + 1);
+    ensureSlideMounted(activeIndex - 1);
     setIsPaused(true);
     touchStartXRef.current = e.touches[0].clientX;
     touchStartYRef.current = e.touches[0].clientY;
@@ -132,7 +149,7 @@ export function HeroMemberShowcase({
       aria-roledescription="carousel"
       aria-label="Ngwatano — The Kilifi Kamba Community"
       onMouseEnter={() => {
-        setWarmed(true);
+        ensureSlideMounted(activeIndex + 1);
         setIsPaused(true);
       }}
       onMouseLeave={() => setIsPaused(false)}
@@ -156,7 +173,7 @@ export function HeroMemberShowcase({
                   const focalPoint =
                     HERO_OBJECT_POSITIONS[slide.id] ?? slide.objectPosition ?? '50% 24%';
 
-                  if (!isActive && !isFirst && !warmed) {
+                  if (!isActive && !mountedIndices.includes(idx)) {
                     return null;
                   }
 

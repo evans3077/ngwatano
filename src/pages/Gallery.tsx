@@ -99,7 +99,8 @@ export function Gallery() {
   const photoSpy = useStickySectionSpy(
     isContinuousPhotoTube ? PHOTO_FILTERS.length : 0,
     114,
-    `${photoFilter}-${allPhotos.length}-${aspirantPhotoGroups.length}`
+    `${photoFilter}-${allPhotos.length}-${aspirantPhotoGroups.length}`,
+    true
   );
 
   const bindPhotoGroupRef = (el: HTMLDivElement | null) => {

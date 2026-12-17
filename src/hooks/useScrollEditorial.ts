@@ -49,7 +49,11 @@ export function useRootReadingProgress(
       rafId = window.requestAnimationFrame(update);
     };
 
-    schedule();
+    // Only measure on mount if the page is already scrolled; avoids a forced
+    // document.scrollHeight read during initial paint at scrollY === 0.
+    if (typeof window !== 'undefined' && window.scrollY > 0) {
+      schedule();
+    }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
 
@@ -71,20 +75,23 @@ export function useStickySafe(
   topClearancePx = 84,
   recheckKey?: unknown
 ): boolean {
-  const [canStick, setCanStick] = useState(true);
+  const [canStick, setCanStick] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 1024
+  );
 
   useEffect(() => {
     let rafId = 0;
 
     const checkFit = () => {
       rafId = 0;
-      const el = ref.current;
-      if (!el || typeof window === 'undefined' || window.innerWidth < 1024) {
-        setCanStick(false);
+      if (typeof window === 'undefined' || window.innerWidth < 1024) {
+        setCanStick((prev) => (prev ? false : prev));
         return;
       }
+      const el = ref.current;
+      if (!el) return;
       const fitsHeight = el.offsetHeight + topClearancePx <= window.innerHeight;
-      setCanStick(fitsHeight);
+      setCanStick((prev) => (prev === fitsHeight ? prev : fitsHeight));
     };
 
     const scheduleCheck = () => {
@@ -92,18 +99,17 @@ export function useStickySafe(
       rafId = window.requestAnimationFrame(checkFit);
     };
 
-    scheduleCheck();
+    const isDesktopNow = typeof window !== 'undefined' && window.innerWidth >= 1024;
+    if (isDesktopNow) {
+      scheduleCheck();
+    }
 
     const ro =
-      typeof ResizeObserver !== 'undefined' && ref.current
+      isDesktopNow && typeof ResizeObserver !== 'undefined' && ref.current
         ? new ResizeObserver(scheduleCheck)
         : null;
     if (ro && ref.current) {
       ro.observe(ref.current);
-    }
-
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(scheduleCheck).catch(() => {});
     }
 
     window.addEventListener('resize', scheduleCheck, { passive: true });
@@ -133,6 +139,9 @@ export function useSplitScrollProgress(itemCount: number, recheckKey?: unknown) 
 
     const update = () => {
       rafId = 0;
+      // Split desktop rail is hidden below lg (1024px) — skip layout reads on mobile
+      if (typeof window === 'undefined' || window.innerWidth < 1024) return;
+
       const container = containerRef.current;
       const viewportH = window.innerHeight;
       const focalY = viewportH * 0.4;
@@ -148,6 +157,7 @@ export function useSplitScrollProgress(itemCount: number, recheckKey?: unknown) 
         const node = itemRefs.current[i];
         if (!node) continue;
         const r = node.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
         const center = r.top + Math.min(r.height, 140) * 0.45;
         const dist = Math.abs(center - focalY);
         if (dist < bestDist) {
@@ -172,7 +182,9 @@ export function useSplitScrollProgress(itemCount: number, recheckKey?: unknown) 
       rafId = window.requestAnimationFrame(update);
     };
 
-    schedule();
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      schedule();
+    }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
 
@@ -250,51 +262,33 @@ export function useRevealOnce(
 export function useStickySectionSpy(
   itemCount: number,
   stickyOffsetPx = 106,
-  recheckKey?: unknown
+  recheckKey?: unknown,
+  desktopEnabled = false
 ) {
   const groupElRef = useRef<HTMLElement | null>(null);
   const roRef = useRef<ResizeObserver | null>(null);
   const scheduleRef = useRef<() => void>(() => {});
-  const stableSchedule = useCallback(() => {
-    scheduleRef.current();
-  }, []);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const itemCallbackCacheRef = useRef<Map<number, (el: HTMLElement | null) => void>>(
     new Map()
   );
 
-  const setGroupRef = useCallback(
-    (el: HTMLElement | null) => {
-      const prev = groupElRef.current;
-      if (prev && prev !== el) {
-        roRef.current?.unobserve(prev);
-        prev.removeEventListener('transitionend', stableSchedule);
-        prev.removeEventListener('load', stableSchedule, true);
-      }
-      groupElRef.current = el;
-      if (el) {
-        roRef.current?.observe(el);
-        el.addEventListener('transitionend', stableSchedule, { passive: true });
-        el.addEventListener('load', stableSchedule, true);
-        scheduleRef.current();
-      }
-    },
-    [stableSchedule]
-  );
+  const setGroupRef = useCallback((el: HTMLElement | null) => {
+    const prev = groupElRef.current;
+    if (prev && prev !== el) {
+      roRef.current?.unobserve(prev);
+    }
+    groupElRef.current = el;
+    if (el) {
+      roRef.current?.observe(el);
+    }
+  }, []);
 
   const getItemRef = useCallback((index: number) => {
     let cb = itemCallbackCacheRef.current.get(index);
     if (!cb) {
       cb = (el: HTMLElement | null) => {
-        const prev = itemRefs.current[index];
-        if (prev && prev !== el) {
-          roRef.current?.unobserve(prev);
-        }
         itemRefs.current[index] = el;
-        if (el) {
-          roRef.current?.observe(el);
-          scheduleRef.current();
-        }
       };
       itemCallbackCacheRef.current.set(index, cb);
     }
@@ -337,13 +331,20 @@ export function useStickySectionSpy(
 
   const measureGeometry = useCallback(() => {
     if (itemCount <= 0 || typeof window === 'undefined') return null;
+    if (!desktopEnabled && window.innerWidth >= 1024) return null;
+
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const viewportH = window.innerHeight;
+    const viewportW = window.innerWidth;
+    const docScrollH = document.documentElement.scrollHeight;
 
     const rawRects: (DOMRect | null)[] = Array.from(
       { length: itemCount },
       (_, i) => {
         const node = itemRefs.current[i];
-        if (!node || node.offsetParent === null) return null;
-        return node.getBoundingClientRect();
+        if (!node) return null;
+        const r = node.getBoundingClientRect();
+        return r.width === 0 && r.height === 0 ? null : r;
       }
     );
 
@@ -362,27 +363,26 @@ export function useStickySectionSpy(
       if (!filledRects[i] && lastValid) filledRects[i] = lastValid;
     }
 
-    const y = window.scrollY || document.documentElement.scrollTop || 0;
     const sectionTops = filledRects.map((r) => r.top + y);
     const lastBottom = filledRects[filledRects.length - 1].bottom + y;
 
     const groupEl = groupElRef.current;
+    const groupRect = groupEl ? groupEl.getBoundingClientRect() : null;
     const groupBottom =
-      groupEl && groupEl.offsetParent !== null
-        ? Math.max(lastBottom, groupEl.getBoundingClientRect().bottom + y)
+      groupRect && (groupRect.width > 0 || groupRect.height > 0)
+        ? Math.max(lastBottom, groupRect.bottom + y)
         : lastBottom;
 
-    const doc = document.documentElement;
-    const maxScrollY = Math.max(0, doc.scrollHeight - window.innerHeight);
+    const maxScrollY = Math.max(0, docScrollH - viewportH);
     const effectiveOffset = computeEffectiveStickyOffset(
       stickyOffsetPx,
-      window.innerWidth
+      viewportW
     );
 
     return {
       scrollY: y,
       maxScrollY,
-      viewportHeight: window.innerHeight,
+      viewportHeight: viewportH,
       stickyOffsetPx: effectiveOffset,
       sectionTops,
       groupBottom,
@@ -391,7 +391,7 @@ export function useStickySectionSpy(
           ? tabRangesRef.current
           : undefined,
     };
-  }, [itemCount, stickyOffsetPx]);
+  }, [itemCount, stickyOffsetPx, desktopEnabled]);
 
   useEffect(() => {
     if (itemCount <= 0) {
@@ -423,55 +423,35 @@ export function useStickySectionSpy(
     updateRef.current = computeAndEmit;
     scheduleRef.current = schedule;
 
-    const postLayoutRaf1 = window.requestAnimationFrame(() => {
-      computeAndEmit();
-    });
+    // Only run an immediate layout measure if already scrolled or desktop-enabled;
+    // at scrollY === 0 the tube starts at its default initial fill without forcing reflow.
+    if (typeof window !== 'undefined' && window.scrollY > 0) {
+      schedule();
+    }
+
     const ro =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(schedule)
+        ? new ResizeObserver(() => {
+            if (window.scrollY > 0) schedule();
+          })
         : null;
     roRef.current = ro;
-    if (ro) {
-      if (groupElRef.current) ro.observe(groupElRef.current);
-      if (document.body) ro.observe(document.body);
-      for (let i = 0; i < itemCount; i++) {
-        const node = itemRefs.current[i];
-        if (node) ro.observe(node);
-      }
+    if (ro && groupElRef.current) {
+      ro.observe(groupElRef.current);
     }
 
-    let cancelled = false;
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready
-        .then(() => {
-          if (!cancelled) schedule();
-        })
-        .catch(() => {});
-    }
-
-    const groupEl = groupElRef.current;
-    groupEl?.addEventListener('transitionend', stableSchedule, { passive: true });
-    groupEl?.addEventListener('load', stableSchedule, true);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
-    window.addEventListener('load', schedule, { passive: true });
-    window.addEventListener('pageshow', schedule, { passive: true });
 
     return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(postLayoutRaf1);
       if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
       roRef.current = null;
       scheduleRef.current = () => {};
-      groupEl?.removeEventListener('transitionend', stableSchedule);
-      groupEl?.removeEventListener('load', stableSchedule, true);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      window.removeEventListener('load', schedule);
-      window.removeEventListener('pageshow', schedule);
     };
-  }, [itemCount, recheckKey, measureGeometry, emitProgress, stableSchedule]);
+  }, [itemCount, recheckKey, measureGeometry, emitProgress]);
 
   const jumpToSection = (index: number) => {
     if (index < 0 || index >= itemCount) return;

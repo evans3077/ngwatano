@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   computeTabRangesFromRects,
   type TabRange,
@@ -27,6 +27,7 @@ interface MobileSectionSubmenuProps {
 
 const PAN_DURATION_MS = 115;
 const EDGE_VISIBILITY_MARGIN = 28;
+const TRACK_PADDING_PX = 4;
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
@@ -163,11 +164,8 @@ export function MobileSectionSubmenu({
     const trackRect = track.getBoundingClientRect();
     if (trackRect.width <= 0) return;
 
-    const style = window.getComputedStyle(track);
-    const padLeft = parseFloat(style.paddingLeft) || 4;
-    const padRight = parseFloat(style.paddingRight) || 4;
-    const innerLeft = trackRect.left + padLeft;
-    const innerWidth = Math.max(1, trackRect.width - padLeft - padRight);
+    const innerLeft = trackRect.left + TRACK_PADDING_PX;
+    const innerWidth = Math.max(1, trackRect.width - TRACK_PADDING_PX * 2);
 
     const rects = items.map((_, idx) => {
       const btn = itemRefs.current[idx];
@@ -183,13 +181,9 @@ export function MobileSectionSubmenu({
 
   useEffect(() => {
     itemRefs.current.length = items.length;
-    const rafId = window.requestAnimationFrame(() => {
-      measureAndReportRanges();
-    });
-    return () => window.cancelAnimationFrame(rafId);
-  }, [items.length, measureAndReportRanges]);
+  }, [items.length]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (activeMode !== 'tube') return;
     if (!subscribeProgress) {
       const rangeEnd = measuredRangesRef.current[activeIndex]?.endFrac;
@@ -198,11 +192,10 @@ export function MobileSectionSubmenu({
       applyTubeFill(fallbackFill);
       return;
     }
-    applyTubeFill(latestProgressRef.current);
     return subscribeProgress(applyTubeFill);
   }, [activeMode, subscribeProgress, activeIndex, items.length, applyTubeFill]);
 
-  // Re-measure tab proportions & horizontal alignment whenever geometry or fonts settle
+  // Measure tab proportions once after layout settles and on resize (single batched rAF, no mount thrashing)
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -224,20 +217,9 @@ export function MobileSectionSubmenu({
         ? new ResizeObserver(handleGeometryChange)
         : null;
     ro?.observe(track);
-    if (scrollWrapRef.current) ro?.observe(scrollWrapRef.current);
-
-    let cancelled = false;
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready
-        .then(() => {
-          if (!cancelled) handleGeometryChange();
-        })
-        .catch(() => {});
-    }
 
     window.addEventListener('resize', handleGeometryChange, { passive: true });
     return () => {
-      cancelled = true;
       if (geoRafId) {
         window.cancelAnimationFrame(geoRafId);
       }
@@ -246,10 +228,12 @@ export function MobileSectionSubmenu({
     };
   }, [measureAndReportRanges, alignActiveTab]);
 
-  // Keep active tab clearly visible on overflowing narrow viewports (instant on mount/filter change, smooth on scroll)
+  // Keep active tab clearly visible when activeIndex changes after initial mount
   useEffect(() => {
+    const isInitial = prevItemsRef.current === null;
     const itemsChanged = prevItemsRef.current !== items;
     prevItemsRef.current = items;
+    if (isInitial && activeIndex === 0) return;
     const rafId = window.requestAnimationFrame(() => {
       alignActiveTab(itemsChanged);
     });
@@ -332,6 +316,7 @@ export function MobileSectionSubmenu({
           >
             <div
               ref={fillMaskRef}
+              style={{ transform: 'translate3d(-95.5%, 0, 0)' }}
               className="relative w-full h-full overflow-hidden bg-[#0D1524] will-change-transform"
             >
               {/* Gold meniscus line marking exact scroll fill position */}
@@ -340,6 +325,7 @@ export function MobileSectionSubmenu({
               {/* Mirrored gold labels locked at 0px net displacement */}
               <div
                 ref={mirrorTrackRef}
+                style={{ transform: 'translate3d(95.5%, 0, 0)' }}
                 className="w-full h-full flex items-center justify-between gap-0.5 will-change-transform"
               >
                 {items.map((item) => (

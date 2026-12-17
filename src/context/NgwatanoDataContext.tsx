@@ -1,5 +1,6 @@
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
   useEffect,
@@ -9,33 +10,6 @@ import {
   type ReactNode,
 } from 'react';
 import { SEED_DATABASE } from '../data/seedData';
-import {
-  ApiError,
-  coSignInquiryApi,
-  createVideoApi,
-  deleteAspirantApi,
-  deleteCommitteeApi,
-  deleteEventApi,
-  deleteVideoApi,
-  fetchAdminData,
-  fetchAdminSession,
-  fetchPublicBootstrap,
-  loginAdmin,
-  logoutAdmin,
-  reorderCommitteeApi,
-  restoreBackupApi,
-  saveAnnouncementApi,
-  seedCatalogApi,
-  setupAdminPasscode,
-  submitInquiryApi,
-  submitRegistrationApi,
-  updateInquiryStatusApi,
-  updateVideoApi,
-  upsertAspirantApi,
-  upsertCommitteeApi,
-  upsertEventApi,
-} from '../services/apiClient';
-import { buildPublicDatabaseSnapshot } from '../services/publicSnapshotNormalizer';
 import {
   getCoSignedInquiryIds,
   toggleLocalCoSignList,
@@ -52,8 +26,18 @@ import type {
   NgwatanoDatabase,
 } from '../types/ngwatano';
 
-function cloneSeed(): NgwatanoDatabase {
-  return JSON.parse(JSON.stringify(SEED_DATABASE)) as NgwatanoDatabase;
+const loadApiClient = () => import('../services/apiClient');
+
+function createInitialDatabase(): NgwatanoDatabase {
+  return {
+    version: SEED_DATABASE.version,
+    announcement: { ...SEED_DATABASE.announcement },
+    aspirants: [...SEED_DATABASE.aspirants],
+    events: [...SEED_DATABASE.events],
+    members: [],
+    inquiries: [...SEED_DATABASE.inquiries],
+    committee: [...SEED_DATABASE.committee],
+  };
 }
 
 interface NgwatanoDataContextValue {
@@ -127,7 +111,9 @@ interface NgwatanoDataContextValue {
 const NgwatanoDataContext = createContext<NgwatanoDataContextValue | null>(null);
 
 export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
-  const [database, setDatabase] = useState<NgwatanoDatabase>(() => cloneSeed());
+  const [database, setDatabase] = useState<NgwatanoDatabase>(() =>
+    createInitialDatabase()
+  );
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authChecking, setAuthChecking] = useState(false);
@@ -156,6 +142,11 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const refreshPublicData = useCallback(async () => {
     setCloudSyncing(true);
     try {
+      const [{ fetchPublicBootstrap }, { buildPublicDatabaseSnapshot }] =
+        await Promise.all([
+          loadApiClient(),
+          import('../services/publicSnapshotNormalizer'),
+        ]);
       const payload = await fetchPublicBootstrap();
       const snap = buildPublicDatabaseSnapshot({
         hasSeedMeta: Boolean(payload.hasSeedMeta),
@@ -181,39 +172,50 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       });
 
       persistedInquiryIdsRef.current = snap.persistedInquiryIds;
-      setIsCatalogSeeded(snap.isCatalogSeeded);
-      setHasSeedMeta(Boolean(payload.hasSeedMeta));
-      setDbConfigured(true);
-      setDbConnected(true);
-      setIsReadOnlyFallback(false);
-      setDatabase((prev) => ({
-        ...snap.database,
-        members: isAdminRef.current ? prev.members : [],
-        inquiries: isAdminRef.current ? prev.inquiries : snap.database.inquiries,
-      }));
-      setCloudError('');
-      setCloudLoaded(true);
+      startTransition(() => {
+        setIsCatalogSeeded(snap.isCatalogSeeded);
+        setHasSeedMeta(Boolean(payload.hasSeedMeta));
+        setDbConfigured(true);
+        setDbConnected(true);
+        setIsReadOnlyFallback(false);
+        setDatabase((prev) => ({
+          ...snap.database,
+          members: isAdminRef.current ? prev.members : [],
+          inquiries: isAdminRef.current ? prev.inquiries : snap.database.inquiries,
+        }));
+        setCloudError('');
+        setCloudLoaded(true);
+      });
     } catch (err) {
-      setIsReadOnlyFallback(true);
-      setDbConnected(false);
-      if (err instanceof ApiError && err.code === 'DB_UNAVAILABLE') {
-        setCloudError(err.message);
-      } else {
-        setCloudError(
-          err instanceof Error
-            ? err.message
-            : 'Unable to reach the server API. Showing bundled read-only data.'
-        );
-      }
-      setCloudLoaded(true);
+      const apiCode =
+        err && typeof err === 'object' && 'code' in err
+          ? (err as { code?: unknown }).code
+          : undefined;
+      startTransition(() => {
+        setIsReadOnlyFallback(true);
+        setDbConnected(false);
+        if (apiCode === 'DB_UNAVAILABLE' && err instanceof Error) {
+          setCloudError(err.message);
+        } else {
+          setCloudError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to reach the server API. Showing bundled read-only data.'
+          );
+        }
+        setCloudLoaded(true);
+      });
     } finally {
-      setCloudSyncing(false);
+      startTransition(() => {
+        setCloudSyncing(false);
+      });
     }
   }, []);
 
   const refreshAdminData = useCallback(async () => {
     setCloudSyncing(true);
     try {
+      const { fetchAdminData } = await loadApiClient();
       const adminSnap = await fetchAdminData();
       setHasSeedMeta(adminSnap.hasSeedMeta);
       setDbConfigured(true);
@@ -226,12 +228,20 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       }));
       setCloudError('');
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      const status =
+        err && typeof err === 'object' && 'status' in err
+          ? (err as { status?: unknown }).status
+          : undefined;
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? (err as { code?: unknown }).code
+          : undefined;
+      if (status === 401) {
         setIsAdmin(false);
         setDatabase((prev) => ({ ...prev, members: [] }));
         return;
       }
-      if (err instanceof ApiError && err.code === 'DB_UNAVAILABLE') {
+      if (code === 'DB_UNAVAILABLE') {
         setDbConnected(false);
         setIsReadOnlyFallback(true);
       }
@@ -245,7 +255,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Load initial public catalog from API without blocking first paint
+  // Load initial public catalog from API lazily after first paint & idle
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let idleHandle: number | null = null;
@@ -260,9 +270,9 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     };
 
     if (typeof win.requestIdleCallback === 'function') {
-      idleHandle = win.requestIdleCallback(runSync, { timeout: 1200 });
+      idleHandle = win.requestIdleCallback(runSync, { timeout: 2200 });
     } else {
-      timerHandle = window.setTimeout(runSync, 120);
+      timerHandle = window.setTimeout(runSync, 900);
     }
 
     return () => {
@@ -278,6 +288,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const checkAdminSession = useCallback(async () => {
     setAuthChecking(true);
     try {
+      const { fetchAdminSession } = await loadApiClient();
       const session = await fetchAdminSession();
       setSetupRequired(session.setupRequired);
       setPasscodeConfiguredByEnv(session.passcodeConfiguredByEnv);
@@ -309,6 +320,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const signInWithPasscode = useCallback(
     async (passcode: string) => {
+      const { loginAdmin, fetchAdminSession } = await loadApiClient();
       await loginAdmin(passcode);
       isAdminRef.current = true;
       setIsAdmin(true);
@@ -331,6 +343,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const setupInitialPasscode = useCallback(
     async (passcode: string) => {
+      const { setupAdminPasscode, fetchAdminSession } = await loadApiClient();
       await setupAdminPasscode(passcode);
       isAdminRef.current = true;
       setIsAdmin(true);
@@ -353,6 +366,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const signOutAdmin = useCallback(async () => {
     try {
+      const { logoutAdmin } = await loadApiClient();
       await logoutAdmin();
     } finally {
       setIsAdmin(false);
@@ -371,6 +385,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       member: Omit<MemberRegistration, 'id' | 'createdAt'>,
       honeypot = ''
     ) => {
+      const { submitRegistrationApi } = await loadApiClient();
       const saved = await submitRegistrationApi(member, honeypot);
       if (isAdminRef.current) {
         setDatabase((prev) => ({
@@ -388,6 +403,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       inquiry: Omit<AspirantInquiry, 'id' | 'status' | 'createdAt'>,
       honeypot = ''
     ) => {
+      const { submitInquiryApi } = await loadApiClient();
       const saved = await submitInquiryApi(inquiry, honeypot);
       if (!honeypot.trim()) {
         persistedInquiryIdsRef.current.add(saved.id);
@@ -416,6 +432,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
     if (existsInDb) {
       try {
+        const { coSignInquiryApi } = await loadApiClient();
         const res = await coSignInquiryApi(inquiryId, delta);
         serverCount = res.coSignCount;
       } catch (err) {
@@ -444,6 +461,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const saveAnnouncement = useCallback(
     async (announcement: CommunityAnnouncement) => {
+      const { saveAnnouncementApi } = await loadApiClient();
       const saved = await saveAnnouncementApi(announcement);
       setDatabase((prev) => ({
         ...prev,
@@ -454,6 +472,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const upsertAspirant = useCallback(async (aspirant: Aspirant) => {
+    const { upsertAspirantApi } = await loadApiClient();
     const saved = await upsertAspirantApi(aspirant);
     setDatabase((prev) => {
       const exists = prev.aspirants.some((a) => a.id === saved.id);
@@ -469,6 +488,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteAspirant = useCallback(async (aspirantId: string) => {
+    const { deleteAspirantApi } = await loadApiClient();
     await deleteAspirantApi(aspirantId);
     setDatabase((prev) => ({
       ...prev,
@@ -479,6 +499,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const addVideoToAspirant = useCallback(
     async (aspirantId: string, video: CampaignVideo) => {
+      const { createVideoApi } = await loadApiClient();
       const saved = await createVideoApi(aspirantId, video);
       setDatabase((prev) => ({
         ...prev,
@@ -492,6 +513,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const updateVideoOnAspirant = useCallback(
     async (aspirantId: string, video: CampaignVideo) => {
+      const { updateVideoApi } = await loadApiClient();
       const saved = await updateVideoApi(aspirantId, video);
       setDatabase((prev) => ({
         ...prev,
@@ -513,6 +535,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const removeVideoFromAspirant = useCallback(
     async (aspirantId: string, videoId: string) => {
+      const { deleteVideoApi } = await loadApiClient();
       await deleteVideoApi(videoId);
       setDatabase((prev) => ({
         ...prev,
@@ -527,6 +550,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const upsertEvent = useCallback(async (event: CommunityEvent) => {
+    const { upsertEventApi } = await loadApiClient();
     const saved = await upsertEventApi(event);
     setDatabase((prev) => {
       const exists = prev.events.some((e) => e.id === saved.id);
@@ -542,6 +566,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteEvent = useCallback(async (eventId: string) => {
+    const { deleteEventApi } = await loadApiClient();
     await deleteEventApi(eventId);
     setDatabase((prev) => ({
       ...prev,
@@ -575,6 +600,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const upsertCommitteeMember = useCallback(async (member: CommitteeMember) => {
+    const { upsertCommitteeApi } = await loadApiClient();
     const currentCommittee = databaseRef.current.committee;
     const existingIdx = currentCommittee.findIndex((c) => c.id === member.id);
     const order = existingIdx >= 0 ? existingIdx : currentCommittee.length;
@@ -590,6 +616,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteCommitteeMember = useCallback(async (memberId: string) => {
+    const { deleteCommitteeApi } = await loadApiClient();
     await deleteCommitteeApi(memberId);
     setDatabase((prev) => ({
       ...prev,
@@ -600,6 +627,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const moveCommitteeMember = useCallback(
     async (memberId: string, direction: 'up' | 'down') => {
+      const { reorderCommitteeApi } = await loadApiClient();
       const currentCommittee = databaseRef.current.committee;
       const idx = currentCommittee.findIndex((c) => c.id === memberId);
       if (idx < 0) return;
@@ -621,6 +649,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const setInquiryStatus = useCallback(
     async (inquiryId: string, status: AspirantInquiry['status']) => {
+      const { updateInquiryStatusApi } = await loadApiClient();
       const target = databaseRef.current.inquiries.find((i) => i.id === inquiryId);
       await updateInquiryStatusApi(inquiryId, status, target);
       persistedInquiryIdsRef.current.add(inquiryId);
@@ -635,12 +664,14 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const seedInitialCatalog = useCallback(async () => {
+    const { seedCatalogApi } = await loadApiClient();
     await seedCatalogApi('missing');
     await refreshPublicData();
     await refreshAdminData();
   }, [refreshAdminData, refreshPublicData]);
 
   const resetCatalogToSeed = useCallback(async () => {
+    const { seedCatalogApi } = await loadApiClient();
     await seedCatalogApi('reset');
     await refreshPublicData();
     await refreshAdminData();
@@ -682,6 +713,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
           ? parsed.committee
           : SEED_DATABASE.committee,
       };
+      const { restoreBackupApi } = await loadApiClient();
       await restoreBackupApi(normalized);
       await refreshPublicData();
       await refreshAdminData();

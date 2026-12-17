@@ -184,7 +184,7 @@ test('index.html, robots.txt, and sitemap.xml align domain, disallow /admin, inc
   assert.match(html, /og-default\.jpg/);
   assert.match(html, /name="geo\.region" content="KE-14"/);
   assert.match(html, /name="geo\.placename" content="Kilifi County, Kenya"/);
-  assert.equal(html.includes('rel="preload"'), false);
+  assert.match(html, /rel="preload"[\s\S]*as="image"[\s\S]*ngwatano_group_official_portrait-768\.webp/);
   assert.equal(html.includes('ngwatano-kilifi.org'), false);
 
   const ogImagePath = resolve(
@@ -218,15 +218,47 @@ test('ARD manifest at public/.well-known/ard.json is valid JSON with discoverabl
 
   const ard = JSON.parse(readFileSync(ardPath, 'utf8')) as {
     specVersion: string;
-    host?: { displayName?: string; documentationUrl?: string };
-    entries: unknown[];
+    host?: { identifier?: string; displayName?: string; documentationUrl?: string };
+    entries: Array<{
+      identifier?: string;
+      displayName?: string;
+      type?: string;
+      url?: string;
+      description?: string;
+      representativeQueries?: string[];
+    }>;
   };
   assert.equal(typeof ard.specVersion, 'string');
   assert.ok(ard.specVersion.length > 0);
-  assert.equal(Array.isArray(ard.entries), true);
-  assert.equal(ard.entries.length >= 6, true);
+  assert.equal(ard.host?.identifier, 'ngwatano-mye9.vercel.app');
   assert.equal(typeof ard.host?.displayName, 'string');
   assert.equal(ard.host?.documentationUrl?.includes('ngwatano-kilifi.org'), false);
+  assert.equal(Array.isArray(ard.entries), true);
+  assert.equal(ard.entries.length >= 6, true);
+  for (const [idx, entry] of ard.entries.entries()) {
+    assert.match(
+      entry.identifier ?? '',
+      /^urn:air:ngwatano-mye9\.vercel\.app:[a-z0-9-]+:[a-z0-9-]+$/,
+      `ARD entries[${idx}] must have a valid domain-anchored URN identifier`
+    );
+    assert.equal(typeof entry.displayName, 'string', `ARD entries[${idx}] missing displayName`);
+    assert.ok((entry.displayName?.length ?? 0) > 0, `ARD entries[${idx}] empty displayName`);
+    assert.match(
+      entry.type ?? '',
+      /^[a-z]+\/[a-z0-9.+-]+$/i,
+      `ARD entries[${idx}] must have a valid IANA media type`
+    );
+    assert.match(
+      entry.url ?? '',
+      /^https:\/\/ngwatano-mye9\.vercel\.app\//,
+      `ARD entries[${idx}] must have a canonical HTTPS url`
+    );
+    assert.equal(
+      Array.isArray(entry.representativeQueries) && entry.representativeQueries.length >= 2,
+      true,
+      `ARD entries[${idx}] must define at least 2 representativeQueries for semantic discovery`
+    );
+  }
 
   const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
   assert.match(html, /rel="ard"/);

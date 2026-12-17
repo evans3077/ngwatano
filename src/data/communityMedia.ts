@@ -484,7 +484,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
   '/assets/aistudio/joseph11_96a0adc7.jpeg': {
     webpSrc: '/assets/aistudio/joseph11_96a0adc7.webp',
     webpSrcSet:
-      '/assets/aistudio/joseph11_96a0adc7-320.webp 320w, /assets/aistudio/joseph11_96a0adc7-640.webp 640w, /assets/aistudio/joseph11_96a0adc7.webp 1024w',
+      '/assets/aistudio/joseph11_96a0adc7-320.webp 320w, /assets/aistudio/joseph11_96a0adc7-480.webp 480w, /assets/aistudio/joseph11_96a0adc7-640.webp 640w, /assets/aistudio/joseph11_96a0adc7.webp 1024w',
     fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
     width: 1024,
     height: 1280,
@@ -493,7 +493,7 @@ const KNOWN_LOCAL_MEDIA_ASSETS: Record<string, OptimizedMediaAsset> = {
   '/assets/aistudio/joseph11_96a0adc7.webp': {
     webpSrc: '/assets/aistudio/joseph11_96a0adc7.webp',
     webpSrcSet:
-      '/assets/aistudio/joseph11_96a0adc7-320.webp 320w, /assets/aistudio/joseph11_96a0adc7-640.webp 640w, /assets/aistudio/joseph11_96a0adc7.webp 1024w',
+      '/assets/aistudio/joseph11_96a0adc7-320.webp 320w, /assets/aistudio/joseph11_96a0adc7-480.webp 480w, /assets/aistudio/joseph11_96a0adc7-640.webp 640w, /assets/aistudio/joseph11_96a0adc7.webp 1024w',
     fallbackSrc: '/assets/aistudio/joseph11_96a0adc7.jpeg',
     width: 1024,
     height: 1280,

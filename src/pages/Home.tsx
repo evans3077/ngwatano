@@ -386,7 +386,7 @@ export function Home() {
                     {leadMediaAsset.webpSrc && (
                       <source
                         srcSet={leadMediaAsset.webpSrcSet ?? leadMediaAsset.webpSrc}
-                        sizes="(max-width: 767px) 360px, 380px"
+                        sizes="(max-width: 639px) min(calc(100vw - 2rem), 340px), 360px"
                         type="image/webp"
                       />
                     )}
