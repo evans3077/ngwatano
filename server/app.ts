@@ -13,6 +13,7 @@ import {
   isAdminSetupRequired,
   isEnvPasscodeConfigured,
   isRequestAuthenticated,
+  isRequestHttps,
   issueSessionToken,
   requireAdmin,
   revokeSessionToken,
@@ -69,13 +70,51 @@ export function createApiApp(): express.Express {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader(
       'Permissions-Policy',
       'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
     );
+
+    const https = isRequestHttps(req);
+    if (https) {
+      res.setHeader(
+        'Strict-Transport-Security',
+        'max-age=31536000; includeSubDomains'
+      );
+    }
+
+    const allowIframe =
+      process.env.NODE_ENV !== 'production' ||
+      process.env.ALLOW_IFRAME_PREVIEW === 'true';
+
+    if (!allowIframe) {
+      res.setHeader('X-Frame-Options', 'DENY');
+      const cspDirectives = [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: https: blob:",
+        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+      ];
+      if (https) {
+        cspDirectives.push('upgrade-insecure-requests');
+      }
+      res.setHeader('Content-Security-Policy', cspDirectives.join('; '));
+    }
+    next();
+  });
+
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
     next();
   });
 
@@ -168,7 +207,7 @@ export function createApiApp(): express.Express {
     }
 
     const { token, expiresAt } = issueSessionToken();
-    setAdminSessionCookie(res, token);
+    setAdminSessionCookie(req, res, token);
     res.status(201).json({
       authenticated: true,
       token,
@@ -201,7 +240,7 @@ export function createApiApp(): express.Express {
     }
 
     const { token, expiresAt } = issueSessionToken();
-    setAdminSessionCookie(res, token);
+    setAdminSessionCookie(req, res, token);
     res.json({
       authenticated: true,
       token,
@@ -212,7 +251,7 @@ export function createApiApp(): express.Express {
   app.post('/api/admin/logout', (req, res) => {
     const { token } = extractAuthToken(req);
     revokeSessionToken(token);
-    clearAdminSessionCookie(res);
+    clearAdminSessionCookie(req, res);
     res.json({ ok: true });
   });
 
@@ -239,7 +278,11 @@ export function createApiApp(): express.Express {
       res.status(400).json({ error: 'Invalid registration ID.' });
       return;
     }
-    await deleteRegistration(id);
+    const deleted = await deleteRegistration(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Registration not found.' });
+      return;
+    }
     res.json({ ok: true });
   });
 
@@ -276,7 +319,11 @@ export function createApiApp(): express.Express {
       res.status(400).json({ error: 'Invalid inquiry ID.' });
       return;
     }
-    await deleteInquiry(id);
+    const deleted = await deleteInquiry(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Inquiry not found.' });
+      return;
+    }
     res.json({ ok: true });
   });
 
@@ -363,7 +410,11 @@ export function createApiApp(): express.Express {
       res.status(400).json({ error: 'Invalid aspirant ID.' });
       return;
     }
-    await deleteAspirant(id);
+    const deleted = await deleteAspirant(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Aspirant not found.' });
+      return;
+    }
     res.json({ ok: true });
   });
 
@@ -424,7 +475,11 @@ export function createApiApp(): express.Express {
       res.status(400).json({ error: 'Invalid video ID.' });
       return;
     }
-    await deleteVideo(id);
+    const deleted = await deleteVideo(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Video not found.' });
+      return;
+    }
     res.json({ ok: true });
   });
 
@@ -461,7 +516,11 @@ export function createApiApp(): express.Express {
       res.status(400).json({ error: 'Invalid event ID.' });
       return;
     }
-    await deleteEvent(id);
+    const deleted = await deleteEvent(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Event not found.' });
+      return;
+    }
     res.json({ ok: true });
   });
 
@@ -537,7 +596,11 @@ export function createApiApp(): express.Express {
       res.status(400).json({ error: 'Invalid committee member ID.' });
       return;
     }
-    await deleteCommitteeMember(id);
+    const deleted = await deleteCommitteeMember(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Committee member not found.' });
+      return;
+    }
     res.json({ ok: true });
   });
 
@@ -584,7 +647,11 @@ export function createApiApp(): express.Express {
       res.status(400).json({ error: 'Invalid registration ID.' });
       return;
     }
-    await deleteRegistration(id);
+    const deleted = await deleteRegistration(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Registration not found.' });
+      return;
+    }
     res.json({ ok: true });
   });
 
@@ -691,7 +758,11 @@ export function createApiApp(): express.Express {
       res.status(400).json({ error: 'Invalid inquiry ID.' });
       return;
     }
-    await deleteInquiry(id);
+    const deleted = await deleteInquiry(id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Inquiry not found.' });
+      return;
+    }
     res.json({ ok: true });
   });
 

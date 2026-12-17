@@ -211,6 +211,8 @@ export function AspirantDetail() {
     return cb;
   };
 
+  const { setActiveIndex: resetMobileSpyIndex } = mobileSpy;
+
   useEffect(() => {
     setImageError(false);
     setSubmittedType(null);
@@ -219,8 +221,8 @@ export function AspirantDetail() {
     setActiveVideoIdx(0);
     setActivePortraitIdx(0);
     setPortraitLightboxOpen(false);
-    mobileSpy.setActiveIndex(0);
-  }, [slug]);
+    resetMobileSpyIndex(0);
+  }, [slug, resetMobileSpyIndex]);
 
   useEffect(() => {
     if (!portraitLightboxOpen) return;

@@ -248,10 +248,13 @@ export function buildPublicDatabaseSnapshot(params: {
   eventsDocs: RawDocumentRecord[];
   committeeDocs: RawDocumentRecord[];
   inquiriesDocs: RawDocumentRecord[];
+  hasSeedMeta?: boolean;
 }): PublicDatabaseSnapshot {
   const announcement = normalizeAnnouncementDoc(params.announcementData);
+  const isAuthoritativeCatalog = Boolean(params.hasSeedMeta);
 
   const hasCloudCatalog =
+    isAuthoritativeCatalog ||
     params.aspirantsDocs.length > 0 ||
     params.eventsDocs.length > 0 ||
     params.committeeDocs.length > 0;
@@ -290,11 +293,13 @@ export function buildPublicDatabaseSnapshot(params: {
     .map((d) => normalizeAspirantDoc(d.data, d.id));
   const cloudAspirantIds = new Set(rawCloudAspirants.map((a) => a.id));
   const cloudAspirantSlugs = new Set(rawCloudAspirants.map((a) => a.slug));
-  const missingSeedAspirants = SEED_DATABASE.aspirants.filter(
-    (seedAsp) =>
-      !cloudAspirantIds.has(seedAsp.id) &&
-      !cloudAspirantSlugs.has(seedAsp.slug)
-  );
+  const missingSeedAspirants = isAuthoritativeCatalog
+    ? []
+    : SEED_DATABASE.aspirants.filter(
+        (seedAsp) =>
+          !cloudAspirantIds.has(seedAsp.id) &&
+          !cloudAspirantSlugs.has(seedAsp.slug)
+      );
   const cloudAspirants = sortAspirants([
     ...rawCloudAspirants,
     ...(JSON.parse(JSON.stringify(missingSeedAspirants)) as Aspirant[]),
@@ -307,7 +312,7 @@ export function buildPublicDatabaseSnapshot(params: {
   );
 
   const cloudEvents =
-    params.eventsDocs.length === 0
+    params.eventsDocs.length === 0 && !isAuthoritativeCatalog
       ? (JSON.parse(JSON.stringify(SEED_DATABASE.events)) as CommunityEvent[])
       : params.eventsDocs
           .map((d) => normalizeEventDoc(d.data, d.id))

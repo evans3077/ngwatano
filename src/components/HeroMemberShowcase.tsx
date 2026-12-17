@@ -336,7 +336,7 @@ export function HeroMemberShowcase({
         <div
           role="tablist"
           aria-label="Choose slide"
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"
+          className="absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20 flex items-center"
         >
           {slides.map((slide, idx) => {
             const isCurrent = idx === activeIndex;
@@ -348,10 +348,17 @@ export function HeroMemberShowcase({
                 aria-selected={isCurrent}
                 aria-label={`Slide ${idx + 1} of ${slideCount}`}
                 onClick={() => goToSlide(idx)}
-                className={`w-2 h-2 rounded-full transition-colors drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] cursor-pointer ${
-                  isCurrent ? 'bg-white' : 'bg-white/45 hover:bg-white/75'
-                }`}
-              />
+                className="w-9 h-9 flex items-center justify-center cursor-pointer group"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full transition-colors drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${
+                    isCurrent
+                      ? 'bg-white'
+                      : 'bg-white/45 group-hover:bg-white/75'
+                  }`}
+                />
+              </button>
             );
           })}
         </div>

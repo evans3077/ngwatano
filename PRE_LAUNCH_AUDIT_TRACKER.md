@@ -112,5 +112,27 @@ This living document records every verified issue from the full pre-launch audit
 
 ---
 
-**Overall Pre-Launch Status**: **All 4 Phases Completed (Pre-Launch Ready — pending Owner Firebase Console `firestore.rules` deploy & App Check reCAPTCHA v3 key activation)**.
+## Phase 5 — HostAfrica Node.js + MySQL Migration & Zero-Trust Audit Remediation
+**Priority**: Critical (HostAfrica Go-Live)  
+**Status**: Completed (2026-12-17)
+
+- [x] **5.1 Removal of Leftover Firebase Modules & Root Clutter** (`package.json`, `eslint.config.js`, `src/`, root)
+  - *Problem*: Leftover Firebase/Firestore client modules and test (`src/firebase.ts`, `src/services/firebaseDatabase.ts`, `src/services/firestoreRestClient*.ts`, `src/services/firestoreValidation.ts`, `firestore.rules*`, `firebase-*.json`, `security_spec.md`) imported uninstalled `firebase/*` packages, breaking `npm run lint`, `npm test`, and `npm run build`; 6 duplicate root `.svg` files sat outside `src/assets/icons/`; `eslint.config.js` had zero active lint rules.
+  - *Remediation*: Deleted all leftover Firebase files and duplicate root `.svg` icons, installed TypeScript + React Hooks ESLint plugins (`@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`), and activated real static analysis + React Hooks rules across `src/` and `server/`.
+- [x] **5.2 MySQL Pooling, SSL & Auth Session Hardening** (`server/db.ts`, `server/auth.ts`, `server.ts`, `server/app.ts`)
+  - *Problem*: `server/db.ts` ignored `DATABASE_URL` and lacked `DB_SSL_REJECT_UNAUTHORIZED`/`DB_SSL_CA` options plus clean pool retirement; `verifyAdminPasscode` masked MySQL outages as `401` or stale cache; plain HTTP `localhost` rejected `SameSite=None; Secure` cookies on reload; `X-Requested-With` could bypass mismatched `Origin` checks; `/api` lacked `Cache-Control: no-store`; production CSP/HSTS/`X-Frame-Options` were missing from Express; SPA fallback served `index.html` for missing `.well-known/*` or asset extensions.
+  - *Remediation*: Added `DATABASE_URL` URI parsing, SSL CA/cert toggles, and `.unref()` pool drain timer in `server/db.ts`; added adaptive cookie policy (`SameSite=Lax` on local HTTP, `SameSite=Lax; Secure` on HostAfrica HTTPS, `SameSite=None; Secure; Partitioned` in HTTPS iframe previews), strict `Origin` precedence before `X-Requested-With`, honest `503` on MySQL outage during login/setup, `SESSION_SECRET` production warning, `Cache-Control: no-store` on `/api/*`, production HSTS/`X-Frame-Options`/CSP headers, explicit `/.well-known/ard.json` + `HEAD` SPA handling alongside `404` for missing `.well-known/*` / static files in `server.ts`, and startup/shutdown guards.
+- [x] **5.3 Repository Data Integrity & Catalog Authority** (`server/repository.ts`, `src/services/publicSnapshotNormalizer.ts`, `src/services/apiClient.ts`)
+  - *Problem*: Normal `upsertAspirant` / `upsertEvent` edits reset custom `sort_order`; video `ON DUPLICATE KEY UPDATE` could reassign a video ID owned by another candidate; `ER_DUP_ENTRY` was uncaught in `createVideo`/`createRegistration`/`createInquiry`; `syncDatabaseSnapshot` silently skipped malformed records; deleting seeded aspirants/events resurrected them from `SEED_DATABASE` when `hasSeedMeta` was ignored by `publicSnapshotNormalizer.ts`; `DELETE` routes returned `200` even when no row existed.
+  - *Remediation*: Preserved existing `sort_order` on normal updates, verified video ownership before replacing candidate videos, mapped duplicate key errors to HTTP `409`, rejected invalid backup items with explicit `400` errors in `syncDatabaseSnapshot`, returned `404` on missing `DELETE` targets, stamped `seed_meta` on catalog mutations (`markCatalogManaged`), and wired `hasSeedMeta` through `/api/bootstrap` and `buildPublicDatabaseSnapshot` so intentionally deleted seed records remain deleted.
+- [x] **5.4 Frontend State, Validation & Touch-Target Fixes** (`src/context/NgwatanoDataContext.tsx`, `src/pages/Aspirants.tsx`, `src/pages/Admin.tsx`, `src/pages/Join.tsx`, `src/components/HeroMemberShowcase.tsx`)
+  - *Problem*: Stale `database` closures in event/committee/inquiry actions; race resetting `isAdminRef` during initial `refreshPublicData`; `toggleCoSign` silently stored local co-signs when DB/API failed; `Aspirants.tsx` retained old `?q=` query after navigating back to `/aspirants`; `Admin.tsx` toast timer overlapped and lacked client-side 1.8 MB upload guard; `Join.tsx` lacked notes combined-length guard aligned with `VALIDATION_LIMITS.notesMax`; hero carousel dots had `8px` hit targets.
+  - *Remediation*: Added `databaseRef`, synchronous `isAdminRef` updates on login/setup, and honest co-sign revert+throw on API errors; cleared `searchQuery` when `?q=` leaves URL; added debounced `toastTimerRef` and 1.8 MB backup guard; aligned `Join.tsx` input bounds with `VALIDATION_LIMITS`; wrapped hero dots in `36×36` clickable buttons while keeping the `8px` visual dot.
+- [x] **5.5 Environment & Deployment Documentation** (`.env.example`, `README.md`, `PRE_LAUNCH_AUDIT_TRACKER.md`)
+  - *Remediation*: Documented `NODE_ENV`, `SESSION_SECRET`, `DATABASE_URL`, `DB_SSL_REJECT_UNAUTHORIZED`, `DB_SSL_CA`, `ALLOW_IFRAME_PREVIEW`, MySQL/MariaDB requirement, and HostAfrica cPanel Passenger instructions.
+
+---
+
+**Overall Pre-Launch Status**: **All 5 Phases Completed (Ready for HostAfrica Node.js + MySQL Deployment — configure environment variables in cPanel Node.js App and import `server/schema.sql` + `server/seed.sql` into phpMyAdmin)**.
+
 

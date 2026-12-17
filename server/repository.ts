@@ -32,6 +32,15 @@ export class HttpError extends Error {
   }
 }
 
+function isDuplicateEntryError(err: unknown): boolean {
+  return Boolean(
+    err &&
+      typeof err === 'object' &&
+      'code' in err &&
+      String((err as { code?: unknown }).code) === 'ER_DUP_ENTRY'
+  );
+}
+
 export interface VideoWithAspirant extends CampaignVideo {
   aspirantId: string;
   aspirantName?: string;
@@ -321,7 +330,15 @@ export async function upsertAspirant(
 
   try {
     return await withTransaction(async (conn) => {
-      await upsertAspirantOnConn(conn, clean, sortOrder, createdAtSql, false);
+      await upsertAspirantOnConn(
+        conn,
+        clean,
+        sortOrder,
+        createdAtSql,
+        false,
+        true
+      );
+      await markCatalogManaged(conn);
       const rows = await execQuery<RowDataPacket[]>(
         conn,
         `SELECT id, slug, full_name, seat, constituency, ward, home_roots,
@@ -335,11 +352,7 @@ export async function upsertAspirant(
       return mapAspirantRow(rows[0]!, clean.videos);
     });
   } catch (err) {
-    const code =
-      err && typeof err === 'object' && 'code' in err
-        ? String((err as { code?: unknown }).code)
-        : '';
-    if (code === 'ER_DUP_ENTRY') {
+    if (isDuplicateEntryError(err)) {
       throw new HttpError(
         409,
         'Another candidate already uses that URL slug. Please choose a different slug or name.'
@@ -354,7 +367,8 @@ async function upsertAspirantOnConn(
   clean: Omit<Aspirant, 'createdAt'>,
   sortOrder: number,
   createdAtSql: string,
-  replaceMissingOnly: boolean
+  replaceMissingOnly: boolean,
+  preserveExistingOrder = false
 ): Promise<void> {
   if (replaceMissingOnly) {
     const [existing] = await conn.execute<RowDataPacket[]>(
@@ -363,6 +377,25 @@ async function upsertAspirantOnConn(
     );
     if (existing.length > 0) return;
   }
+
+  if (clean.videos.length > 0) {
+    const videoIds = clean.videos.map((v) => v.id);
+    const placeholders = videoIds.map(() => '?').join(', ');
+    const [conflicts] = await conn.execute<RowDataPacket[]>(
+      `SELECT id FROM videos WHERE id IN (${placeholders}) AND aspirant_id <> ? LIMIT 1`,
+      [...videoIds, clean.id]
+    );
+    if (conflicts.length > 0) {
+      throw new HttpError(
+        409,
+        'One or more video IDs already belong to another candidate.'
+      );
+    }
+  }
+
+  const sortOrderUpdateClause = preserveExistingOrder
+    ? ''
+    : '\n      sort_order = VALUES(sort_order),';
 
   await conn.execute(
     `INSERT INTO aspirants (
@@ -391,8 +424,7 @@ async function upsertAspirantOnConn(
       phone = VALUES(phone),
       whatsapp_number = VALUES(whatsapp_number),
       manifesto_pillars = VALUES(manifesto_pillars),
-      policy_commitments = VALUES(policy_commitments),
-      sort_order = VALUES(sort_order),
+      policy_commitments = VALUES(policy_commitments),${sortOrderUpdateClause}
       updated_at = UTC_TIMESTAMP()`,
     [
       clean.id,
@@ -428,7 +460,6 @@ async function upsertAspirantOnConn(
         id, aspirant_id, title, url, published_at, duration, description, thumbnail_url, sort_order
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE
-        aspirant_id = VALUES(aspirant_id),
         title = VALUES(title),
         url = VALUES(url),
         published_at = VALUES(published_at),
@@ -453,11 +484,12 @@ async function upsertAspirantOnConn(
 }
 
 export async function deleteAspirant(id: string): Promise<boolean> {
-  return withConnection(async (conn) => {
+  return withTransaction(async (conn) => {
     const [res] = await conn.execute<ResultSetHeader>(
       'DELETE FROM aspirants WHERE id = ?',
       [id]
     );
+    await markCatalogManaged(conn);
     return res.affectedRows > 0;
   });
 }
@@ -501,46 +533,53 @@ export async function createVideo(
   }
   const clean = validated.data;
 
-  return withTransaction(async (conn) => {
-    const [aspRows] = await conn.execute<RowDataPacket[]>(
-      'SELECT id FROM aspirants WHERE id = ? LIMIT 1',
-      [aspirantId]
-    );
-    if (aspRows.length === 0) {
-      throw new HttpError(404, 'Target aspirant was not found.');
-    }
-    const [countRows] = await conn.execute<RowDataPacket[]>(
-      'SELECT COUNT(*) AS total FROM videos WHERE aspirant_id = ?',
-      [aspirantId]
-    );
-    if (Number(countRows[0]?.total ?? 0) >= VALIDATION_LIMITS.maxVideos) {
-      throw new HttpError(
-        400,
-        `Each aspirant can have at most ${VALIDATION_LIMITS.maxVideos} videos.`
+  try {
+    return await withTransaction(async (conn) => {
+      const [aspRows] = await conn.execute<RowDataPacket[]>(
+        'SELECT id FROM aspirants WHERE id = ? LIMIT 1',
+        [aspirantId]
       );
-    }
+      if (aspRows.length === 0) {
+        throw new HttpError(404, 'Target aspirant was not found.');
+      }
+      const [countRows] = await conn.execute<RowDataPacket[]>(
+        'SELECT COUNT(*) AS total FROM videos WHERE aspirant_id = ?',
+        [aspirantId]
+      );
+      if (Number(countRows[0]?.total ?? 0) >= VALIDATION_LIMITS.maxVideos) {
+        throw new HttpError(
+          400,
+          `Each aspirant can have at most ${VALIDATION_LIMITS.maxVideos} videos.`
+        );
+      }
 
-    await conn.execute(
-      'UPDATE videos SET sort_order = sort_order + 1 WHERE aspirant_id = ?',
-      [aspirantId]
-    );
-    await conn.execute(
-      `INSERT INTO videos (
-        id, aspirant_id, title, url, published_at, duration, description, thumbnail_url, sort_order
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
-      [
-        clean.id,
-        aspirantId,
-        clean.title,
-        clean.url,
-        clean.publishedAt,
-        clean.duration ?? null,
-        clean.description ?? null,
-        clean.thumbnailUrl ?? null,
-      ]
-    );
-    return { ...clean, aspirantId };
-  });
+      await conn.execute(
+        'UPDATE videos SET sort_order = sort_order + 1 WHERE aspirant_id = ?',
+        [aspirantId]
+      );
+      await conn.execute(
+        `INSERT INTO videos (
+          id, aspirant_id, title, url, published_at, duration, description, thumbnail_url, sort_order
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+        [
+          clean.id,
+          aspirantId,
+          clean.title,
+          clean.url,
+          clean.publishedAt,
+          clean.duration ?? null,
+          clean.description ?? null,
+          clean.thumbnailUrl ?? null,
+        ]
+      );
+      return { ...clean, aspirantId };
+    });
+  } catch (err) {
+    if (isDuplicateEntryError(err)) {
+      throw new HttpError(409, 'A video with this ID already exists.');
+    }
+    throw err;
+  }
 }
 
 export async function updateVideo(
@@ -625,7 +664,8 @@ export async function listEvents(
 async function upsertEventOnConn(
   conn: PoolConnection,
   clean: CommunityEvent,
-  replaceMissingOnly: boolean
+  replaceMissingOnly: boolean,
+  preserveExistingOrder = false
 ): Promise<void> {
   if (replaceMissingOnly) {
     const [existing] = await conn.execute<RowDataPacket[]>(
@@ -635,6 +675,10 @@ async function upsertEventOnConn(
     if (existing.length > 0) return;
   }
   const sortOrder = SEED_EVENT_ORDER.get(clean.id) ?? 1000;
+  const sortOrderUpdateClause = preserveExistingOrder
+    ? ''
+    : '\n      sort_order = VALUES(sort_order),';
+
   await conn.execute(
     `INSERT INTO events (
       id, title, category, event_date, end_date, time_label, venue,
@@ -655,8 +699,7 @@ async function upsertEventOnConn(
       poster_url = VALUES(poster_url),
       featured = VALUES(featured),
       is_major_announcement = VALUES(is_major_announcement),
-      status = VALUES(status),
-      sort_order = VALUES(sort_order),
+      status = VALUES(status),${sortOrderUpdateClause}
       updated_at = UTC_TIMESTAMP()`,
     [
       clean.id,
@@ -684,18 +727,20 @@ export async function upsertEvent(rawInput: unknown): Promise<CommunityEvent> {
   if (!validated.ok) {
     throw new HttpError(400, validated.error);
   }
-  return withConnection(async (conn) => {
-    await upsertEventOnConn(conn, validated.data, false);
+  return withTransaction(async (conn) => {
+    await upsertEventOnConn(conn, validated.data, false, true);
+    await markCatalogManaged(conn);
     return validated.data;
   });
 }
 
 export async function deleteEvent(id: string): Promise<boolean> {
-  return withConnection(async (conn) => {
+  return withTransaction(async (conn) => {
     const [res] = await conn.execute<ResultSetHeader>(
       'DELETE FROM events WHERE id = ?',
       [id]
     );
+    await markCatalogManaged(conn);
     return res.affectedRows > 0;
   });
 }
@@ -806,7 +851,7 @@ export async function upsertCommitteeMember(
   rawInput: unknown,
   explicitOrder?: number
 ): Promise<CommitteeMember> {
-  return withConnection(async (conn) => {
+  return withTransaction(async (conn) => {
     let order = explicitOrder;
     if (typeof order !== 'number' || !Number.isFinite(order)) {
       const id =
@@ -835,6 +880,7 @@ export async function upsertCommitteeMember(
       throw new HttpError(400, validated.error);
     }
     await upsertCommitteeOnConn(conn, validated.data, false);
+    await markCatalogManaged(conn);
     const { order: _order, ...plain } = validated.data;
     return plain;
   });
@@ -848,16 +894,18 @@ export async function reorderCommittee(orderedIds: string[]): Promise<CommitteeM
         [i, orderedIds[i]!]
       );
     }
+    await markCatalogManaged(conn);
     return listCommittee(conn);
   });
 }
 
 export async function deleteCommitteeMember(id: string): Promise<boolean> {
-  return withConnection(async (conn) => {
+  return withTransaction(async (conn) => {
     const [res] = await conn.execute<ResultSetHeader>(
       'DELETE FROM committee_members WHERE id = ?',
       [id]
     );
+    await markCatalogManaged(conn);
     return res.affectedRows > 0;
   });
 }
@@ -884,24 +932,31 @@ export async function createRegistration(
   }
   const clean = validated.data;
   const createdAt = new Date().toISOString();
-  await withConnection(async (conn) => {
-    await conn.execute(
-      `INSERT INTO ward_registrations (
-        id, full_name, phone, email, constituency, ward, interest, notes, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        clean.id,
-        clean.fullName,
-        clean.phone,
-        clean.email ?? null,
-        clean.constituency,
-        clean.ward,
-        clean.interest,
-        clean.notes ?? null,
-        toMysqlDateTime(createdAt),
-      ]
-    );
-  });
+  try {
+    await withConnection(async (conn) => {
+      await conn.execute(
+        `INSERT INTO ward_registrations (
+          id, full_name, phone, email, constituency, ward, interest, notes, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          clean.id,
+          clean.fullName,
+          clean.phone,
+          clean.email ?? null,
+          clean.constituency,
+          clean.ward,
+          clean.interest,
+          clean.notes ?? null,
+          toMysqlDateTime(createdAt),
+        ]
+      );
+    });
+  } catch (err) {
+    if (isDuplicateEntryError(err)) {
+      throw new HttpError(409, 'A registration with this ID already exists.');
+    }
+    throw err;
+  }
   return { ...clean, createdAt };
 }
 
@@ -954,30 +1009,37 @@ export async function createInquiry(rawInput: unknown): Promise<AspirantInquiry>
   }
   const clean = validated.data;
   const createdAt = new Date().toISOString();
-  await withConnection(async (conn) => {
-    await conn.execute(
-      `INSERT INTO resident_inquiries (
-        id, aspirant_id, aspirant_name, inquiry_type, sender_name,
-        sender_role, sender_phone, sender_email, sender_ward, question,
-        co_sign_count, status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
-      [
-        clean.id,
-        clean.aspirantId,
-        clean.aspirantName,
-        clean.inquiryType ?? 'Question',
-        clean.senderName,
-        clean.senderRole ?? null,
-        clean.senderPhone,
-        clean.senderEmail ?? null,
-        clean.senderWard,
-        clean.question,
-        clean.coSignCount ?? 0,
-        clean.status,
-        toMysqlDateTime(createdAt),
-      ]
-    );
-  });
+  try {
+    await withConnection(async (conn) => {
+      await conn.execute(
+        `INSERT INTO resident_inquiries (
+          id, aspirant_id, aspirant_name, inquiry_type, sender_name,
+          sender_role, sender_phone, sender_email, sender_ward, question,
+          co_sign_count, status, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
+        [
+          clean.id,
+          clean.aspirantId,
+          clean.aspirantName,
+          clean.inquiryType ?? 'Question',
+          clean.senderName,
+          clean.senderRole ?? null,
+          clean.senderPhone,
+          clean.senderEmail ?? null,
+          clean.senderWard,
+          clean.question,
+          clean.coSignCount ?? 0,
+          clean.status,
+          toMysqlDateTime(createdAt),
+        ]
+      );
+    });
+  } catch (err) {
+    if (isDuplicateEntryError(err)) {
+      throw new HttpError(409, 'A submission with this ID already exists.');
+    }
+    throw err;
+  }
   return { ...clean, createdAt };
 }
 
@@ -1059,6 +1121,18 @@ export async function deleteInquiry(id: string): Promise<boolean> {
   });
 }
 
+async function markCatalogManaged(conn: PoolConnection): Promise<void> {
+  const meta = JSON.stringify({
+    version: SEED_DATABASE.version,
+    managedAt: new Date().toISOString(),
+  });
+  await conn.execute(
+    `INSERT IGNORE INTO app_settings (setting_key, setting_value)
+     VALUES (?, ?)`,
+    [SEED_META_KEY, meta]
+  );
+}
+
 export async function hasSeedMetadata(
   conn: PoolConnection | null = null
 ): Promise<boolean> {
@@ -1076,17 +1150,18 @@ export async function hasSeedMetadata(
 
 export async function getPublicSnapshot() {
   return withConnection(async (conn) => {
-    const [announcement, aspirants, events, committee, inquiries] =
+    const [announcement, aspirants, events, committee, inquiries, hasSeedMeta] =
       await Promise.all([
         getAnnouncement(conn),
         listAspirants(conn),
         listEvents(conn),
         listCommittee(conn),
         listPublicInquiries(conn),
+        hasSeedMetadata(conn),
       ]);
 
     const isCatalogSeeded =
-      aspirants.length > 0 || events.length > 0 || committee.length > 0;
+      aspirants.length > 0 || events.length > 0 || committee.length > 0 || hasSeedMeta;
 
     return {
       announcement,
@@ -1095,6 +1170,7 @@ export async function getPublicSnapshot() {
       committee,
       inquiries,
       isCatalogSeeded,
+      hasSeedMeta,
       persistedInquiryIds: inquiries.map((i) => i.id),
     };
   });
@@ -1166,45 +1242,48 @@ export async function syncDatabaseSnapshot(
     const cleanAnn = sanitizeAnnouncement(
       source.announcement ?? SEED_DATABASE.announcement
     );
-    if (cleanAnn.ok) {
-      if (replaceMissingOnly) {
-        await conn.execute(
-          `INSERT IGNORE INTO announcements (id, enabled, text, link_label, link_to)
-           VALUES (?, ?, ?, ?, ?)`,
-          [
-            PRIMARY_ANNOUNCEMENT_ID,
-            cleanAnn.data.enabled ? 1 : 0,
-            cleanAnn.data.text,
-            cleanAnn.data.linkLabel,
-            cleanAnn.data.linkTo,
-          ]
-        );
-      } else {
-        await conn.execute(
-          `INSERT INTO announcements (id, enabled, text, link_label, link_to, updated_at)
-           VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())
-           ON DUPLICATE KEY UPDATE
-             enabled = VALUES(enabled),
-             text = VALUES(text),
-             link_label = VALUES(link_label),
-             link_to = VALUES(link_to),
-             updated_at = UTC_TIMESTAMP()`,
-          [
-            PRIMARY_ANNOUNCEMENT_ID,
-            cleanAnn.data.enabled ? 1 : 0,
-            cleanAnn.data.text,
-            cleanAnn.data.linkLabel,
-            cleanAnn.data.linkTo,
-          ]
-        );
-      }
+    if (!cleanAnn.ok) {
+      throw new HttpError(400, `Invalid announcement payload: ${cleanAnn.error}`);
+    }
+    if (replaceMissingOnly) {
+      await conn.execute(
+        `INSERT IGNORE INTO announcements (id, enabled, text, link_label, link_to)
+         VALUES (?, ?, ?, ?, ?)`,
+        [
+          PRIMARY_ANNOUNCEMENT_ID,
+          cleanAnn.data.enabled ? 1 : 0,
+          cleanAnn.data.text,
+          cleanAnn.data.linkLabel,
+          cleanAnn.data.linkTo,
+        ]
+      );
+    } else {
+      await conn.execute(
+        `INSERT INTO announcements (id, enabled, text, link_label, link_to, updated_at)
+         VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())
+         ON DUPLICATE KEY UPDATE
+           enabled = VALUES(enabled),
+           text = VALUES(text),
+           link_label = VALUES(link_label),
+           link_to = VALUES(link_to),
+           updated_at = UTC_TIMESTAMP()`,
+        [
+          PRIMARY_ANNOUNCEMENT_ID,
+          cleanAnn.data.enabled ? 1 : 0,
+          cleanAnn.data.text,
+          cleanAnn.data.linkLabel,
+          cleanAnn.data.linkTo,
+        ]
+      );
     }
 
     const keptAspIds: string[] = [];
     for (let i = 0; i < aspirantsList.length; i += 1) {
       const rawAsp = aspirantsList[i];
       const res = sanitizeAspirantPayload(rawAsp);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid aspirant at index ${i + 1}: ${res.error}`);
+      }
       keptAspIds.push(res.data.id);
       const sortOrder = SEED_ASPIRANT_ORDER.get(res.data.id) ?? i;
       const createdAt =
@@ -1216,30 +1295,39 @@ export async function syncDatabaseSnapshot(
         res.data,
         sortOrder,
         createdAt,
-        replaceMissingOnly
+        replaceMissingOnly,
+        false
       );
     }
 
     const keptEvtIds: string[] = [];
-    for (const rawEvt of eventsList) {
+    for (let i = 0; i < eventsList.length; i += 1) {
+      const rawEvt = eventsList[i];
       const res = sanitizeEventPayload(rawEvt);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid event at index ${i + 1}: ${res.error}`);
+      }
       keptEvtIds.push(res.data.id);
-      await upsertEventOnConn(conn, res.data, replaceMissingOnly);
+      await upsertEventOnConn(conn, res.data, replaceMissingOnly, false);
     }
 
     const keptComIds: string[] = [];
     for (let i = 0; i < committeeList.length; i += 1) {
       const res = sanitizeCommitteePayload(committeeList[i], i);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid committee member at index ${i + 1}: ${res.error}`);
+      }
       keptComIds.push(res.data.id);
       await upsertCommitteeOnConn(conn, res.data, replaceMissingOnly);
     }
 
     const keptInqIds: string[] = [];
-    for (const rawInq of inquiriesList) {
+    for (let i = 0; i < inquiriesList.length; i += 1) {
+      const rawInq = inquiriesList[i];
       const res = sanitizeInquiryPayload(rawInq, { allowStatusOverride: true });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid inquiry at index ${i + 1}: ${res.error}`);
+      }
       const clean = res.data;
       keptInqIds.push(clean.id);
       const createdAt =
@@ -1299,9 +1387,12 @@ export async function syncDatabaseSnapshot(
       }
     }
 
-    for (const rawMem of membersList) {
+    for (let i = 0; i < membersList.length; i += 1) {
+      const rawMem = membersList[i];
       const res = sanitizeMemberRegistration(rawMem);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid registration at index ${i + 1}: ${res.error}`);
+      }
       const clean = res.data;
       const createdAt =
         rawMem && typeof rawMem === 'object' && typeof rawMem.createdAt === 'string'

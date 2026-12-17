@@ -15,6 +15,7 @@ import {
   ALL_CONSTITUENCY_NAMES,
   getWardsForConstituency,
 } from '../data/kilifiGeography';
+import { VALIDATION_LIMITS } from '../services/validation';
 import type {
   MemberParticipationRole,
   MemberRegistration,
@@ -125,6 +126,14 @@ export function Join() {
       return;
     }
 
+    const formattedNotes = formatRegistrationNotes();
+    if (formattedNotes && formattedNotes.length > VALIDATION_LIMITS.notesMax) {
+      setError(
+        `Group details and notes must stay within ${VALIDATION_LIMITS.notesMax} characters.`
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
       const saved = await submitMemberRegistration(
@@ -135,7 +144,7 @@ export function Join() {
           constituency,
           ward,
           interest,
-          notes: formatRegistrationNotes(),
+          notes: formattedNotes,
         },
         websiteHoneypot
       );
@@ -322,6 +331,7 @@ export function Join() {
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Catherine Mutheu"
                       required
+                      maxLength={VALIDATION_LIMITS.memberNameMax}
                       className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     />
                   </div>
@@ -340,6 +350,7 @@ export function Join() {
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="07XX XXX XXX"
                       required
+                      maxLength={VALIDATION_LIMITS.phoneMax}
                       className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
                     />
                   </div>
@@ -506,6 +517,7 @@ export function Join() {
                           onChange={(e) => setGroupName(e.target.value)}
                           placeholder="e.g. Malindi Akamba Women Chama"
                           required
+                          maxLength={120}
                           className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#5E697B] bg-white text-base sm:text-sm text-[#0B111C] focus:border-[#0B111C]"
                         />
                       </div>
@@ -525,6 +537,7 @@ export function Join() {
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
+                    maxLength={VALIDATION_LIMITS.notesMax}
                     placeholder={
                       interest === 'Chama / Group Representative'
                         ? 'Approximate membership count, regular meeting day, or support priorities...'

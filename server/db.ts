@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import mysql, { type Pool, type PoolConnection } from 'mysql2/promise';
 
 export class DatabaseUnavailableError extends Error {
@@ -15,16 +16,83 @@ export class DatabaseUnavailableError extends Error {
 let pool: Pool | null = null;
 let poolSignature = '';
 
-function readDbConfig() {
-  const host = (process.env.DB_HOST ?? '').trim();
-  const portRaw = Number.parseInt((process.env.DB_PORT ?? '3306').trim(), 10);
-  const port = Number.isFinite(portRaw) && portRaw > 0 && portRaw <= 65535 ? portRaw : 3306;
-  const database = (process.env.DB_NAME ?? '').trim();
-  const user = (process.env.DB_USER ?? '').trim();
-  const password = process.env.DB_PASSWORD ?? '';
-  const sslEnabled = (process.env.DB_SSL ?? '').trim().toLowerCase() === 'true';
+interface ParsedDbConfig {
+  host: string;
+  port: number;
+  database: string;
+  user: string;
+  password: string;
+  sslEnabled: boolean;
+  sslRejectUnauthorized: boolean;
+  sslCa?: string;
+}
 
-  return { host, port, database, user, password, sslEnabled };
+function parseDatabaseUrl(rawUrl: string): Partial<ParsedDbConfig> {
+  if (!rawUrl) return {};
+  try {
+    const parsed = new URL(rawUrl);
+    if (!parsed.protocol.startsWith('mysql')) return {};
+    const portNum = parsed.port ? Number.parseInt(parsed.port, 10) : 3306;
+    const dbName = parsed.pathname.replace(/^\/+/, '').trim();
+    const sslMode = (parsed.searchParams.get('ssl-mode') ?? parsed.searchParams.get('ssl') ?? '').toLowerCase();
+    return {
+      host: parsed.hostname.trim(),
+      port: Number.isFinite(portNum) && portNum > 0 && portNum <= 65535 ? portNum : 3306,
+      database: decodeURIComponent(dbName),
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      ...(sslMode ? { sslEnabled: sslMode !== 'disabled' && sslMode !== 'false' } : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
+function readSslCa(): string | undefined {
+  const raw = (process.env.DB_SSL_CA ?? '').trim();
+  if (!raw) return undefined;
+  if (raw.includes('BEGIN CERTIFICATE')) return raw;
+  try {
+    if (fs.existsSync(raw)) {
+      return fs.readFileSync(raw, 'utf8');
+    }
+  } catch {
+    // Ignore unreadable path and fall back to default CA store
+  }
+  return undefined;
+}
+
+function readDbConfig(): ParsedDbConfig {
+  const urlCfg = parseDatabaseUrl((process.env.DATABASE_URL ?? '').trim());
+  const host = (process.env.DB_HOST ?? '').trim() || urlCfg.host || '';
+  const portRaw = Number.parseInt(
+    (process.env.DB_PORT ?? String(urlCfg.port ?? 3306)).trim(),
+    10
+  );
+  const port =
+    Number.isFinite(portRaw) && portRaw > 0 && portRaw <= 65535 ? portRaw : 3306;
+  const database = (process.env.DB_NAME ?? '').trim() || urlCfg.database || '';
+  const user = (process.env.DB_USER ?? '').trim() || urlCfg.user || '';
+  const password = process.env.DB_PASSWORD ?? urlCfg.password ?? '';
+
+  const sslEnv = (process.env.DB_SSL ?? '').trim().toLowerCase();
+  const sslEnabled = sslEnv ? sslEnv === 'true' : Boolean(urlCfg.sslEnabled);
+  const rejectUnauthEnv = (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? '')
+    .trim()
+    .toLowerCase();
+  const sslRejectUnauthorized = rejectUnauthEnv !== 'false';
+  const sslCa = sslEnabled ? readSslCa() : undefined;
+
+  return {
+    host,
+    port,
+    database,
+    user,
+    password,
+    sslEnabled,
+    sslRejectUnauthorized,
+    sslCa,
+  };
 }
 
 export function isDbConfigured(): boolean {
@@ -35,16 +103,21 @@ export function isDbConfigured(): boolean {
 export function getPool(): Pool {
   if (!isDbConfigured()) {
     throw new DatabaseUnavailableError(
-      'MySQL environment variables (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD) are not configured.'
+      'MySQL environment variables (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD or DATABASE_URL) are not configured.'
     );
   }
 
   const cfg = readDbConfig();
-  const nextSignature = `${cfg.host}:${cfg.port}/${cfg.database}@${cfg.user}:${cfg.sslEnabled ? 'ssl' : 'plain'}`;
+  const nextSignature = `${cfg.host}:${cfg.port}/${cfg.database}@${cfg.user}:${
+    cfg.sslEnabled ? `ssl-${cfg.sslRejectUnauthorized}-${Boolean(cfg.sslCa)}` : 'plain'
+  }`;
 
   if (!pool || poolSignature !== nextSignature) {
     if (pool) {
-      void pool.end().catch(() => {});
+      const previousPool = pool;
+      setTimeout(() => {
+        void previousPool.end().catch(() => {});
+      }, 1000).unref();
     }
     pool = mysql.createPool({
       host: cfg.host,
@@ -61,7 +134,14 @@ export function getPool(): Pool {
       charset: 'utf8mb4',
       timezone: 'Z',
       dateStrings: true,
-      ...(cfg.sslEnabled ? { ssl: { rejectUnauthorized: true } } : {}),
+      ...(cfg.sslEnabled
+        ? {
+            ssl: {
+              rejectUnauthorized: cfg.sslRejectUnauthorized,
+              ...(cfg.sslCa ? { ca: cfg.sslCa } : {}),
+            },
+          }
+        : {}),
     });
     poolSignature = nextSignature;
   }
@@ -71,11 +151,14 @@ export function getPool(): Pool {
 
 const CONNECTION_ERROR_CODES = new Set([
   'ECONNREFUSED',
+  'ECONNRESET',
+  'EPIPE',
   'ETIMEDOUT',
   'ENOTFOUND',
   'EHOSTUNREACH',
   'ENETUNREACH',
   'PROTOCOL_CONNECTION_LOST',
+  'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR',
   'ER_ACCESS_DENIED_ERROR',
   'ER_BAD_DB_ERROR',
   'ER_CON_COUNT_ERROR',

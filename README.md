@@ -24,9 +24,10 @@ Official web platform for **The Kilifi Kamba Community ("Ngwatano")**, connectin
    - In HostAfrica cPanel, open **MySQL® Databases** (or **Manage My Databases**).
    - Create a database (e.g. `cpaneluser_ngwatano`) and a MySQL user with a strong password, then assign **ALL PRIVILEGES** to that user on the database.
 2. **Import the schema and seed data**:
+   - **Important**: This backend uses `mysql2` and expects **MySQL 8.0+ / MariaDB 10.4+** (from HostAfrica cPanel *MySQL® Databases* / *phpMyAdmin*). It will not run directly against PostgreSQL.
    - Open **phpMyAdmin**, select your new database, and open the **Import** tab.
    - First import `server/schema.sql` to create the tables (`aspirants`, `videos`, `events`, `announcements`, `committee_members`, `ward_registrations`, `resident_inquiries`, and `app_settings`).
-   - Next import `server/seed.sql` to load the initial Ngwatano directory, events, committee, and announcement (safe to re-run).
+   - Next import `server/seed.sql` to load the initial Ngwatano directory, events, committee, `seed_meta`, and announcement (safe to re-run).
 3. **Upload files & match `PassengerAppRoot` in cPanel (`Setup Node.js App`)**:
    - Create a folder **outside** `public_html`, e.g. `/home/<cpanel-username>/ngwatano`, and upload all project files directly inside it (`package.json`, `app.cjs`, `server.ts`, `server/`, `src/`, `public/`, `index.html`, `vite.config.ts`, `tsconfig.json`, `scripts/`).
    - Make sure the zip did **not** extract into a nested subfolder (for example `/home/<cpanel-username>/ngwatano/ngwatano-main/package.json` will cause **`PassengerAppRoot does not exist`** or startup failures).
@@ -45,13 +46,17 @@ Official web platform for **The Kilifi Kamba Community ("Ngwatano")**, connectin
      - `DB_NAME=` your database name
      - `DB_USER=` your database username
      - `DB_PASSWORD=` your database password
-     - `DB_SSL=false` (set `true` if connecting over SSL)
-     - `ADMIN_PASSCODE=` strong passcode for `/admin` sign-in (if omitted, `/admin` allows a one-time initial passcode claim stored as a salted hash)
+     - `DB_SSL=false` (set `true` if connecting over SSL; optionally set `DB_SSL_REJECT_UNAUTHORIZED=false` if HostAfrica uses a shared/self-signed MySQL cert, or provide a PEM/file path in `DB_SSL_CA`)
+     - `DATABASE_URL=` optional single MySQL connection URI (alternative to `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME`)
+     - `ADMIN_PASSCODE=` strong passcode for `/admin` sign-in (always takes precedence; required in production if MySQL is not configured, otherwise a salted scrypt hash can be claimed once via `/admin`)
+     - `SESSION_SECRET=` random secret string (`>= 32` characters) used to sign admin session cookies so sessions persist across Phusion Passenger worker restarts
+     - `ALLOW_IFRAME_PREVIEW=false` (keeps `X-Frame-Options: DENY` and strict `Content-Security-Policy` active in production; set `true` only for embedded preview iframes)
      - `VITE_NGWATANO_WHATSAPP_NUMBER=` optional WhatsApp contact number
-     - `VITE_SITE_URL=` canonical public URL (e.g. `https://yourdomain.co.ke`)
+     - `VITE_SITE_URL=` canonical public URL (e.g. `https://yourdomain.co.ke`) — also update static `<link rel="canonical">`, `og:url`, `public/robots.txt`, and `public/sitemap.xml` when moving to a custom domain, then rebuild
 5. **Install, build, and start**:
    - In **Setup Node.js App**, click **Run NPM Install**, then click **Run JS Script** → **`build`** (or run `npm install && npm run build` via cPanel Terminal inside `/home/<cpanel-username>/ngwatano`, which generates both `dist/` and `dist-server/server.mjs`), then click **Restart**.
    - Alternatively, if your server does not allow building on cPanel, run `npm run build` locally and upload `dist/`, `dist-server/`, `app.cjs`, `package.json`, `package-lock.json` (or run `npm install --omit=dev` on cPanel) into your Application root.
+   - Note on reverse-proxy cookies & security headers: Express enforces `Cache-Control: no-store` on `/api/*`, adapts session cookies automatically (`SameSite=Lax; Secure` over HTTPS on HostAfrica, `SameSite=Lax` over plain local HTTP, `SameSite=None; Partitioned` in HTTPS iframe previews), and applies `Strict-Transport-Security`, `X-Frame-Options: DENY`, and `Content-Security-Policy` in production.
 
 ## Local Development
 
@@ -60,10 +65,11 @@ npm install
 npm run dev
 ```
 
-Typecheck, test, and build:
+Typecheck, lint, test, and build:
 
 ```bash
 npm run lint
+npx eslint .
 npm test
 npm run build
 ```

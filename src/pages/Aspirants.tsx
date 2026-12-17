@@ -124,9 +124,7 @@ export function Aspirants() {
     );
 
     const paramQuery = searchParams.get('q');
-    if (paramQuery !== null) {
-      setSearchQuery(paramQuery);
-    }
+    setSearchQuery(paramQuery ?? '');
   }, [searchParams]);
 
   const updateUrlParams = (updates: {

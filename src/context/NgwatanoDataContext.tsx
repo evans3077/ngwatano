@@ -150,12 +150,15 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const adminSessionCheckedRef = useRef(false);
   const isAdminRef = useRef(false);
   isAdminRef.current = isAdmin;
+  const databaseRef = useRef(database);
+  databaseRef.current = database;
 
   const refreshPublicData = useCallback(async () => {
     setCloudSyncing(true);
     try {
       const payload = await fetchPublicBootstrap();
       const snap = buildPublicDatabaseSnapshot({
+        hasSeedMeta: Boolean(payload.hasSeedMeta),
         announcementData: payload.announcement
           ? (payload.announcement as unknown as Record<string, unknown>)
           : null,
@@ -179,6 +182,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
       persistedInquiryIdsRef.current = snap.persistedInquiryIds;
       setIsCatalogSeeded(snap.isCatalogSeeded);
+      setHasSeedMeta(Boolean(payload.hasSeedMeta));
       setDbConfigured(true);
       setDbConnected(true);
       setIsReadOnlyFallback(false);
@@ -306,6 +310,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const signInWithPasscode = useCallback(
     async (passcode: string) => {
       await loginAdmin(passcode);
+      isAdminRef.current = true;
       setIsAdmin(true);
       setSetupRequired(false);
       setAuthReady(true);
@@ -327,6 +332,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   const setupInitialPasscode = useCallback(
     async (passcode: string) => {
       await setupAdminPasscode(passcode);
+      isAdminRef.current = true;
       setIsAdmin(true);
       setSetupRequired(false);
       setAuthReady(true);
@@ -398,6 +404,11 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const toggleCoSign = useCallback(async (inquiryId: string) => {
+    const target = databaseRef.current.inquiries.find((i) => i.id === inquiryId);
+    if (target && target.inquiryType !== 'Endorsement Note') {
+      throw new Error('Only public endorsement notes can be agreed to.');
+    }
+
     const result = toggleLocalCoSignList(inquiryId);
     const existsInDb = persistedInquiryIdsRef.current.has(inquiryId);
     const delta: 1 | -1 = result.coSigned ? 1 : -1;
@@ -408,13 +419,8 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         const res = await coSignInquiryApi(inquiryId, delta);
         serverCount = res.coSignCount;
       } catch (err) {
-        if (
-          !(err instanceof ApiError) ||
-          (err.code !== 'NETWORK_ERROR' && err.code !== 'DB_UNAVAILABLE')
-        ) {
-          toggleLocalCoSignList(inquiryId);
-          throw err;
-        }
+        toggleLocalCoSignList(inquiryId);
+        throw err;
       }
     }
 
@@ -459,6 +465,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       };
     });
     setIsCatalogSeeded(true);
+    setHasSeedMeta(true);
   }, []);
 
   const deleteAspirant = useCallback(async (aspirantId: string) => {
@@ -467,6 +474,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       ...prev,
       aspirants: prev.aspirants.filter((a) => a.id !== aspirantId),
     }));
+    setHasSeedMeta(true);
   }, []);
 
   const addVideoToAspirant = useCallback(
@@ -530,6 +538,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       };
     });
     setIsCatalogSeeded(true);
+    setHasSeedMeta(true);
   }, []);
 
   const deleteEvent = useCallback(async (eventId: string) => {
@@ -538,50 +547,47 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       ...prev,
       events: prev.events.filter((e) => e.id !== eventId),
     }));
+    setHasSeedMeta(true);
   }, []);
 
   const toggleEventMajorAnnouncement = useCallback(
     async (eventId: string) => {
-      const target = database.events.find((e) => e.id === eventId);
+      const target = databaseRef.current.events.find((e) => e.id === eventId);
       if (!target) return;
       await upsertEvent({
         ...target,
         isMajorAnnouncement: !target.isMajorAnnouncement,
       });
     },
-    [database.events, upsertEvent]
+    [upsertEvent]
   );
 
   const setEventStatus = useCallback(
     async (eventId: string, status: EventStatus) => {
-      const target = database.events.find((e) => e.id === eventId);
+      const target = databaseRef.current.events.find((e) => e.id === eventId);
       if (!target) return;
       await upsertEvent({
         ...target,
         status,
       });
     },
-    [database.events, upsertEvent]
+    [upsertEvent]
   );
 
-  const upsertCommitteeMember = useCallback(
-    async (member: CommitteeMember) => {
-      const existingIdx = database.committee.findIndex(
-        (c) => c.id === member.id
-      );
-      const order = existingIdx >= 0 ? existingIdx : database.committee.length;
-      const saved = await upsertCommitteeApi(member, order);
-      setDatabase((prev) => ({
-        ...prev,
-        committee:
-          existingIdx >= 0
-            ? prev.committee.map((c) => (c.id === saved.id ? saved : c))
-            : [...prev.committee, saved],
-      }));
-      setIsCatalogSeeded(true);
-    },
-    [database.committee]
-  );
+  const upsertCommitteeMember = useCallback(async (member: CommitteeMember) => {
+    const currentCommittee = databaseRef.current.committee;
+    const existingIdx = currentCommittee.findIndex((c) => c.id === member.id);
+    const order = existingIdx >= 0 ? existingIdx : currentCommittee.length;
+    const saved = await upsertCommitteeApi(member, order);
+    setDatabase((prev) => ({
+      ...prev,
+      committee: prev.committee.some((c) => c.id === saved.id)
+        ? prev.committee.map((c) => (c.id === saved.id ? saved : c))
+        : [...prev.committee, saved],
+    }));
+    setIsCatalogSeeded(true);
+    setHasSeedMeta(true);
+  }, []);
 
   const deleteCommitteeMember = useCallback(async (memberId: string) => {
     await deleteCommitteeApi(memberId);
@@ -589,15 +595,17 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       ...prev,
       committee: prev.committee.filter((c) => c.id !== memberId),
     }));
+    setHasSeedMeta(true);
   }, []);
 
   const moveCommitteeMember = useCallback(
     async (memberId: string, direction: 'up' | 'down') => {
-      const idx = database.committee.findIndex((c) => c.id === memberId);
+      const currentCommittee = databaseRef.current.committee;
+      const idx = currentCommittee.findIndex((c) => c.id === memberId);
       if (idx < 0) return;
       const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= database.committee.length) return;
-      const nextList = [...database.committee];
+      if (targetIdx < 0 || targetIdx >= currentCommittee.length) return;
+      const nextList = [...currentCommittee];
       const [moved] = nextList.splice(idx, 1);
       if (!moved) return;
       nextList.splice(targetIdx, 0, moved);
@@ -606,13 +614,14 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         ...prev,
         committee: ordered.length > 0 ? ordered : nextList,
       }));
+      setHasSeedMeta(true);
     },
-    [database.committee]
+    []
   );
 
   const setInquiryStatus = useCallback(
     async (inquiryId: string, status: AspirantInquiry['status']) => {
-      const target = database.inquiries.find((i) => i.id === inquiryId);
+      const target = databaseRef.current.inquiries.find((i) => i.id === inquiryId);
       await updateInquiryStatusApi(inquiryId, status, target);
       persistedInquiryIdsRef.current.add(inquiryId);
       setDatabase((prev) => ({
@@ -622,7 +631,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         ),
       }));
     },
-    [database.inquiries]
+    []
   );
 
   const seedInitialCatalog = useCallback(async () => {
@@ -642,12 +651,22 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       const parsed = JSON.parse(jsonText) as Partial<NgwatanoDatabase>;
       if (
         !parsed ||
+        typeof parsed !== 'object' ||
         !Array.isArray(parsed.aspirants) ||
         !Array.isArray(parsed.events)
       ) {
         throw new Error(
           'Invalid Ngwatano backup JSON: missing aspirants or events array.'
         );
+      }
+      if (parsed.committee !== undefined && !Array.isArray(parsed.committee)) {
+        throw new Error('Invalid Ngwatano backup JSON: committee must be an array.');
+      }
+      if (parsed.members !== undefined && !Array.isArray(parsed.members)) {
+        throw new Error('Invalid Ngwatano backup JSON: members must be an array.');
+      }
+      if (parsed.inquiries !== undefined && !Array.isArray(parsed.inquiries)) {
+        throw new Error('Invalid Ngwatano backup JSON: inquiries must be an array.');
       }
       const normalized: NgwatanoDatabase = {
         version: parsed.version ?? SEED_DATABASE.version,
@@ -671,8 +690,8 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const exportFullSnapshotJson = useCallback(() => {
-    return JSON.stringify(database, null, 2);
-  }, [database]);
+    return JSON.stringify(databaseRef.current, null, 2);
+  }, []);
 
   const value = useMemo<NgwatanoDataContextValue>(
     () => ({

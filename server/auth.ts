@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { VALIDATION_LIMITS } from '../src/services/validation.ts';
-import { getPool, isDbConfigured } from './db.ts';
+import { DatabaseUnavailableError, getPool, isDbConfigured, mapDatabaseError } from './db.ts';
 
 export const ADMIN_COOKIE_NAME = 'ngwatano_admin';
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
@@ -11,11 +11,18 @@ const EPHEMERAL_SIGNING_SECRET = crypto.randomBytes(32);
 const revokedJtis = new Map<string, number>(); // jti -> expiresAtMs
 let inMemoryClaimedHash: string | null = null;
 let claimInFlight = false;
+let warnedWeakSessionSecret = false;
 
 function getSigningSecret(): Buffer {
   const configured = (process.env.SESSION_SECRET ?? '').trim();
   if (configured.length >= 16) {
     return crypto.createHash('sha256').update(configured).digest();
+  }
+  if (process.env.NODE_ENV === 'production' && !warnedWeakSessionSecret) {
+    warnedWeakSessionSecret = true;
+    console.error(
+      '[Ngwatano Security Warning] SESSION_SECRET is missing or shorter than 16 characters. Admin sessions will reset whenever Passenger restarts workers.'
+    );
   }
   return EPHEMERAL_SIGNING_SECRET;
 }
@@ -74,7 +81,7 @@ async function readStoredPasscodeHash(): Promise<{
       }
       return { hash: null, dbError: false };
     } catch {
-      return { hash: inMemoryClaimedHash, dbError: true };
+      return { hash: null, dbError: true };
     }
   }
   return { hash: inMemoryClaimedHash, dbError: false };
@@ -82,6 +89,9 @@ async function readStoredPasscodeHash(): Promise<{
 
 export async function isAdminSetupRequired(): Promise<boolean> {
   if (isEnvPasscodeConfigured()) return false;
+  if (!isDbConfigured() && process.env.NODE_ENV === 'production') {
+    return false;
+  }
   const { hash, dbError } = await readStoredPasscodeHash();
   if (dbError) return false;
   return !hash;
@@ -95,6 +105,14 @@ export async function claimInitialAdminPasscode(
       ok: false,
       status: 409,
       error: 'Admin passcode is already configured on the server.',
+    };
+  }
+  if (!isDbConfigured() && process.env.NODE_ENV === 'production') {
+    return {
+      ok: false,
+      status: 503,
+      error:
+        'Configure MySQL database settings or set ADMIN_PASSCODE in HostAfrica environment variables before claiming admin access.',
     };
   }
   if (
@@ -130,7 +148,8 @@ export async function claimInitialAdminPasscode(
       return {
         ok: false,
         status: 503,
-        error: 'Database is currently unreachable. Please try setting up the admin passcode again once connected.',
+        error:
+          'Database is currently unreachable. Please try setting up the admin passcode again once connected.',
       };
     }
 
@@ -151,11 +170,15 @@ export async function claimInitialAdminPasscode(
         }
         inMemoryClaimedHash = encoded;
         return { ok: true };
-      } catch {
+      } catch (err) {
+        const mapped = mapDatabaseError(err);
         return {
           ok: false,
           status: 503,
-          error: 'Could not save the admin passcode because the database is unavailable.',
+          error:
+            mapped instanceof DatabaseUnavailableError
+              ? mapped.message
+              : 'Could not save the admin passcode because the database is unavailable.',
         };
       }
     }
@@ -180,7 +203,12 @@ export async function verifyAdminPasscode(passcode: string): Promise<boolean> {
   if (envPasscode.length > 0) {
     return timingSafeStringEqual(passcode, envPasscode);
   }
-  const { hash: stored } = await readStoredPasscodeHash();
+  const { hash: stored, dbError } = await readStoredPasscodeHash();
+  if (dbError) {
+    throw new DatabaseUnavailableError(
+      'Unable to verify admin passcode because the MySQL database is unreachable.'
+    );
+  }
   if (!stored) return false;
   return verifyPasscodeHash(passcode, stored);
 }
@@ -323,37 +351,64 @@ export function extractAuthToken(req: Request): {
   return { token: null, source: null };
 }
 
-export function setAdminSessionCookie(res: Response, token: string): void {
+export function isRequestHttps(req: Request): boolean {
+  if (req.secure) return true;
+  const forwardedProto = (req.get('x-forwarded-proto') ?? '')
+    .split(',')[0]
+    ?.trim()
+    .toLowerCase();
+  return forwardedProto === 'https';
+}
+
+function buildCookieAttributes(req: Request, maxAge: number): string {
+  const isHttps = isRequestHttps(req);
+  const isIframe = (req.get('sec-fetch-dest') ?? '').toLowerCase() === 'iframe';
+  if (isHttps && isIframe) {
+    return `Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=None; Partitioned`;
+  }
+  if (isHttps) {
+    return `Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+  }
+  return `Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax`;
+}
+
+export function setAdminSessionCookie(req: Request, res: Response, token: string): void {
   res.append(
     'Set-Cookie',
-    `${ADMIN_COOKIE_NAME}=${encodeURIComponent(
-      token
-    )}; Path=/; Max-Age=${SESSION_TTL_SECONDS}; HttpOnly; Secure; SameSite=None; Partitioned`
+    `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}; ${buildCookieAttributes(
+      req,
+      SESSION_TTL_SECONDS
+    )}`
   );
 }
 
-export function clearAdminSessionCookie(res: Response): void {
+export function clearAdminSessionCookie(req: Request, res: Response): void {
   res.append(
     'Set-Cookie',
-    `${ADMIN_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`
+    `${ADMIN_COOKIE_NAME}=; ${buildCookieAttributes(req, 0)}`
   );
 }
 
 function isSafeCookieMutationOrigin(req: Request): boolean {
-  if (req.get('x-requested-with')) return true;
   const origin = req.get('origin');
-  if (!origin) return false;
-  try {
-    const originHost = new URL(origin).host.toLowerCase();
-    const forwardedHost = (req.get('x-forwarded-host') ?? '')
-      .split(',')[0]
-      ?.trim()
-      .toLowerCase();
-    const host = (forwardedHost || req.get('host') || '').toLowerCase();
-    return Boolean(host && originHost === host);
-  } catch {
-    return false;
+  const directHost = (req.get('host') ?? '').trim().toLowerCase();
+  const forwardedHost = (req.get('x-forwarded-host') ?? '')
+    .split(',')[0]
+    ?.trim()
+    .toLowerCase();
+
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (directHost && originHost === directHost) return true;
+      if (forwardedHost && originHost === forwardedHost) return true;
+      return false;
+    } catch {
+      return false;
+    }
   }
+
+  return Boolean(req.get('x-requested-with'));
 }
 
 export function isRequestAuthenticated(req: Request): boolean {
@@ -386,4 +441,5 @@ export function resetAuthStateForTest(): void {
   inMemoryClaimedHash = null;
   revokedJtis.clear();
   claimInFlight = false;
+  warnedWeakSessionSecret = false;
 }

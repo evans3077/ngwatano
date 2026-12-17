@@ -92,3 +92,39 @@ test('normalizeEventDoc falls back to current ISO date when date is missing inst
 
   assert.match(evt.date, /^\d{4}-\d{2}-\d{2}$/);
 });
+
+test('buildPublicDatabaseSnapshot does not resurrect deleted seed items when hasSeedMeta is true', () => {
+  const snapshot = buildPublicDatabaseSnapshot({
+    hasSeedMeta: true,
+    announcementData: null,
+    aspirantsDocs: [
+      {
+        id: 'asp-custom-1',
+        data: {
+          id: 'asp-custom-1',
+          slug: 'custom-aspirant',
+          fullName: 'Grace Mumo',
+          seat: 'MP',
+          constituency: 'Malindi',
+          partyOrCoalition: 'Unity',
+          endorsedStatus: 'Community Candidate',
+          featured: false,
+          tagline: 'Serving Malindi.',
+          bio: 'Community organizer.',
+          messageToKilifi: 'Forward together.',
+          portraitUrl: '',
+          manifestoPillars: [],
+          videos: [],
+        },
+      },
+    ],
+    eventsDocs: [],
+    committeeDocs: [],
+    inquiriesDocs: [],
+  });
+
+  assert.equal(snapshot.isCatalogSeeded, true);
+  assert.equal(snapshot.database.events.length, 0);
+  assert.equal(snapshot.database.aspirants.length, 1);
+  assert.equal(snapshot.database.aspirants[0]?.id, 'asp-custom-1');
+});

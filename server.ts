@@ -37,6 +37,17 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else if (fs.existsSync(DIST_DIR)) {
+    app.get('/.well-known/ard.json', (_req, res) => {
+      const ardPath = path.resolve(DIST_DIR, '.well-known', 'ard.json');
+      if (!fs.existsSync(ardPath)) {
+        res.status(404).json({ error: 'Not found' });
+        return;
+      }
+      res.type('application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.sendFile(ardPath, { dotfiles: 'allow' });
+    });
+
     app.use(
       express.static(DIST_DIR, {
         index: false,
@@ -66,8 +77,24 @@ async function startServer() {
     );
 
     app.use((req, res, next) => {
-      if (req.method !== 'GET' || req.path.startsWith('/api')) {
+      if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api')) {
         next();
+        return;
+      }
+      const lowerPath = req.path.toLowerCase();
+      if (
+        lowerPath.startsWith('/.well-known/') ||
+        /\.(json|txt|xml|js|mjs|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/.test(
+          lowerPath
+        )
+      ) {
+        res.status(404).send('Not found');
+        return;
+      }
+      if (!fs.existsSync(INDEX_HTML)) {
+        res
+          .status(503)
+          .send('Frontend build not found. Run "npm run build" before starting in production.');
         return;
       }
       res.setHeader('Cache-Control', 'no-cache');
@@ -91,12 +118,24 @@ async function startServer() {
         });
 
   const shutdown = () => {
+    const forceTimer = setTimeout(() => {
+      console.error('[Ngwatano] Forced exit after graceful shutdown timeout.');
+      process.exit(1);
+    }, 5000);
+    forceTimer.unref();
+
     server.close(() => {
-      void closePool().finally(() => process.exit(0));
+      void closePool().finally(() => {
+        clearTimeout(forceTimer);
+        process.exit(0);
+      });
     });
   };
   process.on('SIGTERM', shutdown);
   process.on('SIGINT', shutdown);
 }
 
-void startServer();
+startServer().catch((err) => {
+  console.error('[Ngwatano] Fatal startup error:', err);
+  process.exit(1);
+});

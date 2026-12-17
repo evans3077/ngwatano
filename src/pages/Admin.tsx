@@ -134,6 +134,7 @@ export function Admin() {
   const [activeTab, setActiveTab] = useState<AdminTab>('aspirants');
   const adminTablistRef = useRef<HTMLDivElement | null>(null);
   const adminWorkspaceRef = useRef<HTMLElement | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   useHorizontalTabCenter(adminTablistRef, activeTab);
   const [toast, setToast] = useState<string>('');
 
@@ -242,8 +243,22 @@ export function Admin() {
 
   const notify = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3500);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast('');
+      toastTimerRef.current = null;
+    }, 3500);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const runAdminAction = async (fn: () => Promise<void>) => {
     setActionError('');
@@ -727,6 +742,13 @@ export function Admin() {
     setBackupError('');
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 1_800_000) {
+      setBackupError(
+        'Backup file exceeds the 1.8 MB limit supported for browser restore.'
+      );
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const text = String(reader.result ?? '');

@@ -1,15 +1,20 @@
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import test from 'node:test';
+import { SEED_DATABASE } from '../src/data/seedData.ts';
 import {
   sanitizeAnnouncement,
   sanitizeAspirantPayload,
+  sanitizeCommitteePayload,
+  sanitizeEventPayload,
   sanitizeInquiryPayload,
   sanitizeMemberRegistration,
   sanitizeVideoPayload,
 } from '../src/services/validation.ts';
 import { createApiApp } from './app.ts';
 import { ADMIN_COOKIE_NAME, resetAuthStateForTest } from './auth.ts';
+import { closePool } from './db.ts';
+import { resetRateLimitsForTest } from './rateLimit.ts';
 
 async function withServer(
   fn: (baseUrl: string) => Promise<void>
@@ -24,6 +29,7 @@ async function withServer(
   delete process.env.DB_USER;
   delete process.env.ADMIN_PASSCODE;
   resetAuthStateForTest();
+  resetRateLimitsForTest();
 
   const app = createApiApp();
   const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
@@ -50,6 +56,7 @@ async function withServer(
       delete process.env.ADMIN_PASSCODE;
     }
     resetAuthStateForTest();
+    resetRateLimitsForTest();
   }
 }
 
@@ -122,19 +129,19 @@ test('first-run setup, login, env override, CSRF check, and logout revocation', 
     });
     assert.equal(badTypeRes.status, 400);
 
-    // Claim initial passcode
+    // Claim initial passcode (plain HTTP -> HttpOnly, SameSite=Lax, no Secure, no-store)
     const setupRes = await fetch(`${baseUrl}/api/admin/setup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ passcode: 'KilifiUnity#2027' }),
     });
     assert.equal(setupRes.status, 201);
+    assert.equal(setupRes.headers.get('cache-control'), 'no-store');
     const setCookie = setupRes.headers.get('set-cookie') ?? '';
     assert.ok(setCookie.includes(`${ADMIN_COOKIE_NAME}=`));
     assert.ok(setCookie.includes('HttpOnly'));
-    assert.ok(setCookie.includes('Secure'));
-    assert.ok(setCookie.includes('SameSite=None'));
-    assert.ok(setCookie.includes('Partitioned'));
+    assert.ok(setCookie.includes('SameSite=Lax'));
+    assert.equal(setCookie.includes('Secure'), false);
     const setupBody = (await setupRes.json()) as {
       token: string;
       authenticated: boolean;
@@ -162,6 +169,19 @@ test('first-run setup, login, env override, CSRF check, and logout revocation', 
     });
     assert.equal(csrfBlocked.status, 403);
 
+    // Mismatched Origin is blocked even when X-Requested-With header is present
+    const badOriginBlocked = await fetch(`${baseUrl}/api/announcements`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookiePair,
+        Origin: 'https://evil.example',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: JSON.stringify({ enabled: true, text: 'Hello' }),
+    });
+    assert.equal(badOriginBlocked.status, 403);
+
     // Same request with X-Requested-With passes auth & hits 503 (DB unavailable)
     const csrfAllowed = await fetch(`${baseUrl}/api/announcements`, {
       method: 'PUT',
@@ -182,14 +202,37 @@ test('first-run setup, login, env override, CSRF check, and logout revocation', 
     });
     assert.equal(wrongLogin.status, 401);
 
-    // Correct passcode works
+    // Correct passcode works & adapts cookies for HTTPS and iframe contexts
     const okLogin = await fetch(`${baseUrl}/api/admin/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-Proto': 'https',
+      },
       body: JSON.stringify({ passcode: 'KilifiUnity#2027' }),
     });
     assert.equal(okLogin.status, 200);
+    assert.ok(okLogin.headers.get('strict-transport-security')?.includes('max-age='));
+    const httpsCookie = okLogin.headers.get('set-cookie') ?? '';
+    assert.ok(httpsCookie.includes('Secure'));
+    assert.ok(httpsCookie.includes('SameSite=Lax'));
+    assert.equal(httpsCookie.includes('Partitioned'), false);
     const { token } = (await okLogin.json()) as { token: string };
+
+    const iframeLogin = await fetch(`${baseUrl}/api/admin/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-Proto': 'https',
+        'Sec-Fetch-Dest': 'iframe',
+      },
+      body: JSON.stringify({ passcode: 'KilifiUnity#2027' }),
+    });
+    assert.equal(iframeLogin.status, 200);
+    const iframeCookie = iframeLogin.headers.get('set-cookie') ?? '';
+    assert.ok(iframeCookie.includes('Secure'));
+    assert.ok(iframeCookie.includes('SameSite=None'));
+    assert.ok(iframeCookie.includes('Partitioned'));
 
     // Token authenticates session
     const sessionAuthed = (await (
@@ -337,5 +380,78 @@ test('validation rejects unsafe URLs, open redirects, and non-string payloads', 
   if (inq.ok) {
     assert.equal(inq.data.status, 'New');
     assert.equal(inq.data.coSignCount, 0);
+  }
+});
+
+test('bundled SEED_DATABASE passes strict server-side payload validation', () => {
+  const ann = sanitizeAnnouncement(SEED_DATABASE.announcement);
+  assert.equal(ann.ok, true);
+
+  for (const asp of SEED_DATABASE.aspirants) {
+    const res = sanitizeAspirantPayload(asp);
+    assert.equal(res.ok, true, `Seed aspirant failed validation: ${asp.id}`);
+  }
+  for (const evt of SEED_DATABASE.events) {
+    const res = sanitizeEventPayload(evt);
+    assert.equal(res.ok, true, `Seed event failed validation: ${evt.id}`);
+  }
+  for (let i = 0; i < SEED_DATABASE.committee.length; i += 1) {
+    const res = sanitizeCommitteePayload(SEED_DATABASE.committee[i], i);
+    assert.equal(res.ok, true, `Seed committee failed validation at ${i}`);
+  }
+  for (const inq of SEED_DATABASE.inquiries) {
+    const res = sanitizeInquiryPayload(inq, { allowStatusOverride: true });
+    assert.equal(res.ok, true, `Seed inquiry failed validation: ${inq.id}`);
+  }
+});
+
+test('login returns 503 instead of 401 when MySQL is configured but unreachable', async () => {
+  const prevHost = process.env.DB_HOST;
+  const prevPort = process.env.DB_PORT;
+  const prevName = process.env.DB_NAME;
+  const prevUser = process.env.DB_USER;
+  const prevPasscode = process.env.ADMIN_PASSCODE;
+
+  delete process.env.ADMIN_PASSCODE;
+  process.env.DB_HOST = '127.0.0.1';
+  process.env.DB_PORT = '19';
+  process.env.DB_NAME = 'ngwatano_test';
+  process.env.DB_USER = 'ngwatano_user';
+  resetAuthStateForTest();
+  resetRateLimitsForTest();
+
+  const app = createApiApp();
+  const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const addr = server.address() as AddressInfo;
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    const loginRes = await fetch(`${baseUrl}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode: 'KilifiUnity#2027' }),
+    });
+    assert.equal(loginRes.status, 503);
+    const body = (await loginRes.json()) as { code?: string };
+    assert.equal(body.code, 'DB_UNAVAILABLE');
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((err) => (err ? reject(err) : resolve()));
+    });
+    await closePool();
+    if (prevHost !== undefined) process.env.DB_HOST = prevHost;
+    else delete process.env.DB_HOST;
+    if (prevPort !== undefined) process.env.DB_PORT = prevPort;
+    else delete process.env.DB_PORT;
+    if (prevName !== undefined) process.env.DB_NAME = prevName;
+    else delete process.env.DB_NAME;
+    if (prevUser !== undefined) process.env.DB_USER = prevUser;
+    else delete process.env.DB_USER;
+    if (prevPasscode !== undefined) process.env.ADMIN_PASSCODE = prevPasscode;
+    else delete process.env.ADMIN_PASSCODE;
+    resetAuthStateForTest();
+    resetRateLimitsForTest();
   }
 });

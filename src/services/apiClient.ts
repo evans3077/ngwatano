@@ -28,6 +28,7 @@ export interface PublicBootstrapResponse {
   committee: CommitteeMember[];
   inquiries: AspirantInquiry[];
   isCatalogSeeded: boolean;
+  hasSeedMeta?: boolean;
   persistedInquiryIds: string[];
 }
 
