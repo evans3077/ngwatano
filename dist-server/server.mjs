@@ -1,6 +1,6 @@
 // server.ts
 import dotenv from "dotenv";
-import fs from "node:fs";
+import fs2 from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express2 from "express";
@@ -1238,6 +1238,7 @@ function sanitizeCommitteePayload(rawInput, order) {
 import crypto from "node:crypto";
 
 // server/db.ts
+import fs from "node:fs";
 import mysql from "mysql2/promise";
 var DatabaseUnavailableError = class extends Error {
   code = "DB_UNAVAILABLE";
@@ -1249,15 +1250,64 @@ var DatabaseUnavailableError = class extends Error {
 };
 var pool = null;
 var poolSignature = "";
+function parseDatabaseUrl(rawUrl) {
+  if (!rawUrl) return {};
+  try {
+    const parsed = new URL(rawUrl);
+    if (!parsed.protocol.startsWith("mysql")) return {};
+    const portNum = parsed.port ? Number.parseInt(parsed.port, 10) : 3306;
+    const dbName = parsed.pathname.replace(/^\/+/, "").trim();
+    const sslMode = (parsed.searchParams.get("ssl-mode") ?? parsed.searchParams.get("ssl") ?? "").toLowerCase();
+    return {
+      host: parsed.hostname.trim(),
+      port: Number.isFinite(portNum) && portNum > 0 && portNum <= 65535 ? portNum : 3306,
+      database: decodeURIComponent(dbName),
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      ...sslMode ? { sslEnabled: sslMode !== "disabled" && sslMode !== "false" } : {}
+    };
+  } catch {
+    return {};
+  }
+}
+function readSslCa() {
+  const raw = (process.env.DB_SSL_CA ?? "").trim();
+  if (!raw) return void 0;
+  if (raw.includes("BEGIN CERTIFICATE")) return raw;
+  try {
+    if (fs.existsSync(raw)) {
+      return fs.readFileSync(raw, "utf8");
+    }
+  } catch {
+  }
+  return void 0;
+}
 function readDbConfig() {
-  const host = (process.env.DB_HOST ?? "").trim();
-  const portRaw = Number.parseInt((process.env.DB_PORT ?? "3306").trim(), 10);
+  const urlCfg = parseDatabaseUrl((process.env.DATABASE_URL ?? "").trim());
+  const host = (process.env.DB_HOST ?? "").trim() || urlCfg.host || "";
+  const portRaw = Number.parseInt(
+    (process.env.DB_PORT ?? String(urlCfg.port ?? 3306)).trim(),
+    10
+  );
   const port = Number.isFinite(portRaw) && portRaw > 0 && portRaw <= 65535 ? portRaw : 3306;
-  const database = (process.env.DB_NAME ?? "").trim();
-  const user = (process.env.DB_USER ?? "").trim();
-  const password = process.env.DB_PASSWORD ?? "";
-  const sslEnabled = (process.env.DB_SSL ?? "").trim().toLowerCase() === "true";
-  return { host, port, database, user, password, sslEnabled };
+  const database = (process.env.DB_NAME ?? "").trim() || urlCfg.database || "";
+  const user = (process.env.DB_USER ?? "").trim() || urlCfg.user || "";
+  const password = process.env.DB_PASSWORD ?? urlCfg.password ?? "";
+  const sslEnv = (process.env.DB_SSL ?? "").trim().toLowerCase();
+  const sslEnabled = sslEnv ? sslEnv === "true" : Boolean(urlCfg.sslEnabled);
+  const rejectUnauthEnv = (process.env.DB_SSL_REJECT_UNAUTHORIZED ?? "").trim().toLowerCase();
+  const sslRejectUnauthorized = rejectUnauthEnv !== "false";
+  const sslCa = sslEnabled ? readSslCa() : void 0;
+  return {
+    host,
+    port,
+    database,
+    user,
+    password,
+    sslEnabled,
+    sslRejectUnauthorized,
+    sslCa
+  };
 }
 function isDbConfigured() {
   const cfg = readDbConfig();
@@ -1266,15 +1316,18 @@ function isDbConfigured() {
 function getPool() {
   if (!isDbConfigured()) {
     throw new DatabaseUnavailableError(
-      "MySQL environment variables (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD) are not configured."
+      "MySQL environment variables (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD or DATABASE_URL) are not configured."
     );
   }
   const cfg = readDbConfig();
-  const nextSignature = `${cfg.host}:${cfg.port}/${cfg.database}@${cfg.user}:${cfg.sslEnabled ? "ssl" : "plain"}`;
+  const nextSignature = `${cfg.host}:${cfg.port}/${cfg.database}@${cfg.user}:${cfg.sslEnabled ? `ssl-${cfg.sslRejectUnauthorized}-${Boolean(cfg.sslCa)}` : "plain"}`;
   if (!pool || poolSignature !== nextSignature) {
     if (pool) {
-      void pool.end().catch(() => {
-      });
+      const previousPool = pool;
+      setTimeout(() => {
+        void previousPool.end().catch(() => {
+        });
+      }, 1e3).unref();
     }
     pool = mysql.createPool({
       host: cfg.host,
@@ -1291,7 +1344,12 @@ function getPool() {
       charset: "utf8mb4",
       timezone: "Z",
       dateStrings: true,
-      ...cfg.sslEnabled ? { ssl: { rejectUnauthorized: true } } : {}
+      ...cfg.sslEnabled ? {
+        ssl: {
+          rejectUnauthorized: cfg.sslRejectUnauthorized,
+          ...cfg.sslCa ? { ca: cfg.sslCa } : {}
+        }
+      } : {}
     });
     poolSignature = nextSignature;
   }
@@ -1299,11 +1357,14 @@ function getPool() {
 }
 var CONNECTION_ERROR_CODES = /* @__PURE__ */ new Set([
   "ECONNREFUSED",
+  "ECONNRESET",
+  "EPIPE",
   "ETIMEDOUT",
   "ENOTFOUND",
   "EHOSTUNREACH",
   "ENETUNREACH",
   "PROTOCOL_CONNECTION_LOST",
+  "PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR",
   "ER_ACCESS_DENIED_ERROR",
   "ER_BAD_DB_ERROR",
   "ER_CON_COUNT_ERROR",
@@ -1381,10 +1442,17 @@ var EPHEMERAL_SIGNING_SECRET = crypto.randomBytes(32);
 var revokedJtis = /* @__PURE__ */ new Map();
 var inMemoryClaimedHash = null;
 var claimInFlight = false;
+var warnedWeakSessionSecret = false;
 function getSigningSecret() {
   const configured = (process.env.SESSION_SECRET ?? "").trim();
   if (configured.length >= 16) {
     return crypto.createHash("sha256").update(configured).digest();
+  }
+  if (process.env.NODE_ENV === "production" && !warnedWeakSessionSecret) {
+    warnedWeakSessionSecret = true;
+    console.error(
+      "[Ngwatano Security Warning] SESSION_SECRET is missing or shorter than 16 characters. Admin sessions will reset whenever Passenger restarts workers."
+    );
   }
   return EPHEMERAL_SIGNING_SECRET;
 }
@@ -1433,13 +1501,16 @@ async function readStoredPasscodeHash() {
       }
       return { hash: null, dbError: false };
     } catch {
-      return { hash: inMemoryClaimedHash, dbError: true };
+      return { hash: null, dbError: true };
     }
   }
   return { hash: inMemoryClaimedHash, dbError: false };
 }
 async function isAdminSetupRequired() {
   if (isEnvPasscodeConfigured()) return false;
+  if (!isDbConfigured() && process.env.NODE_ENV === "production") {
+    return false;
+  }
   const { hash, dbError } = await readStoredPasscodeHash();
   if (dbError) return false;
   return !hash;
@@ -1450,6 +1521,13 @@ async function claimInitialAdminPasscode(passcode) {
       ok: false,
       status: 409,
       error: "Admin passcode is already configured on the server."
+    };
+  }
+  if (!isDbConfigured() && process.env.NODE_ENV === "production") {
+    return {
+      ok: false,
+      status: 503,
+      error: "Configure MySQL database settings or set ADMIN_PASSCODE in HostAfrica environment variables before claiming admin access."
     };
   }
   if (typeof passcode !== "string" || passcode.length < VALIDATION_LIMITS.minPasscodeLength || passcode.length > VALIDATION_LIMITS.maxPasscodeLength) {
@@ -1500,11 +1578,12 @@ async function claimInitialAdminPasscode(passcode) {
         }
         inMemoryClaimedHash = encoded;
         return { ok: true };
-      } catch {
+      } catch (err) {
+        const mapped = mapDatabaseError(err);
         return {
           ok: false,
           status: 503,
-          error: "Could not save the admin passcode because the database is unavailable."
+          error: mapped instanceof DatabaseUnavailableError ? mapped.message : "Could not save the admin passcode because the database is unavailable."
         };
       }
     }
@@ -1527,7 +1606,12 @@ async function verifyAdminPasscode(passcode) {
   if (envPasscode.length > 0) {
     return timingSafeStringEqual(passcode, envPasscode);
   }
-  const { hash: stored } = await readStoredPasscodeHash();
+  const { hash: stored, dbError } = await readStoredPasscodeHash();
+  if (dbError) {
+    throw new DatabaseUnavailableError(
+      "Unable to verify admin passcode because the MySQL database is unreachable."
+    );
+  }
   if (!stored) return false;
   return verifyPasscodeHash(passcode, stored);
 }
@@ -1628,32 +1712,52 @@ function extractAuthToken(req) {
   }
   return { token: null, source: null };
 }
-function setAdminSessionCookie(res, token) {
+function isRequestHttps(req) {
+  if (req.secure) return true;
+  const forwardedProto = (req.get("x-forwarded-proto") ?? "").split(",")[0]?.trim().toLowerCase();
+  return forwardedProto === "https";
+}
+function buildCookieAttributes(req, maxAge) {
+  const isHttps = isRequestHttps(req);
+  const isIframe = (req.get("sec-fetch-dest") ?? "").toLowerCase() === "iframe";
+  if (isHttps && isIframe) {
+    return `Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=None; Partitioned`;
+  }
+  if (isHttps) {
+    return `Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+  }
+  return `Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax`;
+}
+function setAdminSessionCookie(req, res, token) {
   res.append(
     "Set-Cookie",
-    `${ADMIN_COOKIE_NAME}=${encodeURIComponent(
-      token
-    )}; Path=/; Max-Age=${SESSION_TTL_SECONDS}; HttpOnly; Secure; SameSite=None; Partitioned`
+    `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}; ${buildCookieAttributes(
+      req,
+      SESSION_TTL_SECONDS
+    )}`
   );
 }
-function clearAdminSessionCookie(res) {
+function clearAdminSessionCookie(req, res) {
   res.append(
     "Set-Cookie",
-    `${ADMIN_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`
+    `${ADMIN_COOKIE_NAME}=; ${buildCookieAttributes(req, 0)}`
   );
 }
 function isSafeCookieMutationOrigin(req) {
-  if (req.get("x-requested-with")) return true;
   const origin = req.get("origin");
-  if (!origin) return false;
-  try {
-    const originHost = new URL(origin).host.toLowerCase();
-    const forwardedHost = (req.get("x-forwarded-host") ?? "").split(",")[0]?.trim().toLowerCase();
-    const host = (forwardedHost || req.get("host") || "").toLowerCase();
-    return Boolean(host && originHost === host);
-  } catch {
-    return false;
+  const directHost = (req.get("host") ?? "").trim().toLowerCase();
+  const forwardedHost = (req.get("x-forwarded-host") ?? "").split(",")[0]?.trim().toLowerCase();
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (directHost && originHost === directHost) return true;
+      if (forwardedHost && originHost === forwardedHost) return true;
+      return false;
+    } catch {
+      return false;
+    }
   }
+  return Boolean(req.get("x-requested-with"));
 }
 function isRequestAuthenticated(req) {
   const { token } = extractAuthToken(req);
@@ -1742,6 +1846,11 @@ var HttpError = class extends Error {
     this.name = "HttpError";
   }
 };
+function isDuplicateEntryError(err) {
+  return Boolean(
+    err && typeof err === "object" && "code" in err && String(err.code) === "ER_DUP_ENTRY"
+  );
+}
 var PRIMARY_ANNOUNCEMENT_ID = "primary";
 var SEED_META_KEY = "seed_meta";
 var SEED_ASPIRANT_ORDER = new Map(
@@ -1982,7 +2091,15 @@ async function upsertAspirant(rawInput, createdAtIso) {
   const createdAtSql = toMysqlDateTime(createdAtIso);
   try {
     return await withTransaction(async (conn) => {
-      await upsertAspirantOnConn(conn, clean, sortOrder, createdAtSql, false);
+      await upsertAspirantOnConn(
+        conn,
+        clean,
+        sortOrder,
+        createdAtSql,
+        false,
+        true
+      );
+      await markCatalogManaged(conn);
       const rows = await execQuery(
         conn,
         `SELECT id, slug, full_name, seat, constituency, ward, home_roots,
@@ -1996,8 +2113,7 @@ async function upsertAspirant(rawInput, createdAtIso) {
       return mapAspirantRow(rows[0], clean.videos);
     });
   } catch (err) {
-    const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
-    if (code === "ER_DUP_ENTRY") {
+    if (isDuplicateEntryError(err)) {
       throw new HttpError(
         409,
         "Another candidate already uses that URL slug. Please choose a different slug or name."
@@ -2006,7 +2122,7 @@ async function upsertAspirant(rawInput, createdAtIso) {
     throw err;
   }
 }
-async function upsertAspirantOnConn(conn, clean, sortOrder, createdAtSql, replaceMissingOnly) {
+async function upsertAspirantOnConn(conn, clean, sortOrder, createdAtSql, replaceMissingOnly, preserveExistingOrder = false) {
   if (replaceMissingOnly) {
     const [existing] = await conn.execute(
       "SELECT id FROM aspirants WHERE id = ? LIMIT 1",
@@ -2014,6 +2130,21 @@ async function upsertAspirantOnConn(conn, clean, sortOrder, createdAtSql, replac
     );
     if (existing.length > 0) return;
   }
+  if (clean.videos.length > 0) {
+    const videoIds = clean.videos.map((v) => v.id);
+    const placeholders = videoIds.map(() => "?").join(", ");
+    const [conflicts] = await conn.execute(
+      `SELECT id FROM videos WHERE id IN (${placeholders}) AND aspirant_id <> ? LIMIT 1`,
+      [...videoIds, clean.id]
+    );
+    if (conflicts.length > 0) {
+      throw new HttpError(
+        409,
+        "One or more video IDs already belong to another candidate."
+      );
+    }
+  }
+  const sortOrderUpdateClause = preserveExistingOrder ? "" : "\n      sort_order = VALUES(sort_order),";
   await conn.execute(
     `INSERT INTO aspirants (
       id, slug, full_name, seat, constituency, ward, home_roots,
@@ -2041,8 +2172,7 @@ async function upsertAspirantOnConn(conn, clean, sortOrder, createdAtSql, replac
       phone = VALUES(phone),
       whatsapp_number = VALUES(whatsapp_number),
       manifesto_pillars = VALUES(manifesto_pillars),
-      policy_commitments = VALUES(policy_commitments),
-      sort_order = VALUES(sort_order),
+      policy_commitments = VALUES(policy_commitments),${sortOrderUpdateClause}
       updated_at = UTC_TIMESTAMP()`,
     [
       clean.id,
@@ -2077,7 +2207,6 @@ async function upsertAspirantOnConn(conn, clean, sortOrder, createdAtSql, replac
         id, aspirant_id, title, url, published_at, duration, description, thumbnail_url, sort_order
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE
-        aspirant_id = VALUES(aspirant_id),
         title = VALUES(title),
         url = VALUES(url),
         published_at = VALUES(published_at),
@@ -2101,11 +2230,12 @@ async function upsertAspirantOnConn(conn, clean, sortOrder, createdAtSql, replac
   }
 }
 async function deleteAspirant(id) {
-  return withConnection(async (conn) => {
+  return withTransaction(async (conn) => {
     const [res] = await conn.execute(
       "DELETE FROM aspirants WHERE id = ?",
       [id]
     );
+    await markCatalogManaged(conn);
     return res.affectedRows > 0;
   });
 }
@@ -2141,45 +2271,52 @@ async function createVideo(aspirantId, rawVideo) {
     throw new HttpError(400, validated.error);
   }
   const clean = validated.data;
-  return withTransaction(async (conn) => {
-    const [aspRows] = await conn.execute(
-      "SELECT id FROM aspirants WHERE id = ? LIMIT 1",
-      [aspirantId]
-    );
-    if (aspRows.length === 0) {
-      throw new HttpError(404, "Target aspirant was not found.");
-    }
-    const [countRows] = await conn.execute(
-      "SELECT COUNT(*) AS total FROM videos WHERE aspirant_id = ?",
-      [aspirantId]
-    );
-    if (Number(countRows[0]?.total ?? 0) >= VALIDATION_LIMITS.maxVideos) {
-      throw new HttpError(
-        400,
-        `Each aspirant can have at most ${VALIDATION_LIMITS.maxVideos} videos.`
+  try {
+    return await withTransaction(async (conn) => {
+      const [aspRows] = await conn.execute(
+        "SELECT id FROM aspirants WHERE id = ? LIMIT 1",
+        [aspirantId]
       );
+      if (aspRows.length === 0) {
+        throw new HttpError(404, "Target aspirant was not found.");
+      }
+      const [countRows] = await conn.execute(
+        "SELECT COUNT(*) AS total FROM videos WHERE aspirant_id = ?",
+        [aspirantId]
+      );
+      if (Number(countRows[0]?.total ?? 0) >= VALIDATION_LIMITS.maxVideos) {
+        throw new HttpError(
+          400,
+          `Each aspirant can have at most ${VALIDATION_LIMITS.maxVideos} videos.`
+        );
+      }
+      await conn.execute(
+        "UPDATE videos SET sort_order = sort_order + 1 WHERE aspirant_id = ?",
+        [aspirantId]
+      );
+      await conn.execute(
+        `INSERT INTO videos (
+          id, aspirant_id, title, url, published_at, duration, description, thumbnail_url, sort_order
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+        [
+          clean.id,
+          aspirantId,
+          clean.title,
+          clean.url,
+          clean.publishedAt,
+          clean.duration ?? null,
+          clean.description ?? null,
+          clean.thumbnailUrl ?? null
+        ]
+      );
+      return { ...clean, aspirantId };
+    });
+  } catch (err) {
+    if (isDuplicateEntryError(err)) {
+      throw new HttpError(409, "A video with this ID already exists.");
     }
-    await conn.execute(
-      "UPDATE videos SET sort_order = sort_order + 1 WHERE aspirant_id = ?",
-      [aspirantId]
-    );
-    await conn.execute(
-      `INSERT INTO videos (
-        id, aspirant_id, title, url, published_at, duration, description, thumbnail_url, sort_order
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
-      [
-        clean.id,
-        aspirantId,
-        clean.title,
-        clean.url,
-        clean.publishedAt,
-        clean.duration ?? null,
-        clean.description ?? null,
-        clean.thumbnailUrl ?? null
-      ]
-    );
-    return { ...clean, aspirantId };
-  });
+    throw err;
+  }
 }
 async function updateVideo(videoId, rawVideo, aspirantId) {
   const payload = rawVideo && typeof rawVideo === "object" ? { ...rawVideo, id: videoId } : { id: videoId };
@@ -2246,7 +2383,7 @@ async function listEvents(conn = null) {
   );
   return rows.map(mapEventRow);
 }
-async function upsertEventOnConn(conn, clean, replaceMissingOnly) {
+async function upsertEventOnConn(conn, clean, replaceMissingOnly, preserveExistingOrder = false) {
   if (replaceMissingOnly) {
     const [existing] = await conn.execute(
       "SELECT id FROM events WHERE id = ? LIMIT 1",
@@ -2255,6 +2392,7 @@ async function upsertEventOnConn(conn, clean, replaceMissingOnly) {
     if (existing.length > 0) return;
   }
   const sortOrder = SEED_EVENT_ORDER.get(clean.id) ?? 1e3;
+  const sortOrderUpdateClause = preserveExistingOrder ? "" : "\n      sort_order = VALUES(sort_order),";
   await conn.execute(
     `INSERT INTO events (
       id, title, category, event_date, end_date, time_label, venue,
@@ -2275,8 +2413,7 @@ async function upsertEventOnConn(conn, clean, replaceMissingOnly) {
       poster_url = VALUES(poster_url),
       featured = VALUES(featured),
       is_major_announcement = VALUES(is_major_announcement),
-      status = VALUES(status),
-      sort_order = VALUES(sort_order),
+      status = VALUES(status),${sortOrderUpdateClause}
       updated_at = UTC_TIMESTAMP()`,
     [
       clean.id,
@@ -2303,17 +2440,19 @@ async function upsertEvent(rawInput) {
   if (!validated.ok) {
     throw new HttpError(400, validated.error);
   }
-  return withConnection(async (conn) => {
-    await upsertEventOnConn(conn, validated.data, false);
+  return withTransaction(async (conn) => {
+    await upsertEventOnConn(conn, validated.data, false, true);
+    await markCatalogManaged(conn);
     return validated.data;
   });
 }
 async function deleteEvent(id) {
-  return withConnection(async (conn) => {
+  return withTransaction(async (conn) => {
     const [res] = await conn.execute(
       "DELETE FROM events WHERE id = ?",
       [id]
     );
+    await markCatalogManaged(conn);
     return res.affectedRows > 0;
   });
 }
@@ -2406,7 +2545,7 @@ async function upsertCommitteeOnConn(conn, clean, replaceMissingOnly) {
   );
 }
 async function upsertCommitteeMember(rawInput, explicitOrder) {
-  return withConnection(async (conn) => {
+  return withTransaction(async (conn) => {
     let order = explicitOrder;
     if (typeof order !== "number" || !Number.isFinite(order)) {
       const id = rawInput && typeof rawInput === "object" && "id" in rawInput ? String(rawInput.id ?? "") : "";
@@ -2431,6 +2570,7 @@ async function upsertCommitteeMember(rawInput, explicitOrder) {
       throw new HttpError(400, validated.error);
     }
     await upsertCommitteeOnConn(conn, validated.data, false);
+    await markCatalogManaged(conn);
     const { order: _order, ...plain } = validated.data;
     return plain;
   });
@@ -2443,15 +2583,17 @@ async function reorderCommittee(orderedIds) {
         [i, orderedIds[i]]
       );
     }
+    await markCatalogManaged(conn);
     return listCommittee(conn);
   });
 }
 async function deleteCommitteeMember(id) {
-  return withConnection(async (conn) => {
+  return withTransaction(async (conn) => {
     const [res] = await conn.execute(
       "DELETE FROM committee_members WHERE id = ?",
       [id]
     );
+    await markCatalogManaged(conn);
     return res.affectedRows > 0;
   });
 }
@@ -2472,24 +2614,31 @@ async function createRegistration(rawInput) {
   }
   const clean = validated.data;
   const createdAt = (/* @__PURE__ */ new Date()).toISOString();
-  await withConnection(async (conn) => {
-    await conn.execute(
-      `INSERT INTO ward_registrations (
-        id, full_name, phone, email, constituency, ward, interest, notes, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        clean.id,
-        clean.fullName,
-        clean.phone,
-        clean.email ?? null,
-        clean.constituency,
-        clean.ward,
-        clean.interest,
-        clean.notes ?? null,
-        toMysqlDateTime(createdAt)
-      ]
-    );
-  });
+  try {
+    await withConnection(async (conn) => {
+      await conn.execute(
+        `INSERT INTO ward_registrations (
+          id, full_name, phone, email, constituency, ward, interest, notes, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          clean.id,
+          clean.fullName,
+          clean.phone,
+          clean.email ?? null,
+          clean.constituency,
+          clean.ward,
+          clean.interest,
+          clean.notes ?? null,
+          toMysqlDateTime(createdAt)
+        ]
+      );
+    });
+  } catch (err) {
+    if (isDuplicateEntryError(err)) {
+      throw new HttpError(409, "A registration with this ID already exists.");
+    }
+    throw err;
+  }
   return { ...clean, createdAt };
 }
 async function deleteRegistration(id) {
@@ -2534,30 +2683,37 @@ async function createInquiry(rawInput) {
   }
   const clean = validated.data;
   const createdAt = (/* @__PURE__ */ new Date()).toISOString();
-  await withConnection(async (conn) => {
-    await conn.execute(
-      `INSERT INTO resident_inquiries (
-        id, aspirant_id, aspirant_name, inquiry_type, sender_name,
-        sender_role, sender_phone, sender_email, sender_ward, question,
-        co_sign_count, status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
-      [
-        clean.id,
-        clean.aspirantId,
-        clean.aspirantName,
-        clean.inquiryType ?? "Question",
-        clean.senderName,
-        clean.senderRole ?? null,
-        clean.senderPhone,
-        clean.senderEmail ?? null,
-        clean.senderWard,
-        clean.question,
-        clean.coSignCount ?? 0,
-        clean.status,
-        toMysqlDateTime(createdAt)
-      ]
-    );
-  });
+  try {
+    await withConnection(async (conn) => {
+      await conn.execute(
+        `INSERT INTO resident_inquiries (
+          id, aspirant_id, aspirant_name, inquiry_type, sender_name,
+          sender_role, sender_phone, sender_email, sender_ward, question,
+          co_sign_count, status, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
+        [
+          clean.id,
+          clean.aspirantId,
+          clean.aspirantName,
+          clean.inquiryType ?? "Question",
+          clean.senderName,
+          clean.senderRole ?? null,
+          clean.senderPhone,
+          clean.senderEmail ?? null,
+          clean.senderWard,
+          clean.question,
+          clean.coSignCount ?? 0,
+          clean.status,
+          toMysqlDateTime(createdAt)
+        ]
+      );
+    });
+  } catch (err) {
+    if (isDuplicateEntryError(err)) {
+      throw new HttpError(409, "A submission with this ID already exists.");
+    }
+    throw err;
+  }
   return { ...clean, createdAt };
 }
 async function updateInquiryStatus(id, status, fallback) {
@@ -2627,6 +2783,17 @@ async function deleteInquiry(id) {
     return res.affectedRows > 0;
   });
 }
+async function markCatalogManaged(conn) {
+  const meta = JSON.stringify({
+    version: SEED_DATABASE.version,
+    managedAt: (/* @__PURE__ */ new Date()).toISOString()
+  });
+  await conn.execute(
+    `INSERT IGNORE INTO app_settings (setting_key, setting_value)
+     VALUES (?, ?)`,
+    [SEED_META_KEY, meta]
+  );
+}
 async function hasSeedMetadata(conn = null) {
   try {
     const rows = await execQuery(
@@ -2641,14 +2808,15 @@ async function hasSeedMetadata(conn = null) {
 }
 async function getPublicSnapshot() {
   return withConnection(async (conn) => {
-    const [announcement, aspirants, events, committee, inquiries] = await Promise.all([
+    const [announcement, aspirants, events, committee, inquiries, hasSeedMeta] = await Promise.all([
       getAnnouncement(conn),
       listAspirants(conn),
       listEvents(conn),
       listCommittee(conn),
-      listPublicInquiries(conn)
+      listPublicInquiries(conn),
+      hasSeedMetadata(conn)
     ]);
-    const isCatalogSeeded = aspirants.length > 0 || events.length > 0 || committee.length > 0;
+    const isCatalogSeeded = aspirants.length > 0 || events.length > 0 || committee.length > 0 || hasSeedMeta;
     return {
       announcement,
       aspirants,
@@ -2656,6 +2824,7 @@ async function getPublicSnapshot() {
       committee,
       inquiries,
       isCatalogSeeded,
+      hasSeedMeta,
       persistedInquiryIds: inquiries.map((i) => i.id)
     };
   });
@@ -2703,44 +2872,47 @@ async function syncDatabaseSnapshot(rawSource, options = {}) {
     const cleanAnn = sanitizeAnnouncement(
       source.announcement ?? SEED_DATABASE.announcement
     );
-    if (cleanAnn.ok) {
-      if (replaceMissingOnly) {
-        await conn.execute(
-          `INSERT IGNORE INTO announcements (id, enabled, text, link_label, link_to)
-           VALUES (?, ?, ?, ?, ?)`,
-          [
-            PRIMARY_ANNOUNCEMENT_ID,
-            cleanAnn.data.enabled ? 1 : 0,
-            cleanAnn.data.text,
-            cleanAnn.data.linkLabel,
-            cleanAnn.data.linkTo
-          ]
-        );
-      } else {
-        await conn.execute(
-          `INSERT INTO announcements (id, enabled, text, link_label, link_to, updated_at)
-           VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())
-           ON DUPLICATE KEY UPDATE
-             enabled = VALUES(enabled),
-             text = VALUES(text),
-             link_label = VALUES(link_label),
-             link_to = VALUES(link_to),
-             updated_at = UTC_TIMESTAMP()`,
-          [
-            PRIMARY_ANNOUNCEMENT_ID,
-            cleanAnn.data.enabled ? 1 : 0,
-            cleanAnn.data.text,
-            cleanAnn.data.linkLabel,
-            cleanAnn.data.linkTo
-          ]
-        );
-      }
+    if (!cleanAnn.ok) {
+      throw new HttpError(400, `Invalid announcement payload: ${cleanAnn.error}`);
+    }
+    if (replaceMissingOnly) {
+      await conn.execute(
+        `INSERT IGNORE INTO announcements (id, enabled, text, link_label, link_to)
+         VALUES (?, ?, ?, ?, ?)`,
+        [
+          PRIMARY_ANNOUNCEMENT_ID,
+          cleanAnn.data.enabled ? 1 : 0,
+          cleanAnn.data.text,
+          cleanAnn.data.linkLabel,
+          cleanAnn.data.linkTo
+        ]
+      );
+    } else {
+      await conn.execute(
+        `INSERT INTO announcements (id, enabled, text, link_label, link_to, updated_at)
+         VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())
+         ON DUPLICATE KEY UPDATE
+           enabled = VALUES(enabled),
+           text = VALUES(text),
+           link_label = VALUES(link_label),
+           link_to = VALUES(link_to),
+           updated_at = UTC_TIMESTAMP()`,
+        [
+          PRIMARY_ANNOUNCEMENT_ID,
+          cleanAnn.data.enabled ? 1 : 0,
+          cleanAnn.data.text,
+          cleanAnn.data.linkLabel,
+          cleanAnn.data.linkTo
+        ]
+      );
     }
     const keptAspIds = [];
     for (let i = 0; i < aspirantsList.length; i += 1) {
       const rawAsp = aspirantsList[i];
       const res = sanitizeAspirantPayload(rawAsp);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid aspirant at index ${i + 1}: ${res.error}`);
+      }
       keptAspIds.push(res.data.id);
       const sortOrder = SEED_ASPIRANT_ORDER.get(res.data.id) ?? i;
       const createdAt = rawAsp && typeof rawAsp === "object" && typeof rawAsp.createdAt === "string" ? toMysqlDateTime(rawAsp.createdAt) : toMysqlDateTime();
@@ -2749,27 +2921,36 @@ async function syncDatabaseSnapshot(rawSource, options = {}) {
         res.data,
         sortOrder,
         createdAt,
-        replaceMissingOnly
+        replaceMissingOnly,
+        false
       );
     }
     const keptEvtIds = [];
-    for (const rawEvt of eventsList) {
+    for (let i = 0; i < eventsList.length; i += 1) {
+      const rawEvt = eventsList[i];
       const res = sanitizeEventPayload(rawEvt);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid event at index ${i + 1}: ${res.error}`);
+      }
       keptEvtIds.push(res.data.id);
-      await upsertEventOnConn(conn, res.data, replaceMissingOnly);
+      await upsertEventOnConn(conn, res.data, replaceMissingOnly, false);
     }
     const keptComIds = [];
     for (let i = 0; i < committeeList.length; i += 1) {
       const res = sanitizeCommitteePayload(committeeList[i], i);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid committee member at index ${i + 1}: ${res.error}`);
+      }
       keptComIds.push(res.data.id);
       await upsertCommitteeOnConn(conn, res.data, replaceMissingOnly);
     }
     const keptInqIds = [];
-    for (const rawInq of inquiriesList) {
+    for (let i = 0; i < inquiriesList.length; i += 1) {
+      const rawInq = inquiriesList[i];
       const res = sanitizeInquiryPayload(rawInq, { allowStatusOverride: true });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid inquiry at index ${i + 1}: ${res.error}`);
+      }
       const clean = res.data;
       keptInqIds.push(clean.id);
       const createdAt = rawInq && typeof rawInq === "object" && typeof rawInq.createdAt === "string" ? toMysqlDateTime(rawInq.createdAt) : toMysqlDateTime();
@@ -2825,9 +3006,12 @@ async function syncDatabaseSnapshot(rawSource, options = {}) {
         );
       }
     }
-    for (const rawMem of membersList) {
+    for (let i = 0; i < membersList.length; i += 1) {
+      const rawMem = membersList[i];
       const res = sanitizeMemberRegistration(rawMem);
-      if (!res.ok) continue;
+      if (!res.ok) {
+        throw new HttpError(400, `Invalid registration at index ${i + 1}: ${res.error}`);
+      }
       const clean = res.data;
       const createdAt = rawMem && typeof rawMem === "object" && typeof rawMem.createdAt === "string" ? toMysqlDateTime(rawMem.createdAt) : toMysqlDateTime();
       await conn.execute(
@@ -2897,13 +3081,45 @@ function createApiApp() {
   const app = express();
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader(
       "Permissions-Policy",
       "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     );
+    const https = isRequestHttps(req);
+    if (https) {
+      res.setHeader(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains"
+      );
+    }
+    const allowIframe = process.env.NODE_ENV !== "production" || process.env.ALLOW_IFRAME_PREVIEW === "true";
+    if (!allowIframe) {
+      res.setHeader("X-Frame-Options", "DENY");
+      const cspDirectives = [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: https: blob:",
+        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'"
+      ];
+      if (https) {
+        cspDirectives.push("upgrade-insecure-requests");
+      }
+      res.setHeader("Content-Security-Policy", cspDirectives.join("; "));
+    }
+    next();
+  });
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
     next();
   });
   app.use("/api", express.json({ limit: "2mb" }));
@@ -2975,7 +3191,7 @@ function createApiApp() {
       return;
     }
     const { token, expiresAt } = issueSessionToken();
-    setAdminSessionCookie(res, token);
+    setAdminSessionCookie(req, res, token);
     res.status(201).json({
       authenticated: true,
       token,
@@ -3001,7 +3217,7 @@ function createApiApp() {
       return;
     }
     const { token, expiresAt } = issueSessionToken();
-    setAdminSessionCookie(res, token);
+    setAdminSessionCookie(req, res, token);
     res.json({
       authenticated: true,
       token,
@@ -3011,7 +3227,7 @@ function createApiApp() {
   app.post("/api/admin/logout", (req, res) => {
     const { token } = extractAuthToken(req);
     revokeSessionToken(token);
-    clearAdminSessionCookie(res);
+    clearAdminSessionCookie(req, res);
     res.json({ ok: true });
   });
   app.get("/api/admin/data", requireAdmin, async (_req, res) => {
@@ -3032,7 +3248,11 @@ function createApiApp() {
       res.status(400).json({ error: "Invalid registration ID." });
       return;
     }
-    await deleteRegistration(id);
+    const deleted = await deleteRegistration(id);
+    if (!deleted) {
+      res.status(404).json({ error: "Registration not found." });
+      return;
+    }
     res.json({ ok: true });
   });
   app.get("/api/admin/inquiries", requireAdmin, async (_req, res) => {
@@ -3063,7 +3283,11 @@ function createApiApp() {
       res.status(400).json({ error: "Invalid inquiry ID." });
       return;
     }
-    await deleteInquiry(id);
+    const deleted = await deleteInquiry(id);
+    if (!deleted) {
+      res.status(404).json({ error: "Inquiry not found." });
+      return;
+    }
     res.json({ ok: true });
   });
   app.get("/api/admin/backup", requireAdmin, async (_req, res) => {
@@ -3130,7 +3354,11 @@ function createApiApp() {
       res.status(400).json({ error: "Invalid aspirant ID." });
       return;
     }
-    await deleteAspirant(id);
+    const deleted = await deleteAspirant(id);
+    if (!deleted) {
+      res.status(404).json({ error: "Aspirant not found." });
+      return;
+    }
     res.json({ ok: true });
   });
   app.get("/api/videos", async (req, res) => {
@@ -3173,7 +3401,11 @@ function createApiApp() {
       res.status(400).json({ error: "Invalid video ID." });
       return;
     }
-    await deleteVideo(id);
+    const deleted = await deleteVideo(id);
+    if (!deleted) {
+      res.status(404).json({ error: "Video not found." });
+      return;
+    }
     res.json({ ok: true });
   });
   app.get("/api/events", async (_req, res) => {
@@ -3200,7 +3432,11 @@ function createApiApp() {
       res.status(400).json({ error: "Invalid event ID." });
       return;
     }
-    await deleteEvent(id);
+    const deleted = await deleteEvent(id);
+    if (!deleted) {
+      res.status(404).json({ error: "Event not found." });
+      return;
+    }
     res.json({ ok: true });
   });
   app.get("/api/announcements", async (_req, res) => {
@@ -3251,7 +3487,11 @@ function createApiApp() {
       res.status(400).json({ error: "Invalid committee member ID." });
       return;
     }
-    await deleteCommitteeMember(id);
+    const deleted = await deleteCommitteeMember(id);
+    if (!deleted) {
+      res.status(404).json({ error: "Committee member not found." });
+      return;
+    }
     res.json({ ok: true });
   });
   app.get("/api/registrations", requireAdmin, async (_req, res) => {
@@ -3284,7 +3524,11 @@ function createApiApp() {
       res.status(400).json({ error: "Invalid registration ID." });
       return;
     }
-    await deleteRegistration(id);
+    const deleted = await deleteRegistration(id);
+    if (!deleted) {
+      res.status(404).json({ error: "Registration not found." });
+      return;
+    }
     res.json({ ok: true });
   });
   app.get("/api/inquiries", async (_req, res) => {
@@ -3367,7 +3611,11 @@ function createApiApp() {
       res.status(400).json({ error: "Invalid inquiry ID." });
       return;
     }
-    await deleteInquiry(id);
+    const deleted = await deleteInquiry(id);
+    if (!deleted) {
+      res.status(404).json({ error: "Inquiry not found." });
+      return;
+    }
     res.json({ ok: true });
   });
   app.use("/api", (_req, res) => {
@@ -3422,7 +3670,17 @@ async function startServer() {
       appType: "spa"
     });
     app.use(vite.middlewares);
-  } else if (fs.existsSync(DIST_DIR)) {
+  } else if (fs2.existsSync(DIST_DIR)) {
+    app.get("/.well-known/ard.json", (_req, res) => {
+      const ardPath = path.resolve(DIST_DIR, ".well-known", "ard.json");
+      if (!fs2.existsSync(ardPath)) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
+      res.type("application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.sendFile(ardPath, { dotfiles: "allow" });
+    });
     app.use(
       express2.static(DIST_DIR, {
         index: false,
@@ -3443,8 +3701,19 @@ async function startServer() {
       })
     );
     app.use((req, res, next) => {
-      if (req.method !== "GET" || req.path.startsWith("/api")) {
+      if (req.method !== "GET" && req.method !== "HEAD" || req.path.startsWith("/api")) {
         next();
+        return;
+      }
+      const lowerPath = req.path.toLowerCase();
+      if (lowerPath.startsWith("/.well-known/") || /\.(json|txt|xml|js|mjs|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/.test(
+        lowerPath
+      )) {
+        res.status(404).send("Not found");
+        return;
+      }
+      if (!fs2.existsSync(INDEX_HTML)) {
+        res.status(503).send('Frontend build not found. Run "npm run build" before starting in production.');
         return;
       }
       res.setHeader("Cache-Control", "no-cache");
@@ -3461,14 +3730,25 @@ async function startServer() {
     console.log(`Ngwatano server listening on http://${HOST}:${PORT}`);
   });
   const shutdown = () => {
+    const forceTimer = setTimeout(() => {
+      console.error("[Ngwatano] Forced exit after graceful shutdown timeout.");
+      process.exit(1);
+    }, 5e3);
+    forceTimer.unref();
     server.close(() => {
-      void closePool().finally(() => process.exit(0));
+      void closePool().finally(() => {
+        clearTimeout(forceTimer);
+        process.exit(0);
+      });
     });
   };
   process.on("SIGTERM", shutdown);
   process.on("SIGINT", shutdown);
 }
-void startServer();
+startServer().catch((err) => {
+  console.error("[Ngwatano] Fatal startup error:", err);
+  process.exit(1);
+});
 export {
   APP_ROOT
 };

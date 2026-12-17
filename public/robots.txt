@@ -31,4 +31,4 @@ User-agent: PerplexityBot
 Allow: /
 Disallow: /admin
 
-Sitemap: https://ngwatano-mye9.vercel.app/sitemap.xml
+Sitemap: https://ngwatano.co.ke/sitemap.xml

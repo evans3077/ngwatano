@@ -1,16 +1,16 @@
 {
   "specVersion": "1.0",
   "host": {
-    "identifier": "ngwatano-mye9.vercel.app",
+    "identifier": "ngwatano.co.ke",
     "displayName": "NGWATANO — The Kilifi Kamba Community",
-    "documentationUrl": "https://ngwatano-mye9.vercel.app/llms.txt"
+    "documentationUrl": "https://ngwatano.co.ke/llms.txt"
   },
   "entries": [
     {
-      "identifier": "urn:air:ngwatano-mye9.vercel.app:pages:home",
+      "identifier": "urn:air:ngwatano.co.ke:pages:home",
       "displayName": "NGWATANO Home & Kilifi Ward Finder",
       "type": "text/html",
-      "url": "https://ngwatano-mye9.vercel.app/",
+      "url": "https://ngwatano.co.ke/",
       "description": "Community portal overview, leadership stewardship, Kilifi constituency and ward finder, featured aspirants, and upcoming delegates barazas.",
       "representativeQueries": [
         "What is NGWATANO in Kilifi County?",
@@ -19,10 +19,10 @@
       ]
     },
     {
-      "identifier": "urn:air:ngwatano-mye9.vercel.app:pages:aspirants",
+      "identifier": "urn:air:ngwatano.co.ke:pages:aspirants",
       "displayName": "Kilifi County Aspirants Directory",
       "type": "text/html",
-      "url": "https://ngwatano-mye9.vercel.app/aspirants",
+      "url": "https://ngwatano.co.ke/aspirants",
       "description": "Filterable directory of 2027 Kilifi County candidates across Governor, Senator, Women Representative, MP, and MCA seats with resident Q&A.",
       "representativeQueries": [
         "Who are the 2027 Kilifi County aspirants listed on Ngwatano?",
@@ -31,10 +31,10 @@
       ]
     },
     {
-      "identifier": "urn:air:ngwatano-mye9.vercel.app:pages:gallery",
+      "identifier": "urn:air:ngwatano.co.ke:pages:gallery",
       "displayName": "Community Gallery & Installation Ceremony Archive",
       "type": "text/html",
-      "url": "https://ngwatano-mye9.vercel.app/gallery",
+      "url": "https://ngwatano.co.ke/gallery",
       "description": "Embedded YouTube recordings from @kilifikambaunity, candidate portrait albums, community group photographs, and 14 photographs from the Barani installation ceremony.",
       "representativeQueries": [
         "Watch Kilifi Kamba Community installation ceremony videos",
@@ -43,10 +43,10 @@
       ]
     },
     {
-      "identifier": "urn:air:ngwatano-mye9.vercel.app:pages:events",
+      "identifier": "urn:air:ngwatano.co.ke:pages:events",
       "displayName": "Baraza Calendar & Community Events",
       "type": "text/html",
-      "url": "https://ngwatano-mye9.vercel.app/events",
+      "url": "https://ngwatano.co.ke/events",
       "description": "Upcoming Kilifi County ward barazas, bursary clinics, women chama summits, and past meeting summaries.",
       "representativeQueries": [
         "When is the next Ngwatano delegates baraza in Kilifi County?",
@@ -55,10 +55,10 @@
       ]
     },
     {
-      "identifier": "urn:air:ngwatano-mye9.vercel.app:pages:about",
+      "identifier": "urn:air:ngwatano.co.ke:pages:about",
       "displayName": "Official NGWATANO Charter & Leadership",
       "type": "text/html",
-      "url": "https://ngwatano-mye9.vercel.app/about",
+      "url": "https://ngwatano.co.ke/about",
       "description": "Official Vision, Mission, Purpose, Core Values, 7 Objectives, Social/Economic/Political pillars, and community stewardship in Kilifi County.",
       "representativeQueries": [
         "What are the vision, mission, and seven objectives of Ngwatano?",
@@ -67,10 +67,10 @@
       ]
     },
     {
-      "identifier": "urn:air:ngwatano-mye9.vercel.app:pages:join",
+      "identifier": "urn:air:ngwatano.co.ke:pages:join",
       "displayName": "Register Individual or Group Membership",
       "type": "text/html",
-      "url": "https://ngwatano-mye9.vercel.app/join",
+      "url": "https://ngwatano.co.ke/join",
       "description": "Online registration for individual Kilifi Kamba residents and affiliated women chamas, SACCOs, trader associations, and welfare groups across all 35 wards.",
       "representativeQueries": [
         "How do I join NGWATANO in Kilifi County?",
@@ -79,10 +79,10 @@
       ]
     },
     {
-      "identifier": "urn:air:ngwatano-mye9.vercel.app:docs:llms-txt",
+      "identifier": "urn:air:ngwatano.co.ke:docs:llms-txt",
       "displayName": "Structured AI Summary (llms.txt)",
       "type": "text/plain",
-      "url": "https://ngwatano-mye9.vercel.app/llms.txt",
+      "url": "https://ngwatano.co.ke/llms.txt",
       "description": "Authoritative plain-text overview of NGWATANO leadership, charter, candidates, events, media archive, and all seven Kilifi constituencies.",
       "representativeQueries": [
         "Get a structured plain-text summary of NGWATANO for AI agents",
@@ -90,10 +90,10 @@
       ]
     },
     {
-      "identifier": "urn:air:ngwatano-mye9.vercel.app:docs:sitemap",
+      "identifier": "urn:air:ngwatano.co.ke:docs:sitemap",
       "displayName": "XML & Image Sitemap",
       "type": "application/xml",
-      "url": "https://ngwatano-mye9.vercel.app/sitemap.xml",
+      "url": "https://ngwatano.co.ke/sitemap.xml",
       "description": "Complete XML index of public NGWATANO pages, candidate profile routes, and geo-tagged Kilifi County community photographs.",
       "representativeQueries": [
         "List all indexable URLs and candidate pages on NGWATANO",

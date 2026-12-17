@@ -32,36 +32,36 @@ test('buildCanonicalUrl and getSiteOrigin normalize origin and paths', () => {
     buildCanonicalUrl('https://ngwatano.example', 'aspirants'),
     'https://ngwatano.example/aspirants'
   );
-  assert.equal(getSiteOrigin('https://ngwatano-mye9.vercel.app/'), 'https://ngwatano-mye9.vercel.app');
+  assert.equal(getSiteOrigin('https://ngwatano.co.ke/'), 'https://ngwatano.co.ke');
   assert.equal(getSiteOrigin(''), DEFAULT_SITE_ORIGIN);
 });
 
 test('resolveShareImageUrl handles relative asset paths, external HTTPS URLs, and unsafe fallbacks', () => {
   assert.equal(
-    resolveShareImageUrl('https://ngwatano-mye9.vercel.app', undefined),
-    `https://ngwatano-mye9.vercel.app${DEFAULT_SHARE_IMAGE_PATH}`
+    resolveShareImageUrl('https://ngwatano.co.ke', undefined),
+    `https://ngwatano.co.ke${DEFAULT_SHARE_IMAGE_PATH}`
   );
   assert.equal(
     resolveShareImageUrl(
-      'https://ngwatano-mye9.vercel.app',
+      'https://ngwatano.co.ke',
       '/assets/aistudio/joseph11_96a0adc7.jpeg'
     ),
-    'https://ngwatano-mye9.vercel.app/assets/aistudio/joseph11_96a0adc7.jpeg'
+    'https://ngwatano.co.ke/assets/aistudio/joseph11_96a0adc7.jpeg'
   );
   assert.equal(
-    resolveShareImageUrl('https://ngwatano-mye9.vercel.app', 'https://cdn.example.com/p.jpg'),
+    resolveShareImageUrl('https://ngwatano.co.ke', 'https://cdn.example.com/p.jpg'),
     'https://cdn.example.com/p.jpg'
   );
   assert.equal(
-    resolveShareImageUrl('https://ngwatano-mye9.vercel.app', 'javascript:alert(1)'),
-    `https://ngwatano-mye9.vercel.app${DEFAULT_SHARE_IMAGE_PATH}`
+    resolveShareImageUrl('https://ngwatano.co.ke', 'javascript:alert(1)'),
+    `https://ngwatano.co.ke${DEFAULT_SHARE_IMAGE_PATH}`
   );
 });
 
 test('buildAspirantJsonLd emits ProfilePage and ImageObject structured data with GEO location', () => {
   const aspirant = SEED_DATABASE.aspirants[0];
   const schema = buildAspirantJsonLd(
-    'https://ngwatano-mye9.vercel.app',
+    'https://ngwatano.co.ke',
     aspirant,
     aspirant.portraitUrl
   ) as {
@@ -78,14 +78,14 @@ test('buildAspirantJsonLd emits ProfilePage and ImageObject structured data with
   assert.equal(schema['@type'], 'ProfilePage');
   assert.equal(
     schema.url,
-    `https://ngwatano-mye9.vercel.app/aspirants/${aspirant.slug}`
+    `https://ngwatano.co.ke/aspirants/${aspirant.slug}`
   );
   assert.equal(schema.mainEntity['@type'], 'Person');
   assert.equal(schema.mainEntity.name, aspirant.fullName);
   assert.equal(schema.mainEntity.image['@type'], 'ImageObject');
   assert.equal(
     schema.mainEntity.image.contentUrl,
-    `https://ngwatano-mye9.vercel.app${aspirant.portraitUrl}`
+    `https://ngwatano.co.ke${aspirant.portraitUrl}`
   );
   assert.equal(schema.mainEntity.image.contentLocation.name.includes('Kilifi County'), true);
 });
@@ -196,7 +196,7 @@ test('index.html, robots.txt, and sitemap.xml align domain, disallow /admin, inc
 
   const robots = readFileSync(resolve(process.cwd(), 'public/robots.txt'), 'utf8');
   assert.match(robots, /Disallow:\s*\/admin/);
-  assert.match(robots, /Sitemap:\s*https:\/\/ngwatano-mye9\.vercel\.app\/sitemap\.xml/);
+  assert.match(robots, /Sitemap:\s*https:\/\/ngwatano\.co\.ke\/sitemap\.xml/);
   assert.equal(robots.includes('ngwatano-kilifi.org'), false);
 
   const sitemap = readFileSync(resolve(process.cwd(), 'public/sitemap.xml'), 'utf8');
@@ -230,7 +230,7 @@ test('ARD manifest at public/.well-known/ard.json is valid JSON with discoverabl
   };
   assert.equal(typeof ard.specVersion, 'string');
   assert.ok(ard.specVersion.length > 0);
-  assert.equal(ard.host?.identifier, 'ngwatano-mye9.vercel.app');
+  assert.equal(ard.host?.identifier, 'ngwatano.co.ke');
   assert.equal(typeof ard.host?.displayName, 'string');
   assert.equal(ard.host?.documentationUrl?.includes('ngwatano-kilifi.org'), false);
   assert.equal(Array.isArray(ard.entries), true);
@@ -238,7 +238,7 @@ test('ARD manifest at public/.well-known/ard.json is valid JSON with discoverabl
   for (const [idx, entry] of ard.entries.entries()) {
     assert.match(
       entry.identifier ?? '',
-      /^urn:air:ngwatano-mye9\.vercel\.app:[a-z0-9-]+:[a-z0-9-]+$/,
+      /^urn:air:ngwatano\.co\.ke:[a-z0-9-]+:[a-z0-9-]+$/,
       `ARD entries[${idx}] must have a valid domain-anchored URN identifier`
     );
     assert.equal(typeof entry.displayName, 'string', `ARD entries[${idx}] missing displayName`);
@@ -250,7 +250,7 @@ test('ARD manifest at public/.well-known/ard.json is valid JSON with discoverabl
     );
     assert.match(
       entry.url ?? '',
-      /^https:\/\/ngwatano-mye9\.vercel\.app\//,
+      /^https:\/\/ngwatano\.co\.ke\//,
       `ARD entries[${idx}] must have a canonical HTTPS url`
     );
     assert.equal(

@@ -4,142 +4,142 @@
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
 >
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/</loc>
+    <loc>https://ngwatano.co.ke/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/aistudio/ngwatano_group_official_portrait.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/aistudio/ngwatano_group_official_portrait.webp</image:loc>
       <image:title>Ngwatano Coastal Delegation Portrait</image:title>
       <image:caption>Ngwatano chapter leaders, women representatives, and elders in Kilifi County.</image:caption>
       <image:geo_location>Kilifi County, Kenya</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/stewards/patron-640.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/stewards/patron-640.webp</image:loc>
       <image:title>Advocate Geoffrey Wambua Kilonzo — Patron, Ngwatano Kilifi</image:title>
       <image:caption>Patron Advocate Geoffrey Wambua Kilonzo speaking during the Spokesperson installation in Malindi.</image:caption>
       <image:geo_location>Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/stewards/spokesperson-640.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/stewards/spokesperson-640.webp</image:loc>
       <image:title>Dr. Titus Mutua Kangangi, PhD — Spokesperson, Ngwatano Kilifi</image:title>
       <image:caption>Kilifi Kamba Community Spokesperson Dr. Titus Mutua Kangangi, PhD in Malindi.</image:caption>
       <image:geo_location>Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/aspirants</loc>
+    <loc>https://ngwatano.co.ke/aspirants</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/aspirants/hon-joseph-munyoki-nzioka-senator</loc>
+    <loc>https://ngwatano.co.ke/aspirants/hon-joseph-munyoki-nzioka-senator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/aistudio/joseph11_96a0adc7.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/aistudio/joseph11_96a0adc7.webp</image:loc>
       <image:title>Hon. Joseph Munyoki Nzioka — Kilifi County Senator Aspirant</image:title>
       <image:caption>Hon. Joseph Munyoki Nzioka, 2027 Kilifi Senatorial Aspirant.</image:caption>
       <image:geo_location>Kilifi County, Kenya</image:geo_location>
     </image:image>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/aspirants/priscillah-kissangi-sokoni-mca</loc>
+    <loc>https://ngwatano.co.ke/aspirants/priscillah-kissangi-sokoni-mca</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/aistudio/priscillah_kissangi_sokoni.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/aistudio/priscillah_kissangi_sokoni.webp</image:loc>
       <image:title>Priscillah Kissangi — Sokoni Ward MCA Aspirant</image:title>
       <image:caption>Priscillah Kissangi, Sokoni Ward MCA Aspirant in Kilifi North.</image:caption>
       <image:geo_location>Sokoni, Kilifi North, Kilifi County, Kenya</image:geo_location>
     </image:image>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/aspirants/irene-kitala-sabaki-mca</loc>
+    <loc>https://ngwatano.co.ke/aspirants/irene-kitala-sabaki-mca</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/aistudio/irene_221c663e.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/aistudio/irene_221c663e.webp</image:loc>
       <image:title>Irene Kitala — Sabaki Ward MCA Aspirant</image:title>
       <image:caption>Irene Kitala, Sabaki Ward MCA Aspirant in Magarini Constituency.</image:caption>
       <image:geo_location>Sabaki, Magarini, Kilifi County, Kenya</image:geo_location>
     </image:image>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/aspirants/stephen-kimanthi-musyoka-adu-mca</loc>
+    <loc>https://ngwatano.co.ke/aspirants/stephen-kimanthi-musyoka-adu-mca</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/aistudio/stephen_kimanthi_musyoka_adu_2.webp</image:loc>
       <image:title>Stephen Kimanthi Musyoka — Adu Ward MCA Aspirant</image:title>
       <image:caption>Stephen Kimanthi Musyoka, Adu Ward MCA Aspirant in Magarini Constituency.</image:caption>
       <image:geo_location>Adu, Magarini, Kilifi County, Kenya</image:geo_location>
     </image:image>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/gallery</loc>
+    <loc>https://ngwatano.co.ke/gallery</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/ceremony/01-patron-prayers-blessing-1200.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/ceremony/01-patron-prayers-blessing-1200.webp</image:loc>
       <image:title>Opening Prayer for Patron Wambua Kilonzo</image:title>
       <image:caption>Elders praying with Patron Advocate Geoffrey Wambua Kilonzo at Barani Secondary School, Malindi.</image:caption>
       <image:geo_location>Barani Secondary School, Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/ceremony/06-oath-of-office-1200.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/ceremony/06-oath-of-office-1200.webp</image:loc>
       <image:title>Swearing-In of the Community Spokesperson</image:title>
       <image:caption>Dr. Titus Mutua Kangangi taking the oath of office before legal counsel and elders in Malindi.</image:caption>
       <image:geo_location>Barani Secondary School, Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/ceremony/07-raising-elder-staff-1200.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/ceremony/07-raising-elder-staff-1200.webp</image:loc>
       <image:title>Raising the Elder Staff</image:title>
       <image:caption>Dr. Titus Mutua Kangangi lifting the elder staff alongside elders after taking the oath.</image:caption>
       <image:geo_location>Barani Secondary School, Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/ceremony/10-spokesperson-address-1200.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/ceremony/10-spokesperson-address-1200.webp</image:loc>
       <image:title>Inaugural Address by Dr. Titus Mutua Kangangi</image:title>
       <image:caption>Spokesperson Dr. Titus Mutua Kangangi addressing delegates in Malindi.</image:caption>
       <image:geo_location>Barani Secondary School, Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/ceremony/12-red-carpet-elders-unity-1200.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/ceremony/12-red-carpet-elders-unity-1200.webp</image:loc>
       <image:title>Patron, Elders and Guests in Malindi</image:title>
       <image:caption>Patron Advocate Geoffrey Wambua Kilonzo, Council elders, and community stewards at the ceremony.</image:caption>
       <image:geo_location>Barani Secondary School, Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/ceremony/14-womens-cultural-troupe-1200.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/ceremony/14-womens-cultural-troupe-1200.webp</image:loc>
       <image:title>Kilifi Women’s Cultural Troupe</image:title>
       <image:caption>Women performers performing traditional Kamba songs at Barani Secondary School, Malindi.</image:caption>
       <image:geo_location>Barani Secondary School, Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/events</loc>
+    <loc>https://ngwatano.co.ke/events</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/images/installation.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/images/installation.webp</image:loc>
       <image:title>Installation of the Kamba Spokesperson Notice</image:title>
       <image:caption>Event notice for the Barani Secondary School ceremony in Malindi.</image:caption>
       <image:geo_location>Barani Secondary School, Malindi, Kilifi County, Kenya</image:geo_location>
     </image:image>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/about</loc>
+    <loc>https://ngwatano.co.ke/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
-      <image:loc>https://ngwatano-mye9.vercel.app/assets/aistudio/ngwatano_group_courtyard_closeup.webp</image:loc>
+      <image:loc>https://ngwatano.co.ke/assets/aistudio/ngwatano_group_courtyard_closeup.webp</image:loc>
       <image:title>Ngwatano Committee and Women Leaders</image:title>
       <image:caption>Seated women leaders and committee stewards at a Kilifi delegation forum.</image:caption>
       <image:geo_location>Kilifi County, Kenya</image:geo_location>
     </image:image>
   </url>
   <url>
-    <loc>https://ngwatano-mye9.vercel.app/join</loc>
+    <loc>https://ngwatano.co.ke/join</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
