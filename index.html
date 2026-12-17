@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0D1524" />
     <meta name="robots" content="index, follow" />
+    <meta name="geo.region" content="KE-14" />
+    <meta name="geo.placename" content="Kilifi County, Kenya" />
+    <meta name="geo.position" content="-3.5107;39.9093" />
+    <meta name="ICBM" content="-3.5107, 39.9093" />
     <title>NGWATANO — The Kilifi Kamba Community</title>
     <meta
       name="description"
@@ -73,8 +77,15 @@
         "@graph": [
           {
             "@type": "Organization",
+            "@id": "https://ngwatano-mye9.vercel.app/#organization",
             "name": "NGWATANO — The Kilifi Kamba Community",
             "alternateName": "Kilifi Kamba Unity",
+            "url": "https://ngwatano-mye9.vercel.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://ngwatano-mye9.vercel.app/images/logo.jpeg",
+              "contentUrl": "https://ngwatano-mye9.vercel.app/images/logo.jpeg"
+            },
             "description": "The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County. Vision: To be the Pillar of hope to the Community. Mission: To provide transformative leadership to our community.",
             "sameAs": [
               "https://www.youtube.com/@kilifikambaunity"
@@ -86,9 +97,14 @@
           },
           {
             "@type": "WebSite",
+            "@id": "https://ngwatano-mye9.vercel.app/#website",
+            "url": "https://ngwatano-mye9.vercel.app/",
             "name": "NGWATANO — The Kilifi Kamba Community",
             "description": "Candidate profiles, community gallery and videos, ward finder, and baraza schedule across all seven constituencies of Kilifi County.",
-            "inLanguage": "en"
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://ngwatano-mye9.vercel.app/#organization"
+            }
           }
         ]
       }

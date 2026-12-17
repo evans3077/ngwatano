@@ -28,6 +28,10 @@ export interface CommunityPhotoEntry {
   title: string;
   caption: string;
   category: CommunityPhotoCategory;
+  ceremonyMoment?: string;
+  locationName?: string;
+  datePublished?: string;
+  depicts?: string[];
   src: string;
   webpSrcSet?: string;
   fallbackSrc: string;
@@ -45,19 +49,20 @@ export interface CommunityPhotoEntry {
 
 export const HERO_GROUP_PHOTO: CommunityPhotoEntry = {
   id: 'photo-group-official-portrait',
-  title: 'Ngwatano Full Group Portrait — Coastal Delegation',
-  caption:
-    'Nineteen Ngwatano chapter leaders, women representatives, and elders in official white handshake polo shirts and caps at a coastal garden gathering.',
+  title: 'Ngwatano Coastal Delegation Portrait',
+  caption: 'Ngwatano chapter leaders, women representatives, and elders in Kilifi County.',
   category: 'Group Photos',
+  locationName: 'Kilifi County, Kenya',
+  depicts: ['NGWATANO — The Kilifi Kamba Community', 'Kilifi Chapter Leaders'],
   src: '/assets/aistudio/ngwatano_group_official_portrait.webp',
   webpSrcSet:
     '/assets/aistudio/ngwatano_group_official_portrait-480.webp 480w, /assets/aistudio/ngwatano_group_official_portrait-640.webp 640w, /assets/aistudio/ngwatano_group_official_portrait-768.webp 768w, /assets/aistudio/ngwatano_group_official_portrait.webp 1280w',
   fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_21.35.43_0c1a4c17.jpeg',
-  alt: 'Nineteen Ngwatano Kilifi Kamba Community chapter leaders, women representatives, and elders gathered in official white Ngwatano polo shirts and caps',
+  alt: 'Ngwatano chapter leaders, women representatives, and elders gathered in Kilifi County',
   width: 1280,
   height: 960,
   objectFit: 'cover',
-  objectPosition: '50% 30%',
+  objectPosition: '50% 24%',
 };
 
 export const FEATURED_COMMUNITY_VIDEO: CommunityVideoEntry = {
@@ -164,35 +169,225 @@ export const COMMUNITY_VIDEOS: CommunityVideoEntry[] = [
   },
 ];
 
+function buildCeremonyPhotoEntry(params: {
+  id: string;
+  slug: string;
+  ceremonyMoment: string;
+  title: string;
+  caption: string;
+  alt: string;
+  depicts?: string[];
+  objectPosition?: string;
+}): CommunityPhotoEntry {
+  const base = `/assets/ceremony/${params.slug}`;
+  return {
+    id: params.id,
+    title: params.title,
+    caption: params.caption,
+    category: 'Ceremony & Identity',
+    ceremonyMoment: params.ceremonyMoment,
+    locationName: 'Barani Secondary School, Malindi, Kilifi County, Kenya',
+    datePublished: '2026-12-05',
+    depicts: params.depicts ?? ['NGWATANO — The Kilifi Kamba Community'],
+    src: `${base}-1200.webp`,
+    webpSrcSet: `${base}-480.webp 480w, ${base}-768.webp 768w, ${base}-1200.webp 1200w`,
+    fallbackSrc: `${base}.jpg`,
+    alt: params.alt,
+    width: 1200,
+    height: 800,
+    objectFit: 'cover',
+    objectPosition: params.objectPosition ?? '50% 24%',
+  };
+}
+
+export const CEREMONY_INSTALLATION_PHOTOS: CommunityPhotoEntry[] = [
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-01-patron-prayers',
+    slug: '01-patron-prayers-blessing',
+    ceremonyMoment: '01 · Opening Prayer',
+    title: 'Opening Prayer for Patron Wambua Kilonzo',
+    caption:
+      'Elders praying with Patron Advocate Geoffrey Wambua Kilonzo at Barani Secondary School, Malindi.',
+    alt: 'Kilifi Kamba elders praying with Patron Advocate Geoffrey Wambua Kilonzo at Barani Secondary School, Malindi',
+    depicts: ['Advocate Geoffrey Wambua Kilonzo', 'Council of Elders'],
+    objectPosition: '50% 20%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-02-robing-shuka',
+    slug: '02-traditional-robing-shuka',
+    ceremonyMoment: '02 · Robing',
+    title: 'Draping the Kamba Shuka',
+    caption:
+      'Elders robing Dr. Titus Mutua Kangangi during the spokesperson installation in Malindi.',
+    alt: 'Elders robing Dr. Titus Mutua Kangangi in a Kamba shuka in Malindi',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD', 'Council of Elders'],
+    objectPosition: '50% 22%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-03-red-fez',
+    slug: '03-coronation-red-fez',
+    ceremonyMoment: '03 · Crowning',
+    title: 'Conferring the Ceremonial Red Fez',
+    caption:
+      'Senior elder crowning Dr. Titus Mutua Kangangi at Barani Secondary School.',
+    alt: 'Senior Kamba elder placing the red ceremonial fez on Dr. Titus Mutua Kangangi in Malindi',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD', 'Council of Elders'],
+    objectPosition: '50% 20%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-04-sacred-calabash',
+    slug: '04-sacred-calabash-conferment',
+    ceremonyMoment: '04 · Regalia',
+    title: 'Presenting the Ceremonial Calabash',
+    caption:
+      'Elders vesting Dr. Titus Mutua Kangangi with the traditional calabash in Malindi.',
+    alt: 'Elders placing the traditional calabash on Dr. Titus Mutua Kangangi during installation',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD', 'Council of Elders'],
+    objectPosition: '50% 22%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-05-bow-quiver',
+    slug: '05-bow-and-quiver-presentation',
+    ceremonyMoment: '05 · Leadership Symbols',
+    title: 'Handover of Bow and Quiver',
+    caption:
+      'Elders presenting traditional Kamba leadership symbols to Dr. Titus Mutua Kangangi.',
+    alt: 'Council elders presenting a traditional bow and quiver to Dr. Titus Mutua Kangangi in Malindi',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD', 'Council of Elders'],
+    objectPosition: '50% 20%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-06-oath-of-office',
+    slug: '06-oath-of-office',
+    ceremonyMoment: '06 · Oath of Office',
+    title: 'Swearing-In of the Community Spokesperson',
+    caption:
+      'Dr. Titus Mutua Kangangi taking the oath of office before legal counsel and elders in Malindi.',
+    alt: 'Dr. Titus Mutua Kangangi taking the oath of office before legal counsel and elders in Malindi',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD', 'Council of Elders'],
+    objectPosition: '50% 18%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-07-elder-staff',
+    slug: '07-raising-elder-staff',
+    ceremonyMoment: '07 · Acclamation',
+    title: 'Raising the Elder Staff',
+    caption:
+      'Dr. Titus Mutua Kangangi lifting the elder staff alongside elders after taking the oath.',
+    alt: 'Dr. Titus Mutua Kangangi raising the elder staff alongside Council elders in Malindi',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD', 'Council of Elders'],
+    objectPosition: '50% 18%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-08-seated-regalia',
+    slug: '08-seated-full-regalia',
+    ceremonyMoment: '08 · Enthronement',
+    title: 'Seated in Spokesperson Regalia',
+    caption:
+      'Dr. Titus Mutua Kangangi seated with community elders at Barani Secondary School.',
+    alt: 'Dr. Titus Mutua Kangangi seated in traditional Kamba regalia with elders in Malindi',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD', 'Council of Elders'],
+    objectPosition: '50% 22%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-09-flywhisk-salute',
+    slug: '09-flywhisk-salute',
+    ceremonyMoment: '09 · Greeting',
+    title: 'Saluting Kilifi Delegates',
+    caption:
+      'Dr. Titus Mutua Kangangi acknowledging residents at Barani Secondary School grounds.',
+    alt: 'Dr. Titus Mutua Kangangi greeting delegates with the traditional fly-whisk in Malindi',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD'],
+    objectPosition: '50% 20%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-10-spokesperson-address',
+    slug: '10-spokesperson-address',
+    ceremonyMoment: '10 · Keynote Address',
+    title: 'Inaugural Address by Dr. Titus Mutua Kangangi',
+    caption:
+      'Spokesperson Dr. Titus Mutua Kangangi addressing delegates in Malindi.',
+    alt: 'Spokesperson Dr. Titus Mutua Kangangi addressing Kilifi Kamba Community residents in Malindi',
+    depicts: ['Dr. Titus Mutua Kangangi, PhD'],
+    objectPosition: '50% 16%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-11-leaders-camaraderie',
+    slug: '11-stage-leaders-camaraderie',
+    ceremonyMoment: '11 · Leadership Unity',
+    title: 'Patron and Spokesperson on Stage',
+    caption:
+      'Dr. Titus Mutua Kangangi, hosts, and Patron Advocate Geoffrey Wambua Kilonzo in Malindi.',
+    alt: 'Dr. Titus Mutua Kangangi and Patron Advocate Geoffrey Wambua Kilonzo on stage at Barani Secondary School',
+    depicts: ['Advocate Geoffrey Wambua Kilonzo', 'Dr. Titus Mutua Kangangi, PhD'],
+    objectPosition: '50% 20%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-12-red-carpet-unity',
+    slug: '12-red-carpet-elders-unity',
+    ceremonyMoment: '12 · Elders Solidarity',
+    title: 'Patron, Elders and Guests in Malindi',
+    caption:
+      'Patron Advocate Geoffrey Wambua Kilonzo, Council elders, and community stewards at the ceremony.',
+    alt: 'Patron Advocate Geoffrey Wambua Kilonzo with Council of Elders and stewards in Malindi',
+    depicts: ['Advocate Geoffrey Wambua Kilonzo', 'Council of Elders'],
+    objectPosition: '50% 24%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-13-cultural-dance',
+    slug: '13-cultural-dance-celebration',
+    ceremonyMoment: '13 · Cultural Music',
+    title: 'Traditional Drummer and Dance Procession',
+    caption:
+      'Traditional Kamba drummer, women delegates, and elders during ceremony celebrations.',
+    alt: 'Traditional Kamba drummer and Kilifi community members dancing at Barani Secondary School',
+    depicts: ['Kilifi Kamba Cultural Performers'],
+    objectPosition: '50% 30%',
+  }),
+  buildCeremonyPhotoEntry({
+    id: 'photo-ceremony-14-womens-troupe',
+    slug: '14-womens-cultural-troupe',
+    ceremonyMoment: '14 · Community Choir',
+    title: 'Kilifi Women’s Cultural Troupe',
+    caption:
+      'Women performers performing traditional Kamba songs at Barani Secondary School, Malindi.',
+    alt: 'Kilifi Kamba women performers dancing during the installation ceremony in Malindi',
+    depicts: ['Kilifi Kamba Women Cultural Choir'],
+    objectPosition: '50% 32%',
+  }),
+];
+
 export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
   HERO_GROUP_PHOTO,
   {
     id: 'photo-group-courtyard-closeup',
-    title: 'Officials & Women Representatives — Courtyard Lineup',
-    caption:
-      'Closer view of seated women leaders and standing committee members displaying the embroidered Ngwatano unity crest.',
+    title: 'Ngwatano Committee and Women Leaders',
+    caption: 'Seated women leaders and committee stewards at a Kilifi delegation forum.',
     category: 'Group Photos',
+    locationName: 'Kilifi County, Kenya',
+    depicts: ['NGWATANO Women Representatives', 'Committee Stewards'],
     src: '/assets/aistudio/ngwatano_group_courtyard_closeup.webp',
     webpSrcSet:
       '/assets/aistudio/ngwatano_group_courtyard_closeup-480.webp 480w, /assets/aistudio/ngwatano_group_courtyard_closeup-640.webp 640w, /assets/aistudio/ngwatano_group_courtyard_closeup-768.webp 768w, /assets/aistudio/ngwatano_group_courtyard_closeup.webp 1280w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_22.39.08_d9e42438.jpeg',
-    alt: 'Closer group photograph of Ngwatano women representatives seated in front of committee officials in branded white polo shirts and caps',
+    alt: 'Ngwatano women leaders and committee stewards gathered in Kilifi County',
     width: 1280,
     height: 960,
     objectFit: 'cover',
-    objectPosition: '50% 35%',
+    objectPosition: '50% 34%',
   },
   {
     id: 'photo-group-golden-hour',
-    title: 'Ngwatano Community Gathering — Golden Hour Portrait',
-    caption:
-      'Full community delegation photographed together in warm coastal late-afternoon light following consultative deliberations.',
+    title: 'Ngwatano Members Assembly',
+    caption: 'Members and chapter representatives following a consultative forum in Kilifi.',
     category: 'Group Photos',
+    locationName: 'Kilifi County, Kenya',
+    depicts: ['NGWATANO — The Kilifi Kamba Community'],
     src: '/assets/aistudio/ngwatano_group_golden_hour.webp',
     webpSrcSet:
       '/assets/aistudio/ngwatano_group_golden_hour-480.webp 480w, /assets/aistudio/ngwatano_group_golden_hour-640.webp 640w, /assets/aistudio/ngwatano_group_golden_hour-768.webp 768w, /assets/aistudio/ngwatano_group_golden_hour.webp 1280w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_23.05.52_f6333ab1.jpeg',
-    alt: 'Full Ngwatano community group standing and seated together in golden afternoon light on the stone courtyard',
+    alt: 'Ngwatano members gathered together after a Kilifi County meeting',
     width: 1280,
     height: 960,
     objectFit: 'cover',
@@ -200,31 +395,34 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
   },
   {
     id: 'photo-group-candid-garden',
-    title: 'Delegates & Elders — Garden Courtyard Session',
-    caption:
-      'Candid moment among Kilifi Kamba elders, women leaders, and chapter coordinators under the outdoor garden canopy.',
+    title: 'Elders and Ward Coordinators Session',
+    caption: 'Kilifi Kamba elders, women leaders, and chapter coordinators during deliberations.',
     category: 'Group Photos',
+    locationName: 'Kilifi County, Kenya',
+    depicts: ['NGWATANO Chapter Coordinators', 'Council of Elders'],
     src: '/assets/aistudio/ngwatano_group_candid_garden.webp',
     webpSrcSet:
       '/assets/aistudio/ngwatano_group_candid_garden-480.webp 480w, /assets/aistudio/ngwatano_group_candid_garden-640.webp 640w, /assets/aistudio/ngwatano_group_candid_garden-768.webp 768w, /assets/aistudio/ngwatano_group_candid_garden.webp 1280w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_21.35.50_98367a6f.jpeg',
-    alt: 'Ngwatano delegates and elders gathered outdoors under coastal garden trees during a chapter coordination session',
+    alt: 'Ngwatano elders and chapter coordinators in Kilifi County',
     width: 1280,
     height: 960,
     objectFit: 'cover',
-    objectPosition: '50% 30%',
+    objectPosition: '50% 28%',
   },
+  ...CEREMONY_INSTALLATION_PHOTOS,
   {
     id: 'photo-installation-poster',
-    title: 'Installation of the Kamba Spokesperson — Barani, Malindi',
-    caption:
-      'Official community poster from the inaugural ceremony and Spokesperson installation at Barani Secondary School, Malindi.',
+    title: 'Installation of the Kamba Spokesperson Notice',
+    caption: 'Event notice for the Barani Secondary School ceremony in Malindi.',
     category: 'Ceremony & Identity',
+    locationName: 'Barani Secondary School, Malindi, Kilifi County, Kenya',
+    datePublished: '2026-12-05',
     src: '/images/installation.webp',
     webpSrcSet:
       '/images/installation-480.webp 480w, /images/installation.webp 760w',
     fallbackSrc: '/images/installation.jpeg',
-    alt: 'Official poster for the installation of the Kilifi Kamba Community Spokesperson at Barani Secondary School in Malindi',
+    alt: 'Notice for the Installation of the Kilifi Kamba Community Spokesperson at Barani Secondary School, Malindi',
     width: 760,
     height: 1140,
     objectFit: 'contain',
@@ -232,14 +430,14 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
   },
   {
     id: 'photo-cap-crest',
-    title: 'Ngwatano Unity Cap — Handshake Crest',
-    caption:
-      'Official Ngwatano community cap featuring the golden handshake emblem worn at Kilifi ward barazas.',
+    title: 'Ngwatano Unity Cap',
+    caption: 'Community cap carrying the Ngwatano handshake emblem.',
     category: 'Ceremony & Identity',
+    locationName: 'Kilifi County, Kenya',
     src: '/images/cap.webp',
     webpSrcSet: '/images/cap-480.webp 480w, /images/cap.webp 900w',
     fallbackSrc: '/images/cap.jpeg',
-    alt: 'Official Ngwatano cap with golden handshake community emblem',
+    alt: 'Ngwatano community cap with handshake emblem',
     width: 900,
     height: 1200,
     objectFit: 'cover',
@@ -247,14 +445,14 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
   },
   {
     id: 'photo-cap-outreach',
-    title: 'Kilifi Ward Outreach Apparel',
-    caption:
-      'Close-up photograph of Ngwatano embroidered community caps prepared for constituency and ward gatherings.',
+    title: 'Ward Outreach Caps',
+    caption: 'Community caps prepared for constituency and ward meetings in Kilifi.',
     category: 'Ceremony & Identity',
+    locationName: 'Kilifi County, Kenya',
     src: '/images/cap-2.webp',
     webpSrcSet: '/images/cap-2-480.webp 480w, /images/cap-2.webp 900w',
     fallbackSrc: '/images/cap-2.jpeg',
-    alt: 'Close-up photograph of embroidered Ngwatano Kilifi Kamba community cap',
+    alt: 'Ngwatano embroidered outreach caps for Kilifi chapters',
     width: 900,
     height: 1200,
     objectFit: 'cover',
@@ -262,9 +460,16 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
   },
 ];
 
-export const HERO_MEMBER_SLIDES: CommunityPhotoEntry[] = COMMUNITY_PHOTOS.filter(
-  (photo) => photo.category === 'Group Photos'
-);
+const HERO_CEREMONY_IDS = new Set([
+  'photo-ceremony-06-oath-of-office',
+  'photo-ceremony-07-elder-staff',
+  'photo-ceremony-12-red-carpet-unity',
+]);
+
+export const HERO_MEMBER_SLIDES: CommunityPhotoEntry[] = [
+  ...COMMUNITY_PHOTOS.filter((photo) => photo.category === 'Group Photos').slice(0, 2),
+  ...COMMUNITY_PHOTOS.filter((photo) => HERO_CEREMONY_IDS.has(photo.id)),
+];
 
 export interface OptimizedMediaAsset {
   webpSrc?: string;
@@ -484,14 +689,18 @@ export function buildAspirantPhotoGroups(
           id: `photo-asp-${aspirant.id}-${idx + 1}`,
           title:
             total > 1
-              ? `${aspirant.fullName} — Photo ${idx + 1} of ${total}`
-              : `${aspirant.fullName} — Official Portrait`,
-          caption: `${aspirant.fullName} (${aspirant.seat}, ${areaLabel}) — ${aspirant.tagline}`,
+              ? `${aspirant.fullName} (${idx + 1}/${total})`
+              : aspirant.fullName,
+          caption: `${aspirant.seat} · ${areaLabel}${
+            aspirant.partyOrCoalition ? ` · ${aspirant.partyOrCoalition}` : ''
+          }`,
           category: 'Aspirants',
+          locationName: `${areaLabel}, Kilifi County, Kenya`,
+          depicts: [aspirant.fullName],
           src: asset.webpSrc ?? asset.fallbackSrc,
           webpSrcSet: asset.webpSrcSet,
           fallbackSrc: asset.fallbackSrc,
-          alt: `${aspirant.fullName}, ${aspirant.seat} aspirant (${areaLabel}), photograph ${idx + 1}`,
+          alt: `${aspirant.fullName}, ${aspirant.seat} aspirant for ${areaLabel}`,
           width: asset.width,
           height: asset.height,
           objectFit: 'cover',

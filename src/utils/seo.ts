@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
+import type { OfficeHolder } from '../data/communityLeadership';
 import type { CommunityPhotoEntry, CommunityVideoEntry } from '../data/communityMedia';
-import type { Aspirant } from '../types/ngwatano';
+import type { Aspirant, CommunityEvent } from '../types/ngwatano';
 import { extractYouTubeId } from './videoUtils';
 
 export const DEFAULT_SITE_ORIGIN = 'https://ngwatano-mye9.vercel.app';
@@ -17,6 +18,11 @@ export interface SeoConfig {
   ogType?: 'website' | 'profile';
   robots?: 'index, follow' | 'noindex, nofollow';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+export interface SeoFaqEntry {
+  question: string;
+  answer: string;
 }
 
 function readConfiguredSiteUrl(): string {
@@ -62,6 +68,240 @@ export function resolveShareImageUrl(origin: string, imagePath?: string): string
   return buildCanonicalUrl(origin, DEFAULT_SHARE_IMAGE_PATH);
 }
 
+function resolveEncodingFormat(path: string): string {
+  const lower = path.toLowerCase();
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.svg')) return 'image/svg+xml';
+  return 'image/jpeg';
+}
+
+function extractSmallestWebpPath(webpSrcSet: string | undefined, fallback: string): string {
+  if (!webpSrcSet) return fallback;
+  const firstEntry = webpSrcSet.split(',')[0]?.trim().split(/\s+/)[0];
+  return firstEntry && firstEntry.startsWith('/') ? firstEntry : fallback;
+}
+
+export function buildImageObjectJsonLd(
+  origin: string,
+  photo: CommunityPhotoEntry,
+  options?: { representativeOfPage?: boolean }
+): Record<string, unknown> {
+  const contentUrl = buildCanonicalUrl(origin, photo.src);
+  const thumbPath = extractSmallestWebpPath(photo.webpSrcSet, photo.fallbackSrc);
+  const placeName = photo.locationName || 'Kilifi County, Kenya';
+
+  return {
+    '@type': 'ImageObject',
+    '@id': `${contentUrl}#image`,
+    name: photo.title,
+    caption: photo.caption,
+    description: photo.alt,
+    url: contentUrl,
+    contentUrl,
+    thumbnailUrl: buildCanonicalUrl(origin, thumbPath),
+    encodingFormat: resolveEncodingFormat(photo.src),
+    width: photo.width,
+    height: photo.height,
+    ...(options?.representativeOfPage ? { representativeOfPage: true } : {}),
+    ...(photo.datePublished ? { datePublished: photo.datePublished } : {}),
+    creator: {
+      '@type': 'Organization',
+      name: 'NGWATANO — The Kilifi Kamba Community',
+    },
+    copyrightHolder: {
+      '@type': 'Organization',
+      name: 'NGWATANO — The Kilifi Kamba Community',
+    },
+    creditText: 'NGWATANO — The Kilifi Kamba Community',
+    contentLocation: {
+      '@type': 'Place',
+      name: placeName,
+      address: {
+        '@type': 'PostalAddress',
+        addressRegion: 'Kilifi County',
+        addressCountry: 'KE',
+      },
+    },
+    ...(photo.depicts && photo.depicts.length > 0
+      ? {
+          about: photo.depicts.map((entity) => ({
+            '@type': 'Thing',
+            name: entity,
+          })),
+        }
+      : {}),
+  };
+}
+
+export function buildHomeJsonLd(
+  origin: string,
+  heroPhotos: CommunityPhotoEntry[],
+  faqs: SeoFaqEntry[]
+): Record<string, unknown> {
+  const homeUrl = buildCanonicalUrl(origin, '/');
+  const primaryImage = heroPhotos[0]
+    ? buildImageObjectJsonLd(origin, heroPhotos[0], { representativeOfPage: true })
+    : undefined;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${homeUrl}#webpage`,
+        url: homeUrl,
+        name: 'NGWATANO — The Kilifi Kamba Community',
+        description:
+          'The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County. Purpose: Unity.',
+        inLanguage: 'en',
+        ...(primaryImage ? { primaryImageOfPage: primaryImage } : {}),
+        about: {
+          '@type': 'Organization',
+          name: 'NGWATANO — The Kilifi Kamba Community',
+          areaServed: {
+            '@type': 'AdministrativeArea',
+            name: 'Kilifi County, Kenya',
+          },
+        },
+      },
+      ...heroPhotos.slice(0, 5).map((photo, idx) =>
+        buildImageObjectJsonLd(origin, photo, { representativeOfPage: idx === 0 })
+      ),
+      {
+        '@type': 'FAQPage',
+        '@id': `${homeUrl}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildAboutJsonLd(
+  origin: string,
+  leaders: OfficeHolder[],
+  featuredPhotos: CommunityPhotoEntry[],
+  faqs: SeoFaqEntry[]
+): Record<string, unknown> {
+  const aboutUrl = buildCanonicalUrl(origin, '/about');
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        '@id': `${aboutUrl}#webpage`,
+        url: aboutUrl,
+        name: 'About & Charter — NGWATANO (The Kilifi Kamba Community)',
+        description:
+          'Official NGWATANO Charter, community leadership, welfare principles, and Kilifi chapter photography.',
+        inLanguage: 'en',
+        mainEntity: {
+          '@type': 'Organization',
+          name: 'NGWATANO — The Kilifi Kamba Community',
+          alternateName: 'Kilifi Kamba Unity',
+          areaServed: {
+            '@type': 'AdministrativeArea',
+            name: 'Kilifi County, Kenya',
+          },
+          member: leaders.map((leader) => ({
+            '@type': 'Person',
+            name: leader.name,
+            jobTitle: leader.role,
+            description: leader.foreword,
+            ...(leader.photoUrl
+              ? { image: buildCanonicalUrl(origin, leader.photoUrl) }
+              : {}),
+            ...(leader.videoUrl ? { sameAs: [leader.videoUrl] } : {}),
+          })),
+        },
+      },
+      ...featuredPhotos.map((photo, idx) =>
+        buildImageObjectJsonLd(origin, photo, { representativeOfPage: idx === 0 })
+      ),
+      {
+        '@type': 'FAQPage',
+        '@id': `${aboutUrl}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildEventsJsonLd(
+  origin: string,
+  events: CommunityEvent[],
+  ceremonyImagePath?: string
+): Record<string, unknown> {
+  const eventsUrl = buildCanonicalUrl(origin, '/events');
+  const installationImg = ceremonyImagePath
+    ? buildCanonicalUrl(origin, ceremonyImagePath)
+    : undefined;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${eventsUrl}#webpage`,
+    url: eventsUrl,
+    name: 'Meetings & Baraza Dates — NGWATANO (The Kilifi Kamba Community)',
+    description:
+      'Upcoming delegates barazas, bursary clinics, women chama forums, and past ceremony recaps across Kilifi County.',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: events.length,
+      itemListElement: events.slice(0, 12).map((evt, index) => {
+        const areaLabel = evt.ward
+          ? `${evt.ward}, ${evt.constituency}`
+          : evt.constituency;
+        return {
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'Event',
+            name: evt.title,
+            description: evt.summary,
+            startDate: evt.date,
+            eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+            eventStatus: 'https://schema.org/EventScheduled',
+            ...(evt.id === 'evt-installation-2026' && installationImg
+              ? { image: installationImg }
+              : {}),
+            location: {
+              '@type': 'Place',
+              name: evt.venue,
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: areaLabel,
+                addressRegion: 'Kilifi County',
+                addressCountry: 'KE',
+              },
+            },
+            organizer: {
+              '@type': 'Organization',
+              name:
+                evt.chairpersonOrHost || 'NGWATANO — The Kilifi Kamba Community',
+            },
+          },
+        };
+      }),
+    },
+  };
+}
+
 export function buildAspirantJsonLd(
   origin: string,
   aspirant: Aspirant,
@@ -84,7 +324,19 @@ export function buildAspirantJsonLd(
       name: aspirant.fullName,
       jobTitle: `${aspirant.seat} Aspirant`,
       description: aspirant.tagline,
-      image: resolvedImage,
+      image: {
+        '@type': 'ImageObject',
+        url: resolvedImage,
+        contentUrl: resolvedImage,
+        name: `${aspirant.fullName} — ${aspirant.seat}`,
+        caption: `${aspirant.fullName}, ${aspirant.seat} aspirant for ${areaLabel}`,
+        encodingFormat: resolveEncodingFormat(resolvedImage),
+        representativeOfPage: true,
+        contentLocation: {
+          '@type': 'Place',
+          name: `${areaLabel}, Kenya`,
+        },
+      },
       url: profileUrl,
       affiliation: {
         '@type': 'Organization',
@@ -108,10 +360,10 @@ export function buildGalleryJsonLd(
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Gallery & Videos — NGWATANO (The Kilifi Kamba Community)',
     url: pageUrl,
+    name: 'Gallery & Videos — NGWATANO (The Kilifi Kamba Community)',
     description:
-      'Real photographs and embedded YouTube videos from Kilifi Kamba Unity installation ceremonies, patron and chairman remarks, and cultural gatherings.',
+      'Community photographs and YouTube recordings from Kilifi Kamba Unity meetings, leadership remarks, and the Barani Spokesperson installation ceremony in Malindi.',
     isPartOf: {
       '@type': 'WebSite',
       name: 'NGWATANO — The Kilifi Kamba Community',
@@ -147,14 +399,9 @@ export function buildGalleryJsonLd(
         ...photos.map((photo, idx) => ({
           '@type': 'ListItem',
           position: videos.length + idx + 1,
-          item: {
-            '@type': 'ImageObject',
-            name: photo.title,
-            description: photo.caption,
-            contentUrl: buildCanonicalUrl(origin, photo.src),
-            width: photo.width,
-            height: photo.height,
-          },
+          item: buildImageObjectJsonLd(origin, photo, {
+            representativeOfPage: idx === 0,
+          }),
         })),
       ],
     },

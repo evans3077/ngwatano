@@ -4,5 +4,62 @@
     "displayName": "NGWATANO — The Kilifi Kamba Community",
     "documentationUrl": "https://ngwatano-mye9.vercel.app/llms.txt"
   },
-  "entries": []
+  "entries": [
+    {
+      "id": "home",
+      "title": "NGWATANO Home & Ward Finder",
+      "url": "https://ngwatano-mye9.vercel.app/",
+      "mediaType": "text/html",
+      "description": "Community portal overview, leadership stewardship, Kilifi constituency finder, and upcoming barazas."
+    },
+    {
+      "id": "aspirants",
+      "title": "Kilifi County Aspirants Directory",
+      "url": "https://ngwatano-mye9.vercel.app/aspirants",
+      "mediaType": "text/html",
+      "description": "Filterable profiles and direct resident Q&A for candidates across all 7 Kilifi constituencies."
+    },
+    {
+      "id": "gallery",
+      "title": "Community Gallery & Installation Ceremony Archive",
+      "url": "https://ngwatano-mye9.vercel.app/gallery",
+      "mediaType": "text/html",
+      "description": "YouTube recordings from @kilifikambaunity, candidate portraits, delegation group photos, and 14 photographs from the Barani Spokesperson installation."
+    },
+    {
+      "id": "events",
+      "title": "Baraza Calendar & Community Events",
+      "url": "https://ngwatano-mye9.vercel.app/events",
+      "mediaType": "text/html",
+      "description": "Upcoming ward barazas, bursary clinics, women chama summits, and past meeting recaps."
+    },
+    {
+      "id": "about",
+      "title": "Official NGWATANO Charter & Leadership",
+      "url": "https://ngwatano-mye9.vercel.app/about",
+      "mediaType": "text/html",
+      "description": "Vision, Mission, Purpose, Core Values, 7 Objectives, and leadership stewardship in Kilifi County."
+    },
+    {
+      "id": "join",
+      "title": "Register Individual or Group Membership",
+      "url": "https://ngwatano-mye9.vercel.app/join",
+      "mediaType": "text/html",
+      "description": "Member registration and economic/social group linking across Kilifi County wards."
+    },
+    {
+      "id": "llms-txt",
+      "title": "Structured AI Summary (llms.txt)",
+      "url": "https://ngwatano-mye9.vercel.app/llms.txt",
+      "mediaType": "text/plain",
+      "description": "Authoritative plain-text summary of NGWATANO leadership, events, media, and Kilifi constituencies."
+    },
+    {
+      "id": "sitemap",
+      "title": "XML & Image Sitemap",
+      "url": "https://ngwatano-mye9.vercel.app/sitemap.xml",
+      "mediaType": "application/xml",
+      "description": "Indexable routes and geo-tagged ImageObject entries for Kilifi County, Kenya."
+    }
+  ]
 }

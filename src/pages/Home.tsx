@@ -45,7 +45,7 @@ import {
   isEventPast,
   splitTimelineDateParts,
 } from '../utils/calendarUtils';
-import { usePageSeo } from '../utils/seo';
+import { buildHomeJsonLd, getSiteOrigin, usePageSeo } from '../utils/seo';
 
 interface SeatLedgerMeta {
   seat: SeatType;
@@ -130,11 +130,42 @@ const CORE_PILLARS: FocusAreaItem[] = [
 ];
 
 export function Home() {
+  const origin = getSiteOrigin();
+  const homeJsonLd = useMemo(
+    () =>
+      buildHomeJsonLd(origin, HERO_MEMBER_SLIDES, [
+        {
+          question: 'What is NGWATANO in Kilifi County?',
+          answer:
+            'NGWATANO is The Kilifi Kamba Community—the umbrella civic, cultural, and welfare community home uniting Akamba families, chamas, economic groups, and ward networks across all 7 constituencies and 35 wards of Kilifi County.',
+        },
+        {
+          question: 'Which Kilifi County constituencies does Ngwatano represent?',
+          answer:
+            'Ngwatano coordinates chapters across all seven constituencies of Kilifi County: Kilifi North, Kilifi South, Malindi, Magarini, Ganze, Kaloleni, and Rabai.',
+        },
+        {
+          question: 'Who leads NGWATANO — The Kilifi Kamba Community?',
+          answer:
+            'The community stewardship comprises Patron Advocate Geoffrey Wambua Kilonzo, Community Spokesperson Dr. Titus Mutua Kangangi, PhD, and Chairman Mr. Augustus Munyoki Mulwa alongside ward coordinators.',
+        },
+        {
+          question: 'How can Kamba residents or chamas join Ngwatano in Kilifi?',
+          answer:
+            'Individuals and registered women chamas, trader associations, or welfare groups can register online under their constituency and ward on the Join Ngwatano page.',
+        },
+      ]),
+    [origin]
+  );
+
   usePageSeo({
     title: 'NGWATANO — The Kilifi Kamba Community',
     description:
       'The community home for all Kambas and their individual economic and social groups from across the entire Kilifi County. Purpose: Unity.',
     path: '/',
+    image: '/images/og-default.jpg',
+    imageAlt: 'NGWATANO — The Kilifi Kamba Community coastal delegation portrait',
+    jsonLd: homeJsonLd,
   });
 
   const { database } = useNgwatanoData();

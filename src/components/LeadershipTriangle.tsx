@@ -40,8 +40,8 @@ export function LeaderPortrait({
           <img
             src={leader.photoUrl}
             alt={`${leader.name} — ${leader.role}, Ngwatano Kilifi`}
-            width={896}
-            height={1200}
+            width={640}
+            height={853}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
@@ -52,11 +52,16 @@ export function LeaderPortrait({
       ) : (
         <div
           aria-hidden="true"
-          className="w-full h-full bg-[#0D1524] flex flex-col items-center justify-center p-3 text-center"
+          className="w-full h-full bg-[#0D1524] p-2 flex items-center justify-center"
         >
-          <span className="font-display text-2xl font-bold text-[#F7D154] tracking-wide leading-none">
-            {leader.initials}
-          </span>
+          <div className="w-full h-full border border-[#F7D154]/45 rounded-sm flex flex-col items-center justify-center gap-1 p-2 text-center">
+            <span className="font-display text-2xl sm:text-3xl font-bold text-[#F7D154] tracking-wider leading-none">
+              {leader.initials}
+            </span>
+            <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#E2E8F0]">
+              {leader.role}
+            </span>
+          </div>
         </div>
       )}
     </div>

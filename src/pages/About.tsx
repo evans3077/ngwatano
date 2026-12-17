@@ -24,6 +24,7 @@ import {
   OFFICIAL_VISION,
 } from '../data/communityLeadership';
 import {
+  CEREMONY_INSTALLATION_PHOTOS,
   COMMUNITY_PHOTOS,
   NGWATANO_YOUTUBE_CHANNEL,
 } from '../data/communityMedia';
@@ -35,7 +36,7 @@ import {
   useStickySectionSpy,
 } from '../hooks/useScrollEditorial';
 import type { CommitteeMember } from '../types/ngwatano';
-import { usePageSeo } from '../utils/seo';
+import { buildAboutJsonLd, getSiteOrigin, usePageSeo } from '../utils/seo';
 
 type CommitteeFilter = 'All' | CommitteeMember['category'];
 
@@ -109,11 +110,40 @@ const CHARTER_GUIDELINES = [
 ];
 
 export function About() {
+  const origin = getSiteOrigin();
+  const featuredAboutPhotos = useMemo(
+    () =>
+      [
+        COMMUNITY_PHOTOS[1] ?? COMMUNITY_PHOTOS[0],
+        COMMUNITY_PHOTOS[0],
+        CEREMONY_INSTALLATION_PHOTOS[5],
+        CEREMONY_INSTALLATION_PHOTOS[6],
+        CEREMONY_INSTALLATION_PHOTOS[11],
+      ].filter(Boolean),
+    []
+  );
+  const aboutJsonLd = useMemo(
+    () =>
+      buildAboutJsonLd(
+        origin,
+        COMMUNITY_LEADERSHIP,
+        featuredAboutPhotos,
+        CHARTER_GUIDELINES.map((g) => ({
+          question: g.title,
+          answer: g.content,
+        }))
+      ),
+    [origin, featuredAboutPhotos]
+  );
+
   usePageSeo({
     title: 'About & Charter — NGWATANO (The Kilifi Kamba Community)',
     description:
       'Official NGWATANO Charter: Vision, Mission, Purpose (Unity), Key Pillars (Social, Economic, Political), Core Values, 7 Objectives, and Kilifi County leadership.',
     path: '/about',
+    image: '/images/og-default.jpg',
+    imageAlt: 'Ngwatano leaders and women representatives gathered in Kilifi County',
+    jsonLd: aboutJsonLd,
   });
 
   const { database } = useNgwatanoData();
@@ -138,7 +168,7 @@ export function About() {
   useHorizontalTabCenter(committeeTablistRef, categoryFilter);
 
   const galleryRef = useRef<HTMLDivElement | null>(null);
-  const galleryVisible = useRevealOnce(galleryRef, 0.12);
+  const galleryVisible = useRevealOnce(galleryRef, 0.02);
 
   const filteredCommittee = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -213,7 +243,7 @@ export function About() {
 
           <div className="lg:col-span-5 space-y-4">
             <figure className="bg-white border border-[#CBD5E1] rounded-lg p-2 sm:p-2.5">
-              <div className="rounded overflow-hidden bg-[#EEF2F6] aspect-[16/10] sm:aspect-[4/3]">
+              <div className="rounded overflow-hidden bg-[#EEF2F6] aspect-[4/3]">
                 <picture className="block w-full h-full">
                   <source
                     srcSet={aboutHeroPhoto.webpSrcSet ?? aboutHeroPhoto.src}
@@ -1046,8 +1076,13 @@ export function About() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
-            {COMMUNITY_PHOTOS.filter((p) => p.category === 'Group Photos')
-              .slice(0, 2)
+            {[
+              COMMUNITY_PHOTOS[0],
+              CEREMONY_INSTALLATION_PHOTOS[5],
+              CEREMONY_INSTALLATION_PHOTOS[6],
+              CEREMONY_INSTALLATION_PHOTOS[11],
+            ]
+              .filter(Boolean)
               .map((photo, idx) => (
                 <figure
                   key={photo.id}
@@ -1072,11 +1107,16 @@ export function About() {
                         decoding="async"
                         data-visible={galleryVisible}
                         style={{ objectPosition: photo.objectPosition ?? 'center' }}
-                        className="ngwatano-media-settle w-full aspect-[4/3] object-cover"
+                        className="ngwatano-media-settle w-full aspect-[3/2] object-cover"
                       />
                     </picture>
                   </div>
                   <figcaption className="p-3 sm:p-4 text-xs sm:text-sm text-[#1F2735]">
+                    {photo.ceremonyMoment ? (
+                      <span className="block font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9A711D] mb-1">
+                        {photo.ceremonyMoment}
+                      </span>
+                    ) : null}
                     <strong className="font-semibold text-[#0B111C] block mb-0.5">
                       {photo.title}
                     </strong>
@@ -1112,7 +1152,7 @@ export function About() {
                 </picture>
               </div>
               <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
-                Ngwatano cap featuring the monochrome handshake crest.
+                Ngwatano cap featuring the community handshake emblem.
               </figcaption>
             </figure>
 
@@ -1130,7 +1170,7 @@ export function About() {
                   />
                   <img
                     src="/images/cap-2.jpeg"
-                    alt="Close-up of Ngwatano embroidered cap"
+                    alt="Ngwatano embroidered outreach caps for Kilifi chapters"
                     width={900}
                     height={1200}
                     loading="lazy"
@@ -1142,7 +1182,7 @@ export function About() {
                 </picture>
               </div>
               <figcaption className="p-3 sm:p-4 text-xs text-[#1F2735]">
-                Outreach apparel worn during Kilifi ward barazas.
+                Outreach caps used during Kilifi ward meetings.
               </figcaption>
             </figure>
 

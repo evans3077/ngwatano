@@ -16,6 +16,7 @@ import {
   VMVO_SECTIONS,
 } from './communityLeadership.ts';
 import {
+  CEREMONY_INSTALLATION_PHOTOS,
   COMMUNITY_PHOTOS,
   COMMUNITY_VIDEOS,
   FEATURED_COMMUNITY_VIDEO,
@@ -107,12 +108,25 @@ test('official tagline, charter statements, pillars, values, objectives, and lea
   for (const leader of COMMUNITY_LEADERSHIP) {
     assert.ok(leader.romanIndex);
     assert.ok(leader.foreword.length >= 80, `Expected foreword for ${leader.name}`);
-    assert.ok(leader.photoUrl, `Expected portrait URL for ${leader.name}`);
-    assert.equal(
-      existsSync(resolve(process.cwd(), 'public', leader.photoUrl.replace(/^\//, ''))),
-      true,
-      `Missing steward portrait file: ${leader.photoUrl}`
-    );
+    assert.equal(leader.isPlaceholderPortrait, false);
+    if (leader.id === 'lead-chairman') {
+      assert.equal(leader.photoUrl, undefined);
+    } else {
+      assert.ok(leader.photoUrl, `Expected verified portrait URL for ${leader.name}`);
+      assert.equal(
+        existsSync(resolve(process.cwd(), 'public', leader.photoUrl.replace(/^\//, ''))),
+        true,
+        `Missing steward portrait file: ${leader.photoUrl}`
+      );
+      for (const variant of [320, 640]) {
+        const webpPath = leader.photoUrl.replace('.jpg', `-${variant}.webp`).replace(/^\//, '');
+        assert.equal(
+          existsSync(resolve(process.cwd(), 'public', webpPath)),
+          true,
+          `Missing steward WebP variant: ${webpPath}`
+        );
+      }
+    }
     if (leader.videoUrl) {
       assert.ok(extractYouTubeId(leader.videoUrl));
     }
@@ -285,29 +299,46 @@ test('each aspirant gets strictly their own unique images and dedicated gallery 
   assert.deepEqual(getAspirantImages(imagelessAspirant), []);
 });
 
-test('curated Ngwatano group photos are arranged cleanly with landscape dimensions and WebP + JPEG assets', () => {
-  assert.equal(COMMUNITY_PHOTOS.length, 7);
+test('curated Ngwatano group and ceremony photos are arranged chronologically with responsive WebP + JPEG assets', () => {
+  assert.equal(COMMUNITY_PHOTOS.length, 21);
   const groupPhotos = COMMUNITY_PHOTOS.filter((p) => p.category === 'Group Photos');
-  const ceremonyPhotos = COMMUNITY_PHOTOS.filter((p) => p.category === 'Ceremony & Identity');
+  const ceremonyAndIdentityPhotos = COMMUNITY_PHOTOS.filter(
+    (p) => p.category === 'Ceremony & Identity'
+  );
   assert.equal(groupPhotos.length, 4);
-  assert.equal(ceremonyPhotos.length, 3);
+  assert.equal(CEREMONY_INSTALLATION_PHOTOS.length, 14);
+  assert.equal(ceremonyAndIdentityPhotos.length, 17);
   assert.equal(groupPhotos[0].id, HERO_GROUP_PHOTO.id);
-  assert.equal(HERO_MEMBER_SLIDES.length, 4);
-  for (const photo of groupPhotos) {
+  assert.equal(HERO_MEMBER_SLIDES.length, 5);
+
+  for (const photo of [...groupPhotos, ...CEREMONY_INSTALLATION_PHOTOS]) {
     assert.equal(photo.width > photo.height, true, `Expected landscape width > height for ${photo.id}`);
     assert.equal(
       existsSync(resolve(process.cwd(), 'public', photo.src.replace(/^\//, ''))),
       true,
-      `Missing group WebP: ${photo.src}`
+      `Missing WebP asset: ${photo.src}`
     );
     assert.equal(
       existsSync(resolve(process.cwd(), 'public', photo.fallbackSrc.replace(/^\//, ''))),
       true,
-      `Missing group JPEG fallback: ${photo.fallbackSrc}`
+      `Missing JPEG fallback: ${photo.fallbackSrc}`
     );
   }
+
+  for (const photo of CEREMONY_INSTALLATION_PHOTOS) {
+    assert.ok(photo.ceremonyMoment, `Expected ceremonyMoment label for ${photo.id}`);
+    for (const width of [480, 768, 1200]) {
+      const variant = photo.src.replace('-1200.webp', `-${width}.webp`).replace(/^\//, '');
+      assert.equal(
+        existsSync(resolve(process.cwd(), 'public', variant)),
+        true,
+        `Missing responsive ceremony WebP variant: ${variant}`
+      );
+    }
+  }
+
   for (const slide of HERO_MEMBER_SLIDES) {
-    assert.equal(slide.category, 'Group Photos');
+    assert.equal(slide.width > slide.height, true, `Expected landscape hero slide: ${slide.id}`);
     assert.equal(slide.aspirantId, undefined);
     assert.equal(slide.aspirantSlug, undefined);
   }

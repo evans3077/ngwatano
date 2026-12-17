@@ -18,6 +18,7 @@ import { ShareIcon, WhatsAppIcon, YouTubeIcon } from '../components/BrandIcons';
 import { MobileSectionSubmenu } from '../components/MobileSectionSubmenu';
 import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
+  CEREMONY_INSTALLATION_PHOTOS,
   NGWATANO_YOUTUBE_CHANNEL,
   resolveOptimizedMediaSrc,
 } from '../data/communityMedia';
@@ -37,7 +38,7 @@ import {
   isEventPast,
   splitTimelineDateParts,
 } from '../utils/calendarUtils';
-import { usePageSeo } from '../utils/seo';
+import { buildEventsJsonLd, getSiteOrigin, usePageSeo } from '../utils/seo';
 
 type HorizonFilter = 'upcoming' | 'archive' | 'all';
 
@@ -48,15 +49,29 @@ interface RoadMonthGroup {
 }
 
 export function Events() {
+  const { database } = useNgwatanoData();
+  const events = database.events;
+  const origin = getSiteOrigin();
+  const eventsJsonLd = useMemo(
+    () =>
+      buildEventsJsonLd(
+        origin,
+        events,
+        CEREMONY_INSTALLATION_PHOTOS[5]?.src
+      ),
+    [origin, events]
+  );
+
   usePageSeo({
     title: 'Meetings & Baraza Dates — NGWATANO (The Kilifi Kamba Community)',
     description:
-      'View upcoming delegates barazas, bursary registration clinics, chama summits, and past meeting summaries across all 7 Kilifi constituencies.',
+      'View upcoming delegates barazas, bursary registration clinics, chama summits, and past ceremony summaries across all 7 Kilifi constituencies.',
     path: '/events',
+    image: '/assets/ceremony/12-red-carpet-elders-unity.jpg',
+    imageAlt:
+      'Patron Advocate Geoffrey Wambua Kilonzo, Council of Elders, and community stewards in Malindi',
+    jsonLd: eventsJsonLd,
   });
-
-  const { database } = useNgwatanoData();
-  const events = database.events;
   const [horizon, setHorizon] = useState<HorizonFilter>('upcoming');
   const [selectedMonth, setSelectedMonth] = useState<string>('All');
   const [selectedConstituency, setSelectedConstituency] = useState<string>('All');
@@ -777,6 +792,58 @@ export function Events() {
                       );
                     })()}
 
+                    {spotlightEvent.id === 'evt-installation-2026' && (
+                      <div className="space-y-2 pt-1">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-[#5B3D00]">
+                            Ceremony Highlights
+                          </span>
+                          <Link
+                            to="/gallery#photos"
+                            className="inline-flex items-center gap-1 font-semibold text-[#0D3456] hover:text-[#0B111C]"
+                          >
+                            <span>All {CEREMONY_INSTALLATION_PHOTOS.length} photos</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          {[
+                            CEREMONY_INSTALLATION_PHOTOS[5],
+                            CEREMONY_INSTALLATION_PHOTOS[7],
+                          ]
+                            .filter(Boolean)
+                            .map((photo) => (
+                              <Link
+                                key={photo.id}
+                                to="/gallery#photos"
+                                className="group block rounded overflow-hidden border border-[#CBD5E1] hover:border-[#8E6300] bg-[#EEF2F6]"
+                              >
+                                <picture className="block aspect-[3/2] overflow-hidden">
+                                  <source
+                                    srcSet={photo.webpSrcSet ?? photo.src}
+                                    sizes="190px"
+                                    type="image/webp"
+                                  />
+                                  <img
+                                    src={photo.fallbackSrc}
+                                    alt={photo.alt}
+                                    width={photo.width}
+                                    height={photo.height}
+                                    loading="lazy"
+                                    decoding="async"
+                                    referrerPolicy="no-referrer"
+                                    style={{
+                                      objectPosition: photo.objectPosition ?? '50% 25%',
+                                    }}
+                                    className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                                  />
+                                </picture>
+                              </Link>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <button
                         type="button"
@@ -1136,7 +1203,7 @@ function RoadStopItem({
               {evt.posterUrl && (() => {
                 const stopPosterAsset = resolveOptimizedMediaSrc(evt.posterUrl);
                 return (
-                  <div>
+                  <div className="space-y-3">
                     <button
                       type="button"
                       tabIndex={isExpanded ? 0 : -1}
@@ -1166,6 +1233,60 @@ function RoadStopItem({
                         View Event Poster
                       </span>
                     </button>
+
+                    {evt.id === 'evt-installation-2026' && (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-[#5B3D00]">
+                            Installation Ceremony Highlights
+                          </span>
+                          <Link
+                            to="/gallery#photos"
+                            tabIndex={isExpanded ? 0 : -1}
+                            className="inline-flex items-center gap-1 font-semibold text-[#0D3456] hover:text-[#0B111C]"
+                          >
+                            <span>Browse {CEREMONY_INSTALLATION_PHOTOS.length} ceremony photos</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                        <div className="grid grid-cols-2 sm:max-w-md gap-2.5">
+                          {[
+                            CEREMONY_INSTALLATION_PHOTOS[5],
+                            CEREMONY_INSTALLATION_PHOTOS[7],
+                          ]
+                            .filter(Boolean)
+                            .map((photo) => (
+                              <Link
+                                key={photo.id}
+                                to="/gallery#photos"
+                                tabIndex={isExpanded ? 0 : -1}
+                                className="block rounded overflow-hidden border border-[#CBD5E1] hover:border-[#8E6300] bg-[#EEF2F6]"
+                              >
+                                <picture className="block aspect-[3/2] overflow-hidden">
+                                  <source
+                                    srcSet={photo.webpSrcSet ?? photo.src}
+                                    sizes="(max-width: 639px) 44vw, 220px"
+                                    type="image/webp"
+                                  />
+                                  <img
+                                    src={photo.fallbackSrc}
+                                    alt={photo.alt}
+                                    width={photo.width}
+                                    height={photo.height}
+                                    loading="lazy"
+                                    decoding="async"
+                                    referrerPolicy="no-referrer"
+                                    style={{
+                                      objectPosition: photo.objectPosition ?? '50% 25%',
+                                    }}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </picture>
+                              </Link>
+                            ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })()}
