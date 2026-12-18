@@ -154,17 +154,21 @@ export function HeroMemberShowcase({
       }}
       onMouseLeave={() => setIsPaused(false)}
       onKeyDown={handleKeyDown}
-      className="relative bg-[#0D1524] border-b border-white/10 text-white focus:outline-none"
+      className="relative overflow-hidden bg-[#0D1524] border-b border-white/10 text-white focus:outline-none"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-6 sm:py-9 lg:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 lg:gap-10 items-center">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_74%_42%,rgba(30,56,96,0.52)_0%,rgba(13,21,36,0)_70%)]"
+      />
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-7 sm:py-10 lg:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
           {/* Uncropped Framed Photograph Stage (first on mobile, right column on desktop) */}
           <div className="lg:col-span-7 lg:order-2">
             <div>
               <div
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
-                className="relative w-full aspect-[4/3] sm:aspect-[3/2] rounded-md overflow-hidden bg-[#090F1A] touch-pan-y"
+                className="relative w-full aspect-[4/3] sm:aspect-[3/2] rounded-lg overflow-hidden bg-[#090F1A] ring-1 ring-white/15 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] touch-pan-y"
               >
                 {slides.map((slide, idx) => {
                   const isFirst = idx === 0;
@@ -225,28 +229,28 @@ export function HeroMemberShowcase({
                 })}
               </div>
 
-              {/* Clean Caption & Controls Strip Beneath Photo (never obscures faces) */}
-              <div className="pt-2.5 flex items-center justify-between gap-2">
-                <div className="min-w-0 flex items-center gap-2">
+              {/* Clean Caption & Architectural Progress Strip Beneath Photo */}
+              <div className="pt-3 flex items-center justify-between gap-3">
+                <div className="min-w-0 flex items-center gap-2.5">
                   <span className="font-mono text-[11px] font-semibold tabular-nums text-[#F7D154] shrink-0">
-                    {String(activeIndex + 1).padStart(2, '0')}/
+                    {String(activeIndex + 1).padStart(2, '0')} /{' '}
                     {String(slideCount).padStart(2, '0')}
                   </span>
-                  <span aria-hidden="true" className="text-white/30 shrink-0">
+                  <span aria-hidden="true" className="text-white/25 shrink-0">
                     ·
                   </span>
-                  <p className="text-xs text-[#E2E8F0] truncate">
+                  <p className="text-xs font-medium text-[#E2E8F0] truncate">
                     {activeSlide.title}
                   </p>
                 </div>
 
                 {slideCount > 1 && (
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => goToSlide(activeIndex - 1)}
                       aria-label="Previous slide"
-                      className="inline-flex items-center justify-center w-9 h-9 rounded-md text-[#E2E8F0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center w-8 h-8 rounded border border-white/15 text-[#E2E8F0] hover:text-white hover:border-white/40 hover:bg-white/10 transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -254,7 +258,7 @@ export function HeroMemberShowcase({
                     <div
                       role="tablist"
                       aria-label="Choose slide"
-                      className="hidden sm:flex items-center"
+                      className="hidden sm:flex items-center gap-1 px-1"
                     >
                       {slides.map((slide, idx) => {
                         const isCurrent = idx === activeIndex;
@@ -266,14 +270,14 @@ export function HeroMemberShowcase({
                             aria-selected={isCurrent}
                             aria-label={`Slide ${idx + 1} of ${slideCount}`}
                             onClick={() => goToSlide(idx)}
-                            className="w-7 h-9 flex items-center justify-center cursor-pointer group"
+                            className="py-2 px-0.5 flex items-center justify-center cursor-pointer group"
                           >
                             <span
                               aria-hidden="true"
-                              className={`h-1.5 rounded-full transition-all ${
+                              className={`h-[3px] rounded-full transition-all duration-200 ${
                                 isCurrent
-                                  ? 'w-4 bg-[#F7D154]'
-                                  : 'w-1.5 bg-white/40 group-hover:bg-white/75'
+                                  ? 'w-6 bg-[#F7D154]'
+                                  : 'w-2.5 bg-white/30 group-hover:bg-white/65'
                               }`}
                             />
                           </button>
@@ -285,7 +289,7 @@ export function HeroMemberShowcase({
                       type="button"
                       onClick={() => goToSlide(activeIndex + 1)}
                       aria-label="Next slide"
-                      className="inline-flex items-center justify-center w-9 h-9 rounded-md text-[#E2E8F0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center w-8 h-8 rounded border border-white/15 text-[#E2E8F0] hover:text-white hover:border-white/40 hover:bg-white/10 transition-colors cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>

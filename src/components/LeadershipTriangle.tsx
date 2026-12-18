@@ -22,8 +22,8 @@ export function LeaderPortrait({
 
   return (
     <div
-      className={`${sizeClass} aspect-[4/5] rounded-md overflow-hidden shrink-0 ${
-        darkSurface ? 'bg-[#152033]' : 'bg-[#EEF2F6]'
+      className={`${sizeClass} aspect-[4/5] rounded-lg overflow-hidden shrink-0 ring-1 ${
+        darkSurface ? 'bg-[#152033] ring-white/15' : 'bg-[#EEF2F6] ring-[#0B111C]/10'
       }`}
     >
       {leader.photoUrl && !imgError ? (
@@ -45,7 +45,7 @@ export function LeaderPortrait({
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             style={{ objectPosition: '50% 6%' }}
-            className="w-full h-full object-cover object-top"
+            className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.015]"
           />
         </picture>
       ) : (
@@ -71,7 +71,7 @@ function LeaderCard({ leader }: { leader: OfficeHolder }) {
   return (
     <article
       data-leader-role={leader.role.toLowerCase()}
-      className="group border-t border-[#CBD5E1] hover:border-[#8E6300] pt-4 sm:pt-5 transition-colors duration-200 flex flex-col justify-between"
+      className="group border-t-2 border-[#0D1524] hover:border-[#8E6300] pt-5 transition-colors duration-200 flex flex-col justify-between"
     >
       <div className="grid grid-cols-[100px_minmax(0,1fr)] gap-4 items-start md:flex md:flex-col md:gap-4 flex-1">
         <div className="w-[100px] md:w-full shrink-0">
@@ -82,22 +82,23 @@ function LeaderCard({ leader }: { leader: OfficeHolder }) {
           />
         </div>
 
-        <div className="min-w-0 flex-1 flex flex-col justify-between gap-2.5">
-          <div className="space-y-1.5">
+        <div className="min-w-0 flex-1 flex flex-col justify-between gap-3 w-full">
+          <div className="space-y-2">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold tracking-[0.06em] uppercase text-[#5B3D00]">
-                {leader.role}
+              <span className="inline-flex items-center gap-2 font-semibold tracking-[0.06em] uppercase text-[#5B3D00]">
+                <span aria-hidden="true" className="h-[2px] w-3.5 bg-[#8E6300] shrink-0" />
+                <span>{leader.role}</span>
               </span>
               <span className="font-mono text-[11px] font-medium text-[#454E5E] shrink-0">
                 Foreword
               </span>
             </div>
 
-            <h3 className="font-display text-base sm:text-xl font-bold text-[#0B111C] leading-snug">
+            <h3 className="font-display text-base sm:text-[1.15rem] font-bold text-[#0B111C] leading-snug md:min-h-[3rem]">
               {leader.name}
             </h3>
 
-            <blockquote className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
+            <blockquote className="border-t border-[#E2E8F0] pt-2.5 text-xs sm:text-sm text-[#1F2735] leading-[1.65]">
               &ldquo;{leader.foreword}&rdquo;
             </blockquote>
           </div>
@@ -141,15 +142,16 @@ export function LeadershipTriangle() {
       aria-labelledby="home-leadership-heading"
       className="bg-white border-b border-[#CBD5E1] scroll-mt-20"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-6 sm:space-y-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-16 space-y-7 sm:space-y-9">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
-          <div className="max-w-2xl space-y-1">
-            <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
-              Community Stewardship
+          <div className="max-w-2xl space-y-1.5">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
+              <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
+              <span>Community Stewardship</span>
             </p>
             <h2
               id="home-leadership-heading"
-              className="font-display text-xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]"
             >
               Community Leadership
             </h2>
@@ -170,7 +172,7 @@ export function LeadershipTriangle() {
 
         <div
           data-testid="leadership-stewards-grid"
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch"
+          className="grid grid-cols-1 md:grid-cols-3 gap-7 sm:gap-9 items-stretch"
         >
           {orderedLeaders.map((leader) => (
             <LeaderCard key={leader.id} leader={leader} />

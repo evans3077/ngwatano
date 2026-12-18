@@ -89,7 +89,7 @@ export function AreaWardFinder({
       {mode === 'home' ? (
         <form
           onSubmit={handleHomeSearchSubmit}
-          className="flex items-center gap-1 p-1 rounded-lg border border-[#5E697B] bg-white max-w-xl focus-within:border-[#0B111C] focus-within:ring-2 focus-within:ring-[#0D1524]/15 transition-shadow"
+          className="flex items-center gap-1 p-1 rounded-lg border border-[#5E697B] bg-white shadow-xs focus-within:border-[#0B111C] focus-within:ring-2 focus-within:ring-[#0D1524]/15 transition-shadow"
         >
           <div className="relative flex-1 min-w-0">
             <label htmlFor="home-area-search" className="sr-only">
@@ -110,7 +110,7 @@ export function AreaWardFinder({
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1 px-3.5 sm:px-4 py-2 min-h-[40px] rounded-md bg-[#0D1524] text-[#F7D154] text-xs sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-md bg-[#0D1524] text-[#F7D154] text-xs sm:text-sm font-bold hover:bg-[#152033] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Find</span>
             <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -148,8 +148,8 @@ export function AreaWardFinder({
         )
       )}
 
-      {/* Step 1: Symmetrical 2-Column Mobile Grid -> Inline Strip on Tablet/Desktop */}
-      <div className="space-y-2">
+      {/* Step 1: Symmetrical 2x4 Mobile Grid & 4x2 Desktop Grid on Home */}
+      <div className="space-y-2.5">
         <p className="text-xs font-semibold text-[#5B3D00]">
           {mode === 'home'
             ? 'Step 1 · Tap your constituency:'
@@ -159,7 +159,11 @@ export function AreaWardFinder({
         <div
           role="group"
           aria-label="Kilifi constituencies"
-          className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"
+          className={
+            mode === 'home'
+              ? 'grid grid-cols-2 sm:grid-cols-4 gap-2'
+              : 'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center'
+          }
         >
           {areas.map((item) => {
             const isSelected = activeConstituency === item.value;
@@ -175,13 +179,15 @@ export function AreaWardFinder({
                   mode === 'home' && hasSubWards ? isSelected : undefined
                 }
                 onClick={() => handleConstituencyPress(item.value)}
-                className={`inline-flex items-center justify-between sm:justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[40px] rounded-md border text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-between gap-1.5 px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-[42px] rounded-md border text-[13px] sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   isAllOption ? 'col-span-2 sm:col-span-1 justify-center' : ''
+                } ${
+                  mode === 'directory' ? 'sm:justify-center' : ''
                 } ${
                   isSelected
                     ? 'bg-[#0D1524] text-[#F7D154] border-[#0D1524]'
                     : isCountywide && mode === 'home'
-                    ? 'bg-[#F1F5F9] text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300] hover:bg-[#E2E8F0]'
+                    ? 'bg-[#F8FAFC] text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300] hover:bg-white'
                     : 'bg-white text-[#0B111C] border-[#CBD5E1] hover:border-[#8E6300] hover:bg-[#F8FAFC]'
                 }`}
               >
