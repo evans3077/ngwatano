@@ -50,7 +50,7 @@ export interface CommunityPhotoEntry {
 export const HERO_GROUP_PHOTO: CommunityPhotoEntry = {
   id: 'photo-group-official-portrait',
   title: 'Ngwatano Community Group Photo',
-  caption: 'Ngwatano members in matching white polo shirts and caps gathered outdoors.',
+  caption: 'Ngwatano members wearing light-blue branded polo shirts and white caps gathered outdoors.',
   category: 'Group Photos',
   locationName: 'Kilifi County, Kenya',
   depicts: ['NGWATANO — The Kilifi Kamba Community'],
@@ -58,11 +58,11 @@ export const HERO_GROUP_PHOTO: CommunityPhotoEntry = {
   webpSrcSet:
     '/assets/aistudio/ngwatano_group_official_portrait-480.webp 480w, /assets/aistudio/ngwatano_group_official_portrait-640.webp 640w, /assets/aistudio/ngwatano_group_official_portrait-768.webp 768w, /assets/aistudio/ngwatano_group_official_portrait.webp 1200w',
   fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_21.35.43_0c1a4c17.jpeg',
-  alt: 'Ngwatano community members wearing white branded polo shirts and caps gathered outdoors',
+  alt: 'Ngwatano community members wearing light-blue branded polo shirts and white caps gathered outdoors',
   width: 1200,
   height: 800,
   objectFit: 'cover',
-  objectPosition: '50% 35%',
+  objectPosition: '50% 15%',
 };
 
 export const FEATURED_COMMUNITY_VIDEO: CommunityVideoEntry = {
@@ -207,8 +207,8 @@ export const CEREMONY_INSTALLATION_PHOTOS: CommunityPhotoEntry[] = [
     ceremonyMoment: '01 · Gathering',
     title: 'Patron Advocate Geoffrey Wambua Kilonzo with Elders',
     caption:
-      'Advocate Geoffrey Wambua Kilonzo (center) gathered with elders in red fezzes and black shukas on the red carpet.',
-    alt: 'Patron Advocate Geoffrey Wambua Kilonzo standing with elders in red fezzes and black shukas on a red carpet',
+      'Elders in red fezzes and black shukas praying beside Patron Advocate Geoffrey Wambua Kilonzo near the red carpet.',
+    alt: 'Elders in red fezzes and black shukas standing beside Patron Advocate Geoffrey Wambua Kilonzo during prayer',
     depicts: ['Advocate Geoffrey Wambua Kilonzo'],
     objectPosition: '50% 24%',
   }),
@@ -370,11 +370,11 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
     webpSrcSet:
       '/assets/aistudio/ngwatano_group_courtyard_closeup-480.webp 480w, /assets/aistudio/ngwatano_group_courtyard_closeup-640.webp 640w, /assets/aistudio/ngwatano_group_courtyard_closeup-768.webp 768w, /assets/aistudio/ngwatano_group_courtyard_closeup.webp 1200w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_22.39.08_d9e42438.jpeg',
-    alt: 'Ngwatano members in white polo shirts and caps seated and standing in an outdoor courtyard',
+    alt: 'Ngwatano members in light-blue branded polo shirts and white caps seated and standing in an outdoor courtyard',
     width: 1200,
     height: 800,
     objectFit: 'cover',
-    objectPosition: '50% 35%',
+    objectPosition: '50% 15%',
   },
   {
     id: 'photo-group-golden-hour',
@@ -387,16 +387,16 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
     webpSrcSet:
       '/assets/aistudio/ngwatano_group_golden_hour-480.webp 480w, /assets/aistudio/ngwatano_group_golden_hour-640.webp 640w, /assets/aistudio/ngwatano_group_golden_hour-768.webp 768w, /assets/aistudio/ngwatano_group_golden_hour.webp 1200w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_23.05.52_f6333ab1.jpeg',
-    alt: 'Ngwatano community members gathered together outdoors in white branded polo shirts and caps',
+    alt: 'Ngwatano community members gathered together outdoors in light-blue branded polo shirts and white caps',
     width: 1200,
     height: 800,
     objectFit: 'cover',
-    objectPosition: '50% 35%',
+    objectPosition: '50% 15%',
   },
   {
     id: 'photo-group-candid-garden',
     title: 'Ngwatano Patio Group Photo',
-    caption: 'Ngwatano community members posing together outdoors in branded shirts and caps.',
+    caption: 'Ngwatano community members posing together outdoors in light-blue branded shirts and white caps.',
     category: 'Group Photos',
     locationName: 'Kilifi County, Kenya',
     depicts: ['NGWATANO — The Kilifi Kamba Community'],
@@ -404,11 +404,11 @@ export const COMMUNITY_PHOTOS: CommunityPhotoEntry[] = [
     webpSrcSet:
       '/assets/aistudio/ngwatano_group_candid_garden-480.webp 480w, /assets/aistudio/ngwatano_group_candid_garden-640.webp 640w, /assets/aistudio/ngwatano_group_candid_garden-768.webp 768w, /assets/aistudio/ngwatano_group_candid_garden.webp 1200w',
     fallbackSrc: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_21.35.50_98367a6f.jpeg',
-    alt: 'Ngwatano community members standing and seated together outdoors',
+    alt: 'Ngwatano community members standing and seated together outdoors in light-blue shirts and white caps',
     width: 1200,
     height: 800,
     objectFit: 'cover',
-    objectPosition: '50% 35%',
+    objectPosition: '50% 15%',
   },
   ...CEREMONY_INSTALLATION_PHOTOS,
   {

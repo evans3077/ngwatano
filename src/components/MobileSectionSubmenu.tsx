@@ -43,7 +43,7 @@ export function MobileSectionSubmenu({
   fullBleed = false,
   showOnDesktop = false,
   stickyClassName = 'top-12 md:top-16 z-30',
-  activeMode = 'tube',
+  activeMode = 'tab',
   suppressed = false,
   subscribeProgress,
   onMeasureTabs,

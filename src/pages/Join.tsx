@@ -236,8 +236,8 @@ export function Join() {
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-          <div className="lg:col-span-7 lg:bg-white lg:border lg:border-[#CBD5E1] lg:rounded-lg lg:p-7 space-y-4 sm:space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
             {registeredMember && (
               <div
                 role="status"
@@ -607,7 +607,7 @@ export function Join() {
             </details>
 
             {/* Desktop Sticky Sidebar */}
-            <div className="hidden lg:block bg-[#EEF2F6] text-[#0B111C] rounded-lg p-7 border border-[#CBD5E1] space-y-4">
+            <div className="hidden lg:block border-t border-[#CBD5E1] pt-5 space-y-4">
               <h2 className="font-display text-xl font-bold text-[#0B111C]">
                 Why Join a Local Group?
               </h2>

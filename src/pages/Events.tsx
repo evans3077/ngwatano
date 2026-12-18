@@ -69,7 +69,7 @@ export function Events() {
     path: '/events',
     image: '/assets/ceremony/12-red-carpet-elders-unity.jpg',
     imageAlt:
-      'Patron Advocate Geoffrey Wambua Kilonzo, Dr. Titus Mutua Kangangi, elders, and community guests on the red carpet in Malindi',
+      'Patron Advocate Geoffrey Wambua Kilonzo, Dr. Titus Mutua Kangangi, elders, and community guests lined up beside the red carpet in Malindi',
     jsonLd: eventsJsonLd,
   });
   const [horizon, setHorizon] = useState<HorizonFilter>('upcoming');
@@ -623,7 +623,6 @@ export function Events() {
                                   isExpanded={expandedId === evt.id}
                                   isDominant={isDominant}
                                   isHovered={hoveredId === evt.id}
-                                  hasAnyFocus={Boolean(spotlightEvent)}
                                   isTraversed={isTraversed}
                                   onHover={() => setHoveredId(evt.id)}
                                   onToggle={() =>
@@ -989,7 +988,6 @@ interface RoadStopItemProps {
   isExpanded: boolean;
   isDominant: boolean;
   isHovered: boolean;
-  hasAnyFocus: boolean;
   isTraversed: boolean;
   onHover: () => void;
   onToggle: () => void;
@@ -1003,7 +1001,6 @@ function RoadStopItem({
   isExpanded,
   isDominant,
   isHovered,
-  hasAnyFocus,
   isTraversed,
   onHover,
   onToggle,
@@ -1056,13 +1053,9 @@ function RoadStopItem({
 
       <div
         className={`border-b border-[#CBD5E1] sm:rounded-md sm:border transition-[transform,opacity,background-color,border-color] duration-200 ease-out ${
-          isExpanded
-            ? 'bg-white sm:border-[#CBD5E1] border-l-2 border-l-[#8E6300] sm:translate-x-1 opacity-100'
-            : isHighlighted
-            ? 'bg-white sm:border-[#CBD5E1] border-l-2 border-l-[#8E6300] sm:translate-x-1 opacity-100'
-            : hasAnyFocus
-            ? 'sm:bg-white sm:border-[#CBD5E1] opacity-100 hover:bg-white hover:border-l-2 hover:border-l-[#8E6300] sm:hover:translate-x-1'
-            : 'sm:bg-white sm:border-[#CBD5E1] hover:bg-white hover:border-l-2 hover:border-l-[#8E6300] sm:hover:translate-x-1'
+          isExpanded || isHighlighted
+            ? 'bg-white sm:border-[#8E6300] sm:translate-x-1 opacity-100'
+            : 'sm:bg-white sm:border-[#CBD5E1] hover:bg-white sm:hover:border-[#8E6300] sm:hover:translate-x-1'
         }`}
       >
         <button

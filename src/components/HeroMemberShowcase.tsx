@@ -26,13 +26,13 @@ const DEFAULT_INTERVAL_MS = 8000;
  * person in 4:3 group shots and 3:2 ceremony photographs stays uncropped.
  */
 const HERO_OBJECT_POSITIONS: Record<string, string> = {
-  'photo-group-official-portrait': '50% 35%',
-  'photo-group-courtyard-closeup': '50% 35%',
-  'photo-group-golden-hour': '50% 35%',
-  'photo-group-candid-garden': '50% 35%',
-  'photo-ceremony-06-oath-of-office': '50% 22%',
-  'photo-ceremony-07-elder-staff': '50% 20%',
-  'photo-ceremony-12-red-carpet-unity': '50% 26%',
+  'photo-group-official-portrait': '50% 15%',
+  'photo-group-courtyard-closeup': '50% 15%',
+  'photo-group-golden-hour': '50% 15%',
+  'photo-group-candid-garden': '50% 15%',
+  'photo-ceremony-06-oath-of-office': '50% 16%',
+  'photo-ceremony-07-elder-staff': '50% 14%',
+  'photo-ceremony-12-red-carpet-unity': '50% 18%',
 };
 
 export function HeroMemberShowcase({
@@ -156,22 +156,22 @@ export function HeroMemberShowcase({
       onKeyDown={handleKeyDown}
       className="relative bg-[#0D1524] border-b border-white/10 text-white focus:outline-none"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-5 sm:py-8 lg:py-11">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-7 lg:gap-10 items-center">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-6 sm:py-9 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 lg:gap-10 items-center">
           {/* Uncropped Framed Photograph Stage (first on mobile, right column on desktop) */}
           <div className="lg:col-span-7 lg:order-2">
             <div>
               <div
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
-                className="relative w-full aspect-[3/2] rounded-md overflow-hidden bg-[#090F1A] touch-pan-y"
+                className="relative w-full aspect-[4/3] sm:aspect-[3/2] rounded-md overflow-hidden bg-[#090F1A] touch-pan-y"
               >
                 {slides.map((slide, idx) => {
                   const isFirst = idx === 0;
                   const isActive = idx === activeIndex;
                   const hasFailed = Boolean(failedSlides[slide.id]);
                   const focalPoint =
-                    HERO_OBJECT_POSITIONS[slide.id] ?? slide.objectPosition ?? '50% 24%';
+                    HERO_OBJECT_POSITIONS[slide.id] ?? slide.objectPosition ?? '50% 16%';
 
                   if (!isActive && !mountedIndices.includes(idx)) {
                     return null;

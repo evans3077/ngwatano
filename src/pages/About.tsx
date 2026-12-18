@@ -114,6 +114,12 @@ const CHARTER_GUIDELINES = [
       'Ngwatano is open to every Akamba resident and friend of the community living or working in Kilifi County. Members commit to mutual respect, peaceful neighborliness across the Coast, and transparent welfare support.',
   },
   {
+    id: 'accountability',
+    title: 'Accountable Leadership & Ward Governance',
+    content:
+      'Chapter leadership operates by open consultation across Kilifi’s 7 constituencies and 35 wards. Stewards publish baraza schedules openly, record community priorities directly from ward meetings, and keep welfare contributions separate from electoral campaigning.',
+  },
+  {
     id: 'endorsement',
     title: 'How Endorsements and Listings Work',
     content:
@@ -160,7 +166,7 @@ export function About() {
       'Official NGWATANO Charter: Vision, Mission, Purpose (Unity), Key Pillars (Social, Economic, Political), Core Values, 7 Objectives, and Kilifi County leadership.',
     path: '/about',
     image: '/images/og-default.jpg',
-    imageAlt: 'Ngwatano community members gathered outdoors in matching shirts and caps',
+    imageAlt: 'Ngwatano community members gathered outdoors in light-blue branded polo shirts and white caps',
     jsonLd: aboutJsonLd,
   });
 
@@ -347,15 +353,15 @@ export function About() {
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 lg:py-14 space-y-4 sm:space-y-7">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div className="space-y-1 max-w-2xl">
-              <p className="text-xs font-semibold text-[#5B3D00]">
-                Image of Ngwatano
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-semibold tracking-wide text-[#5B3D00]">
+                Community Stewardship &amp; Accountable Leadership
               </p>
               <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0B111C]">
                 Community Leaders
               </h2>
               <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
-                The Patron, Spokesperson, and Chairman guiding Ngwatano across Kilifi County.
+                The Patron, Spokesperson, and Chairman serve as custodians of community unity, transparent ward consultation, and accountable representation across Kilifi County&apos;s seven constituencies.
               </p>
             </div>
             <a
@@ -472,32 +478,25 @@ export function About() {
             </Link>
           </div>
 
-          {/* 00 · Purpose: Unity (Single Dark Coastal Band — Zero Nested Cards) */}
-          <article
-            data-visible={vmvoVisible}
-            data-delay="1"
-            className="ngwatano-reveal rounded-md bg-[#0D1524] text-white p-5 sm:p-8 lg:p-9 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start"
-          >
+          {/* 00 · Purpose: Unity (Open Editorial Spread) */}
+          <article className="border-t border-[#CBD5E1] pt-6 sm:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
             <div className="lg:col-span-4 space-y-1.5">
-              <div className="flex items-center gap-2.5">
-                <span aria-hidden="true" className="h-[2px] w-5 bg-[#E2AD24]" />
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#F7D154]">
-                  Founding Purpose
-                </span>
-              </div>
-              <h3 className="font-display text-3xl sm:text-4xl font-bold text-white leading-[1.08]">
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#5B3D00] block">
+                Founding Purpose
+              </span>
+              <h3 className="font-display text-3xl sm:text-4xl font-bold text-[#0B111C] leading-[1.08]">
                 {OFFICIAL_PURPOSE}
               </h3>
-              <p className="text-xs text-[#CBD5E1] font-medium">
+              <p className="text-xs text-[#363F4F] font-medium">
                 {OFFICIAL_TAGLINE}
               </p>
             </div>
 
-            <div className="lg:col-span-8 border-t border-white/15 pt-4 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8 space-y-1.5">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#F7D154]">
+            <div className="lg:col-span-8 border-t border-[#CBD5E1] pt-4 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8 space-y-1.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5B3D00]">
                 Our Unity Pledge
               </p>
-              <p className="text-sm sm:text-base lg:text-lg text-[#F8FAFC] leading-relaxed font-medium">
+              <p className="text-sm sm:text-base lg:text-lg text-[#1F2735] leading-relaxed font-medium">
                 {ABOUT_UNITY_STATEMENT}
               </p>
             </div>
@@ -778,8 +777,8 @@ export function About() {
                   ref={rootsMobileSpy.getItemRef(idx)}
                   className={`py-4 flex flex-col justify-between gap-1.5 transition-colors duration-150 ${
                     isActive
-                      ? 'border-l-2 border-l-[#8E6300] pl-3.5'
-                      : 'pl-1'
+                      ? 'bg-[#EEF2F6]/60 px-3 rounded'
+                      : 'px-1'
                   }`}
                 >
                   <div className="flex items-center gap-2">

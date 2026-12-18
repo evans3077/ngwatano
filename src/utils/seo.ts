@@ -7,7 +7,7 @@ import { extractYouTubeId } from './videoUtils';
 export const DEFAULT_SITE_ORIGIN = 'https://ngwatano.co.ke';
 export const DEFAULT_SHARE_IMAGE_PATH = '/images/og-default.jpg';
 export const DEFAULT_SHARE_IMAGE_ALT =
-  'NGWATANO — The Kilifi Kamba Community members gathered outdoors in matching shirts and caps';
+  'NGWATANO — The Kilifi Kamba Community members gathered outdoors in light-blue shirts and white caps';
 
 export interface SeoConfig {
   title: string;
