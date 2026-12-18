@@ -142,7 +142,7 @@ export function LeadershipTriangle() {
       aria-labelledby="home-leadership-heading"
       className="bg-white border-b border-[#CBD5E1] scroll-mt-20"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-16 space-y-7 sm:space-y-9">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
           <div className="max-w-2xl space-y-1.5">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">

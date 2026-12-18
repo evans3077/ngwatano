@@ -184,13 +184,37 @@ export function mapDatabaseError(err: unknown): Error {
   return err instanceof Error ? err : new Error('Database operation failed.');
 }
 
+const TRANSIENT_CONNECT_CODES = new Set([
+  'ECONNRESET',
+  'EPIPE',
+  'ETIMEDOUT',
+  'PROTOCOL_CONNECTION_LOST',
+  'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR',
+]);
+
+async function acquireConnectionWithRetry(activePool: Pool): Promise<PoolConnection> {
+  try {
+    return await activePool.getConnection();
+  } catch (firstErr) {
+    const code =
+      firstErr && typeof firstErr === 'object' && 'code' in firstErr
+        ? String((firstErr as { code?: unknown }).code ?? '')
+        : '';
+    if (!TRANSIENT_CONNECT_CODES.has(code)) {
+      throw firstErr;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    return activePool.getConnection();
+  }
+}
+
 export async function withConnection<T>(
   fn: (conn: PoolConnection) => Promise<T>
 ): Promise<T> {
   const activePool = getPool();
   let conn: PoolConnection;
   try {
-    conn = await activePool.getConnection();
+    conn = await acquireConnectionWithRetry(activePool);
   } catch (err) {
     throw mapDatabaseError(err);
   }

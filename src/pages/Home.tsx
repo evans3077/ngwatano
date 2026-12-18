@@ -10,6 +10,7 @@ import { useNgwatanoData } from '../context/NgwatanoDataContext';
 import {
   ABOUT_UNITY_STATEMENT,
   COMMUNITY_HOME_STATEMENT,
+  COMMUNITY_OBJECTIVES,
   CORE_VALUES,
   OFFICIAL_MISSION,
   OFFICIAL_PURPOSE,
@@ -72,7 +73,7 @@ const MOVEMENT_PILLARS: MovementPillarCard[] = [
     title: 'Knowledge Exchange & Baraza Coordination',
     summary:
       'Providing one countywide platform for bursary guidance, sub-county barazas, and shared community coordination across 35 wards.',
-    linkLabel: 'Read Charter & 7 Objectives',
+    linkLabel: 'Read Charter & Objectives',
     linkTo: '/about#vmvo',
   },
 ];
@@ -204,7 +205,7 @@ export function Home() {
 
       {/* 2. Secondary Band: Accountable Leadership in Kilifi + Area & Ward Directory */}
       <section className="bg-[#EEF2F6] border-b border-[#CBD5E1]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           <div className="lg:col-span-5 space-y-3">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#5B3D00]">
               <span aria-hidden="true" className="h-[2px] w-4 bg-[#8E6300] shrink-0" />
@@ -248,7 +249,7 @@ export function Home() {
       <section className="bg-[#EEF2F6] border-b border-[#CBD5E1]">
         <div
           id="home-charter"
-          className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-16 space-y-8 sm:space-y-10 scroll-mt-20"
+          className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-7 sm:space-y-9 scroll-mt-20"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4">
             <div className="max-w-2xl space-y-1.5">
@@ -257,7 +258,7 @@ export function Home() {
                 <span>Official Ngwatano Charter</span>
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B111C] [text-wrap:balance]">
-                Purpose, Vision, Mission &amp; Core Values
+                Purpose, Vision, Mission &amp; Objectives
               </h2>
               <p className="text-xs sm:text-sm text-[#1F2735] leading-relaxed">
                 The founding commitments uniting every family, chama, and ward
@@ -268,7 +269,7 @@ export function Home() {
               to="/about#vmvo"
               className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 text-xs sm:text-sm font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0"
             >
-              <span>Read full Charter &amp; 7 Objectives</span>
+              <span>Read full Charter &amp; Objectives</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>
@@ -333,7 +334,7 @@ export function Home() {
               </span>
             </div>
 
-            <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-4 pt-1">
+            <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-3.5 pt-1">
               {CORE_VALUES.map((value, idx) => (
                 <li
                   key={value}
@@ -349,12 +350,76 @@ export function Home() {
               ))}
             </ol>
           </div>
+
+          {/* 7 Official Objectives — Clean Numbered Editorial Rows */}
+          <div id="home-objectives" className="space-y-3 pt-2 scroll-mt-20">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#CBD5E1] pb-2">
+              <div className="flex items-baseline gap-2.5">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#0B111C]">
+                  Our Objectives
+                </h3>
+                <span className="text-xs font-medium text-[#363F4F]">
+                  Our shared mandate across Kilifi County
+                </span>
+              </div>
+              <Link
+                to="/about#vmvo"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap"
+              >
+                <span>Full Charter</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </Link>
+            </div>
+
+            <ol
+              data-testid="home-seven-objectives"
+              className="grid grid-cols-1 lg:grid-cols-2 gap-x-10"
+            >
+              {COMMUNITY_OBJECTIVES.map((obj) => (
+                <li
+                  key={obj.index}
+                  className="group flex items-baseline justify-between gap-3 py-3 border-b border-[#CBD5E1]/90"
+                >
+                  <div className="flex items-baseline gap-3 min-w-0">
+                    <span className="font-mono tabular-nums text-xs font-bold text-[#5B3D00] shrink-0">
+                      {obj.index}
+                    </span>
+                    <p className="text-xs sm:text-sm font-medium text-[#0B111C] leading-snug">
+                      {obj.text}
+                    </p>
+                  </div>
+                  <Link
+                    to={obj.actionTo}
+                    aria-label={`${obj.actionLabel} — Objective ${obj.index}`}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0"
+                  >
+                    <span className="hidden sm:inline">{obj.pillar}</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 shrink-0" />
+                  </Link>
+                </li>
+              ))}
+
+              {/* Symmetrical 8th editorial cell linking to the full Charter & Pillar breakdown */}
+              <li className="flex items-center justify-between gap-3 py-3 border-b border-[#0D1524]">
+                <span className="text-xs sm:text-sm font-semibold text-[#1F2735]">
+                  Explore our objectives by Social, Economic &amp; Political pillar
+                </span>
+                <Link
+                  to="/about#vmvo"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D3456] hover:text-[#0B111C] whitespace-nowrap shrink-0"
+                >
+                  <span>Open Charter</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+              </li>
+            </ol>
+          </div>
         </div>
       </section>
 
       {/* 5. Movement Pillars & Community Installation Highlight */}
       <section className="bg-white border-b border-[#CBD5E1]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column: Community Installation Video Highlight */}
           <div className="lg:col-span-5 space-y-3.5">
             <div className="space-y-1.5">
@@ -468,7 +533,7 @@ export function Home() {
 
       {/* 6. Upcoming Meetings & Notices */}
       <section className="bg-[#EEF2F6]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-16 space-y-6 sm:space-y-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-5 sm:space-y-7">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-4">
             <div className="space-y-1">
               <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#5B3D00]">
@@ -616,7 +681,7 @@ export function Home() {
 
       {/* 7. Edge-to-Edge Ward Registration Band */}
       <section className="bg-[#0D1524] text-white border-t border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-8">
           <div className="space-y-2 max-w-xl">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#F7D154]">
               <span aria-hidden="true" className="h-[2px] w-4 bg-[#F7D154] shrink-0" />

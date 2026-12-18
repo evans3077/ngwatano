@@ -1,8 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { isChunkLoadError } from '../utils/routeResilience';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  resetKey?: string;
 }
 
 interface ErrorBoundaryState {
@@ -20,6 +22,13 @@ export class ErrorBoundary extends Component<
   };
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    if (isChunkLoadError(error)) {
+      return {
+        hasError: true,
+        errorMessage:
+          'A newer version of Ngwatano was just published. Reload once to fetch the latest page.',
+      };
+    }
     let readable = 'Something interrupted loading this section.';
     try {
       const parsed = JSON.parse(error.message) as { error?: string };
@@ -35,6 +44,12 @@ export class ErrorBoundary extends Component<
       hasError: true,
       errorMessage: readable,
     };
+  }
+
+  componentDidUpdate(prevProps: ErrorBoundaryProps): void {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, errorMessage: '' });
+    }
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {

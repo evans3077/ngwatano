@@ -22,7 +22,7 @@ export function Navbar() {
   const {
     database: { announcement },
   } = useNgwatanoData();
-  const [comfortMode, toggleComfortMode] = useReadingComfort();
+  const [comfortMode, toggleComfortMode, setComfortMode] = useReadingComfort();
   const isEnhanced = comfortMode === 'enhanced';
 
   useRootReadingProgress(progressBarRef, setShowProgressBar);
@@ -191,53 +191,85 @@ export function Navbar() {
         {mobileOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="md:hidden bg-[#152033] border-t border-white/25 px-4 py-4 space-y-1.5 max-h-[calc(100dvh-4rem)] overflow-y-auto"
+            className="md:hidden bg-[#152033] border-t border-white/15 px-4 pt-2 pb-4 space-y-3 max-h-[calc(100dvh-4rem)] overflow-y-auto"
           >
-            {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `block px-3.5 py-3 rounded-md text-base font-semibold min-h-[44px] transition-colors ${
-                    isActive
-                      ? 'bg-[#0D1524] text-[#F7D154] border border-[#F7D154]/60'
-                      : 'text-[#E2E8F0] hover:bg-white/10 hover:text-white'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            <div className="divide-y divide-white/10">
+              {NAV_LINKS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between py-3 px-1 text-[15px] font-semibold min-h-[44px] transition-colors ${
+                      isActive
+                        ? 'text-[#F7D154]'
+                        : 'text-[#E2E8F0] hover:text-white'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[#F7D154]"
+                        />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
 
-            <button
-              type="button"
-              onClick={toggleComfortMode}
-              aria-pressed={isEnhanced}
-              className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-md border text-sm font-semibold min-h-[44px] transition-colors ${
-                isEnhanced
-                  ? 'bg-[#FFE066] text-[#0B111C] border-[#FFE066]'
-                  : 'bg-[#0D1524] text-[#E2E8F0] border-white/40 hover:border-[#F7D154]'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <Eye className="w-4 h-4 shrink-0" />
-                <span>Larger Text &amp; Max Contrast</span>
-              </span>
-              <span className="font-mono text-xs font-bold">
-                {isEnhanced ? 'ON' : 'OFF'}
-              </span>
-            </button>
-
-            <div className="pt-2">
+            <div className="pt-1">
               <Link
                 to="/join"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center w-full px-4 py-3 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-base font-bold hover:bg-[#F0C042] transition-colors"
+                className="flex items-center justify-center gap-2 w-full px-4 py-2.5 min-h-[44px] rounded-md bg-[#E2AD24] text-[#0B111C] text-sm font-bold hover:bg-[#F0C042] transition-colors"
               >
-                Join Ngwatano
+                <span>Join Ngwatano</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
+            </div>
+
+            <div className="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#CBD5E1]">
+                <Eye className="w-3.5 h-3.5 text-[#F7D154] shrink-0" />
+                <span>Text size</span>
+              </span>
+
+              <div
+                role="group"
+                aria-label="Mobile display text size"
+                className="inline-flex items-center gap-0.5 p-0.5 bg-[#0D1524] border border-white/20 rounded-md"
+              >
+                <button
+                  type="button"
+                  onClick={() => setComfortMode('standard')}
+                  aria-pressed={!isEnhanced}
+                  className={`px-2.5 py-1 min-h-[34px] rounded text-xs font-semibold transition-colors whitespace-nowrap ${
+                    !isEnhanced
+                      ? 'bg-white/15 text-[#F7D154]'
+                      : 'text-[#CBD5E1] hover:text-white'
+                  }`}
+                >
+                  Standard
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setComfortMode('enhanced')}
+                  aria-pressed={isEnhanced}
+                  className={`px-2.5 py-1 min-h-[34px] rounded text-xs font-semibold transition-colors whitespace-nowrap ${
+                    isEnhanced
+                      ? 'bg-[#FFE066] text-[#0B111C]'
+                      : 'text-[#CBD5E1] hover:text-white'
+                  }`}
+                >
+                  Larger + Bold
+                </button>
+              </div>
             </div>
           </nav>
         )}

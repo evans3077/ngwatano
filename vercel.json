@@ -19,11 +19,38 @@
       ]
     },
     {
+      "source": "/assets/stewards/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/assets/ceremony/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
       "source": "/images/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(index\\.html)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
         }
       ]
     },
@@ -68,7 +95,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|\\.well-known/|robots\\.txt|sitemap\\.xml|llms\\.txt|favicon).*)",
+      "source": "/((?!api/|assets/|images/|\\.well-known/|robots\\.txt|sitemap\\.xml|llms\\.txt|favicon).*)",
       "destination": "/index.html"
     }
   ]

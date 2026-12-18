@@ -163,7 +163,7 @@ export function About() {
   usePageSeo({
     title: 'About & Charter — NGWATANO (The Kilifi Kamba Community)',
     description:
-      'Official NGWATANO Charter: Vision, Mission, Purpose (Unity), Key Pillars (Social, Economic, Political), Core Values, 7 Objectives, and Kilifi County leadership.',
+      'Official NGWATANO Charter: Vision, Mission, Purpose (Unity), Key Pillars (Social, Economic, Political), Core Values, Objectives, and Kilifi County leadership.',
     path: '/about',
     image: '/images/og-default.jpg',
     imageAlt: 'Ngwatano community members gathered outdoors in light-blue branded polo shirts and white caps',
@@ -653,7 +653,7 @@ export function About() {
                   05 · Objectives
                 </h3>
                 <p className="text-xs text-[#363F4F]">
-                  Filter our {COMMUNITY_OBJECTIVES.length} constitutional objectives by focus pillar.
+                  Filter our constitutional objectives by focus pillar.
                 </p>
               </div>
 

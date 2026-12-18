@@ -65,14 +65,51 @@ export function clearAdminToken(): void {
   inMemoryAdminToken = null;
 }
 
-function createTimeoutSignal(timeoutMs = 10000): AbortSignal | undefined {
-  if (
-    typeof AbortSignal !== 'undefined' &&
-    typeof AbortSignal.timeout === 'function'
-  ) {
-    return AbortSignal.timeout(timeoutMs);
+function createManagedAbort(
+  timeoutMs = 10000,
+  externalSignal?: AbortSignal
+): { signal?: AbortSignal; didTimeout: () => boolean; cleanup: () => void } {
+  if (typeof AbortController === 'undefined') {
+    return {
+      signal: externalSignal,
+      didTimeout: () => false,
+      cleanup: () => {},
+    };
   }
-  return undefined;
+
+  const controller = new AbortController();
+  let timedOut = false;
+
+  const onExternalAbort = () => {
+    controller.abort();
+  };
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  const timer =
+    typeof globalThis.setTimeout === 'function'
+      ? globalThis.setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs)
+      : null;
+
+  return {
+    signal: controller.signal,
+    didTimeout: () => timedOut,
+    cleanup: () => {
+      if (timer !== null) {
+        globalThis.clearTimeout(timer);
+      }
+      externalSignal?.removeEventListener('abort', onExternalAbort);
+    },
+  };
 }
 
 async function apiRequest<T>(
@@ -81,6 +118,7 @@ async function apiRequest<T>(
     method?: string;
     body?: unknown;
     timeoutMs?: number;
+    signal?: AbortSignal;
   } = {}
 ): Promise<T> {
   const headers: Record<string, string> = {
@@ -93,6 +131,8 @@ async function apiRequest<T>(
     headers['Authorization'] = `Bearer ${inMemoryAdminToken}`;
   }
 
+  const managed = createManagedAbort(options.timeoutMs ?? 10000, options.signal);
+
   let response: Response;
   try {
     response = await fetch(path, {
@@ -100,14 +140,29 @@ async function apiRequest<T>(
       headers,
       credentials: 'include',
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-      signal: createTimeoutSignal(options.timeoutMs ?? 10000),
+      signal: managed.signal,
     });
-  } catch {
+  } catch (err) {
+    const isAbort =
+      err instanceof Error &&
+      (err.name === 'AbortError' || err.name === 'TimeoutError');
+    if (managed.didTimeout()) {
+      throw new ApiError(
+        408,
+        'The Ngwatano server took too long to respond. Showing bundled data.',
+        'TIMEOUT_ERROR'
+      );
+    }
+    if (isAbort && options.signal?.aborted) {
+      throw new ApiError(0, 'Request was cancelled.', 'ABORTED');
+    }
     throw new ApiError(
       0,
       'Could not reach the Ngwatano API server. Showing bundled read-only data.',
       'NETWORK_ERROR'
     );
+  } finally {
+    managed.cleanup();
   }
 
   const contentType = response.headers.get('content-type') ?? '';
@@ -144,9 +199,12 @@ async function apiRequest<T>(
   return parsed as T;
 }
 
-export async function fetchPublicBootstrap(): Promise<PublicBootstrapResponse> {
+export async function fetchPublicBootstrap(
+  signal?: AbortSignal
+): Promise<PublicBootstrapResponse> {
   return apiRequest<PublicBootstrapResponse>('/api/bootstrap', {
     timeoutMs: 8000,
+    signal,
   });
 }
 

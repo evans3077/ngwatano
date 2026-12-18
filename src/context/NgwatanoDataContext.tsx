@@ -134,20 +134,56 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
 
   const persistedInquiryIdsRef = useRef<Set<string>>(new Set());
   const adminSessionCheckedRef = useRef(false);
+  const bootstrapAbortRef = useRef<AbortController | null>(null);
   const isAdminRef = useRef(false);
   isAdminRef.current = isAdmin;
   const databaseRef = useRef(database);
   databaseRef.current = database;
 
-  const refreshPublicData = useCallback(async () => {
+  const refreshPublicData = useCallback(async (allowRetry = false) => {
+    bootstrapAbortRef.current?.abort();
+    const controller =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+    bootstrapAbortRef.current = controller;
+
     setCloudSyncing(true);
     try {
-      const [{ fetchPublicBootstrap }, { buildPublicDatabaseSnapshot }] =
-        await Promise.all([
-          loadApiClient(),
-          import('../services/publicSnapshotNormalizer'),
-        ]);
-      const payload = await fetchPublicBootstrap();
+      const [
+        { fetchPublicBootstrap },
+        { buildPublicDatabaseSnapshot },
+        { isTransientApiError },
+      ] = await Promise.all([
+        loadApiClient(),
+        import('../services/publicSnapshotNormalizer'),
+        import('../utils/routeResilience'),
+      ]);
+
+      let payload;
+      try {
+        payload = await fetchPublicBootstrap(controller?.signal);
+      } catch (firstErr) {
+        if (controller?.signal.aborted) return;
+        if (allowRetry && isTransientApiError(firstErr)) {
+          await new Promise<void>((resolve) => {
+            const t = window.setTimeout(resolve, 1200);
+            controller?.signal.addEventListener(
+              'abort',
+              () => {
+                window.clearTimeout(t);
+                resolve();
+              },
+              { once: true }
+            );
+          });
+          if (controller?.signal.aborted) return;
+          payload = await fetchPublicBootstrap(controller?.signal);
+        } else {
+          throw firstErr;
+        }
+      }
+
+      if (controller?.signal.aborted) return;
+
       const snap = buildPublicDatabaseSnapshot({
         hasSeedMeta: Boolean(payload.hasSeedMeta),
         announcementData: payload.announcement
@@ -187,10 +223,12 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         setCloudLoaded(true);
       });
     } catch (err) {
+      if (controller?.signal.aborted) return;
       const apiCode =
         err && typeof err === 'object' && 'code' in err
           ? (err as { code?: unknown }).code
           : undefined;
+      if (apiCode === 'ABORTED') return;
       startTransition(() => {
         setIsReadOnlyFallback(true);
         setDbConnected(false);
@@ -206,9 +244,12 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
         setCloudLoaded(true);
       });
     } finally {
-      startTransition(() => {
-        setCloudSyncing(false);
-      });
+      if (bootstrapAbortRef.current === controller) {
+        bootstrapAbortRef.current = null;
+        startTransition(() => {
+          setCloudSyncing(false);
+        });
+      }
     }
   }, []);
 
@@ -255,7 +296,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Load initial public catalog from API lazily after first paint & idle
+  // Load initial public catalog from API lazily after first paint, with 1 automatic cold-start retry
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let idleHandle: number | null = null;
@@ -266,13 +307,13 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
     };
 
     const runSync = () => {
-      void refreshPublicData();
+      void refreshPublicData(true);
     };
 
     if (typeof win.requestIdleCallback === 'function') {
-      idleHandle = win.requestIdleCallback(runSync, { timeout: 2200 });
+      idleHandle = win.requestIdleCallback(runSync, { timeout: 1200 });
     } else {
-      timerHandle = window.setTimeout(runSync, 900);
+      timerHandle = window.setTimeout(runSync, 450);
     }
 
     return () => {
@@ -282,6 +323,7 @@ export function NgwatanoDataProvider({ children }: { children: ReactNode }) {
       if (timerHandle !== null) {
         window.clearTimeout(timerHandle);
       }
+      bootstrapAbortRef.current?.abort();
     };
   }, [refreshPublicData]);
 

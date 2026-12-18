@@ -57,12 +57,14 @@ async function startServer() {
           if (
             normalized.includes('/assets/') &&
             !normalized.includes('/assets/aistudio/') &&
-            !normalized.includes('/assets/stewards/')
+            !normalized.includes('/assets/stewards/') &&
+            !normalized.includes('/assets/ceremony/')
           ) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           } else if (
             normalized.includes('/assets/aistudio/') ||
             normalized.includes('/assets/stewards/') ||
+            normalized.includes('/assets/ceremony/') ||
             normalized.includes('/images/')
           ) {
             res.setHeader(
@@ -70,7 +72,8 @@ async function startServer() {
               'public, max-age=2592000, stale-while-revalidate=86400'
             );
           } else if (normalized.endsWith('/index.html')) {
-            res.setHeader('Cache-Control', 'no-cache');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            res.setHeader('Pragma', 'no-cache');
           }
         },
       })
@@ -97,7 +100,8 @@ async function startServer() {
           .send('Frontend build not found. Run "npm run build" before starting in production.');
         return;
       }
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
       res.sendFile(INDEX_HTML);
     });
   } else {
