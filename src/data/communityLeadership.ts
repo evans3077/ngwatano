@@ -179,6 +179,9 @@ export const COMMUNITY_LEADERSHIP: OfficeHolder[] = [
     romanIndex: 'III',
     foreword:
       'Ngwatano is our practical home—where women chamas, traders, youth networks, and ward elders coordinate welfare and progress together. From Mariakani to Malindi and Magarini, organized leadership builds lasting opportunity for all.',
+    photoUrl: '/assets/stewards/chairman.jpg',
+    photoWebpSrcSet:
+      '/assets/stewards/chairman-320.webp 320w, /assets/stewards/chairman-640.webp 640w',
     isPlaceholderPortrait: false,
     videoUrl: 'https://www.youtube.com/watch?v=OdsMdoKColc',
     videoLabel: 'Chairman Remarks',

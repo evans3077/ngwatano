@@ -109,23 +109,19 @@ test('official tagline, charter statements, pillars, values, objectives, and lea
     assert.ok(leader.romanIndex);
     assert.ok(leader.foreword.length >= 80, `Expected foreword for ${leader.name}`);
     assert.equal(leader.isPlaceholderPortrait, false);
-    if (leader.id === 'lead-chairman') {
-      assert.equal(leader.photoUrl, undefined);
-    } else {
-      assert.ok(leader.photoUrl, `Expected verified portrait URL for ${leader.name}`);
+    assert.ok(leader.photoUrl, `Expected verified portrait URL for ${leader.name}`);
+    assert.equal(
+      existsSync(resolve(process.cwd(), 'public', leader.photoUrl.replace(/^\//, ''))),
+      true,
+      `Missing steward portrait file: ${leader.photoUrl}`
+    );
+    for (const variant of [320, 640]) {
+      const webpPath = leader.photoUrl.replace('.jpg', `-${variant}.webp`).replace(/^\//, '');
       assert.equal(
-        existsSync(resolve(process.cwd(), 'public', leader.photoUrl.replace(/^\//, ''))),
+        existsSync(resolve(process.cwd(), 'public', webpPath)),
         true,
-        `Missing steward portrait file: ${leader.photoUrl}`
+        `Missing steward WebP variant: ${webpPath}`
       );
-      for (const variant of [320, 640]) {
-        const webpPath = leader.photoUrl.replace('.jpg', `-${variant}.webp`).replace(/^\//, '');
-        assert.equal(
-          existsSync(resolve(process.cwd(), 'public', webpPath)),
-          true,
-          `Missing steward WebP variant: ${webpPath}`
-        );
-      }
     }
     if (leader.videoUrl) {
       assert.ok(extractYouTubeId(leader.videoUrl));
